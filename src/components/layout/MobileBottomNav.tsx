@@ -1,0 +1,90 @@
+import React from 'react';
+import { ActiveNavView } from './Sidebar';
+import { Zap, LineChart, Building2, Trophy, Calendar } from 'lucide-react';
+
+interface MobileBottomNavProps {
+  readonly activeView: ActiveNavView;
+  readonly onSelectView: (view: ActiveNavView) => void;
+}
+
+export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
+  activeView,
+  onSelectView
+}) => {
+  const isExplorerGroup =
+    activeView === 'explorer' ||
+    activeView === 'universidades' ||
+    activeView === 'normales' ||
+    activeView === 'policia' ||
+    activeView === 'militares';
+
+  const isStudyGroup = activeView === 'journey' || activeView === 'exam' || activeView === 'gap';
+
+  const items: ReadonlyArray<{
+    readonly id: ActiveNavView;
+    readonly label: string;
+    readonly isActive: boolean;
+    readonly accentClass: string;
+    readonly icon: React.ReactNode;
+  }> = [
+    {
+      id: 'journey',
+      label: 'Estudio',
+      isActive: isStudyGroup,
+      accentClass: 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-md shadow-cyan-500/25',
+      icon: <Zap className="w-4 h-4" />
+    },
+    {
+      id: 'avance',
+      label: 'Mi Avance',
+      isActive: activeView === 'avance',
+      accentClass: 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md shadow-emerald-500/25',
+      icon: <LineChart className="w-4 h-4" />
+    },
+    {
+      id: 'explorer',
+      label: 'Carreras',
+      isActive: isExplorerGroup,
+      accentClass: 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-md shadow-cyan-500/25',
+      icon: <Building2 className="w-4 h-4" />
+    },
+    {
+      id: 'arena',
+      label: 'Arena 9PM',
+      isActive: activeView === 'arena',
+      accentClass: 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-md shadow-amber-500/25',
+      icon: <Trophy className="w-4 h-4" />
+    },
+    {
+      id: 'calendar',
+      label: 'Fechas',
+      isActive: activeView === 'calendar',
+      accentClass: 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-md shadow-cyan-500/25',
+      icon: <Calendar className="w-4 h-4" />
+    }
+  ];
+
+  return (
+    <div className="lg:hidden fixed bottom-2.5 inset-x-3 z-40 pb-safe pointer-events-none">
+      <nav className="pointer-events-auto max-w-md mx-auto p-1.5 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-[0_12px_34px_-6px_rgba(15,23,42,0.22)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65)]">
+        <div className="grid grid-cols-5 gap-1">
+          {items.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectView(item.id)}
+              className={`py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200 active:scale-95 ${
+                item.isActive
+                  ? `${item.accentClass} font-extrabold`
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold'
+              }`}
+            >
+              {item.icon}
+              <span className="text-[10px] leading-tight tracking-tight">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+};

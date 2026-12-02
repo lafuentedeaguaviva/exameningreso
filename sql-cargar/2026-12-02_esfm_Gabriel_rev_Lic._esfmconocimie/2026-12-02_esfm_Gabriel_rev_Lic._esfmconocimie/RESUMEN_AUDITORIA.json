@@ -1,0 +1,31 @@
+{
+  "folderName": "2026-12-02_esfm_Gabriel_rev_Lic._esfmconocimie",
+  "createdAt": "2026-12-02T04:38:17.810Z",
+  "institutionId": "esfm",
+  "institutionName": "Dirección General de Formación de Maestros (27 ESFM + UA)",
+  "officialBook": {
+    "isOfficial": true,
+    "bookId": "libro-esfm-repositorio-oficial-normales-esf-2024",
+    "title": "Repositorio Oficial Normales ESFM 2024",
+    "authorOrEditorial": "Ministerio de Educación — DGFM Bolivia",
+    "editionYear": "2024",
+    "documentType": "TEXTO_GUIA_OFICIAL",
+    "showAsOfficialMaterialButton": true,
+    "pdfUrl": "",
+    "backupFolderPath": "sql_ingestas/2026-12-02_esfm_Gabriel_rev_Lic._esfmconocimie/"
+  },
+  "counts": {
+    "materias": 1,
+    "temas": 10,
+    "subtemas": 10,
+    "preguntas": 107,
+    "opciones": 428,
+    "socraticasIA": 107,
+    "retosMashal": 0,
+    "dudasIsa": 0,
+    "lecturasBase": 255
+  },
+  "creatorUser": "Gabriel Mamani (Admin Selah)",
+  "reviewerUser": "Lic. Roberto Flores (Comité Curricular)",
+  "reviewStatus": "APROBADO_PRODUCCION"
+}

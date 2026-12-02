@@ -1,0 +1,20 @@
+# Dependencias y compilación
+node_modules/
+dist/
+__pycache__/
+*.pyc
+
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+.env.local
+.env.*.local
+
+# Repositorios externos y temporales locales
+repositorios_github_bolivia/
+repositorios_github_materias/
+temp-stitch-skills/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.log

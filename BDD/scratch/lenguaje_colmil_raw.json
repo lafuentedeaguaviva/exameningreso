@@ -1,0 +1,2702 @@
+[
+  {
+    "id": "COLMIL-LEN-001",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "1",
+    "enunciado": "¿Qué es el elemento que interfiere con el proceso comunicativo obstaculizando la viabilidad del canal que se utiliza en el dialogo?",
+    "respuesta_correcta": "Es el ruido.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-002",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "2",
+    "enunciado": "¿Cuál es el elemento de la comunicación referido a las situaciones extralingüísticas que nos ayudan a precisar el significado de un término o de la totalidad de un mensaje y suelen relacionarse con el ambiente que rodea al dialogo?",
+    "respuesta_correcta": "Es el contexto",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-003",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "3",
+    "enunciado": "¿Qué busca la función apelativa?",
+    "respuesta_correcta": "Convencer o persuadir al receptor para que actúe de una manera determinada.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-004",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "4",
+    "enunciado": "¿Cuál es la disciplina que se ocupa del estudio del significado de los signos lingüísticos?",
+    "respuesta_correcta": "La semántica.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-005",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "5",
+    "enunciado": "¿Cuál es la ciencia que describe y clasifica a las palabras recurriendo al monema?",
+    "respuesta_correcta": "La Morfología. PREGUNTA",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-006",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "6",
+    "enunciado": "¿Para qué sirven los signos de puntuación?",
+    "respuesta_correcta": "Para una correcta expresión y comprensión de los mensajes escritos.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-007",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "7",
+    "enunciado": "¿Cómo se llama el conjunto de tres vocales que se pronuncian en una misma sílaba?",
+    "respuesta_correcta": "Triptongo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-008",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "8",
+    "enunciado": "¿Cómo se llama el conjunto de dos vocales que se pronuncian en una misma sílaba?",
+    "respuesta_correcta": "Diptongo. PREGUNTA",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-009",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "9",
+    "enunciado": "¿Cómo se llama la acción de descomponer y derivar al mismo tiempo una misma palabra?",
+    "respuesta_correcta": "Parasíntesis, dando lugar a las palabras parasintéticas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-010",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "10",
+    "enunciado": "¿Cómo se llama la acción de imitar los sonidos de la naturaleza o los gritos de los animales?",
+    "respuesta_correcta": "Onomatopeya",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-011",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "11",
+    "enunciado": "¿Cuál es el proceso que consiste en formar palabras compuestas?",
+    "respuesta_correcta": "Es la composición.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-012",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "12",
+    "enunciado": "¿Qué estudia la correcta escritura de las palabras?",
+    "respuesta_correcta": "La ortografía",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-013",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "13",
+    "enunciado": "¿Cuál es la rama de la lingüística que estudia la forma en la que se combinan las palabras, así como las relaciones sintagmáticas y paradigmáticas existentes entre ellas?",
+    "respuesta_correcta": "La sintaxis",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-014",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "14",
+    "enunciado": "¿Es el conjunto de palabras que forman al menos la unidad de habla con sentido propio o sentido en la misma?",
+    "respuesta_correcta": "La oración. y 107",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-015",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "15",
+    "enunciado": "¿Cómo se denomina al conjunto de reglas que rigen a un idioma o lengua en un momento concreto de su evolución?",
+    "respuesta_correcta": "Gramática sincrónica.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-016",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "16",
+    "enunciado": "¿Qué tipo de sustantivo son Tropa, rebaño, docena?",
+    "respuesta_correcta": "Sustantivo colectivo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-017",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "17",
+    "enunciado": "¿Cómo son llamadas las expresiones de ideas o pensamientos completos?",
+    "respuesta_correcta": "Las oraciones.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-018",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "18",
+    "enunciado": "¿Qué son las palabras antónimas?",
+    "respuesta_correcta": "Son palabras con significado contrario/opuesto y escritura diferente.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-019",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "19",
+    "enunciado": "¿Dónde recibe el acento el hiato?",
+    "respuesta_correcta": "En la sílaba débil que tenga elevación de voz.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-020",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "20",
+    "enunciado": "¿Cuál es el signo de puntuación que se usa después de las expresiones que sirven para empezar cartas, discursos, etc.?",
+    "respuesta_correcta": "Los dos puntos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-021",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "21",
+    "enunciado": "¿Cuáles son las principales clases de género?",
+    "respuesta_correcta": "Son: género masculino, femenino, heterónimo, epiceno y ambiguo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-022",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "22",
+    "enunciado": "¿Cómo se llama a los vocablos que siendo iguales por su forma tiene distinto significado?",
+    "respuesta_correcta": "Homógrafas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-023",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "23",
+    "enunciado": "¿Cómo se denominan a las palabras que ejercen el mismo oficio que un nombre?",
+    "respuesta_correcta": "Los Pronombre",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-024",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "24",
+    "enunciado": "¿Cuáles son las funciones del lenguaje?",
+    "respuesta_correcta": "El lenguaje tiene seis funciones: función emotiva o expresiva, función conativa o apelativa, función referencial, función metalingüística, función fática, función poética.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-025",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "25",
+    "enunciado": "¿Qué estudia la gramática?",
+    "respuesta_correcta": "El estudio de las reglas y principios que gobiernan el uso de las lenguas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-026",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "26",
+    "enunciado": "¿Cómo se llama la categoría gramatical que funciona como núcleo del predicado e indica proceso, estado o acción?",
+    "respuesta_correcta": "El verbo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-027",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "27",
+    "enunciado": "¿Cómo se llama la categoría gramatical que califica, determina al sustantivo y concuerda en género y número?",
+    "respuesta_correcta": "Los adjetivos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-028",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "28",
+    "enunciado": "¿Cómo están integradas las oraciones compuestas?",
+    "respuesta_correcta": "Por dos o más proposiciones.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-029",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "29",
+    "enunciado": "¿Cómo se llama la mayor fuerza o intensidad con la que pronunciamos una sílaba en una palabra?",
+    "respuesta_correcta": "Sílaba Tónica",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-030",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "30",
+    "enunciado": "¿En que se clasifican las palabras, dependiendo de la sílaba en la que se acentúan?",
+    "respuesta_correcta": "Se clasifican en: agudas, graves o llanas, esdrújulas y sobreesdrújulas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-031",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "31",
+    "enunciado": "¿Qué estudia la morfología?",
+    "respuesta_correcta": "Es la ciencia que describe y clasifica a las palabras recurriendo al monema.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-032",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "32",
+    "enunciado": "¿Cómo se clasifican los morfemas?",
+    "respuesta_correcta": "Independientes y dependientes (flexiones y afijos)",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-033",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "33",
+    "enunciado": "¿Dónde se encuentra el ruido fisiológico?",
+    "respuesta_correcta": "Es cualquier problema fisiológico, que sea en el cuerpo del receptor o emisor, que interfiera con la comunicación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-034",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "34",
+    "enunciado": "¿Quién es el codificador?",
+    "respuesta_correcta": "El Emisor.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-035",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "35",
+    "enunciado": "¿Qué es el código?",
+    "respuesta_correcta": "Sistema de señales o signos lingüísticos (la palabra) y no lingüísticos (indicio, icono, símbolos) que se usan para transmitir un mensaje. Lo que se puede percibir por los sentidos y nos produce una idea en la mente. y 122",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-036",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "36",
+    "enunciado": "¿Qué es el mensaje?",
+    "respuesta_correcta": "Es lo que se quiere transmitir, la información.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-037",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "37",
+    "enunciado": "¿Qué es un sustantivo?",
+    "respuesta_correcta": "El que nombra o designa: personas, animas, cosas, pensamientos, sentimientos, alimentos e ideales.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-038",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "38",
+    "enunciado": "¿Cómo se llama la ciencia que tiene a la lengua como objeto de estudio?",
+    "respuesta_correcta": "Lingüística y antiguamente era la gramática.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-039",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "39",
+    "enunciado": "¿Cómo se llama el acento que tiene que ver con el cambio de significado en dos palabras con la misma forma?",
+    "respuesta_correcta": "Acento diacrítico.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-040",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "40",
+    "enunciado": "¿Cuáles son los niveles del signo lingüístico?",
+    "respuesta_correcta": "Significante (forma física/escritura) y el significado (definición o imagen)",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-041",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "41",
+    "enunciado": "Cuando hay problemas en el habla del emisor o en el oído del receptor, ejemplo: persona que no oye bien, que no ve bien o que tartamudea ¿Cómo se llama a ese tipo de barrera de comunicación?",
+    "respuesta_correcta": "Ruido fisiológico",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-042",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "42",
+    "enunciado": "Cuando en el proceso de comunicación participan aparatos electrónicos y eléctricos que interfieran en la claridad del mensaje a ¿Qué tipo de barrera nos referimos?",
+    "respuesta_correcta": "Barreras físicas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-043",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "43",
+    "enunciado": "¿Cómo se llama a la capacidad que el hombre tiene para transmitir sus intenciones, deseos, sentimientos, saberes y experiencias de persona a persona?",
+    "respuesta_correcta": "Es la comunicación Humana a través del lenguaje.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-044",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "44",
+    "enunciado": "¿A qué nos referimos cuándo hablamos de un sistema de signos ordenados en un lenguaje que producen información y significación?",
+    "respuesta_correcta": "La lengua. y 295",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-045",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "45",
+    "enunciado": "¿Cómo se llaman los morfemas que indican número, género, tiempo y persona?",
+    "respuesta_correcta": "Morfema flexivo-Desinencias",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-046",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "46",
+    "enunciado": "¿Cómo se llama la ciencia que estudia la función que cumplen los órganos humanos en el lenguaje?",
+    "respuesta_correcta": "Fonética",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-047",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "47",
+    "enunciado": "¿Qué es la lengua?",
+    "respuesta_correcta": "Es un sistema de signos ordenados en un lenguaje que producen información y significación. y 295",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-048",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "48",
+    "enunciado": "¿Qué es el lenguaje?",
+    "respuesta_correcta": "Es el sistema a través del cual el hombre o los animales comunican sus sentimientos e ideas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-049",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "49",
+    "enunciado": "¿A qué tipo de comunicación pertenecen los gestos faciales, visuales y movimientos?",
+    "respuesta_correcta": "A la mímica",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-050",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "50",
+    "enunciado": "¿Cuál es la ciencia que estudia la producción de sonidos, las articulaciones relacionadas con la estructura que intervienen en el proceso de emisión de los sonidos?",
+    "respuesta_correcta": "La fonética articulatoria",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-051",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "51",
+    "enunciado": "¿Cómo se llama a la ciencia general que estudia los signos?",
+    "respuesta_correcta": "La semiología es una ciencia que se encarga del estudio de los signos en la vida social.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-052",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "52",
+    "enunciado": "¿Qué es un código?",
+    "respuesta_correcta": "Sistema de señales o signos lingüísticos (la palabra) y no lingüísticos (indicio, icono, símbolos) que se usan para transmitir un mensaje. Lo que se puede percibir por los sentidos y nos produce una idea en la mente. y 122",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-053",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "53",
+    "enunciado": "¿Qué es la palabra?",
+    "respuesta_correcta": "Es un conjunto de letras orales o escritas que tiene significado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-054",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "54",
+    "enunciado": "¿Cómo se llama a la interferencia que impide la comunicación eficaz del mensaje?",
+    "respuesta_correcta": "Las barreras en el proceso de comunicación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-055",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "55",
+    "enunciado": "¿Cuál es la función primordial del lenguaje?",
+    "respuesta_correcta": "La comunicación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-056",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "56",
+    "enunciado": "¿Qué estudia la gramática sincrónica?",
+    "respuesta_correcta": "Estudia el conjunto de reglas que rigen a un idioma o lengua en un momento concreto de su evolución. PREGUNTA",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-057",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "57",
+    "enunciado": "¿Cuál es la función de la gramática diacrónica?",
+    "respuesta_correcta": "Se interesa en la historia de la lengua, y estudia su evolución.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-058",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "58",
+    "enunciado": "¿Cuáles son las partes de la gramática?",
+    "respuesta_correcta": "Fonética, fonología, morfología, sintaxis y semántica.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-059",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "59",
+    "enunciado": "¿Qué estudia la fonética?",
+    "respuesta_correcta": "Es la ciencia que estudia cómo se producen y se perciben los sonidos de una lengua.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-060",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "60",
+    "enunciado": "¿Qué es el párrafo?",
+    "respuesta_correcta": "Es una unidad comunicativa formada por un conjunto de oraciones secuenciales que trata un mismo tema.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-061",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "61",
+    "enunciado": "¿Cuál es la principal función del párrafo narrativo?",
+    "respuesta_correcta": "Consiste en contar hechos, reales o ficticios, que suceden a los personajes en espacio y tiempo determinado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-062",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "62",
+    "enunciado": "¿Cuáles son las características principales de un párrafo?",
+    "respuesta_correcta": "Oración principal, oraciones secundarias, coherencia y cohesión.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-063",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "63",
+    "enunciado": "¿Cómo se conoce a las barreras en la comunicación?",
+    "respuesta_correcta": "Como interferencias.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-064",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "64",
+    "enunciado": "¿Cuál es la función del lenguaje?",
+    "respuesta_correcta": "La comunicación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-065",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "65",
+    "enunciado": "¿Cuál de las funciones del lenguaje se refiere a la parte estética del mensaje?",
+    "respuesta_correcta": "Función poética o estética.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-066",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "66",
+    "enunciado": "¿Cuántos tipos de barras existen como signo de puntuación y cuáles son?",
+    "respuesta_correcta": "Son: barra oblicua (/), barra doble (//),barra inversa (\\), barra vertical (|), doble barra vertical (||).",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-067",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "67",
+    "enunciado": "¿Qué signo de puntuación de utiliza para encerrar una cita o frase textual?",
+    "respuesta_correcta": "Las comillas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-068",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "68",
+    "enunciado": "¿Qué es el subrayado?",
+    "respuesta_correcta": "Consiste en poner una raya debajo de las palabras que consideramos más importantes de un tema.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-069",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "69",
+    "enunciado": "¿Cuál es el objetivo del subrayado?",
+    "respuesta_correcta": "Es destacar, resaltar las ideas o palabras esenciales de un texto.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-070",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "70",
+    "enunciado": "¿Cuáles son los tipos de subrayados existentes?",
+    "respuesta_correcta": "Lineal Horizontal, Estructural, de Realce y Lateral.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-071",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "71",
+    "enunciado": "¿En qué consiste el esquema?",
+    "respuesta_correcta": "Es un organizador gráfico de la información de un texto que nos permiten captar sus ideas más importantes y disponerla de manera que a la vista podamos llegar a la comprensión de lo que hemos leído o estudiado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-072",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "72",
+    "enunciado": "¿Qué tipos de esquemas existen?",
+    "respuesta_correcta": "De llaves, de rayas, de números y de letras, diagramas, barras y desarrollo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-073",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "73",
+    "enunciado": "¿Qué es el resumen?",
+    "respuesta_correcta": "El resumen es la exposición breve oral o escrita, de lo esencial de un tema o materia.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-074",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "74",
+    "enunciado": "¿Qué es un mapa conceptual?",
+    "respuesta_correcta": "Son herramientas gráficas para organizar y representar el conocimiento.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-075",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "75",
+    "enunciado": "¿Cuáles son los signos gráficos del mapa conceptual?",
+    "respuesta_correcta": "Concepto, proposición y palabras de enlace y líneas de conexión.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-076",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "76",
+    "enunciado": "¿Qué es un mapa mental?",
+    "respuesta_correcta": "Es un diagrama usado para representar palabras, ideas, tareas, dibujos, u otros conceptos ligados y dispuestos radialmente alrededor de una palabra clave o de una idea central. Utiliza colores e imágenes.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-077",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "77",
+    "enunciado": "¿Qué es el dialecto?",
+    "respuesta_correcta": "Variedad de una lengua que se habla en un territorio determinado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-078",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "78",
+    "enunciado": "¿Qué es el artículo?",
+    "respuesta_correcta": "Es un determinante que precisa al sustantivo y concuerda con este en género y número.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-079",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "79",
+    "enunciado": "¿Cuáles son las contracciones del artículo?",
+    "respuesta_correcta": "Del, al",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-080",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "80",
+    "enunciado": "¿Qué categoría gramatical es la más importante en la oración?",
+    "respuesta_correcta": "El verbo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-081",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "81",
+    "enunciado": "¿Cuáles son los accidentes gramaticales del verbo?",
+    "respuesta_correcta": "Tiempo, persona, modo, aspecto, voz y número.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-082",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "82",
+    "enunciado": "¿Cuáles son los verboides?",
+    "respuesta_correcta": "Son las formas no personales del verbo: infinitivo, gerundio y participio.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-083",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "83",
+    "enunciado": "¿Qué es el pronombre?",
+    "respuesta_correcta": "La palabra que remplaza, sustituye o va en lugar de un sustantivo anteriormente mencionado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-084",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "84",
+    "enunciado": "¿La palabra “de” a que categoría gramatical pertenece?",
+    "respuesta_correcta": "Preposición",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-085",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "85",
+    "enunciado": "¿Qué función cumple el emisor?",
+    "respuesta_correcta": "Función emotiva, sintomática o expresiva. (Según funciones del lenguaje) Es quien habla y codifica el mensaje. (Dentro de un proceso comunicativo)",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-086",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "86",
+    "enunciado": "¿Qué función cumple el receptor?",
+    "respuesta_correcta": "Función apelativa o conativa. (Según funciones del lenguaje) Es quien escucha y decodifica el mensaje. (Dentro de un proceso comunicativo)",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-087",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "87",
+    "enunciado": "¿Qué es el canal?",
+    "respuesta_correcta": "Es el medio por el cual se envía el mensaje.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-088",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "88",
+    "enunciado": "¿Cómo se llaman los signos de puntuación que se utilizan para cualquier interrogante?",
+    "respuesta_correcta": "Signos de interrogación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-089",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "89",
+    "enunciado": "¿Cómo se llama el signo de puntuación que se utiliza para omitir palabras malsonantes?",
+    "respuesta_correcta": "Apóstrofo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-090",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "90",
+    "enunciado": "¿Cómo se llama el signo de puntuación que utiliza para separar los dos elementos que integran una palabra compuesta?",
+    "respuesta_correcta": "El guion corto.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-091",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "91",
+    "enunciado": "¿Cómo se llama el signo de puntuación que se utiliza para señalar la pronunciación de la vocal u en las combinaciones gue, gui?",
+    "respuesta_correcta": "Diéresis",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-092",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "92",
+    "enunciado": "¿Cómo se llama el signo de puntuación que se utiliza para señalar una nota al margen o al pie de la página dentro de un texto?",
+    "respuesta_correcta": "El asterisco",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-093",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "93",
+    "enunciado": "¿Cómo se llama el signo de puntuación que se utiliza para separar los elementos de una enumeración?",
+    "respuesta_correcta": "La coma",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-094",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "94",
+    "enunciado": "¿Cuántos tipos de puntos existen?",
+    "respuesta_correcta": "3 tipos de puntos que son: seguido, aparte y final.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-095",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "95",
+    "enunciado": "¿Cuál es la función del punto aparte?",
+    "respuesta_correcta": "Separa dos párrafos distintos de contenidos diferentes.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-096",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "96",
+    "enunciado": "¿Cuál es la función del punto final?",
+    "respuesta_correcta": "Concluye un texto.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-097",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "97",
+    "enunciado": "¿Cómo se llama el signo de puntuación que se utiliza dentro de un enunciado que va ya entre paréntesis y es para introducir una precisión?",
+    "respuesta_correcta": "Los corchetes",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-098",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "98",
+    "enunciado": "¿Cuál es el otro nombre con el que se conoce la tilde?",
+    "respuesta_correcta": "Virgulilla",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-099",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "99",
+    "enunciado": "¿Con que otro nombre se conoce el acento ortográfico?",
+    "respuesta_correcta": "Tilde",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-100",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "100",
+    "enunciado": "¿Cómo se clasifican las palabras según la posición de la sílaba acentuada?",
+    "respuesta_correcta": "Agudas, graves o llanas, esdrújulas y sobresdrújulas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-101",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "101",
+    "enunciado": "¿Cómo se llaman las palabras que llevan tilde en la última sílaba?",
+    "respuesta_correcta": "Agudas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-102",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "102",
+    "enunciado": "¿Cómo se llaman las palabras que llevan tilde en la penúltima sílaba?",
+    "respuesta_correcta": "Graves",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-103",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "103",
+    "enunciado": "¿Cómo se llaman las palabras que llevan tilde en la antepenúltima sílaba?",
+    "respuesta_correcta": "Esdrújulas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-104",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "104",
+    "enunciado": "¿Cómo se llaman las palabras que llevan tilde en la anterior a la antepenúltima sílaba?",
+    "respuesta_correcta": "Sobresdrújulas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-105",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "105",
+    "enunciado": "¿Qué es el acento prosódico?",
+    "respuesta_correcta": "Es la mayor fuerza de intensidad al pronunciar una sílaba y es aquel que no lleva ninguna marca de escritura.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-106",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "106",
+    "enunciado": "¿Qué es el acento diacrítico?",
+    "respuesta_correcta": "Se emplea para distinguir significados en pares de palabras, frecuentemente monosílabas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-107",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "107",
+    "enunciado": "¿Cómo se llama a la unidad con sentido que expresa coherencia gramatical completa?",
+    "respuesta_correcta": "Oración. Y 17",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-108",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "108",
+    "enunciado": "¿Qué es el extranjerismo?",
+    "respuesta_correcta": "Es una palabra o frase que se toma de otro idioma.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-109",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "109",
+    "enunciado": "¿Cómo se define al proceso que asocia un objeto, un acontecimiento, un ser o un signo que evoca, el cual es psíquico y construye el conocimiento?",
+    "respuesta_correcta": "Proceso cognitivo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-110",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "110",
+    "enunciado": "¿Cuál es el fenómeno lingüístico que consiste en la omisión de la preposición al momento de conjugar palabras para componer una oración clara?",
+    "respuesta_correcta": "El dequeísmo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-111",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "111",
+    "enunciado": "¿Para qué nos ayuda la acentuación?",
+    "respuesta_correcta": "Para diferenciar el significado y dar entonación en cada palabra.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-112",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "112",
+    "enunciado": "¿Qué son los diminutivos?",
+    "respuesta_correcta": "Son afijos derivativos que modifican el significado de una palabra, dando la idea de algo pequeño.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-113",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "113",
+    "enunciado": "¿Qué indican los sufijos aumentativos?",
+    "respuesta_correcta": "Son afijos derivativos que modifican el significado de una palabra, dando la idea de algo más grande.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-114",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "114",
+    "enunciado": "¿Cómo se llaman los sufijos que indican desprecio?",
+    "respuesta_correcta": "Despectivos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-115",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "115",
+    "enunciado": "¿Cómo se llaman a las palabras que son formadas por la unión de palabras compuestas y derivadas a la vez?",
+    "respuesta_correcta": "Parasintéticas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-116",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "116",
+    "enunciado": "¿Cuáles son las vocales débiles?",
+    "respuesta_correcta": "I, u",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-117",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "117",
+    "enunciado": "¿Cuáles son las vocales fuertes?",
+    "respuesta_correcta": "a, e, o",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-118",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "118",
+    "enunciado": "¿Cómo se llama al fenómeno donde existe la unión de una vocal débil y una fuerte?",
+    "respuesta_correcta": "Diptongo Creciente",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-119",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "119",
+    "enunciado": "¿Cómo se llama el fenómeno en el cual existe la unión de dos vocales fuertes?",
+    "respuesta_correcta": "Hiato o Adiptongo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-120",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "120",
+    "enunciado": "¿Cómo se llama al proceso que consiste en la creación de palabras a partir de la unión de dos vocablos?",
+    "respuesta_correcta": "Composición.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-121",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "121",
+    "enunciado": "¿Por quién el signo lingüístico fue introducido?",
+    "respuesta_correcta": "Por Ferdinand Saussure",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-122",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "122",
+    "enunciado": "¿Qué es el signo?",
+    "respuesta_correcta": "Sistema de señales o signos lingüísticos (la palabra) y no lingüísticos (indicio, icono, símbolos) que se usan para transmitir un mensaje. Lo que se puede percibir por los sentidos y nos produce una idea en la mente.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-123",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "123",
+    "enunciado": "¿Cómo se llama a la categoría gramatical que expresa circunstancias de diversos tipos?",
+    "respuesta_correcta": "Adverbios",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-124",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "124",
+    "enunciado": "¿Qué tipos de adverbios existen?",
+    "respuesta_correcta": "Lugar, tiempo, modo, causa, cantidad, interrogativos, afirmativos, negación, duda.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-125",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "125",
+    "enunciado": "¿Qué son los antónimos?",
+    "respuesta_correcta": "Palabras con significado contrario, opuesto y diferente escritura.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-126",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "126",
+    "enunciado": "¿Qué son los sinónimos?",
+    "respuesta_correcta": "Palabras con significado parecido o igual con una escritura diferente.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-127",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "127",
+    "enunciado": "¿Qué son los parónimos?",
+    "respuesta_correcta": "Palabras con significado diferente y escritura casi parecida.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-128",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "128",
+    "enunciado": "¿Qué son los homógrafos?",
+    "respuesta_correcta": "Palabras con significado diferente y escritura igual.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-129",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "129",
+    "enunciado": "¿Qué son los homófonos?",
+    "respuesta_correcta": "Palabras con significado y escritura diferente pero con un sonido igual.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-130",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "130",
+    "enunciado": "¿Qué es la sílaba?",
+    "respuesta_correcta": "Es una vocal o grupo de letras que se pronuncian en un golpe de voz.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-131",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "131",
+    "enunciado": "¿Cuántas clases de oraciones existen?",
+    "respuesta_correcta": "Existen distintos tipos de oraciones: a) Según la actitud del hablante: Declarativas, admirativas, interrogativas, dubitativas, imperativas y desiderativas. b) Por su predicado: simples y compuestas c) Por la presencia o no de verbo: unimembre y bimembre d) Según la forma del sujeto: Impersonal, personal, activa y pasiva. e) Según el tipo de verbo: transitiva, intransitiva, reflexiva, reciproca, copulativa y predicativa.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-132",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "132",
+    "enunciado": "¿A qué se refiere el campo semántico?",
+    "respuesta_correcta": "El estudio del significado de las palabras.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-133",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "133",
+    "enunciado": "¿Qué es el texto?",
+    "respuesta_correcta": "Conjunto de enunciados que componen un documento escrito.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-134",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "134",
+    "enunciado": "¿Cuántas y cuáles son las clases de sustantivos?",
+    "respuesta_correcta": "Existen 12 clases de sustantivo: primitivas, derivadas, simples, compuestas, común, propias, concreto, abstracto, contable, incontable, individual y colectivas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-135",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "135",
+    "enunciado": "¿Cuáles son los grados del adjetivo?",
+    "respuesta_correcta": "Positivo, comparativo y superlativo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-136",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "136",
+    "enunciado": "¿Qué es la sílaba tónica?",
+    "respuesta_correcta": "La sílaba que lleva la mayor entonación de voz.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-137",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "137",
+    "enunciado": "¿Qué es la sílaba átona?",
+    "respuesta_correcta": "La sílaba que no tiene fuerza en su pronunciación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-138",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "138",
+    "enunciado": "¿Qué es la concordancia?",
+    "respuesta_correcta": "Es la coherencia entre palabras acorde al género y número.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-139",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "139",
+    "enunciado": "¿Qué son los determinantes?",
+    "respuesta_correcta": "Son palabras que acompañan al sustantivo para concretarlo y delimitarlo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-140",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "140",
+    "enunciado": "¿Qué es el prefijo?",
+    "respuesta_correcta": "Afijo que se añade al comienzo de una palabra para formar una palabra derivada.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-141",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "141",
+    "enunciado": "¿Qué es el sufijo?",
+    "respuesta_correcta": "Afijo que se añade al final de una palabra para formar una palabra derivada.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-142",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "142",
+    "enunciado": "¿De qué se trata la polisemia?",
+    "respuesta_correcta": "Es cuando una palabra tiene varios significados.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-143",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "143",
+    "enunciado": "¿Qué son las palabras monosémicas?",
+    "respuesta_correcta": "Es cuando la palabra solo tiene un significado único.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-144",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "144",
+    "enunciado": "¿A qué se dice gentilicios?",
+    "respuesta_correcta": "Indica la procedencia geográfica.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-145",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "145",
+    "enunciado": "¿Qué es la oración unimembre?",
+    "respuesta_correcta": "Son las que contienen un solo elemento sintáctico: Sujeto o Predicado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-146",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "146",
+    "enunciado": "¿Qué es la oración bimembre?",
+    "respuesta_correcta": "Son las que poseen dos miembros: Sujeto y Predicado",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-147",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "147",
+    "enunciado": "¿Cuántas clases de predicado existen?",
+    "respuesta_correcta": "Dos tipos de predicado: Verbal y Nominal.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-148",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "148",
+    "enunciado": "¿Cuáles son las clases de verbo que existen?",
+    "respuesta_correcta": "Copulativo, predicativo, transitivo, intransitivo, reflexivo, reciproco, impersonal, defectivo, regular, irregular, perífrasis verbal y auxiliares.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-149",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "149",
+    "enunciado": "¿Por qué se le dice verbo regular?",
+    "respuesta_correcta": "Porque el lexema no sufre ninguna modificación",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-150",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "150",
+    "enunciado": "¿Por qué se le dice verbo irregular?",
+    "respuesta_correcta": "Porque el lexema sufre una modificación total o parcial",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-151",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "151",
+    "enunciado": "¿Cuándo se dice que es un verbo transitivo?",
+    "respuesta_correcta": "Aquellos que tiene un objeto directo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-152",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "152",
+    "enunciado": "¿Cuándo se dice que es un verbo intransitivo?",
+    "respuesta_correcta": "Aquellos que mantienen la acción en sí mismos.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-153",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "153",
+    "enunciado": "¿Qué son los verbos impersonales?",
+    "respuesta_correcta": "Los que no tienen un sujeto que realiza la acción.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-154",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "154",
+    "enunciado": "¿Por qué se dice verbo defectivo?",
+    "respuesta_correcta": "Los que carecen de alguna conjugación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-155",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "155",
+    "enunciado": "¿Por qué se denomina verbo reflexivo?",
+    "respuesta_correcta": "Acción recae sobre el mismo sujeto que la realiza.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-156",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "156",
+    "enunciado": "¿Cuándo se dice que es un verbo recíproco?",
+    "respuesta_correcta": "Cuando la acción la realizan varias personas y ellos mismos se benefician recíprocamente.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-157",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "157",
+    "enunciado": "¿Qué son los verbos copulativos?",
+    "respuesta_correcta": "Son verbos que sirven para conectar al sujeto con su descripción denominado como atributo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-158",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "158",
+    "enunciado": "¿Quiénes son los verbos predicativos?",
+    "respuesta_correcta": "Es la clase de verbo cuyo significado denota una acción.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-159",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "159",
+    "enunciado": "¿Qué son los hipónimos?",
+    "respuesta_correcta": "Palabras de significado particular que son parte de otra palabra de significado general.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-160",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "160",
+    "enunciado": "¿Qué son los hiperónimos?",
+    "respuesta_correcta": "Término general que engloba a otro término más específico.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-161",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "161",
+    "enunciado": "¿Qué es la locución?",
+    "respuesta_correcta": "Es la combinación de dos o más palabras que funcionan como una unidad, y cuyo significado no se puede deducir de las palabras que la componen.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-162",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "162",
+    "enunciado": "¿En qué consiste el loísmo?",
+    "respuesta_correcta": "Sustitución del pronombre personal \"le\" (que representa al objeto indirecto) por \"lo\"",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-163",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "163",
+    "enunciado": "¿En qué consiste el laísmo?",
+    "respuesta_correcta": "Sustitución del pronombre personal \"le\" (que representa al objeto indirecto) por \"la\"",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-164",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "164",
+    "enunciado": "¿Por qué se denomina Leísmo?",
+    "respuesta_correcta": "Es la sustitución de los pronombres personales “lo” y “la” (que representa al objeto directo) por “le”",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-165",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "165",
+    "enunciado": "¿Qué es la coherencia?",
+    "respuesta_correcta": "Es una propiedad del texto que consiste en que haya conexión entre los elementos que lo componen.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-166",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "166",
+    "enunciado": "¿Qué es la cohesión?",
+    "respuesta_correcta": "Está asociada a las relaciones que se establecen entre los propios elementos que componen el texto(es decir, las oraciones) y los vínculos que establecen entre sí para asegurar la correcta transmisión del mensaje.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-167",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "167",
+    "enunciado": "¿Por qué se llama oración coordinada?",
+    "respuesta_correcta": "Son aquellas que por medio de un nexo coordinante (conjunción) tienen una relación entre dos o más proposiciones independientes.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-168",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "168",
+    "enunciado": "¿En qué consiste las oraciones yuxtapuestas?",
+    "respuesta_correcta": "Son proposiciones que están conectadas principalmente por comas \",\" o puntos y coma \";\" o dos puntos (:) y no presentan palabras como nexos de unión.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-169",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "169",
+    "enunciado": "¿Qué es la perífrasis Verbal?",
+    "respuesta_correcta": "Es una construcción compuesta de al menos dos formas verbales: la primera llamada auxiliar (verbo conjugado) y la otra como verbo principal (un verboide) y pueden tener un nexo entre ellos.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-170",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "170",
+    "enunciado": "¿Qué es la aposición?",
+    "respuesta_correcta": "Es una construcción elementos que se encuentra entre comas y donde uno especifica al otro.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-171",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "171",
+    "enunciado": "¿Cuándo se da los términos homónimos?",
+    "respuesta_correcta": "Son palabras que tiene un significado diferente pero pueden tener una escritura o una pronunciación igual.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-172",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "172",
+    "enunciado": "¿Qué son los géneros literarios?",
+    "respuesta_correcta": "Son los distintos grupos o categorías en que podemos clasificar las obras literarias atendiendo a su contenido.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-173",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "173",
+    "enunciado": "¿Qué son los géneros periodísticos?",
+    "respuesta_correcta": "Son formas de expresión escrita que difieren según las necesidades u objetivos de quien lo hace.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-174",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "174",
+    "enunciado": "¿Cuál es el objetivo del género informativo?",
+    "respuesta_correcta": "Su objetivo es entregar información de actualidad.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-175",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "175",
+    "enunciado": "¿Qué es la lectura?",
+    "respuesta_correcta": "Actividad que consiste en construir, descifrar e interpretar el significado de cualquier tipo de signo que nos proporciona conocimiento.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-176",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "176",
+    "enunciado": "¿Qué es la exposición académica?",
+    "respuesta_correcta": "Es la explicación y desarrollo de un tema seleccionado ante un público que se basa en ciertas reglas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-177",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "177",
+    "enunciado": "¿Qué es la hoja de vida?",
+    "respuesta_correcta": "Es un resumen escrito y ordenado de la capacitación profesional y de la experiencia laboral.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-178",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "178",
+    "enunciado": "¿Qué es la conjugación?",
+    "respuesta_correcta": "Es el conjunto de las distintas formas del verbo con las que se expresan las variaciones de: voz, modo, tiempo, aspecto, número y persona.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-179",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "179",
+    "enunciado": "¿Qué son los verbos de régimen?",
+    "respuesta_correcta": "Son una variante de los verbos transitivos que requieren un complemento obligatorio que va introducido por una preposición.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-180",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "180",
+    "enunciado": "¿Cómo se llama a la categoría gramatical invariable que sirve de enlace para las oraciones y frases?",
+    "respuesta_correcta": "Conjunción",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-181",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "181",
+    "enunciado": "¿Cuáles son los dos tipos de conjunciones?",
+    "respuesta_correcta": "Son: Coordinantes y subordinantes.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-182",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "182",
+    "enunciado": "¿Para qué sirven los prefijos y sufijos?",
+    "respuesta_correcta": "Para modificar el significado de una palabra y eso permite crear nuevas palabras.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-183",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "183",
+    "enunciado": "¿Qué es la monografía?",
+    "respuesta_correcta": "Es un documento escrito que tiene la función de informar de forma argumentativa sobre un tema.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-184",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "184",
+    "enunciado": "¿Cuál es la función de la monografía?",
+    "respuesta_correcta": "Estudio detallado sobre un aspecto concreto y particular de una materia.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-185",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "185",
+    "enunciado": "¿Qué es la oración compuesta?",
+    "respuesta_correcta": "Aquella que tiene dos o más verbos.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-186",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "186",
+    "enunciado": "¿Cuáles son los modos como accidentes gramaticales y en cuántos se dividen?",
+    "respuesta_correcta": "Modo indicativo (10), subjuntivo (6) e imperativo (1).",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-187",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "187",
+    "enunciado": "¿Qué son las interjecciones?",
+    "respuesta_correcta": "Sintácticamente funciona como oración independiente con significado completo. Morfológicamente es invariable y suele ir entre signos de exclamación y semánticamente expresa sentimientos muy vivos.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-188",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "188",
+    "enunciado": "¿Qué estudia la gramática?",
+    "respuesta_correcta": "Es el estudio de las reglas y principios de una lengua que rigen la forma de usar y organizar palabras en una oración.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-189",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "189",
+    "enunciado": "¿Cuál es la categoría gramatical que expresa las cualidades de los sustantivos a los que se refiere, acompaña al sustantivo?",
+    "respuesta_correcta": "Los adjetivos calificativos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-190",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "190",
+    "enunciado": "¿Cuáles son los tipos de género periodístico?",
+    "respuesta_correcta": "Son: informativo, opinión, interpretativo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-191",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "191",
+    "enunciado": "¿Qué es la redacción?",
+    "respuesta_correcta": "Es el resultado que se obtiene después del proceso de redactar el cual consiste en escribir, armar y/o construir un texto con intención de comunicar a un público en específico.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-192",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "192",
+    "enunciado": "¿Cuál es la finalidad del género de opinión dentro de los géneros periodísticos?",
+    "respuesta_correcta": "Expresar el punto de vista de quién escribe, que interpreta y comenta la realidad, evalúa las circunstancias en que se han producido los hechos, y expresa juicios sobre los motivos y sobre las consecuencias que puedan derivarse de ellas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-193",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "193",
+    "enunciado": "¿Cuáles son los géneros de opinión?",
+    "respuesta_correcta": "El editorial, el artículo de opinión, y sus modalidades el comentario o la columna, la crítica y las cartas al director.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-194",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "194",
+    "enunciado": "¿A qué se refiere el género interpretativo?",
+    "respuesta_correcta": "Son aquellos en los que, además de informar de un suceso o acontecimiento, el periodista expresa su opinión.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-195",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "195",
+    "enunciado": "¿Qué es la noticia?",
+    "respuesta_correcta": "Es el relato de un acontecimiento de actualidad que suscita el interés del público.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-196",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "196",
+    "enunciado": "¿Cuáles son las funciones que cumple la crítica?",
+    "respuesta_correcta": "La crítica periodística cumple tres funciones simultáneas: informa, orienta y educa a los lectores.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-197",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "197",
+    "enunciado": "¿Con que otro nombre se lo conoce al acento diacrítico?",
+    "respuesta_correcta": "Acento distinto",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-198",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "198",
+    "enunciado": "¿Cuál es el otro nombre con el que se lo conoce al acento prosódico?",
+    "respuesta_correcta": "Acento Tónico, Intensidad o Arsis.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-199",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "199",
+    "enunciado": "¿Cuáles son los tipos de signos que existen?",
+    "respuesta_correcta": "Indicio, icono y símbolo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-200",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "200",
+    "enunciado": "¿Cuál es el modo que expresa la acción en forma de ruego o mandato?",
+    "respuesta_correcta": "Modo Imperativo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-201",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "201",
+    "enunciado": "¿Cuál es el modo del verbo que expresa la acción como deseo y posibilidad?",
+    "respuesta_correcta": "Modo subjuntivo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-202",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "202",
+    "enunciado": "¿A qué se denomina palabras juntas y separadas?",
+    "respuesta_correcta": "Palabras compuestas y palabras simples.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-203",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "203",
+    "enunciado": "¿Qué es una oración subordinada?",
+    "respuesta_correcta": "Aquella que depende sintácticamente y semántica de una proposición principal.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-204",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "204",
+    "enunciado": "¿Cuáles son los tipos de textos existentes?",
+    "respuesta_correcta": "Descriptivo, narrativo, argumentativo, expositivo, dialogado e instructivo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-205",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "205",
+    "enunciado": "Las palabras “de, con, en, por, para, entre” ¿a qué categoría gramatical pertenecen?",
+    "respuesta_correcta": "A las preposiciones",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-206",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "206",
+    "enunciado": "¿Qué función cumple el sujeto?",
+    "respuesta_correcta": "Es quien realiza la acción o de lo que se habla en la oración.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-207",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "207",
+    "enunciado": "¿Qué función cumple el predicado?",
+    "respuesta_correcta": "Es la acción (el verbo) realizada por el sujeto y otorga información completa de una ida a través de sus complementos (directo, indirecto, agente, atributo, de régimen, predicativo y circunstancial).",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-208",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "208",
+    "enunciado": "¿Qué son las palabras tabú?",
+    "respuesta_correcta": "Son palabras moralmente inaceptables por una sociedad o religión.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-209",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "209",
+    "enunciado": "¿Quiénes pueden llegar a formar el complemento directo?",
+    "respuesta_correcta": "Los verbos transitivos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-210",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "210",
+    "enunciado": "¿Qué es el enunciado?",
+    "respuesta_correcta": "O proposición es un conjunto organizado de palabras que expresan juntas una oración de idea completa. PREGUNTA",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-211",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "211",
+    "enunciado": "¿Cuál es la función de la oración copulativa?",
+    "respuesta_correcta": "La función copulativa es la de unir dos o más proposiciones con conjunción coordinantes.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-212",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "212",
+    "enunciado": "¿Cuál es la función de la oración disyuntiva?",
+    "respuesta_correcta": "Son oraciones excluyentes que son separadas por la conjunción disyuntiva",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-213",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "213",
+    "enunciado": "¿Cuál es la función de la oración distributiva?",
+    "respuesta_correcta": "Alterna las acciones. Utiliza siempre dos conjunciones: bien /bien, unas /otras, ora /ora, etc.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-214",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "214",
+    "enunciado": "¿Cuál es la función de la oración consecutiva?",
+    "respuesta_correcta": "Son oraciones subordinadas que oponen una dificultad pero sin impedir el cumplimiento de la proposición principal.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-215",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "215",
+    "enunciado": "¿Cuántas categorías gramaticales existen?",
+    "respuesta_correcta": "Nueve",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-216",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "216",
+    "enunciado": "¿Cómo se presenta el adjetivo en grado comparativo?",
+    "respuesta_correcta": "En tres formas: superioridad, inferioridad, igualdad",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-217",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "217",
+    "enunciado": "¿Qué signo de puntuación incorpora información complementaria como los paréntesis?",
+    "respuesta_correcta": "La coma",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-218",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "218",
+    "enunciado": "¿Qué es la oración simple?",
+    "respuesta_correcta": "Aquella que tiene un solo verbo (simple, compuesto o perífrasis verbal)",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-219",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "219",
+    "enunciado": "¿Qué es le grafema?",
+    "respuesta_correcta": "Unidad mínima e indivisible de la escritura de una lengua.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-220",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "220",
+    "enunciado": "¿Qué es el diccionario?",
+    "respuesta_correcta": "Obra de consulta en que se recoge y se define o traduce, generalmente en orden alfabético, un conjunto de palabras de una o más lenguas o de una materia determinada.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-221",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "221",
+    "enunciado": "¿Qué se entiende por obra literaria?",
+    "respuesta_correcta": "Es aquella obra de arte que se presenta en forma escrita, táctil u oral.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-222",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "222",
+    "enunciado": "¿Qué es la narración?",
+    "respuesta_correcta": "Relato oral o escrito en el que se cuenta algo que ha sucedido realmente, hechos o historias ficticias.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-223",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "223",
+    "enunciado": "¿El párrafo que contiene una idea con la que se busca convencer al receptor sobre algo que niega o afirma se llama?",
+    "respuesta_correcta": "Argumentativo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-224",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "224",
+    "enunciado": "¿Qué es la leyenda?",
+    "respuesta_correcta": "Narración popular que cuenta un hecho real o fabuloso adornado con elementos fantásticos o maravillosos del folclore, que en su origen se transmitía de forma oral.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-225",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "225",
+    "enunciado": "¿Qué es la fábula?",
+    "respuesta_correcta": "Relato o composición literaria en prosa que proporciona una enseñanza o consejo moral.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-226",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "226",
+    "enunciado": "¿Con que finalidad nace la fábula?",
+    "respuesta_correcta": "Es divertir y enseñar.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-227",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "227",
+    "enunciado": "¿Qué es el ensayo?",
+    "respuesta_correcta": "Es un género literario que se caracteriza por permitir desarrollar un tema determinado de una manera libre y personal.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-228",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "228",
+    "enunciado": "¿Qué es la poesía?",
+    "respuesta_correcta": "Composición literaria que se concibe como expresión artística de la belleza por medio de la palabra, en especial aquella que está sujeta a la medida y rima del verso.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-229",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "229",
+    "enunciado": "¿Qué es la connotación?",
+    "respuesta_correcta": "Es el significado o definición comprensiva de un término no directo pero asociado.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-230",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "230",
+    "enunciado": "¿Qué es la denotación?",
+    "respuesta_correcta": "Significado claro y directo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-231",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "231",
+    "enunciado": "Las palabras: terco y manso ¿Son sinónimas o antónimas?",
+    "respuesta_correcta": "Antónimas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-232",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "232",
+    "enunciado": "Indique la clasificación de las palabras según el número de sílabas.",
+    "respuesta_correcta": "Monosílaba, bisílaba, trisílaba y polisílaba.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-233",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "233",
+    "enunciado": "¿Qué es el diptongo?",
+    "respuesta_correcta": "Son dos vocales juntas pronunciadas en una misma silaba.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-234",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "234",
+    "enunciado": "¿Qué es un Atriptongo?",
+    "respuesta_correcta": "Son tres vocales juntas pronunciadas en diferentes sílabas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-235",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "235",
+    "enunciado": "¿Qué son las palabras homólogas?",
+    "respuesta_correcta": "Palabras con escritura diferente y mismo significado. Puerco/cerdo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-236",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "236",
+    "enunciado": "¿Qué son los pronombres posesivos?",
+    "respuesta_correcta": "Indican si el objeto pertenece a una o varias personas que se llaman poseedores.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-237",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "237",
+    "enunciado": "¿Qué son los pronombres demostrativos?",
+    "respuesta_correcta": "Indican proximidad o lejanía respecto a las personas que hablan y escuchan.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-238",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "238",
+    "enunciado": "¿Qué son los pronombres relativos?",
+    "respuesta_correcta": "Se refieren a un referente anterior, o antecedente, e introducen una proposición subordinada adjetiva de la que forman parte.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-239",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "239",
+    "enunciado": "¿Qué son los pronombres indefinidos?",
+    "respuesta_correcta": "Señalan a personas o cosas de forma imprecisa o vaga, pues son difíciles de limitar o precisar con exactitud.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-240",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "240",
+    "enunciado": "¿A qué se denominan los accidentes del verbo?",
+    "respuesta_correcta": "A las desinencias.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-241",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "241",
+    "enunciado": "¿Qué es el hipérbaton?",
+    "respuesta_correcta": "Figura retórica de construcción que consiste en la alteración del orden sintáctico que se considera habitual y lógico de las palabras de una oración.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-242",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "242",
+    "enunciado": "¿Qué es el complemento indirecto?",
+    "respuesta_correcta": "Expresa el destinatario o beneficiario de la acción.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-243",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "243",
+    "enunciado": "¿Cuáles son las preposiciones por las que va acompañada el complemento indirecto?",
+    "respuesta_correcta": "La preposición “a” y “para”, actualmente es solo la primera preposición.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-244",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "244",
+    "enunciado": "¿Cuál es la función que tienen en común las oraciones enunciativas, declarativas o aseverativas?",
+    "respuesta_correcta": "Son las que afirman o niegan.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-245",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "245",
+    "enunciado": "¿Cuál es la función que tienen en común las oraciones exhortativas o imperativas?",
+    "respuesta_correcta": "Se utilizan para expresar: un consejo, un ruego o petición, un mandato o una orden, una prohibición o negativa.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-246",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "246",
+    "enunciado": "¿Qué son los barbarismos?",
+    "respuesta_correcta": "Consiste en pronunciar o escribir mal las palabras, o en emplear vocablos impropios como el abuso con vocablos extranjeros.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-247",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "247",
+    "enunciado": "¿Qué son los solecismos?",
+    "respuesta_correcta": "Error en la sintaxis o en la conjugación verbal que le quitan pureza y exactitud a un idioma.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-248",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "248",
+    "enunciado": "¿En qué consisten los vicios gramaticales?",
+    "respuesta_correcta": "Mala ubicación de los signos de puntuación",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-249",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "249",
+    "enunciado": "¿Qué son los modismos?",
+    "respuesta_correcta": "Es una expresión fija cuyo significado no puede deducirse de las palabras que la componen.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-250",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "250",
+    "enunciado": "¿Qué son los artículos definidos?",
+    "respuesta_correcta": "Son aquellos que hablan de algo que conocemos y podemos identificar.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-251",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "251",
+    "enunciado": "¿Cuál es la función de los artículos indefinidos?",
+    "respuesta_correcta": "Son aquellos que hablan de algo que no conocemos o que no podemos identificar.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-252",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "252",
+    "enunciado": "¿Qué signos de puntuación se usan para encerrar ciertas aclaraciones o incisos que se separan del resto del discurso?",
+    "respuesta_correcta": "Los paréntesis",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-253",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "253",
+    "enunciado": "¿Qué son las palabras primitivas?",
+    "respuesta_correcta": "Son palabras que no deriva de ninguna otra palabra.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-254",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "254",
+    "enunciado": "¿Cómo se dividen las palabras por su origen?",
+    "respuesta_correcta": "Primitivas y derivadas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-255",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "255",
+    "enunciado": "¿Qué es el complemento agente?",
+    "respuesta_correcta": "Es el complemento que realiza la acción desde el predicado, generalmente se encuentran en oraciones en voz pasiva.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-256",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "256",
+    "enunciado": "¿Cuál es la ciencia que se ocupa del estudio del contenido significativo de las palabras tomando en cuenta muchas veces su contexto?",
+    "respuesta_correcta": "La semántica.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-257",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "257",
+    "enunciado": "¿Qué se considera las formas vulgares del vocabulario que dentro de la comunidad lingüística desarrollan algunos grupos por razones distintivas?",
+    "respuesta_correcta": "La jerga",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-258",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "258",
+    "enunciado": "Las palabras “argentino” ¿A qué categoría gramatical pertenece?",
+    "respuesta_correcta": "Adjetivo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-259",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "259",
+    "enunciado": "¿Cuál es la función de las fichas bibliográficas?",
+    "respuesta_correcta": "Organiza los datos de identificación de un libro o de algún documento escrito que es objeto de estudio e investigación.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-260",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "260",
+    "enunciado": "¿Qué es la sigla?",
+    "respuesta_correcta": "Abreviatura formada por las letras iniciales de una frase o de una expresión que son normalmente nombres de instituciones, empresas, etc.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-261",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "261",
+    "enunciado": "¿A qué se refiere la reseña?",
+    "respuesta_correcta": "Es una nota breve que examina y resume el contenido de un libro, una película, un disco, una obra científica o un evento.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-262",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "262",
+    "enunciado": "¿Qué es el bilingüismo?",
+    "respuesta_correcta": "Uso habitual de dos lenguas indistintamente por parte de un individuo.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-263",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "263",
+    "enunciado": "¿A que se denomina Léxico?",
+    "respuesta_correcta": "Es el conjunto de palabras que conforman una determinada lengua y, por extensión, también se denomina así a los diccionarios que los recogen.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-264",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "264",
+    "enunciado": "¿Cómo se denomina el sintagma?",
+    "respuesta_correcta": "Es una combinación de palabras que desempeña alguna función sintáctica dentro de la oración.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-265",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "265",
+    "enunciado": "¿Qué es la proposición?",
+    "respuesta_correcta": "O enunciado es un conjunto organizado de palabras que expresan juntas una oración de idea completa. PREGUNTA",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-266",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "266",
+    "enunciado": "¿Qué es el discurso?",
+    "respuesta_correcta": "Exposición oral sobre un asunto determinado, pronunciada ante un público a fin de convencerlo o conmoverlo, en especial en un acto solemne o político.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-267",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "267",
+    "enunciado": "¿Qué es la lírica?",
+    "respuesta_correcta": "Género literario constituido por las obras que se caracterizan por expresar sentimientos y emociones profundas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-268",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "268",
+    "enunciado": "¿Qué es la Prosa?",
+    "respuesta_correcta": "Forma de expresión lingüística habitual, no sujeta a la medida y cadencia del verso.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-269",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "269",
+    "enunciado": "¿A qué se denomina el verso?",
+    "respuesta_correcta": "Un verso es un conjunto de palabras que están sujetas a un ritmo y que están determinadas por una cierta cantidad de sílabas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-270",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "270",
+    "enunciado": "¿A qué se llama sintaxis?",
+    "respuesta_correcta": "Disciplina lingüística que estudia el orden y la relación de las palabras o sintagmas en la oración, así como las funciones que cumplen",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-271",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "271",
+    "enunciado": "¿Qué es retórica?",
+    "respuesta_correcta": "Conjunto de reglas o principios que se refieren al arte de hablar o escribir de forma elegante y con corrección con el fin de deleitar, conmover o persuadir.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-272",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "272",
+    "enunciado": "¿A qué se denomina las oraciones impersonales?",
+    "respuesta_correcta": "Es aquella que no tiene sujeto explícito ni puede estar sobrentendido, es decir, ningún elemento presente en la oración",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-273",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "273",
+    "enunciado": "¿A qué clase de pronombres pertenecen: me, te, se, nos, os?",
+    "respuesta_correcta": "Pronombres reflexivos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-274",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "274",
+    "enunciado": "¿Cómo se llaman a las construcciones gramaticales con dos o más verbos?",
+    "respuesta_correcta": "Oraciones compuestas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-275",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "275",
+    "enunciado": "Si la palabra termina en vocal o consonante –n o –s ¿A qué tipo de clasificación pertenece?",
+    "respuesta_correcta": "PREGUNTA MAL FORMULADA.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-276",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "276",
+    "enunciado": "¿Qué tipos de palabras se acentúan sin excepción?",
+    "respuesta_correcta": "Esdrújulas y sobreesdrújulas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-277",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "277",
+    "enunciado": "¿Qué es la rima?",
+    "respuesta_correcta": "Semejanza o igualdad de sonidos entre dos o más palabras a partir de la última sílaba acentuada; en especial, aquella que se produce entre las palabras finales de los versos de un poema.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-278",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "278",
+    "enunciado": "¿Qué son los refranes?",
+    "respuesta_correcta": "Es un dicho popular y anónimo de carácter sentencioso (enseñanza moral).",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-279",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "279",
+    "enunciado": "¿Cuál es la función principal de un texto informativo?",
+    "respuesta_correcta": "Es la presentación de un buen contenido informativo con ideas ordenadas, claras y lo más explicativo posible que permita al lector la comprensión del texto",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-280",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "280",
+    "enunciado": "¿Qué es la redacción?",
+    "respuesta_correcta": "Es el resultado que se obtiene después del proceso de redactar el cual consiste en escribir, armar y/o construir un texto con intención de comunicar a un público en específico.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-281",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "281",
+    "enunciado": "¿Qué es la síntesis?",
+    "respuesta_correcta": "Exposición breve y personal, escrita u oral, que similar al resumen contiene un conjunto de ideas fundamentales y relacionadas con un asunto o materia y que estaban dispersas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-282",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "282",
+    "enunciado": "¿A qué se denomina un acrónimo?",
+    "respuesta_correcta": "Un acrónimo es una sigla que se pronuncia como una palabra y que, debido al uso frecuente, acaba por convertirse en un vocablo más de la lengua.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-283",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "283",
+    "enunciado": "¿Cómo se llama a la actividad que consiste en interpretar y descifrar una serie de signos escritos?",
+    "respuesta_correcta": "Lectura",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-284",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "284",
+    "enunciado": "¿Cómo son considerados los derivativos “semi y pos”?",
+    "respuesta_correcta": "Prefijos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-285",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "285",
+    "enunciado": "¿Qué son los afijos?",
+    "respuesta_correcta": "Son clases de morfemas que permiten crear nuevas palabras o modificar a las mismas.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-286",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "286",
+    "enunciado": "¿Cuáles son los tiempos verbales existentes?",
+    "respuesta_correcta": "De forma básica son: presente pasado y futuro. Que están representados en los 3 modos: Modo indicativo: presente, pretérito perfecto, pretérito imperfecto, condicional, futuro, pretérito perfecto compuesto. Pretérito pluscuamperfecto, pretérito anterior, condicional perfecto y futuro perfecto. Modo subjuntivo: presente, pretérito imperfecto, futuro, pretérito perfecto, Pretérito pluscuamperfecto y futuro perfecto. Modo indicativo: solo presente",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-287",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "287",
+    "enunciado": "¿A qué se refiere el género dramático?",
+    "respuesta_correcta": "Es aquel que representa algún episodio o conflicto de la vida de los seres humanos por medio del diálogo de los personajes.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-288",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "288",
+    "enunciado": "Dentro de los géneros periodísticos ¿A qué se denomina la editorial?",
+    "respuesta_correcta": "Consiste en un texto expositivo-argumentativo, normalmente no firmado, que explica, valora y juzga un hecho noticioso de especial importancia.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-289",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "289",
+    "enunciado": "¿Cuáles son los tipos de oraciones subordinadas?",
+    "respuesta_correcta": "Sustantivas, adjetivas y adverbiales.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-290",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "290",
+    "enunciado": "¿Qué son las palabras derivadas?",
+    "respuesta_correcta": "Son palabras que derivan de otra palabra conocida como primitiva.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-291",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "291",
+    "enunciado": "¿Cuál es el otro nombre con el que se conoce a las palabras derivadas?",
+    "respuesta_correcta": "Compuestas",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-292",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "292",
+    "enunciado": "¿A qué tipo de morfemas pertenecen el género y número de una palabra?",
+    "respuesta_correcta": "Flexiones",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-293",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "293",
+    "enunciado": "¿Qué es el eufemismo?",
+    "respuesta_correcta": "Palabra o expresión más suave o decorosa con que se sustituye otra considerada tabú, de mal gusto, grosera o demasiado franca.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-294",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "294",
+    "enunciado": "¿Qué tipo de texto es aquel que narra por medio de relatos hechos reales y ficticios?",
+    "respuesta_correcta": "Texto narrativo",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-295",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "295",
+    "enunciado": "¿Qué es el idioma?",
+    "respuesta_correcta": "A qué nos referimos cuándo hablamos de un sistema de signos ordenados en un lenguaje que producen información y significación. y 47",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-296",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "296",
+    "enunciado": "¿Qué es la lengua materna?",
+    "respuesta_correcta": "Lengua que una persona adquiere en su entorno familiar y mediante la cual se comunica normalmente.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-297",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "297",
+    "enunciado": "¿A qué se le llama segunda lengua?",
+    "respuesta_correcta": "Al idioma no nativo de una persona o territorio, es decir, a cualquier lengua diferente que se ha aprendido y que es distinta a la lengua materna.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-298",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "298",
+    "enunciado": "¿A qué se llama idiolecto?",
+    "respuesta_correcta": "Es la forma de hablar característica de cada persona.",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-299",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "299",
+    "enunciado": "Las palabras: pizza, chef, banana e internet ¿A qué vicio de dicción pertenecen?",
+    "respuesta_correcta": "Extranjerismos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  },
+  {
+    "id": "COLMIL-LEN-300",
+    "componente": "Lenguaje y Comunicación",
+    "subcomponente": "Lenguaje Oficial COLMIL",
+    "numero": "300",
+    "enunciado": "¿Qué tipo de vicio de dicción pertenecen las palabras: anteojos, chamuscar, fogón, tunda?",
+    "respuesta_correcta": "Arcaísmos",
+    "fuente": "SOLUCIONARIO ÁREA LENGUAJE COLMIL II (Guía Oficial Colegio Militar)"
+  }
+]
