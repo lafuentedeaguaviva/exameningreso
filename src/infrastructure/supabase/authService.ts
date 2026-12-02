@@ -2,6 +2,11 @@ import { supabaseWrapper } from './supabaseClient';
 import { AuthenticatedUser, AuthActionResult, PlanCode, PlanStatus, UserRole } from '../../types/auth';
 
 const LOCAL_AUTH_STORAGE_KEY = 'selah_local_auth_session_v1';
+const PRIMARY_ADMIN_EMAIL = 'amparo.lafuente.ayala@gmail.com';
+
+function isPrimaryAdminEmail(email?: string | null): boolean {
+  return (email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL;
+}
 
 interface ProfileRow {
   readonly id: string;
@@ -18,13 +23,14 @@ interface ProfileRow {
 }
 
 function mapProfileRowToUser(row: ProfileRow): AuthenticatedUser {
+  const isPrimaryAdmin = isPrimaryAdminEmail(row.correo_electronico);
   return {
     id: row.id,
     email: row.correo_electronico,
     fullName: row.nombre_completo || row.correo_electronico.split('@')[0] || 'Postulante',
-    role: row.rol || 'ESTUDIANTE',
-    planCode: row.codigo_plan || 'GRATIS',
-    planStatus: row.estado_plan || 'ACTIVA',
+    role: isPrimaryAdmin ? 'ADMIN' : row.rol || 'ESTUDIANTE',
+    planCode: isPrimaryAdmin ? 'PASE_FEBRERO_79' : row.codigo_plan || 'GRATIS',
+    planStatus: isPrimaryAdmin ? 'ACTIVA' : row.estado_plan || 'ACTIVA',
     planExpiresAt: row.plan_vence_en ?? null,
     avatarUrl: row.url_avatar ?? undefined,
     isLocalSession: false,
@@ -101,12 +107,13 @@ export const AuthService = {
     }
 
     // Fallback seguro si el trigger aún no creó la fila o la migración no se ejecutó todavía
+    const isPrimaryAdmin = isPrimaryAdminEmail(fallbackEmail);
     return {
       id: userId,
       email: fallbackEmail,
       fullName: fallbackName || fallbackEmail.split('@')[0] || 'Postulante',
-      role: 'ESTUDIANTE',
-      planCode: 'GRATIS',
+      role: isPrimaryAdmin ? 'ADMIN' : 'ESTUDIANTE',
+      planCode: isPrimaryAdmin ? 'PASE_FEBRERO_79' : 'GRATIS',
       planStatus: 'ACTIVA',
       planExpiresAt: null,
       avatarUrl: fallbackAvatar,

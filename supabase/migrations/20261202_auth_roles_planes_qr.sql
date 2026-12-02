@@ -101,6 +101,9 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+  v_correo TEXT := LOWER(COALESCE(NEW.email, ''));
+  v_es_admin_principal BOOLEAN := (v_correo = 'amparo.lafuente.ayala@gmail.com');
 BEGIN
   INSERT INTO public.cuentas_usuario (
     id, correo_electronico, nombre_completo, url_avatar, rol, codigo_plan, estado_plan
@@ -114,12 +117,13 @@ BEGIN
       SPLIT_PART(COALESCE(NEW.email, 'Postulante'), '@', 1)
     ),
     NEW.raw_user_meta_data->>'avatar_url',
-    'ESTUDIANTE',
-    'GRATIS',
+    CASE WHEN v_es_admin_principal THEN 'ADMIN' ELSE 'ESTUDIANTE' END,
+    CASE WHEN v_es_admin_principal THEN 'PASE_FEBRERO_79' ELSE 'GRATIS' END,
     'ACTIVA'
   )
   ON CONFLICT (id) DO UPDATE SET
     correo_electronico = EXCLUDED.correo_electronico,
+    rol = CASE WHEN v_es_admin_principal THEN 'ADMIN' ELSE public.cuentas_usuario.rol END,
     url_avatar = COALESCE(EXCLUDED.url_avatar, public.cuentas_usuario.url_avatar),
     fecha_actualizacion = NOW();
   RETURN NEW;
@@ -274,3 +278,31 @@ CREATE POLICY "ordenes_qr_admin_total" ON public.ordenes_pago_qr
 DROP POLICY IF EXISTS "bitacora_qr_solo_admin" ON public.bitacora_notificaciones_qr;
 CREATE POLICY "bitacora_qr_solo_admin" ON public.bitacora_notificaciones_qr
   FOR ALL USING (public.obtener_rol_usuario_actual() = 'ADMIN');
+
+-- 8. PROMOCIÓN AUTOMÁTICA DEL ADMINISTRADOR PRINCIPAL (si ya se registró en auth.users)
+INSERT INTO public.cuentas_usuario (
+  id, correo_electronico, nombre_completo, url_avatar, rol, codigo_plan, estado_plan
+)
+SELECT
+  u.id,
+  u.email,
+  COALESCE(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name', 'Administrador Principal'),
+  u.raw_user_meta_data->>'avatar_url',
+  'ADMIN',
+  'PASE_FEBRERO_79',
+  'ACTIVA'
+FROM auth.users u
+WHERE LOWER(u.email) = 'amparo.lafuente.ayala@gmail.com'
+ON CONFLICT (id) DO UPDATE SET
+  rol = 'ADMIN',
+  codigo_plan = 'PASE_FEBRERO_79',
+  estado_plan = 'ACTIVA',
+  fecha_actualizacion = NOW();
+
+UPDATE public.cuentas_usuario
+SET
+  rol = 'ADMIN',
+  codigo_plan = 'PASE_FEBRERO_79',
+  estado_plan = 'ACTIVA',
+  fecha_actualizacion = NOW()
+WHERE LOWER(correo_electronico) = 'amparo.lafuente.ayala@gmail.com';
