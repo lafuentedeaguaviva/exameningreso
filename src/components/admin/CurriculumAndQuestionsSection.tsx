@@ -1110,6 +1110,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
           topics={topics}
           subtopics={subtopics}
           institutions={institutions}
+          exams={exams}
           readings={readings}
           existingFamilies={allSubjectFamilyIds}
           defaultReviewerName={reviewerName}

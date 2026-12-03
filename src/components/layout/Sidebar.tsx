@@ -84,10 +84,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const WORKSPACE_ITEMS: ReadonlyArray<{ readonly id: WorkspaceTab; readonly label: string }> = [
     { id: 'actividades', label: '⚡ 1. Actividades de Hoy' },
     { id: 'brecha', label: '📊 2. Brecha & Diagnóstico' },
-    { id: 'avance', label: '📈 3. Mi Avance' },
-    { id: 'revancha', label: '⚔️ 4. Revancha' },
-    { id: 'simulador', label: '📝 5. Simulador Oficial' },
-    { id: 'plan', label: '📋 6. Mi Plan & Temario' }
+    { id: 'revancha', label: '⚔️ 3. Revancha' },
+    { id: 'simulador', label: '📝 4. Simulador Oficial' },
+    { id: 'plan', label: '📋 5. Mi Plan & Temario' },
+    { id: 'avance', label: '📈 6. Mi Avance' }
   ];
 
   return (

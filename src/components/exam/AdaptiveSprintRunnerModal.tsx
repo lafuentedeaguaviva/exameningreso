@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ExamPackage } from '../../domain/services/questionBankService';
 import { GapDiagnosticService, CareerGapDiagnosticRecord } from '../../domain/services/gapDiagnosticService';
+import { AdaptiveQuestionEngineService } from '../../domain/services/adaptiveQuestionEngineService';
 import { ChallengeRoadmapEngine } from '../../domain/services/challengeRoadmapEngine';
 import { CareerAdmissionTarget } from '../../types/admissions';
 import { ReadingPassageBox } from './ReadingPassageBox';
@@ -102,6 +103,19 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
 
   const handleFinishExam = () => {
     setIsFinished(true);
+
+    // Registrar cada pregunta en el motor adaptativo (60/30/10, escalera 1->5 y anti-repetición)
+    const adaptiveEvents = examPackage.questions.map(q => ({
+      questionId: q.id,
+      subjectId: q.subjectId,
+      subjectName: q.subjectName,
+      topicName: q.topic || q.subjectName || 'General',
+      subtopicName: q.subtopic,
+      difficulty:
+        q.difficultyNumeric || (q.difficulty === 'BASICO' ? 2 : q.difficulty === 'AVANZADO' ? 4 : 3),
+      isCorrect: selectedAnswers[q.id] === q.correctOptionId
+    }));
+    void AdaptiveQuestionEngineService.recordAnswersBatch(career.id, adaptiveEvents);
 
     // Calcular aciertos por materia
     const subjectStatsMap = new Map<string, { correct: number; total: number; subjectName: string; weightPercentage: number }>();

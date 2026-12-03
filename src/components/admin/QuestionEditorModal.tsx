@@ -11,7 +11,7 @@ import {
   UserCheck,
   X
 } from 'lucide-react';
-import { InstitutionRecord, SubtopicRecord, TopicRecord } from '../../types/adminSchema';
+import { AdmissionExamRecord, InstitutionRecord, SubtopicRecord, TopicRecord } from '../../types/adminSchema';
 import { QuestionCanonical, QuestionOption } from '../../types/questions';
 import {
   isPlaceholderReadingText,
@@ -26,6 +26,7 @@ interface QuestionEditorModalProps {
   readonly topics: ReadonlyArray<TopicRecord>;
   readonly subtopics: ReadonlyArray<SubtopicRecord>;
   readonly institutions?: ReadonlyArray<InstitutionRecord>;
+  readonly exams?: ReadonlyArray<AdmissionExamRecord>;
   readonly readings?: ReadonlyArray<ReadingBaseRecord>;
   readonly existingFamilies?: ReadonlyArray<string>;
   readonly defaultReviewerName: string;
@@ -44,6 +45,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   topics,
   subtopics,
   institutions = [],
+  exams = [],
   readings = [],
   existingFamilies = [],
   defaultReviewerName,
@@ -55,7 +57,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     ...question,
     options: question.options.map(o => ({ ...o }))
   }));
-  const [status, setStatus] = useState<QuestionReviewStatus>(question.status || 'BORRADOR');
+  const [status, setStatus] = useState<QuestionReviewStatus>(question.status || 'REVISION');
   const [reviewerName, setReviewerName] = useState<string>(
     defaultReviewerName || question.reviewedBy || 'Comité Curricular Selah'
   );
@@ -234,6 +236,57 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   }
                   className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
                 />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/70 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-[10px] font-bold uppercase text-cyan-300 block mb-1">
+                  Uso Pedagógico (Nivelación vs. Simulador Oficial):
+                </label>
+                <select
+                  value={draft.pedagogicalUse || 'EXAMEN_OFICIAL'}
+                  onChange={e =>
+                    setDraft(prev => ({
+                      ...prev,
+                      pedagogicalUse: e.target.value as 'NIVELACION' | 'EXAMEN_OFICIAL' | 'AMBOS'
+                    }))
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold"
+                >
+                  <option value="EXAMEN_OFICIAL">
+                    🏆 EXAMEN_OFICIAL — Exámenes Pasados / Nivel Oficial
+                  </option>
+                  <option value="NIVELACION">
+                    🌱 NIVELACION — Práctica previa menor dificultad
+                  </option>
+                  <option value="AMBOS">
+                    ⚡ AMBOS — Práctica avanzada (Sprints)
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold uppercase text-amber-300 block mb-1">
+                  Examen Oficial al que pertenece (examen_admision_id):
+                </label>
+                <select
+                  value={draft.examId || ''}
+                  onChange={e =>
+                    setDraft(prev => ({
+                      ...prev,
+                      examId: e.target.value || undefined
+                    }))
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold"
+                >
+                  <option value="">🌐 General / Nivelación (compartida entre exámenes)</option>
+                  {exams.map(ex => (
+                    <option key={ex.id} value={ex.id}>
+                      🎯 {ex.nombre_examen} ({ex.id})
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>

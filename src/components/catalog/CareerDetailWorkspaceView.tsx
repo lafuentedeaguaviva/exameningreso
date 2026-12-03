@@ -475,18 +475,6 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
         </button>
 
         <button
-          onClick={() => switchTab('avance')}
-          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-bold transition-all duration-200 active:scale-[0.98] shrink-0 ${activeTab === 'avance'
-            ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20 font-black'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
-            }`}
-        >
-          <LineChart className="w-4 h-4 shrink-0" />
-          <span className="text-[10px] sm:hidden leading-tight">Avance</span>
-          <span className="hidden sm:inline">3. Mi Avance</span>
-        </button>
-
-        <button
           onClick={() => switchTab('revancha')}
           className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-bold transition-all duration-200 active:scale-[0.98] shrink-0 ${activeTab === 'revancha'
             ? 'bg-gradient-to-r from-rose-500 to-orange-400 text-white shadow-md shadow-rose-500/25 font-black'
@@ -495,7 +483,7 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
         >
           <Swords className="w-4 h-4 shrink-0" />
           <span className="text-[10px] sm:hidden leading-tight">Revancha</span>
-          <span className="hidden sm:inline">4. Revancha</span>
+          <span className="hidden sm:inline">3. Revancha</span>
           {trapCount > 0 && (
             <span
               className={`hidden md:inline text-[10px] px-1.5 py-0.5 rounded-full font-black ${activeTab === 'revancha'
@@ -534,7 +522,7 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
         >
           <FileCheck2 className="w-4 h-4 shrink-0" />
           <span className="text-[10px] sm:hidden leading-tight">Examen</span>
-          <span className="hidden sm:inline">5. Simulador</span>
+          <span className="hidden sm:inline">4. Simulador</span>
         </button>
 
         <button
@@ -546,7 +534,19 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
         >
           <ClipboardList className="w-4 h-4 shrink-0" />
           <span className="text-[10px] sm:hidden leading-tight">Plan</span>
-          <span className="hidden sm:inline">6. Mi Plan & Temario</span>
+          <span className="hidden sm:inline">5. Mi Plan & Temario</span>
+        </button>
+
+        <button
+          onClick={() => switchTab('avance')}
+          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-bold transition-all duration-200 active:scale-[0.98] shrink-0 ${activeTab === 'avance'
+            ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20 font-black'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
+            }`}
+        >
+          <LineChart className="w-4 h-4 shrink-0" />
+          <span className="text-[10px] sm:hidden leading-tight">Avance</span>
+          <span className="hidden sm:inline">6. Mi Avance</span>
         </button>
       </div>
 

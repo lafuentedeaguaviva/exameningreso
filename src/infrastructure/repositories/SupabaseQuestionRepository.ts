@@ -46,25 +46,44 @@ export class SupabaseQuestionRepository implements IQuestionRepository {
     if (supabaseWrapper.hasActiveConnection()) {
       const client = supabaseWrapper.getClient();
       if (client) {
-        let builder = client
-          .from('preguntas_banco_canonico')
-          .select('*, opciones_pregunta(*), materias(nombre), temas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)')
-          .eq('activo', true);
+        // Exámenes oficiales: ESTRICTAMENTE preguntas APROBADAS y de tipo EXAMEN_OFICIAL
+        const buildQuery = (filterOfficialUse: boolean) => {
+          let builder = client
+            .from('preguntas_banco_canonico')
+            .select(
+              '*, opciones_pregunta(*), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)'
+            )
+            .eq('activo', true)
+            .eq('estado', 'APROBADA');
 
-        if (criteria.institutionId) {
-          builder = builder.eq('institucion_origen_id', criteria.institutionId);
-        }
-        if (criteria.subjectCode) {
-          builder = builder.eq('materia_id', criteria.subjectCode);
-        }
-        if (criteria.difficultyLevel) {
-          builder = builder.eq('dificultad', criteria.difficultyLevel);
-        }
-        if (criteria.limit) {
-          builder = builder.limit(criteria.limit);
-        }
+          if (filterOfficialUse) {
+            builder = builder.eq('uso_pedagogico', 'EXAMEN_OFICIAL');
+            if (criteria.examId) {
+              builder = builder.eq('examen_admision_id', criteria.examId);
+            }
+          }
+          if (criteria.institutionId) {
+            builder = builder.eq('institucion_origen_id', criteria.institutionId);
+          }
+          if (criteria.subjectCode) {
+            builder = builder.eq('materia_id', criteria.subjectCode);
+          }
+          if (criteria.difficultyLevel) {
+            builder = builder.eq('dificultad', criteria.difficultyLevel);
+          }
+          if (criteria.limit) {
+            builder = builder.limit(criteria.limit);
+          }
+          return builder;
+        };
 
-        const { data, error } = await builder;
+        let { data, error } = await buildQuery(true);
+        // Degradación segura solo si la columna uso_pedagogico aún no fue migrada en Supabase
+        if (error && String(error.code) === '42703') {
+          const fallback = await buildQuery(false);
+          data = fallback.data;
+          error = fallback.error;
+        }
         if (!error && data && data.length > 0) {
           return data.map(row => this.mapSupabaseRowToDomain(row));
         }
@@ -101,7 +120,9 @@ export class SupabaseQuestionRepository implements IQuestionRepository {
           tiempo_estimado_segundos: question.estimatedSeconds,
           pregunta_latex: question.questionLatex,
           analisis_trampa: question.trapAnalysis,
-          estado: 'APROBADA',
+          estado: question.status || 'REVISION',
+          uso_pedagogico: question.pedagogicalUse || 'EXAMEN_OFICIAL',
+          examen_admision_id: question.examId || null,
           activo: true
         });
 
@@ -149,7 +170,11 @@ export class SupabaseQuestionRepository implements IQuestionRepository {
       subjectCode: row.materia_id,
       subjectName: row.materias?.nombre || row.materia_id,
       topic: row.temas_materia?.nombre || 'Tema General',
+      subtopic: row.subtemas_materia?.nombre || undefined,
       difficultyLevel: validDif,
+      status: row.estado || 'REVISION',
+      pedagogicalUse: row.uso_pedagogico || 'EXAMEN_OFICIAL',
+      examId: row.examen_admision_id || undefined,
       estimatedSeconds: row.tiempo_estimado_segundos || 90,
       questionLatex: row.pregunta_latex,
       trapAnalysis: row.analisis_trampa || undefined,

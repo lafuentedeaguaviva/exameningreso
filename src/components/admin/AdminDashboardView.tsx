@@ -29,7 +29,8 @@ import {
   GitBranch,
   QrCode,
   Users,
-  Wallet
+  Wallet,
+  Calculator
 } from 'lucide-react';
 import {
   AdminCatalogSnapshot,
@@ -69,6 +70,7 @@ import { AdminFamiliesInspectorSection } from './AdminFamiliesInspectorSection';
 import { AdminQrPaymentsSection } from './AdminQrPaymentsSection';
 import { AdminUsersSection } from './AdminUsersSection';
 import { AdminFinanceSection } from './AdminFinanceSection';
+import { MathLevelingFactorySection } from './MathLevelingFactorySection';
 import { ReadingBaseRecord } from '../../domain/services/questionReviewService';
 import { AuthenticatedUser } from '../../types/auth';
 
@@ -80,6 +82,7 @@ export type AdminTab =
   | 'curriculo_preguntas'
   | 'familias'
   | 'ingesta_ia'
+  | 'fabrica_mate'
   | 'buzon_dudas'
   | 'usuarios'
   | 'finanzas'
@@ -301,7 +304,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   mashalAnalogy: r.analogia_mashal || undefined,
                   goldenRule: r.regla_de_oro || undefined,
                   lifelineHint: r.pista_salvavidas || undefined,
-                  status: (r.estado || 'BORRADOR') as any,
+                  status: (r.estado || 'REVISION') as any,
+                  pedagogicalUse: (r.uso_pedagogico || 'EXAMEN_OFICIAL') as any,
+                  examId: r.examen_admision_id || undefined,
                   reviewedBy: r.nombre_revisor || undefined,
                   reviewDate: r.fecha_revision || undefined,
                   auditNotes: r.notas_auditoria || undefined
@@ -737,6 +742,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         icon: Sparkles
       },
       {
+        id: 'fabrica_mate',
+        step: 'Mate $0',
+        title: 'Fábrica Mate + Mashal',
+        subtitle: 'Nivelación Dif. 1-2 ($0 IA)',
+        count: 0,
+        icon: Calculator
+      },
+      {
         id: 'buzon_dudas',
         step: 'Azriel',
         title: 'Buzón de Dudas',
@@ -962,6 +975,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 {activeTab === 'curriculo_preguntas' && '5. Temas, Subtemas y Banco de Reactivos'}
                 {activeTab === 'familias' && '6. Auditoría de Familias Conceptuales (Preguntas, Retos y FAQs Azriel)'}
                 {activeTab === 'ingesta_ia' && '7. Ingesta Curricular, Edición y Enriquecimiento con DeepSeek'}
+                {activeTab === 'fabrica_mate' && '7.5. Fábrica Determinística de Nivelación Matemática + Mashal ($0 Tokens)'}
                 {activeTab === 'buzon_dudas' && '8. Buzón de Dudas de Estudiantes (Curación para Azriel)'}
                 {activeTab === 'usuarios' && '9. Gestión de Usuarios, Roles y Modo Soporte'}
                 {activeTab === 'finanzas' && '10. Módulo de Ingresos y Finanzas Mensuales (QR)'}
@@ -1862,7 +1876,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <DeepSeekIngestionSection
                   subjects={catalog.materias}
                   institutions={catalog.instituciones}
+                  exams={catalog.examenes}
                   onSubjectsChanged={loadAllData}
+                />
+              )}
+
+              {activeTab === 'fabrica_mate' && !isRevisor && (
+                <MathLevelingFactorySection
+                  subjects={catalog.materias}
+                  exams={catalog.examenes}
+                  onSavedToSupabase={loadAllData}
                 />
               )}
 

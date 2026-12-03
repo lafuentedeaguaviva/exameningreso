@@ -4,6 +4,27 @@ Todos los cambios relevantes de la plataforma siguen **Versionado Semántico (`M
 
 ---
 
+## [v1.5.0] — Aprobación Obligatoria, Separación Nivelación vs. Examen Oficial y Motor Adaptativo de Preguntas
+### Agregado
+- **Migración SQL `20261203_aprobacion_nivelacion_y_dominio_temas.sql`:**
+  - `estado DEFAULT 'REVISION'` en `preguntas_banco_canonico` (ninguna pregunta nueva sale a estudiantes sin aprobación del Revisor).
+  - Columna `uso_pedagogico` (`'NIVELACION' | 'EXAMEN_OFICIAL' | 'AMBOS'`) y columna `examen_admision_id` (vinculación exacta al examen oficial; todas las preguntas existentes se marcan como `EXAMEN_OFICIAL` de ESFM).
+  - Tablas con RLS en español: `dominio_temas_estudiante` (escalera `1 → 3` por tema/subtema) e `historial_preguntas_estudiante` (memoria anti-repetición).
+- **Motor Adaptativo de Preguntas (`AdaptiveQuestionEngineService`):**
+  - Cola inteligente **60% temas fallados / 30% temas nuevos / 10% repaso**.
+  - Escalera progresiva de dificultad **1 → 5** (arranca con `NIVELACION` Dif. 1–2, sube al superar ≥ 70% / 75%, baja 1 nivel si falla 2 seguidas).
+  - Memoria anti-repetición sincronizada en Supabase + caché local al completar sprints, diagnósticos y simulacros.
+- **Selectores de Examen Oficial (`examen_admision_id`) y Uso Pedagógico (`uso_pedagogico`)** tanto en el Editor del Revisor (`QuestionEditorModal`) como en el **Generador DeepSeek** (`DeepSeekIngestionSection`).
+- **Fábrica Determinística de Nivelación Matemática + Método Mashal (`$0` tokens):** pestaña `Fábrica Mate + Mashal` en el Panel Admin con 8 plantillas exactas (Álgebra, Trigonometría y Geometría Dif. 1–2), 6 campos Mashal completos, trampas cognitivas y guardado en Supabase en `REVISION` + `NIVELACION`.
+- **Reordenamiento de pestañas de carrera:** `6. Mi Avance` ubicado después de `5. Mi Plan & Temario`.
+
+### Cambiado
+- **Filtro estricto para estudiantes:** `QuestionBankService` y `SupabaseQuestionRepository` solo entregan preguntas con `estado = 'APROBADA'`.
+- **Simulador Oficial estricto por examen:** `ExamEngine` y `SupabaseQuestionRepository` filtran por `estado = 'APROBADA'`, `uso_pedagogico = 'EXAMEN_OFICIAL'` y `examen_admision_id` exacto de la carrera (sin mezclar materias compartidas entre distintos exámenes).
+- **Ingesta DeepSeek:** toda pregunta nueva se inserta automáticamente en estado `'REVISION'`.
+
+---
+
 ## [v1.4.0] — Conexión Universal Supabase, Logotipo Oficial y Páginas Legales OAuth
 ### Agregado
 - **Logotipo oficial `proyectoedu.cloud` (Birrete + Nube):** `public/logo-proyectoedu.png` (`512×512` PNG) integrado en favicon, navbar, footer, modal de acceso, menú lateral y panel de administración.

@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { AdaptiveQuestionEngineService } from './adaptiveQuestionEngineService';
 import { CompletedExamSummary } from '../../types/exam';
 import {
   ProgressActivityType,
@@ -198,6 +199,20 @@ export const ProgressHistoryService = {
         subjectBreakdown[subject] = clampPercentage((stat.correct / stat.total) * 100);
       }
     }
+
+    // Alimentar también la memoria anti-repetición y escalera de temas por cada pregunta respondida
+    const adaptiveEvents = summary.questionResults.map(qr => ({
+      questionId: qr.question.id,
+      subjectId: qr.question.subjectCode,
+      subjectName: qr.question.subjectName || qr.question.subjectCode,
+      topicId: qr.question.topicId,
+      topicName: qr.question.topic || qr.question.subjectName || 'General',
+      subtopicId: qr.question.subtopicId,
+      subtopicName: qr.question.subtopic,
+      difficulty: qr.question.difficultyLevel || 3,
+      isCorrect: qr.isCorrect
+    }));
+    void AdaptiveQuestionEngineService.recordAnswersBatch(summary.career.id, adaptiveEvents);
 
     return this.recordEntry({
       careerId: summary.career.id,

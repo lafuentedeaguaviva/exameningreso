@@ -2763,6 +2763,8 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
   public static async syncDirectlyToSupabase(
     params: {
       institutionId: string;
+      examId?: string | null;
+      pedagogicalUse?: 'EXAMEN_OFICIAL' | 'NIVELACION' | 'AMBOS';
       institutionName?: string;
       institutionSigla?: string;
       institutionType?: string;
@@ -3031,13 +3033,22 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
             regla_de_oro: q.goldenRule,
             pista_salvavidas: q.lifelineHint,
             pagina_referencia: q.pageReference || null,
-            estado: q.status === 'EN_REVISION' ? 'REVISION' : (q.status || 'BORRADOR')
+            estado: 'REVISION',
+            uso_pedagogico: params.pedagogicalUse || 'EXAMEN_OFICIAL',
+            examen_admision_id: params.examId || null
           };
         });
 
-        const { error: pregErr } = await client.from('preguntas_banco_canonico').upsert(preguntasRows, {
+        let { error: pregErr } = await client.from('preguntas_banco_canonico').upsert(preguntasRows, {
           onConflict: 'id'
         });
+        if (pregErr && String(pregErr.code) === '42703') {
+          const fallbackRows = preguntasRows.map(({ uso_pedagogico: _u, examen_admision_id: _e, ...rest }) => rest);
+          const retry = await client.from('preguntas_banco_canonico').upsert(fallbackRows, {
+            onConflict: 'id'
+          });
+          pregErr = retry.error;
+        }
         if (pregErr) {
           errors.push(`Error en lote preguntas ${i}: ${pregErr.message}`);
         }

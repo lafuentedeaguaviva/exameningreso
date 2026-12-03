@@ -126,37 +126,51 @@ export class QuestionReviewService {
       };
     }
 
-    const { error: qErr } = await client
+    const basePayload = {
+      tema_id: q.topicId || null,
+      subtema_id: q.subtopicId || null,
+      lectura_id: q.readingId?.trim() || null,
+      institucion_origen_id:
+        q.institutionId && q.institutionId !== 'general' ? q.institutionId : null,
+      gestion_examen_origen: q.examSessionOrigin?.trim() || null,
+      pagina_referencia: q.pageReference?.trim() || null,
+      cita_norma_legal: q.legalCitation?.trim() || null,
+      fuente_bibliografica: q.bibliographicSource?.trim() || null,
+      familia_concepto_id: q.conceptFamilyId?.trim() || null,
+      es_pregunta_principal: q.isMainQuestion ?? true,
+      variante_num: Math.min(10, Math.max(1, Number(q.variantNumber) || 1)),
+      dificultad: q.difficultyLevel,
+      tiempo_estimado_segundos: q.estimatedSeconds,
+      pregunta_latex: q.questionLatex.trim(),
+      imagen_url: q.diagramImageUrl?.trim() || null,
+      analisis_trampa: q.trapAnalysis?.trim() || null,
+      solucion_paso_a_paso: q.stepByStepSolution?.trim() || null,
+      tip_examen: q.examTip?.trim() || null,
+      analogia_mashal: q.mashalAnalogy?.trim() || null,
+      regla_de_oro: q.goldenRule?.trim() || null,
+      pista_salvavidas: q.lifelineHint?.trim() || null,
+      estado: params.status,
+      nombre_revisor: cleanReviewer,
+      fecha_revision: nowIso,
+      notas_auditoria: cleanNotes || null
+    };
+
+    let { error: qErr } = await client
       .from('preguntas_banco_canonico')
       .update({
-        tema_id: q.topicId || null,
-        subtema_id: q.subtopicId || null,
-        lectura_id: q.readingId?.trim() || null,
-        institucion_origen_id:
-          q.institutionId && q.institutionId !== 'general' ? q.institutionId : null,
-        gestion_examen_origen: q.examSessionOrigin?.trim() || null,
-        pagina_referencia: q.pageReference?.trim() || null,
-        cita_norma_legal: q.legalCitation?.trim() || null,
-        fuente_bibliografica: q.bibliographicSource?.trim() || null,
-        familia_concepto_id: q.conceptFamilyId?.trim() || null,
-        es_pregunta_principal: q.isMainQuestion ?? true,
-        variante_num: Math.min(10, Math.max(1, Number(q.variantNumber) || 1)),
-        dificultad: q.difficultyLevel,
-        tiempo_estimado_segundos: q.estimatedSeconds,
-        pregunta_latex: q.questionLatex.trim(),
-        imagen_url: q.diagramImageUrl?.trim() || null,
-        analisis_trampa: q.trapAnalysis?.trim() || null,
-        solucion_paso_a_paso: q.stepByStepSolution?.trim() || null,
-        tip_examen: q.examTip?.trim() || null,
-        analogia_mashal: q.mashalAnalogy?.trim() || null,
-        regla_de_oro: q.goldenRule?.trim() || null,
-        pista_salvavidas: q.lifelineHint?.trim() || null,
-        estado: params.status,
-        nombre_revisor: cleanReviewer,
-        fecha_revision: nowIso,
-        notas_auditoria: cleanNotes || null
+        ...basePayload,
+        uso_pedagogico: q.pedagogicalUse || 'EXAMEN_OFICIAL',
+        examen_admision_id: q.examId || null
       })
       .eq('id', q.id);
+
+    if (qErr && String(qErr.code) === '42703') {
+      const retry = await client
+        .from('preguntas_banco_canonico')
+        .update(basePayload)
+        .eq('id', q.id);
+      qErr = retry.error;
+    }
 
     if (qErr) {
       return { success: false, updated: q, error: `Error actualizando pregunta: ${qErr.message}` };

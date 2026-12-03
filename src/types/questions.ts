@@ -4,6 +4,8 @@ export type ErrorDimension =
   | 'DESGASTE_TIEMPO'
   | 'DISTRACTOR_SEMANTICO';
 
+export type PedagogicalUse = 'NIVELACION' | 'EXAMEN_OFICIAL' | 'AMBOS';
+
 export interface QuestionOption {
   readonly id: string;
   readonly label: string; // 'A'..'E' o 'D1'..'D20' para bolsa ampliada de distractores
@@ -59,6 +61,8 @@ export interface QuestionCanonical {
   readonly timesCorrect?: number;
   readonly socraticScaffold?: ReadonlyArray<SocraticScaffoldStep>;
   readonly status?: 'BORRADOR' | 'REVISION' | 'APROBADA' | 'OBSOLETA';
+  readonly pedagogicalUse?: PedagogicalUse;
+  readonly examId?: string;
   readonly reviewedBy?: string;
   readonly reviewDate?: string;
   readonly auditNotes?: string;
@@ -67,6 +71,7 @@ export interface QuestionCanonical {
 export interface QuestionFilterCriteria {
   readonly institutionId?: string;
   readonly careerId?: string;
+  readonly examId?: string;
   readonly subjectCode?: string;
   readonly difficultyLevel?: number;
   readonly limit?: number;

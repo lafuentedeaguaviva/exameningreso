@@ -29,7 +29,7 @@ import {
   Copy,
   Image as ImageIcon
 } from 'lucide-react';
-import { SubjectRecord, InstitutionRecord } from '../../types/adminSchema';
+import { AdmissionExamRecord, SubjectRecord, InstitutionRecord } from '../../types/adminSchema';
 import {
   DeepSeekIngestionService,
   DeepSeekConfig,
@@ -65,6 +65,7 @@ import { MathRenderer } from '../socratic/MathRenderer';
 interface DeepSeekIngestionSectionProps {
   readonly subjects: ReadonlyArray<SubjectRecord>;
   readonly institutions: ReadonlyArray<InstitutionRecord>;
+  readonly exams?: ReadonlyArray<AdmissionExamRecord>;
   readonly onSubjectsChanged?: () => void;
 }
 
@@ -91,7 +92,8 @@ export type IngestionWizardStep =
 
 export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> = ({
   subjects,
-  institutions
+  institutions,
+  exams = []
 }) => {
   // Configuración de DeepSeek
   const [config, setConfig] = useState<DeepSeekConfig>(() => DeepSeekIngestionService.getConfig());
@@ -106,6 +108,12 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
   const [selectedInstitutionId, setSelectedInstitutionId] = useState<string>(
     institutions.find(i => i.id === 'esfm' || i.id === 'esfm-bolivia')?.id || institutions[0]?.id || 'esfm-bolivia'
   );
+  const [selectedExamId, setSelectedExamId] = useState<string>(
+    exams.find(e => e.id.toLowerCase().includes('esfm') || e.nombre_examen.toLowerCase().includes('esfm'))?.id || ''
+  );
+  const [selectedPedagogicalUse, setSelectedPedagogicalUse] = useState<
+    'EXAMEN_OFICIAL' | 'NIVELACION' | 'AMBOS'
+  >('EXAMEN_OFICIAL');
   const [sourceDocumentTitle, setSourceDocumentTitle] = useState<string>('Repositorio Oficial Normales ESFM 2024');
   const [sourceType, setSourceType] = useState<'PDF' | 'CSV' | 'TEXTO'>('PDF');
   const [rawTextContent, setRawTextContent] = useState<string>('');
@@ -1352,6 +1360,8 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
         folderName,
         createdAt: new Date().toISOString(),
         institutionId: selectedInstitutionId,
+        examId: selectedExamId || null,
+        pedagogicalUse: selectedPedagogicalUse,
         institutionName,
         officialBook: effectiveOfficialBook,
         counts: {
@@ -1403,6 +1413,8 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
     const res = await DeepSeekIngestionService.syncDirectlyToSupabase(
       {
         institutionId: selectedInstitutionId,
+        examId: selectedExamId || null,
+        pedagogicalUse: selectedPedagogicalUse,
         institutionName,
         institutionSigla: selectedInstitution?.sigla,
         institutionType: selectedInstitution?.tipo_institucion,
@@ -1519,6 +1531,35 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                   {inst.sigla} — {inst.nombre} ({inst.departamento})
                 </option>
               ))}
+            </select>
+
+            <select
+              value={selectedExamId}
+              onChange={e => setSelectedExamId(e.target.value)}
+              className="bg-slate-50 dark:bg-slate-950 border border-amber-500/40 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              title="Examen oficial al que pertenecerán las preguntas generadas"
+            >
+              <option value="">🌐 General / Nivelación (sin examen fijo)</option>
+              {exams.map(ex => (
+                <option key={ex.id} value={ex.id}>
+                  🎯 {ex.nombre_examen}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedPedagogicalUse}
+              onChange={e =>
+                setSelectedPedagogicalUse(
+                  e.target.value as 'EXAMEN_OFICIAL' | 'NIVELACION' | 'AMBOS'
+                )
+              }
+              className="bg-slate-50 dark:bg-slate-950 border border-cyan-500/40 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              title="Tipo de uso pedagógico para las preguntas generadas"
+            >
+              <option value="EXAMEN_OFICIAL">🏆 Examen Oficial (Simulador)</option>
+              <option value="NIVELACION">🌱 Nivelación (Práctica Dif. 1-2)</option>
+              <option value="AMBOS">⚡ Ambos (Práctica avanzada)</option>
             </select>
 
             <button

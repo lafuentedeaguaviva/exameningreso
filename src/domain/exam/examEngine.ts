@@ -40,12 +40,45 @@ export class ExamEngine {
     const validLetters = ['A', 'B', 'C', 'D'];
 
     try {
-      const { data, error } = await client
-        .from('preguntas_banco_canonico')
-        .select('id, materia_id, lectura_id, dificultad, tiempo_estimado_segundos, pregunta_latex, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, fuente_bibliografica, opciones_pregunta(id, letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)')
-        .eq('activo', true)
-        .in('materia_id', subjectIds)
-        .limit(300);
+      // Resolver el examen_admision_id exacto de esta carrera para no mezclar preguntas de otros exámenes
+      let resolvedExamId: string | null = null;
+      const { data: careerRow } = await client
+        .from('carreras_programas')
+        .select('examen_admision_id')
+        .eq('id', career.id)
+        .maybeSingle();
+      if (careerRow?.examen_admision_id) {
+        resolvedExamId = String(careerRow.examen_admision_id);
+      }
+
+      const runOfficialQuery = async (strictExamFilters: boolean) => {
+        const selectCols: string = strictExamFilters
+          ? 'id, materia_id, lectura_id, dificultad, uso_pedagogico, examen_admision_id, tiempo_estimado_segundos, pregunta_latex, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, fuente_bibliografica, opciones_pregunta(id, letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)'
+          : 'id, materia_id, lectura_id, dificultad, tiempo_estimado_segundos, pregunta_latex, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, fuente_bibliografica, opciones_pregunta(id, letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)';
+
+        let query = client
+          .from('preguntas_banco_canonico')
+          .select(selectCols)
+          .eq('activo', true)
+          .eq('estado', 'APROBADA')
+          .in('materia_id', subjectIds);
+
+        if (strictExamFilters) {
+          query = query.eq('uso_pedagogico', 'EXAMEN_OFICIAL');
+          if (resolvedExamId) {
+            query = query.eq('examen_admision_id', resolvedExamId);
+          }
+        }
+
+        return query.limit(300);
+      };
+
+      let { data, error } = await runOfficialQuery(true);
+      if (error && String(error.code) === '42703') {
+        const fallback = await runOfficialQuery(false);
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error || !data || data.length === 0) return [];
 

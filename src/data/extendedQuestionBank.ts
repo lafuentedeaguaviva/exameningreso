@@ -3,7 +3,10 @@ export interface DrillQuestion {
   readonly subjectId: string;
   readonly subjectName: string;
   readonly difficulty: 'BASICO' | 'INTERMEDIO' | 'AVANZADO';
+  readonly difficultyNumeric?: number; // 1..5 para escalera adaptativa
+  readonly pedagogicalUse?: 'NIVELACION' | 'EXAMEN_OFICIAL' | 'AMBOS';
   readonly topic: string;
+  readonly subtopic?: string;
   readonly questionText: string;
   readonly options: ReadonlyArray<{
     readonly id: 'A' | 'B' | 'C' | 'D';

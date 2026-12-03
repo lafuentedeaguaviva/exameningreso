@@ -4,6 +4,7 @@ import { ESFM_OFFICIAL_QUESTIONS } from '../../data/esfmData';
 import { CANONICAL_QUESTIONS_BANK } from '../../data/bancoPreguntasMaterias';
 import { resolveRealReadingContent } from '../../data/esfmReadingPassages';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { AdaptiveQuestionEngineService } from './adaptiveQuestionEngineService';
 
 function shuffleArray<T>(items: ReadonlyArray<T>): T[] {
   const arr = [...items];
@@ -203,7 +204,8 @@ export class QuestionBankService {
   private static async fetchDbQuestionsForSubject(
     subjectId: string,
     subjectName: string,
-    limit: number = 80
+    limit: number = 80,
+    options?: { readonly onlyOfficialExam?: boolean }
   ): Promise<ReadonlyArray<DrillQuestion>> {
     if (!supabaseWrapper.hasActiveConnection()) return [];
     const client = supabaseWrapper.getClient();
@@ -213,12 +215,31 @@ export class QuestionBankService {
     const candidateIds = Array.from(new Set([subjectId, mappedKey].filter(Boolean)));
 
     try {
-      const { data, error } = await client
-        .from('preguntas_banco_canonico')
-        .select('id, materia_id, lectura_id, dificultad, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)')
-        .eq('activo', true)
-        .in('materia_id', candidateIds)
-        .limit(limit);
+      const runQuery = async (includeUsageColumn: boolean) => {
+        const selectCols: string = includeUsageColumn
+          ? 'id, materia_id, lectura_id, dificultad, uso_pedagogico, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)'
+          : 'id, materia_id, lectura_id, dificultad, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)';
+
+        let query = client
+          .from('preguntas_banco_canonico')
+          .select(selectCols)
+          .eq('activo', true)
+          .eq('estado', 'APROBADA')
+          .in('materia_id', candidateIds);
+
+        if (includeUsageColumn && options?.onlyOfficialExam) {
+          query = query.eq('uso_pedagogico', 'EXAMEN_OFICIAL');
+        }
+
+        return query.limit(limit);
+      };
+
+      let { data, error } = await runQuery(true);
+      if (error && String(error.code) === '42703') {
+        const fallback = await runQuery(false);
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error || !data || data.length === 0) return [];
 
@@ -242,6 +263,10 @@ export class QuestionBankService {
         const correctLetter = validLetters[correctIdx >= 0 ? correctIdx : 0];
         const correctOpt = sortedOpts[correctIdx >= 0 ? correctIdx : 0];
         const difNum = Number(row.dificultad) || 3;
+        const pedUse: 'NIVELACION' | 'EXAMEN_OFICIAL' | 'AMBOS' =
+          row.uso_pedagogico === 'NIVELACION' || row.uso_pedagogico === 'AMBOS'
+            ? row.uso_pedagogico
+            : 'EXAMEN_OFICIAL';
 
         const lecturaRaw = Array.isArray(row.lecturas_base) ? row.lecturas_base[0] : row.lecturas_base;
         const readingTitle = lecturaRaw?.titulo ? String(lecturaRaw.titulo) : undefined;
@@ -254,7 +279,10 @@ export class QuestionBankService {
           subjectId,
           subjectName: subjectName || row.materias?.nombre || String(row.materia_id),
           difficulty: difNum <= 2 ? 'BASICO' : difNum >= 4 ? 'AVANZADO' : 'INTERMEDIO',
+          difficultyNumeric: difNum,
+          pedagogicalUse: pedUse,
           topic: row.temas_materia?.nombre || subjectName || 'Tema Oficial',
+          subtopic: row.subtemas_materia?.nombre || undefined,
           questionText: String(row.pregunta_latex || ''),
           options: mappedOpts,
           correctOptionId: correctLetter,
@@ -418,7 +446,7 @@ export class QuestionBankService {
   public static async generateReinforcementSprintFromDb(
     career: CareerAdmissionTarget,
     subjectId: string,
-    difficulty: 'BASICO' | 'INTERMEDIO' | 'AVANZADO',
+    _difficulty: 'BASICO' | 'INTERMEDIO' | 'AVANZADO',
     questionCount: number = 10
   ): Promise<ExamPackage> {
     const safeCount = Math.max(5, Math.min(20, questionCount));
@@ -429,33 +457,36 @@ export class QuestionBankService {
 
     let combined: DrillQuestion[];
     if (isConnected) {
-      // MODO BASE DE DATOS ESTRICTO: solo preguntas reales de Supabase
-      combined = shuffleArray(
-        await this.fetchDbQuestionsForSubject(subjectId, subTarget?.name || '', 120)
-      );
+      // MODO BASE DE DATOS ESTRICTO: solo preguntas APROBADAS de Supabase (Nivelación -> Examen Oficial)
+      await AdaptiveQuestionEngineService.hydrateFromSupabase(career.id, subjectId);
+      combined = [...(await this.fetchDbQuestionsForSubject(subjectId, subTarget?.name || '', 160))];
     } else {
       combined = shuffleArray(
         this.getQuestionsForSubject(subjectId, subTarget?.name || '', isEsfmCareer)
       );
     }
 
-    let matches = combined.filter(q => q.difficulty === difficulty);
-    if (matches.length < safeCount) {
-      matches = [...matches, ...combined.filter(q => !matches.some(m => m.id === q.id))];
-    }
+    // Selección inteligente 60% fallados / 30% no vistos / 10% repaso + escalera 1->5 + anti-repetición
+    const adaptiveCandidates = combined.map(q => ({
+      ...q,
+      difficultyNumeric:
+        q.difficultyNumeric || (q.difficulty === 'BASICO' ? 2 : q.difficulty === 'AVANZADO' ? 4 : 3),
+      pedagogicalUse:
+        q.pedagogicalUse || (q.difficulty === 'BASICO' ? 'NIVELACION' : 'EXAMEN_OFICIAL')
+    }));
 
-    const actualCount = isConnected ? Math.min(safeCount, matches.length) : safeCount;
-    const questions: DrillQuestion[] = [];
-    for (let i = 0; i < actualCount; i++) {
-      const source = matches[i % Math.max(1, matches.length)];
-      if (!source) break;
-      questions.push({
-        ...source,
-        id: i < matches.length ? source.id : `${source.id}-var-${i}`,
-        subjectId: subTarget?.subjectId || subjectId,
-        subjectName: subTarget?.name || source.subjectName
-      });
-    }
+    const selectedAdaptive = AdaptiveQuestionEngineService.selectAdaptiveQuestions(
+      adaptiveCandidates,
+      safeCount,
+      career.id,
+      subjectId
+    );
+
+    const questions: DrillQuestion[] = selectedAdaptive.map(source => ({
+      ...source,
+      subjectId: subTarget?.subjectId || subjectId,
+      subjectName: subTarget?.name || source.subjectName
+    }));
 
     const durationMinutes = Math.max(5, Math.ceil(Math.max(1, questions.length) * 1.5));
     return {
