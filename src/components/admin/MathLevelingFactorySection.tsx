@@ -52,6 +52,7 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
   const [generatedBatch, setGeneratedBatch] = useState<
     ReadonlyArray<GeneratedMathLevelingQuestion>
   >([]);
+  const [isEnrichingDeepSeek, setIsEnrichingDeepSeek] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ readonly ok: boolean; readonly text: string } | null>(
     null
@@ -72,6 +73,16 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
       count
     });
     setGeneratedBatch(batch);
+  };
+
+  const handleEnrichMashalDeepSeek = async () => {
+    if (generatedBatch.length === 0) return;
+    setIsEnrichingDeepSeek(true);
+    setFeedback(null);
+    const res = await MathLevelingGeneratorService.enrichBatchMashalWithDeepSeek(generatedBatch);
+    setIsEnrichingDeepSeek(false);
+    setGeneratedBatch(res.questions);
+    setFeedback({ ok: res.ok, text: res.message });
   };
 
   const handleSaveToSupabase = async () => {
@@ -242,19 +253,35 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
           </button>
 
           {generatedBatch.length > 0 && (
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSaveToSupabase}
-              className="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black inline-flex items-center gap-2 shadow-sm disabled:opacity-60"
-            >
-              {isSaving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <UploadCloud className="w-4 h-4" />
-              )}
-              <span>Guardar {generatedBatch.length} en Supabase (REVISION · NIVELACION)</span>
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={isEnrichingDeepSeek || isSaving}
+                onClick={handleEnrichMashalDeepSeek}
+                className="px-4 py-2.5 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-violet-800 dark:text-violet-200 text-xs font-black inline-flex items-center gap-2 disabled:opacity-60"
+              >
+                {isEnrichingDeepSeek ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Lightbulb className="w-4 h-4" />
+                )}
+                <span>Enriquecer Mashal con DeepSeek (Opcional)</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isSaving || isEnrichingDeepSeek}
+                onClick={handleSaveToSupabase}
+                className="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black inline-flex items-center gap-2 shadow-sm disabled:opacity-60"
+              >
+                {isSaving ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <UploadCloud className="w-4 h-4" />
+                )}
+                <span>Guardar {generatedBatch.length} en Supabase (REVISION · NIVELACION)</span>
+              </button>
+            </>
           )}
         </div>
 
@@ -304,8 +331,17 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
                   <span className="text-[10px] font-mono text-slate-400">{q.conceptFamilyId}</span>
                 </div>
 
-                <div className="text-sm text-slate-900 dark:text-white font-semibold">
+                <div className="text-sm text-slate-900 dark:text-white font-semibold space-y-2.5">
                   <MathRenderer text={q.questionLatex} />
+                  {q.diagramImageUrl && (
+                    <div className="flex justify-center">
+                      <img
+                        src={q.diagramImageUrl}
+                        alt={`Diagrama de ${q.topicName}`}
+                        className="max-h-48 w-auto rounded-2xl bg-white p-1.5 border border-slate-200 dark:border-slate-700 shadow-xs"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

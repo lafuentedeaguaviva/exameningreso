@@ -6,6 +6,7 @@ import { AdaptiveQuestionEngineService } from '../../domain/services/adaptiveQue
 import { ChallengeRoadmapEngine } from '../../domain/services/challengeRoadmapEngine';
 import { CareerAdmissionTarget } from '../../types/admissions';
 import { ReadingPassageBox } from './ReadingPassageBox';
+import { MathRenderer } from '../socratic/MathRenderer';
 import {
   Clock,
   X,
@@ -267,9 +268,18 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
                 />
               )}
 
-              {/* Enunciado */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm sm:text-base font-semibold leading-relaxed shadow-sm">
-                {currentQ.questionText}
+              {/* Enunciado con LaTeX (KaTeX) y Gráfico SVG si existe */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm sm:text-base font-semibold leading-relaxed shadow-sm space-y-3">
+                <MathRenderer text={currentQ.questionText} />
+                {currentQ.diagramImageUrl && (
+                  <div className="flex justify-center pt-1">
+                    <img
+                      src={currentQ.diagramImageUrl}
+                      alt={`Gráfico de ${currentQ.topic}`}
+                      className="max-h-52 w-auto rounded-2xl bg-white p-2 border border-slate-200 dark:border-slate-700 shadow-xs"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Opciones */}
@@ -292,7 +302,9 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
                         }`}>
                         {opt.id}
                       </span>
-                      <span className="leading-snug pt-0.5">{opt.text}</span>
+                      <span className="leading-snug pt-0.5">
+                        <MathRenderer text={opt.text} />
+                      </span>
                     </button>
                   );
                 })}
@@ -399,29 +411,45 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
                           </span>
                         </div>
 
-                        <p className="text-slate-800 dark:text-slate-200 font-medium">
-                          {q.questionText}
-                        </p>
+                        <div className="text-slate-800 dark:text-slate-200 font-medium space-y-2">
+                          <MathRenderer text={q.questionText} />
+                          {q.diagramImageUrl && (
+                            <img
+                              src={q.diagramImageUrl}
+                              alt={`Gráfico de ${q.topic}`}
+                              className="max-h-40 w-auto rounded-xl bg-white p-1.5 border border-slate-200 dark:border-slate-700"
+                            />
+                          )}
+                        </div>
 
                         <div className="p-3 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-1.5">
                           {!isRight && (
-                            <div className="text-rose-600 dark:text-rose-400 font-bold">
-                              Tu Respuesta: {userChoice ? `${userChoice}) ${userOptionText}` : 'Sin responder'}
+                            <div className="text-rose-600 dark:text-rose-400 font-bold flex items-start gap-1 flex-wrap">
+                              <span>Tu Respuesta:</span>
+                              {userChoice ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <span>{userChoice})</span>
+                                  <MathRenderer text={userOptionText || ''} />
+                                </span>
+                              ) : (
+                                <span>Sin responder</span>
+                              )}
                             </div>
                           )}
-                          <div className="text-emerald-700 dark:text-emerald-300 font-bold">
-                            Respuesta Correcta: {q.correctOptionId}) {correctOptionText}
+                          <div className="text-emerald-700 dark:text-emerald-300 font-bold flex items-start gap-1 flex-wrap">
+                            <span>Respuesta Correcta: {q.correctOptionId})</span>
+                            <MathRenderer text={correctOptionText || ''} />
                           </div>
 
                           {examPackage.mode !== 'DIAGNOSTICO_CORTO' && (
                             <>
-                              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                                <strong>Justificación:</strong> {q.justification}
-                              </p>
+                              <div className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                                <strong>Justificación:</strong> <MathRenderer text={q.justification} />
+                              </div>
                               {q.trapExplanation && (
-                                <p className="text-amber-600 dark:text-amber-400/90 pt-0.5">
-                                  ⚠️ <strong>Trampa típica de examen:</strong> {q.trapExplanation}
-                                </p>
+                                <div className="text-amber-600 dark:text-amber-400/90 pt-0.5">
+                                  ⚠️ <strong>Trampa típica de examen:</strong> <MathRenderer text={q.trapExplanation} />
+                                </div>
                               )}
                             </>
                           )}

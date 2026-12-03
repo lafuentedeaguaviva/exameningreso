@@ -8,6 +8,7 @@ export interface DrillQuestion {
   readonly topic: string;
   readonly subtopic?: string;
   readonly questionText: string;
+  readonly diagramImageUrl?: string;
   readonly options: ReadonlyArray<{
     readonly id: 'A' | 'B' | 'C' | 'D';
     readonly text: string;

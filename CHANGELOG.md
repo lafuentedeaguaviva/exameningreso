@@ -15,7 +15,11 @@ Todos los cambios relevantes de la plataforma siguen **Versionado Semántico (`M
   - Escalera progresiva de dificultad **1 → 5** (arranca con `NIVELACION` Dif. 1–2, sube al superar ≥ 70% / 75%, baja 1 nivel si falla 2 seguidas).
   - Memoria anti-repetición sincronizada en Supabase + caché local al completar sprints, diagnósticos y simulacros.
 - **Selectores de Examen Oficial (`examen_admision_id`) y Uso Pedagógico (`uso_pedagogico`)** tanto en el Editor del Revisor (`QuestionEditorModal`) como en el **Generador DeepSeek** (`DeepSeekIngestionSection`).
-- **Fábrica Determinística de Nivelación Matemática + Método Mashal (`$0` tokens):** pestaña `Fábrica Mate + Mashal` en el Panel Admin con 8 plantillas exactas (Álgebra, Trigonometría y Geometría Dif. 1–2), 6 campos Mashal completos, trampas cognitivas y guardado en Supabase en `REVISION` + `NIVELACION`.
+- **Fábrica Determinística de Nivelación Matemática + Método Mashal (`$0` tokens + DeepSeek opcional):**
+  - Pestaña `Fábrica Mate + Mashal` en el Panel Admin con 8 plantillas exactas (Álgebra, Trigonometría y Geometría Dif. 1–2), 6 campos Mashal completos, trampas cognitivas y guardado en Supabase en `REVISION` + `NIVELACION`.
+  - **Gráficos SVG vectoriales paramétricos** generados automáticamente para Trigonometría (círculo unitario con ángulo marcado), Pitágoras (triángulo rectángulo con catetos e hipotenusa) y Área de triángulo (base y altura), guardados en `imagen_url`.
+  - **Botón opcional "Enriquecer Mashal con DeepSeek":** pule la narrativa de `analogia_mashal`, `tip_examen` y `pista_salvavidas` sin tocar las ecuaciones ni la respuesta exacta.
+  - **Renderizado KaTeX + SVG en Sprints (`AdaptiveSprintRunnerModal`):** ecuaciones, gráficos, opciones, soluciones paso a paso y trampas cognitivas renderizadas limpiamente con `<MathRenderer />`.
 - **Reordenamiento de pestañas de carrera:** `6. Mi Avance` ubicado después de `5. Mi Plan & Temario`.
 
 ### Cambiado

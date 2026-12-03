@@ -217,8 +217,8 @@ export class QuestionBankService {
     try {
       const runQuery = async (includeUsageColumn: boolean) => {
         const selectCols: string = includeUsageColumn
-          ? 'id, materia_id, lectura_id, dificultad, uso_pedagogico, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)'
-          : 'id, materia_id, lectura_id, dificultad, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)';
+          ? 'id, materia_id, lectura_id, dificultad, uso_pedagogico, pregunta_latex, imagen_url, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)'
+          : 'id, materia_id, lectura_id, dificultad, pregunta_latex, imagen_url, solucion_paso_a_paso, analisis_trampa, regla_de_oro, fuente_bibliografica, opciones_pregunta(letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), subtemas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)';
 
         let query = client
           .from('preguntas_banco_canonico')
@@ -284,6 +284,7 @@ export class QuestionBankService {
           topic: row.temas_materia?.nombre || subjectName || 'Tema Oficial',
           subtopic: row.subtemas_materia?.nombre || undefined,
           questionText: String(row.pregunta_latex || ''),
+          diagramImageUrl: row.imagen_url ? String(row.imagen_url) : undefined,
           options: mappedOpts,
           correctOptionId: correctLetter,
           justification:

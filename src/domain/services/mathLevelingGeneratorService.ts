@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { DeepSeekIngestionService } from './deepseekIngestionService';
 
 export type MathLevelingTemplateId =
   | 'ALGEBRA_ECUACIONES_LINEALES'
@@ -43,6 +44,7 @@ export interface GeneratedMathLevelingQuestion {
   readonly difficultyLevel: 1 | 2;
   readonly estimatedSeconds: number;
   readonly questionLatex: string;
+  readonly diagramImageUrl?: string;
   readonly options: ReadonlyArray<GeneratedMathOption>;
   // 6 Campos completos del Método Mashal
   readonly trapAnalysis: string;
@@ -148,6 +150,68 @@ function pickRandom<T>(arr: ReadonlyArray<T>): T {
 function createId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 8);
   return `${prefix}-${Date.now().toString(36)}-${rand}`;
+}
+
+function encodeSvgDataUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`;
+}
+
+function buildTrigUnitCircleSvg(angleDeg: 30 | 45 | 60): string {
+  const rad = (angleDeg * Math.PI) / 180;
+  const cx = 130;
+  const cy = 110;
+  const r = 74;
+  const px = cx + r * Math.cos(rad);
+  const py = cy - r * Math.sin(rad);
+  const labelMap: Record<30 | 45 | 60, { cos: string; sin: string }> = {
+    30: { cos: '√3/2', sin: '1/2' },
+    45: { cos: '√2/2', sin: '√2/2' },
+    60: { cos: '1/2', sin: '√3/2' }
+  };
+  const coords = labelMap[angleDeg];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 210" width="280" height="210">
+    <rect width="280" height="210" rx="14" fill="#ffffff"/>
+    <line x1="25" y1="${cy}" x2="245" y2="${cy}" stroke="#cbd5e1" stroke-width="1.5"/>
+    <line x1="${cx}" y1="18" x2="${cx}" y2="195" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="4 3"/>
+    <polygon points="${cx},${cy} ${px.toFixed(1)},${cy} ${px.toFixed(1)},${py.toFixed(1)}" fill="#06b6d4" fill-opacity="0.14"/>
+    <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#0284c7" stroke-width="2.5"/>
+    <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#10b981" stroke-width="2.5"/>
+    <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#6366f1" stroke-width="2.5"/>
+    <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#0f172a"/>
+    <text x="${cx + 18}" y="${cy - 8}" font-family="sans-serif" font-size="12" font-weight="700" fill="#0369a1">${angleDeg}°</text>
+    <text x="${((cx + px) / 2).toFixed(1)}" y="${cy + 16}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#4f46e5">cos = ${coords.cos}</text>
+    <text x="${(px + 8).toFixed(1)}" y="${((cy + py) / 2 + 4).toFixed(1)}" font-family="sans-serif" font-size="11" font-weight="700" fill="#059669">sen = ${coords.sin}</text>
+    <text x="248" y="${cy + 4}" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748b">x</text>
+    <text x="${cx + 5}" y="22" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748b">y</text>
+    <text x="14" y="198" font-family="sans-serif" font-size="10" fill="#64748b">Círculo Trigonométrico (r = 1)</text>
+  </svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function buildPythagorasTriangleSvg(catA: string, catB: string, hypC: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 190" width="280" height="190">
+    <rect width="280" height="190" rx="14" fill="#ffffff"/>
+    <polygon points="55,150 225,150 55,40" fill="#06b6d4" fill-opacity="0.12" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="55" y="134" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <text x="38" y="98" text-anchor="end" font-family="sans-serif" font-size="13" font-weight="800" fill="#0f172a">${catA}</text>
+    <text x="140" y="170" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#0f172a">${catB}</text>
+    <text x="155" y="84" font-family="sans-serif" font-size="13" font-weight="800" fill="#059669">${hypC}</text>
+    <text x="76" y="145" font-family="sans-serif" font-size="10" font-weight="700" fill="#475569">90°</text>
+  </svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function buildTriangleAreaSvg(baseLabel: string, heightLabel: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 190" width="280" height="190">
+    <rect width="280" height="190" rx="14" fill="#ffffff"/>
+    <polygon points="45,150 235,150 155,38" fill="#10b981" fill-opacity="0.14" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="155" y1="38" x2="155" y2="150" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="155" y="137" width="13" height="13" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="140" y="172" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#0f172a">b = ${baseLabel}</text>
+    <text x="163" y="100" font-family="sans-serif" font-size="13" font-weight="800" fill="#0369a1">h = ${heightLabel}</text>
+  </svg>`;
+  return encodeSvgDataUri(svg);
 }
 
 function buildShuffledOptions(
@@ -617,9 +681,18 @@ function generateQuestionForTemplate(
     }
 
     case 'TRIGONOMETRIA_ANGULOS_NOTABLES': {
-      const bank = [
+      const bank: ReadonlyArray<{
+        expr: string;
+        angle: 30 | 45 | 60;
+        correct: string;
+        steps: string;
+        d1: string;
+        d2: string;
+        d3: string;
+      }> = [
         {
           expr: '\\sin(30^\\circ) + \\cos(60^\\circ)',
+          angle: 30,
           correct: '$1$',
           steps: '$\\sin(30^\\circ) = \\frac{1}{2}$ y $\\cos(60^\\circ) = \\frac{1}{2}$, entonces $\\frac{1}{2} + \\frac{1}{2} = 1$.',
           d1: '$\\frac{1}{2}$',
@@ -628,6 +701,7 @@ function generateQuestionForTemplate(
         },
         {
           expr: '2\\sin(30^\\circ) + \\tan(45^\\circ)',
+          angle: 30,
           correct: '$2$',
           steps: '$2\\left(\\frac{1}{2}\\right) + 1 = 1 + 1 = 2$.',
           d1: '$1$',
@@ -636,6 +710,7 @@ function generateQuestionForTemplate(
         },
         {
           expr: '\\cos^2(45^\\circ) + \\sin^2(45^\\circ)',
+          angle: 45,
           correct: '$1$',
           steps: 'Por la identidad pitagórica fundamental, $\\sin^2(\\theta) + \\cos^2(\\theta) = 1$ para cualquier ángulo.',
           d1: '$\\frac{1}{2}$',
@@ -644,6 +719,7 @@ function generateQuestionForTemplate(
         },
         {
           expr: '4\\cos(60^\\circ) - \\tan(45^\\circ)',
+          angle: 60,
           correct: '$1$',
           steps: '$4\\left(\\frac{1}{2}\\right) - 1 = 2 - 1 = 1$.',
           d1: '$2$',
@@ -652,6 +728,7 @@ function generateQuestionForTemplate(
         },
         {
           expr: '\\tan^2(45^\\circ) + 2\\cos(60^\\circ)',
+          angle: 60,
           correct: '$2$',
           steps: '$1^2 + 2\\left(\\frac{1}{2}\\right) = 1 + 1 = 2$.',
           d1: '$1$',
@@ -673,6 +750,7 @@ function generateQuestionForTemplate(
         difficultyLevel: difficulty,
         estimatedSeconds: 60,
         questionLatex: `Evalúa el valor numérico exacto de la expresión trigonométrica:\n\n$$M = ${item.expr}$$`,
+        diagramImageUrl: buildTrigUnitCircleSvg(item.angle),
         options: buildShuffledOptions(
           qId,
           { textLatex: item.correct, explanationLatex: `Correcto: ${item.steps}` },
@@ -719,6 +797,7 @@ function generateQuestionForTemplate(
           difficultyLevel: 1,
           estimatedSeconds: 55,
           questionLatex: `Un triángulo rectángulo tiene catetos de longitud $${a}\\text{ cm}$ y $${b}\\text{ cm}$. ¿Cuál es la longitud de su hipotenusa?`,
+          diagramImageUrl: buildPythagorasTriangleSvg(`${a} cm`, `${b} cm`, 'c = ?'),
           options: buildShuffledOptions(
             qId,
             {
@@ -757,6 +836,7 @@ function generateQuestionForTemplate(
           difficultyLevel: 2,
           estimatedSeconds: 70,
           questionLatex: `En un triángulo rectángulo, la hipotenusa mide $${c}\\text{ m}$ y uno de sus catetos mide $${a}\\text{ m}$. ¿Cuánto mide el otro cateto?`,
+          diagramImageUrl: buildPythagorasTriangleSvg(`${a} m`, 'b = ?', `c = ${c} m`),
           options: buildShuffledOptions(
             qId,
             {
@@ -802,6 +882,7 @@ function generateQuestionForTemplate(
         difficultyLevel: difficulty,
         estimatedSeconds: 50,
         questionLatex: `Calcula el área de un triángulo cuya base mide $${base}\\text{ cm}$ y su altura mide $${altura}\\text{ cm}$.`,
+        diagramImageUrl: buildTriangleAreaSvg(`${base} cm`, `${altura} cm`),
         options: buildShuffledOptions(
           qId,
           {
@@ -929,6 +1010,7 @@ export const MathLevelingGeneratorService = {
         dificultad: q.difficultyLevel,
         tiempo_estimado_segundos: q.estimatedSeconds,
         pregunta_latex: q.questionLatex,
+        imagen_url: q.diagramImageUrl || null,
         analisis_trampa: q.trapAnalysis,
         solucion_paso_a_paso: q.stepByStepSolution,
         tip_examen: q.examTip,
@@ -983,13 +1065,112 @@ export const MathLevelingGeneratorService = {
       return {
         ok: true,
         insertedCount: questions.length,
-        message: `¡${questions.length} preguntas de Nivelación Matemática (+ 6 campos Mashal) guardadas en Supabase en estado REVISION!`
+        message: `¡${questions.length} preguntas de Nivelación Matemática (+ 6 campos Mashal y gráficos SVG) guardadas en Supabase en estado REVISION!`
       };
     } catch (err: unknown) {
       return {
         ok: false,
         insertedCount: 0,
         message: err instanceof Error ? err.message : 'Error inesperado al guardar en Supabase.'
+      };
+    }
+  },
+
+  /**
+   * Opcional: Enriquecer analogías Mashal y tips de examen usando DeepSeek
+   * sin alterar jamás las respuestas matemáticas exactas.
+   */
+  async enrichBatchMashalWithDeepSeek(
+    questions: ReadonlyArray<GeneratedMathLevelingQuestion>
+  ): Promise<{
+    readonly ok: boolean;
+    readonly questions: ReadonlyArray<GeneratedMathLevelingQuestion>;
+    readonly message: string;
+  }> {
+    const cfg = DeepSeekIngestionService.getConfig();
+    if (!cfg.apiKey?.trim()) {
+      return {
+        ok: false,
+        questions,
+        message: 'Configura primero tu API Key de DeepSeek en "Ingesta Curricular IA" o en .env.'
+      };
+    }
+
+    try {
+      const samplePayload = questions.slice(0, 15).map(q => ({
+        id: q.id,
+        tema: q.topicName,
+        enunciado: q.questionLatex
+      }));
+
+      const resp = await fetch(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cfg.apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: cfg.model || 'deepseek-chat',
+          temperature: 0.6,
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Eres un profesor boliviano experto en el Método Mashal. Devuelve SOLO JSON con clave "items": array de { "id", "analogia_mashal", "tip_examen", "pista_salvavidas" }. Usa ejemplos cotidianos de Bolivia claros y memorables. NO cambies los resultados matemáticos.'
+            },
+            {
+              role: 'user',
+              content: JSON.stringify(samplePayload)
+            }
+          ]
+        })
+      });
+
+      if (!resp.ok) {
+        return {
+          ok: false,
+          questions,
+          message: `DeepSeek respondió HTTP ${resp.status}. Se conservaron los campos Mashal base.`
+        };
+      }
+
+      const data = await resp.json();
+      const rawText = data?.choices?.[0]?.message?.content || '{}';
+      const parsed = JSON.parse(rawText) as {
+        items?: Array<{
+          id: string;
+          analogia_mashal?: string;
+          tip_examen?: string;
+          pista_salvavidas?: string;
+        }>;
+      };
+      const byId = new Map((parsed.items || []).map(it => [it.id, it]));
+
+      const enriched = questions.map(q => {
+        const match = byId.get(q.id);
+        if (!match) return q;
+        return {
+          ...q,
+          mashalAnalogy: match.analogia_mashal?.trim() || q.mashalAnalogy,
+          examTip: match.tip_examen?.trim() || q.examTip,
+          lifelineHint: match.pista_salvavidas?.trim() || q.lifelineHint
+        };
+      });
+
+      return {
+        ok: true,
+        questions: enriched,
+        message: `¡Analogías Mashal y tips enriquecidos con DeepSeek para ${byId.size} preguntas!`
+      };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        questions,
+        message:
+          err instanceof Error
+            ? `Error al consultar DeepSeek: ${err.message}`
+            : 'No se pudo conectar con DeepSeek.'
       };
     }
   }
