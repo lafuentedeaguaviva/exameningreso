@@ -19,6 +19,7 @@ import {
   MathLevelingTemplateId
 } from '../../domain/services/mathLevelingGeneratorService';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { DesignTokens } from '../../styles/designTokens';
 
 interface MathLevelingFactorySectionProps {
@@ -335,10 +336,11 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
                   <MathRenderer text={q.questionLatex} />
                   {q.diagramImageUrl && (
                     <div className="flex justify-center">
-                      <img
+                      <QuestionDiagramImage
                         src={q.diagramImageUrl}
                         alt={`Diagrama de ${q.topicName}`}
                         className="max-h-48 w-auto rounded-2xl bg-white p-1.5 border border-slate-200 dark:border-slate-700 shadow-xs"
+                        showRecipeBadge
                       />
                     </div>
                   )}

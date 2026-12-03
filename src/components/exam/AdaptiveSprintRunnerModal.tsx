@@ -7,6 +7,7 @@ import { ChallengeRoadmapEngine } from '../../domain/services/challengeRoadmapEn
 import { CareerAdmissionTarget } from '../../types/admissions';
 import { ReadingPassageBox } from './ReadingPassageBox';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import {
   Clock,
   X,
@@ -273,7 +274,7 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
                 <MathRenderer text={currentQ.questionText} />
                 {currentQ.diagramImageUrl && (
                   <div className="flex justify-center pt-1">
-                    <img
+                    <QuestionDiagramImage
                       src={currentQ.diagramImageUrl}
                       alt={`Gráfico de ${currentQ.topic}`}
                       className="max-h-52 w-auto rounded-2xl bg-white p-2 border border-slate-200 dark:border-slate-700 shadow-xs"
@@ -414,11 +415,13 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
                         <div className="text-slate-800 dark:text-slate-200 font-medium space-y-2">
                           <MathRenderer text={q.questionText} />
                           {q.diagramImageUrl && (
-                            <img
-                              src={q.diagramImageUrl}
-                              alt={`Gráfico de ${q.topic}`}
-                              className="max-h-40 w-auto rounded-xl bg-white p-1.5 border border-slate-200 dark:border-slate-700"
-                            />
+                            <div className="pt-1">
+                              <QuestionDiagramImage
+                                src={q.diagramImageUrl}
+                                alt={`Gráfico de ${q.topic}`}
+                                className="max-h-40 w-auto rounded-xl bg-white p-1.5 border border-slate-200 dark:border-slate-700"
+                              />
+                            </div>
                           )}
                         </div>
 

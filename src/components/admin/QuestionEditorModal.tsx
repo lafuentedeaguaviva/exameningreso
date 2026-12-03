@@ -19,6 +19,7 @@ import {
   ReadingBaseRecord
 } from '../../domain/services/questionReviewService';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { COGNITIVE_TRAP_OPTIONS } from './DeepSeekIngestionSection';
 
 interface QuestionEditorModalProps {
@@ -448,7 +449,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
               <div>
                 <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-                  URL de Imagen / Gráfico (opcional):
+                  URL de Imagen o Receta SVG (opcional):
                 </label>
                 <input
                   type="text"
@@ -459,9 +460,19 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       diagramImageUrl: e.target.value || undefined
                     }))
                   }
-                  placeholder="https://..."
+                  placeholder="https://... o svg://pitagoras?a=3+cm&b=4+cm&c=c+%3D+%3F"
                   className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-[11px]"
                 />
+                {draft.diagramImageUrl && (
+                  <div className="mt-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800 flex justify-center">
+                    <QuestionDiagramImage
+                      src={draft.diagramImageUrl}
+                      alt="Vista previa del gráfico"
+                      className="max-h-36 w-auto rounded-xl bg-white p-1.5 border border-slate-700"
+                      showRecipeBadge
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>

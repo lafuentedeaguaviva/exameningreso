@@ -17,7 +17,7 @@ Todos los cambios relevantes de la plataforma siguen **Versionado Semántico (`M
 - **Selectores de Examen Oficial (`examen_admision_id`) y Uso Pedagógico (`uso_pedagogico`)** tanto en el Editor del Revisor (`QuestionEditorModal`) como en el **Generador DeepSeek** (`DeepSeekIngestionSection`).
 - **Fábrica Determinística de Nivelación Matemática + Método Mashal (`$0` tokens + DeepSeek opcional):**
   - Pestaña `Fábrica Mate + Mashal` en el Panel Admin con 8 plantillas exactas (Álgebra, Trigonometría y Geometría Dif. 1–2), 6 campos Mashal completos, trampas cognitivas y guardado en Supabase en `REVISION` + `NIVELACION`.
-  - **Gráficos SVG vectoriales paramétricos** generados automáticamente para Trigonometría (círculo unitario con ángulo marcado), Pitágoras (triángulo rectángulo con catetos e hipotenusa) y Área de triángulo (base y altura), guardados en `imagen_url`.
+  - **Recetas vectoriales `svg://` ultralivianas (~30 bytes en BD):** generadas automáticamente para Trigonometría (`svg://trig-circle`), Pitágoras (`svg://pitagoras`) y Área de triángulo (`svg://triangle-area`), renderizadas al vuelo con `QuestionDiagramImage` y `svgDiagramResolver` (retrocompatible con URLs `https://` y SVGs previos).
   - **Botón opcional "Enriquecer Mashal con DeepSeek":** pule la narrativa de `analogia_mashal`, `tip_examen` y `pista_salvavidas` sin tocar las ecuaciones ni la respuesta exacta.
   - **Renderizado KaTeX + SVG en Sprints (`AdaptiveSprintRunnerModal`):** ecuaciones, gráficos, opciones, soluciones paso a paso y trampas cognitivas renderizadas limpiamente con `<MathRenderer />`.
 - **Reordenamiento de pestañas de carrera:** `6. Mi Avance` ubicado después de `5. Mi Plan & Temario`.

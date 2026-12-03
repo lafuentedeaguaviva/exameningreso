@@ -7,6 +7,7 @@ import { TrapNotebookService } from '../../domain/services/trapNotebookService';
 import { TrapNotebookModal } from '../challenges/TrapNotebookModal';
 import { ExamResultsView } from './ExamResultsView';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import {
   Swords,
   ShieldCheck,
@@ -209,8 +210,16 @@ export const RevanchaExamView: React.FC<RevanchaExamViewProps> = ({
             </span>
           </div>
 
-          <div className="text-base font-semibold text-slate-900 dark:text-white leading-relaxed">
+          <div className="text-base font-semibold text-slate-900 dark:text-white leading-relaxed space-y-3">
             <MathRenderer text={currentQ.questionLatex} />
+            {currentQ.diagramImageUrl && (
+              <div className="flex justify-center pt-1">
+                <QuestionDiagramImage
+                  src={currentQ.diagramImageUrl}
+                  alt={`Gráfico de ${currentQ.topic || 'pregunta'}`}
+                />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2.5">

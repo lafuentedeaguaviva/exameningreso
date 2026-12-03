@@ -5,6 +5,7 @@ import { ExamEngine } from '../../domain/exam/examEngine';
 import { OmrExamSheetService } from '../../domain/services/omrExamSheetService';
 import { OmrBubbleSheetGrader } from './OmrBubbleSheetGrader';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { ReadingPassageBox } from './ReadingPassageBox';
 import { Badge } from '../common/Badge';
 import {
@@ -670,8 +671,16 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
           )}
 
           {/* Statement */}
-          <div className="text-base text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
+          <div className="text-base text-slate-900 dark:text-slate-100 font-medium leading-relaxed space-y-3">
             <MathRenderer text={currentQuestion.questionLatex} />
+            {currentQuestion.diagramImageUrl && (
+              <div className="flex justify-center pt-1">
+                <QuestionDiagramImage
+                  src={currentQuestion.diagramImageUrl}
+                  alt={`Gráfico de ${currentQuestion.topic || 'pregunta'}`}
+                />
+              </div>
+            )}
           </div>
 
           {/* Options */}

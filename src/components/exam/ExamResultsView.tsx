@@ -1,6 +1,7 @@
 import React from 'react';
 import { CompletedExamSummary } from '../../types/exam';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { Badge, BadgeVariant } from '../common/Badge';
 import { SpeakTextButton } from '../common/SpeakTextButton';
 import {
@@ -282,8 +283,17 @@ export const ExamResultsView: React.FC<ExamResultsViewProps> = ({ summary, onRes
                 </div>
 
                 {/* Question Statement */}
-                <div className="text-sm text-slate-900 dark:text-slate-100 font-medium py-3">
+                <div className="text-sm text-slate-900 dark:text-slate-100 font-medium py-3 space-y-2.5">
                   <MathRenderer text={question.questionLatex} />
+                  {question.diagramImageUrl && (
+                    <div className="flex justify-center">
+                      <QuestionDiagramImage
+                        src={question.diagramImageUrl}
+                        alt={`Gráfico de ${question.topic || 'pregunta'}`}
+                        className="max-h-40 w-auto rounded-xl bg-white p-1.5 border border-slate-200 dark:border-slate-700"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Selected vs Correct */}
