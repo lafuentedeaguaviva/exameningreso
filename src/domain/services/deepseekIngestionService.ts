@@ -12,6 +12,10 @@ import {
   OfficialBookMetadata
 } from '../../types/ingestionPedagogy';
 import { PedagogicalBatchGeneratorService } from './pedagogicalBatchGeneratorService';
+import {
+  sanitizeAiDiagramUrl,
+  SVG_DIAGRAM_RECIPES_PROMPT_GUIDE
+} from './svgDiagramResolver';
 
 export interface DeepSeekConfig {
   readonly apiKey: string;
@@ -680,6 +684,7 @@ Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura est
   "analogiaMashal": "Una analogía de la vida cotidiana que fije el concepto en la memoria",
   "reglaDeOro": "Regla mnemotécnica o principio inviolable en 1 línea",
   "pistaSalvavidas": "Pista breve que orienta sin regalar la respuesta (para alerta de 90 segundos)",
+  "imagenUrl": "Receta svg://... si el ejercicio se beneficia de un gráfico, o cadena vacía \"\" si no aplica",
   "opciones": [
     {
       "letra": "A",
@@ -688,6 +693,7 @@ Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura est
     }
   ]
 }
+${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}
 Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio ni markdown adicional.`;
 
     const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
@@ -752,6 +758,7 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
 
       return {
         ...q,
+        imageUrl: q.imageUrl || sanitizeAiDiagramUrl(ai.imagenUrl ?? ai.imageUrl),
         options: updatedOptions,
         trapAnalysis: ai.analisisTrampa || q.trapAnalysis,
         stepByStepSolution: ai.solucionPasoAPaso || q.stepByStepSolution,
@@ -821,9 +828,11 @@ Devuelve ÚNICAMENTE un array JSON con esta estructura exacta:
     "tipExamen": "...",
     "analogiaMashal": "...",
     "reglaDeOro": "...",
-    "pistaSalvavidas": "..."
+    "pistaSalvavidas": "...",
+    "imagenUrl": ""
   }
-]`;
+]
+${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
 
         const resp = await fetch(endpoint, {
           method: 'POST',
@@ -885,6 +894,7 @@ Devuelve ÚNICAMENTE un array JSON con esta estructura exacta:
                 difficultyLevel: 3,
                 estimatedSeconds: 90,
                 questionLatex: item.enunciado || `Pregunta sobre ${params.subtopicName}`,
+                imageUrl: sanitizeAiDiagramUrl(item.imagenUrl ?? item.imageUrl),
                 options: opts,
                 stepByStepSolution: item.solucionPasoAPaso || 'Demostración paso a paso basada en el prospecto oficial.',
                 trapAnalysis: item.analisisTrampa || 'Confusión común entre términos similares o lectura veloz.',

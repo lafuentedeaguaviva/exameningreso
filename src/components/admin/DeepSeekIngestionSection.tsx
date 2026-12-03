@@ -43,6 +43,7 @@ import {
 } from '../../domain/services/deepseekIngestionService';
 import { PdfExtractionService, PdfExtractionResult } from '../../domain/services/pdfExtractionService';
 import { PedagogicalBatchGeneratorService } from '../../domain/services/pedagogicalBatchGeneratorService';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { BookDeduplicationService } from '../../domain/services/bookDeduplicationService';
 import { FolderPackageExporter } from '../../domain/services/folderPackageExporter';
 import {
@@ -2922,16 +2923,21 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                     <MathRenderer text={q.questionLatex} />
                   </div>
 
-                  {/* Previsualización de Imagen o Diagrama SVG si existe */}
+                  {/* Previsualización de Imagen o Receta SVG si existe */}
                   {q.imageUrl && (
-                    <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-                      <ImageIcon className="w-5 h-5 text-cyan-500 shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Recurso Visual / Diagrama de Examen</span>
-                        <a href={q.imageUrl} target="_blank" rel="noreferrer" className="text-xs text-cyan-600 dark:text-cyan-400 font-mono hover:underline truncate block">
-                          {q.imageUrl}
-                        </a>
+                    <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4 text-cyan-500 shrink-0" />
+                        <span className="text-[10px] uppercase font-bold text-slate-400">
+                          Recurso Visual / Diagrama de Examen
+                        </span>
                       </div>
+                      <QuestionDiagramImage
+                        src={q.imageUrl}
+                        alt={`Diagrama de ${q.topicName || 'pregunta'}`}
+                        className="max-h-44 w-auto rounded-xl bg-white p-1.5 border border-slate-200 dark:border-slate-700"
+                        showRecipeBadge
+                      />
                     </div>
                   )}
 
@@ -3902,13 +3908,13 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 font-bold block mb-1">
-                  URL de Imagen o Diagrama SVG (opcional):
+                  URL de Imagen o Receta SVG (opcional):
                 </label>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={editingQuestion.imageUrl || ''}
-                    placeholder="https://... o /diagramas/geo_01.svg"
+                    placeholder="https://... o svg://pitagoras?a=3+cm&b=4+cm&c=c+%3D+%3F"
                     onChange={e =>
                       setEditingQuestion({ ...editingQuestion, imageUrl: e.target.value || undefined })
                     }
@@ -3918,6 +3924,16 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                     <ImageIcon className="w-5 h-5 text-cyan-500 shrink-0" />
                   )}
                 </div>
+                {editingQuestion.imageUrl && (
+                  <div className="mt-2 p-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center">
+                    <QuestionDiagramImage
+                      src={editingQuestion.imageUrl}
+                      alt="Vista previa del gráfico"
+                      className="max-h-40 w-auto rounded-xl bg-white p-1.5 border border-slate-200 dark:border-slate-700"
+                      showRecipeBadge
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-[11px]">
