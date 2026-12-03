@@ -2,6 +2,12 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const CONFIG_STORAGE_KEY = 'selah_supabase_config';
 
+// Credenciales públicas (publishable) por defecto de proyectoedu.cloud.
+// La seguridad de datos se aplica en Supabase mediante Row Level Security (RLS).
+const DEFAULT_PUBLIC_SUPABASE_URL = 'https://mlpjcfslcaddwzafvawr.supabase.co';
+const DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY =
+  'sb_publishable_KWY2EiBuSQSoUS3DIBSUMQ_2_nZHGFr';
+
 interface SupabaseConfig {
   readonly url: string;
   readonly anonKey: string;
@@ -53,6 +59,11 @@ class SupabaseServiceWrapper {
           // ignore
         }
       }
+    }
+
+    if (!url || !key) {
+      url = DEFAULT_PUBLIC_SUPABASE_URL;
+      key = DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     }
 
     if (url && key && url.startsWith('https://') && key.length > 20) {

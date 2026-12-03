@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Target,
   Smartphone,
-  ShieldCheck,
   CheckCircle2,
   Flame
 } from 'lucide-react';
@@ -26,6 +25,7 @@ import { LandingProgressChartSection } from './LandingProgressChartSection';
 import { LandingInteractiveQuizPreview } from './LandingInteractiveQuizPreview';
 import { LandingStudentStoriesSection } from './LandingStudentStoriesSection';
 import { AuthModalMode } from '../auth/AuthModal';
+import { APP_VERSION } from '../../config/appVersion';
 
 interface LandingPageViewProps {
   readonly onOpenAuth: (mode: AuthModalMode, intendedPlan?: PlanCode | null) => void;
@@ -117,9 +117,11 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
       <header className="sticky top-0 z-40 selah-glass border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-base shadow-md shadow-cyan-500/25">
-              P
-            </div>
+            <img
+              src="/logo-proyectoedu.png"
+              alt="Logo proyectoedu.cloud"
+              className="w-9 h-9 rounded-2xl object-cover bg-white p-0.5 shadow-md shadow-cyan-500/15 border border-slate-200 dark:border-slate-700"
+            />
             <div className="flex items-center gap-1.5">
               <span className="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
                 proyectoedu.cloud
@@ -455,10 +457,14 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
       <footer className="border-t border-slate-200 dark:border-slate-800 py-8 pb-24 md:pb-8 px-4 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-300">
-            <ShieldCheck className="w-4 h-4 text-cyan-500" />
+            <img
+              src="/logo-proyectoedu.png"
+              alt="Logo proyectoedu.cloud"
+              className="w-6 h-6 rounded-lg object-cover bg-white p-0.5 border border-slate-200 dark:border-slate-700 shrink-0"
+            />
             <span>proyectoedu.cloud · Plataforma de Preparación Preuniversitaria y ESFM</span>
           </div>
-          <span>© {new Date().getFullYear()} proyectoedu.cloud. Optimizada para celular.</span>
+          <span>© {new Date().getFullYear()} proyectoedu.cloud · {APP_VERSION} · Optimizada para celular.</span>
         </div>
       </footer>
 

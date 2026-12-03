@@ -1,0 +1,62 @@
+# Historial de Versiones — `proyectoedu.cloud`
+
+Todos los cambios relevantes de la plataforma siguen **Versionado Semántico (`MAJOR.MINOR.PATCH`)**.
+
+---
+
+## [v1.4.0] — Conexión Universal Supabase, Logotipo Oficial y Páginas Legales OAuth
+### Agregado
+- **Logotipo oficial `proyectoedu.cloud` (Birrete + Nube):** `public/logo-proyectoedu.png` (`512×512` PNG) integrado en favicon, navbar, footer, modal de acceso, menú lateral y panel de administración.
+- **Páginas legales públicas para Google OAuth:**
+  - `https://proyectoedu.cloud/privacidad.html` (`public/privacidad.html`)
+  - `https://proyectoedu.cloud/terminos.html` (`public/terminos.html`)
+- **Identificador de versión en vivo (`v1.4.0`):** visible en la plataforma para confirmar despliegues en Hostinger.
+
+### Corregido
+- **Conexión automática a Supabase en cualquier dispositivo/incógnito:** respaldo con URL y clave `publishable` pública en `supabaseClient.ts` para evitar el error *"Supabase no está configurado"* cuando no hay `localStorage` previo.
+
+---
+
+## [v1.3.0] — Docker para Hostinger VPS y Rebranding a `proyectoedu.cloud`
+### Agregado
+- **Despliegue Docker listo para Hostinger VPS:**
+  - `Dockerfile` multi-stage (`node:20-alpine` → `nginx:1.27-alpine`) con `HEALTHCHECK` en `/health`.
+  - `nginx.conf` optimizado para SPA (sin 404 en callbacks de Google OAuth), compresión `gzip` y caché inmutable de `/assets/`.
+  - `docker-compose.yml`, `.dockerignore` y guía `DEPLOY_HOSTINGER_DOCKER.md`.
+- **Administrador Principal preconfigurado:** `amparo.lafuente.ayala@gmail.com` promovido automáticamente a `ADMIN` con acceso completo en SQL y `AuthService`.
+
+### Cambiado
+- **Rebranding completo de la marca visible** a **`proyectoedu.cloud`** en portada, título, menú, autenticación, tutor IA, suscripciones y panel admin.
+
+---
+
+## [v1.2.0] — Roles Avanzados, Finanzas Mensuales QR y Flujo Freemium Día 1
+### Agregado
+- **Recuperación de contraseña completa:** detección automática de `PASSWORD_RECOVERY` y modal `PasswordRecoveryModal` para definir nueva contraseña.
+- **Selector de Vista por Rol (`RoleViewSwitcherBar`):**
+  - `ADMIN`: alterna entre **Administrador**, **Revisor** y **Estudiante**.
+  - `REVISOR`: alterna únicamente entre **Revisor** y **Estudiante**.
+- **Panel Admin — Gestión de Usuarios y Modo Soporte:** listado completo de `cuentas_usuario`, búsqueda, cambio de rol/plan y botón **"Entrar en su vista"** con banner superior de retorno a Admin.
+- **Panel Admin — Ingresos y Finanzas Mensuales:** KPIs de recaudación total, mes actual, tasa de conversión, gráfico mensual apilado (`Mensual Bs. 35` vs. `Pase Febrero Bs. 79`) y **exportación CSV**.
+- **Flujo Freemium Día 1 + Paywall QR:** 1 Examen Diagnóstico gratis + actividades del Día 1 con anuncio visible; al intentar pasar al Día 2, Simulador Oficial o Revancha se abre el modal de Planes y Pago QR.
+
+---
+
+## [v1.1.0] — Módulo "Mi Avance" y Base de Datos 100% en Español
+### Agregado
+- **Módulo gráfico "Mi Avance" (`MiAvanceView`):**
+  - Curva SVG interactiva de puntaje por fecha con línea de meta de corte, filtros (`7 días`, `30 días`, `Todo`) y filtro por materia.
+  - KPIs de mejora acumulada, mejor puntaje, distancia a la meta, comparativa Inicio vs. Último por materia y línea de tiempo detallada.
+  - Registro automático al completar simulacros, diagnósticos, sprints y Modo Revancha, con sincronización híbrida Supabase + caché local.
+
+### Cambiado
+- **Migraciones SQL y servicios 100% en español con RLS:** `planes_suscripcion`, `cuentas_usuario`, `configuracion_pago_qr`, `ordenes_pago_qr`, `bitacora_notificaciones_qr` e `historial_avance_estudiante`.
+- **Eliminación de reportes a padres** en planes, SQL, landing page, testimonios y FAQ.
+
+---
+
+## [v1.0.0] — Plataforma Base de Admisiones Bolivia
+### Agregado
+- Explorador de 89 carreras e instituciones de Bolivia (UMSA, UMSS, UAGRM, ESFM, COLMIL, ANAPOL, etc.).
+- Simulador oficial cronometrado, Diagnóstico de Brecha, Modo Revancha, Tutor IA Socrático, Arena Competitiva y Calendario de Convocatorias.
+- Sistema de autenticación con correo y Google OAuth, y pasarela de verificación de pagos QR sin NIT (Android Webhook + aprobación manual).

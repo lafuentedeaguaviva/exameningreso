@@ -20,6 +20,7 @@ import {
   LineChart
 } from 'lucide-react';
 import { PlanCode, UserRole } from '../../types/auth';
+import { APP_VERSION } from '../../config/appVersion';
 
 export type ActiveNavView =
   | 'journey'
@@ -109,13 +110,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Marca Minimalista Premium */}
           <div className="flex items-center justify-between px-1 py-1.5 border-b border-slate-200/70 dark:border-slate-800/80 pb-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-base shadow-md shadow-cyan-500/25 shrink-0">
-                P
-              </div>
+              <img
+                src="/logo-proyectoedu.png"
+                alt="Logo proyectoedu.cloud"
+                className="w-9 h-9 rounded-2xl object-cover bg-white p-0.5 shadow-md shadow-cyan-500/15 border border-slate-200 dark:border-slate-700 shrink-0"
+              />
               {!isCollapsed && (
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="font-black text-sm text-slate-900 dark:text-white tracking-tight truncate">
+                <div className="flex flex-col min-w-0">
+                  <span className="font-black text-sm text-slate-900 dark:text-white tracking-tight truncate leading-tight">
                     proyectoedu.cloud
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                    {APP_VERSION}
                   </span>
                 </div>
               )}
@@ -136,11 +142,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div>
                 <button
                   onClick={() => setIsWorkspaceOpen(!isWorkspaceOpen)}
-                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all ${
-                    activeView === 'journey'
+                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all ${activeView === 'journey'
                       ? 'bg-gradient-to-r from-cyan-500/12 to-teal-500/10 border border-cyan-500/35 shadow-2xs'
                       : 'bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
@@ -158,9 +163,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                   </div>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
-                      isWorkspaceOpen ? 'rotate-180' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${isWorkspaceOpen ? 'rotate-180' : ''
+                      }`}
                   />
                 </button>
 
@@ -172,11 +176,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <button
                           key={item.id}
                           onClick={() => handleWorkspaceSubItemClick(item.id)}
-                          className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs transition-all text-left ${
-                            isCurr
+                          className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs transition-all text-left ${isCurr
                               ? 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 font-black shadow-xs'
                               : 'font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                          }`}
+                            }`}
                         >
                           <span className="truncate">{item.label}</span>
                         </button>
@@ -189,11 +192,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="relative group flex justify-center">
                 <button
                   onClick={() => handleNavClick('journey')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    activeView === 'journey'
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${activeView === 'journey'
                       ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 shadow-md font-bold'
                       : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   <Compass className="w-5 h-5" />
                 </button>
@@ -222,11 +224,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed ? (
               <button
                 onClick={() => handleNavClick('avance')}
-                className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${
-                  activeView === 'avance'
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${activeView === 'avance'
                     ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-black border border-emerald-500/40'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <LineChart className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -240,11 +241,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex justify-center">
                 <button
                   onClick={() => handleNavClick('avance')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    activeView === 'avance'
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${activeView === 'avance'
                       ? 'bg-emerald-500 text-slate-950 shadow-md'
                       : 'text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                   title="Mi Avance (Historial por Fecha)"
                 >
                   <LineChart className="w-5 h-5" />
@@ -259,24 +259,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div>
                 <button
                   onClick={() => setIsExplorerOpen(!isExplorerOpen)}
-                  className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors ${
-                    activeView === 'explorer' ||
-                    activeView === 'universidades' ||
-                    activeView === 'normales' ||
-                    activeView === 'policia' ||
-                    activeView === 'militares'
+                  className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors ${activeView === 'explorer' ||
+                      activeView === 'universidades' ||
+                      activeView === 'normales' ||
+                      activeView === 'policia' ||
+                      activeView === 'militares'
                       ? 'bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 font-bold border border-cyan-500/30'
                       : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
                     <span className="text-xs font-bold">Elegir / Quitar Carreras</span>
                   </div>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                      isExplorerOpen ? 'rotate-180' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isExplorerOpen ? 'rotate-180' : ''
+                      }`}
                   />
                 </button>
 
@@ -324,11 +322,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="relative group flex justify-center">
                 <button
                   onClick={() => handleNavClick('explorer')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    activeView === 'explorer'
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${activeView === 'explorer'
                       ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 shadow-md font-bold'
                       : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                   title="Elegir o Quitar Carreras"
                 >
                   <Building2 className="w-5 h-5" />
@@ -342,11 +339,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed ? (
               <button
                 onClick={() => handleNavClick('arena')}
-                className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${
-                  activeView === 'arena'
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${activeView === 'arena'
                     ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 font-black border border-amber-500/40'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
@@ -360,11 +356,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex justify-center">
                 <button
                   onClick={() => handleNavClick('arena')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    activeView === 'arena'
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${activeView === 'arena'
                       ? 'bg-amber-400 text-slate-950 shadow-md'
                       : 'text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                   title="Arena Competitiva (Domingos 9:00 PM)"
                 >
                   <Trophy className="w-5 h-5" />
@@ -378,11 +373,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed ? (
               <button
                 onClick={() => handleNavClick('calendar')}
-                className={`w-full flex items-center gap-2 p-2.5 rounded-xl text-left transition-colors ${
-                  activeView === 'calendar'
+                className={`w-full flex items-center gap-2 p-2.5 rounded-xl text-left transition-colors ${activeView === 'calendar'
                     ? 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 font-bold border border-cyan-500/30'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200'
-                }`}
+                  }`}
               >
                 <Calendar className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
                 <span className="text-xs font-bold">Convocatorias</span>
@@ -391,11 +385,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex justify-center">
                 <button
                   onClick={() => handleNavClick('calendar')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    activeView === 'calendar'
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${activeView === 'calendar'
                       ? 'bg-cyan-500 text-slate-950 shadow-md'
                       : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                   title="Calendario de Convocatorias"
                 >
                   <Calendar className="w-5 h-5" />
@@ -408,22 +401,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed ? (
               <button
                 onClick={() => handleNavClick('plans')}
-                className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${
-                  activeView === 'plans'
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${activeView === 'plans'
                     ? 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 font-black border border-cyan-500/40'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <QrCode className="w-4 h-4 text-cyan-500 shrink-0" />
                   <span className="text-xs font-bold">Planes & Pase Feb</span>
                 </div>
                 <span
-                  className={`px-1.5 py-0.5 rounded text-[9px] font-black ${
-                    planCode === 'PASE_FEBRERO_79'
+                  className={`px-1.5 py-0.5 rounded text-[9px] font-black ${planCode === 'PASE_FEBRERO_79'
                       ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                       : 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
-                  }`}
+                    }`}
                 >
                   {planCode === 'PASE_FEBRERO_79' ? 'Activo' : 'Bs. 79'}
                 </span>
@@ -432,11 +423,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex justify-center">
                 <button
                   onClick={() => handleNavClick('plans')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    activeView === 'plans'
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${activeView === 'plans'
                       ? 'bg-cyan-500 text-slate-950 shadow-md'
                       : 'text-cyan-600 dark:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                   title="Planes y Pase hasta Febrero"
                 >
                   <QrCode className="w-5 h-5" />
@@ -465,11 +455,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </span>
                 </div>
                 <span
-                  className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
-                    userRole === 'REVISOR'
+                  className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${userRole === 'REVISOR'
                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                       : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
-                  }`}
+                    }`}
                 >
                   {userRole === 'REVISOR' ? 'Revisor' : 'Admin'}
                 </span>
@@ -478,9 +467,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex justify-center">
                 <button
                   onClick={() => handleNavClick('admin')}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${
-                    userRole === 'REVISOR' ? 'text-amber-500' : 'text-rose-500'
-                  }`}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${userRole === 'REVISOR' ? 'text-amber-500' : 'text-rose-500'
+                    }`}
                   title={userRole === 'REVISOR' ? 'Panel Revisor' : 'Panel Administrador'}
                 >
                   {userRole === 'REVISOR' ? (

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ShieldAlert,
   Tag,
   Building2,
   BookOpen,
@@ -808,12 +807,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-400 flex items-center justify-center text-slate-950 shrink-0"
+              <img
+                src="/logo-proyectoedu.png"
+                alt="Logo proyectoedu.cloud"
+                className="w-9 h-9 rounded-xl object-cover bg-white p-0.5 shrink-0 shadow-sm border border-slate-700"
                 title="proyectoedu.cloud Admin • Esquema Relacional v7.0"
-              >
-                <ShieldAlert className="w-5 h-5" />
-              </div>
+              />
               <div className={isSidebarCollapsed ? 'md:hidden' : ''}>
                 <h1 className="text-sm font-black text-white leading-tight">
                   {isRevisor ? 'proyectoedu.cloud Revisor' : 'proyectoedu.cloud Admin'}

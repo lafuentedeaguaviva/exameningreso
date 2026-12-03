@@ -141,23 +141,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <div className="w-full sm:max-w-md bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
         {/* Cabecera */}
         <div className="px-5 pt-5 pb-4 border-b border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[11px] font-extrabold mb-1.5">
-              <Sparkles className="w-3 h-3" />
-              <span>proyectoedu.cloud</span>
+          <div className="flex items-start gap-3">
+            <img
+              src="/logo-proyectoedu.png"
+              alt="Logo proyectoedu.cloud"
+              className="w-11 h-11 rounded-2xl object-cover bg-white p-0.5 shadow-sm border border-slate-200 dark:border-slate-700 shrink-0 mt-0.5"
+            />
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[11px] font-extrabold mb-1">
+                <Sparkles className="w-3 h-3" />
+                <span>proyectoedu.cloud</span>
+              </div>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                {mode === 'register'
+                  ? 'Crea tu cuenta gratis'
+                  : mode === 'reset'
+                  ? 'Recuperar contraseña'
+                  : 'Bienvenido de vuelta'}
+              </h2>
+              {intendedPlan === 'PASE_FEBRERO_79' && (
+                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5">
+                  Al entrar podrás activar tu Pase hasta el 28 de Febrero por QR.
+                </p>
+              )}
             </div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              {mode === 'register'
-                ? 'Crea tu cuenta gratis'
-                : mode === 'reset'
-                ? 'Recuperar contraseña'
-                : 'Bienvenido de vuelta'}
-            </h2>
-            {intendedPlan === 'PASE_FEBRERO_79' && (
-              <p className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5">
-                Al entrar podrás activar tu Pase hasta el 28 de Febrero por QR.
-              </p>
-            )}
           </div>
           <button
             type="button"
