@@ -676,49 +676,116 @@ interface SyllogismSeed {
   readonly difficulty: 1 | 2;
 }
 
-const SYLLOGISM_BANK: ReadonlyArray<SyllogismSeed> = [
-  {
-    stem: 'Premisa 1: *Todos los docentes de la ESFM aprueban el examen de admisión.* Premisa 2: *Carla es docente de la ESFM.* ¿Qué se concluye necesariamente?',
-    correct: 'Carla aprobó el examen de admisión.',
-    wrongs: [
-      { text: 'Todos los que aprueban el examen son docentes de la ESFM.', trap: 'EXTRAPOLACION', reason: 'Falacia de inversión: aprobar no garantiza pertenecer solo a ese grupo.' },
-      { text: 'Ningún estudiante que no es docente aprobó el examen.', trap: 'EXTRAPOLACION', reason: 'Las premisas no dicen nada sobre quienes no son docentes.' },
-      { text: 'Carla obtuvo la nota máxima del país.', trap: 'LECTURA_APRESURADA', reason: 'Aprobar no implica necesariamente obtener la nota máxima.' }
-    ],
-    explanation: 'Por Modus Ponens / silogismo categórico universal, si todo $A$ es $B$ y Carla es $A$, entonces Carla es $B$.',
-    difficulty: 1
-  },
-  {
-    stem: 'Si llueve en La Paz, entonces el tráfico se vuelve lento. Hoy el tráfico **no** está lento. ¿Qué se deduce con certeza lógica?',
-    correct: 'Hoy no está lloviendo en La Paz.',
-    wrongs: [
-      { text: 'Hoy está lloviendo poco en La Paz.', trap: 'EXTRAPOLACION', reason: 'Contradice la consecuencia garantizada por el condicional.' },
-      { text: 'Si no llueve, el tráfico siempre es rápido.', trap: 'CONCEPTO_CRUZADO', reason: 'Falacia de negación del antecedente: puede haber tráfico lento por otras causas.' },
-      { text: 'No se puede concluir absolutamente nada.', trap: 'CONCEPTO_CRUZADO', reason: 'Sí se puede aplicar Modus Tollens ($\\neg q \\Rightarrow \\neg p$).' }
-    ],
-    explanation: 'Por **Modus Tollens**: si $p \\to q$ y ocurre $\\neg q$, entonces necesariamente ocurre $\\neg p$.',
-    difficulty: 2
-  },
-  {
-    stem: 'Premisa 1: *Ningún metal alcalino es un gas noble.* Premisa 2: *El sodio es un metal alcalino.* ¿Qué conclusión es lógicamente válida?',
-    correct: 'El sodio no es un gas noble.',
-    wrongs: [
-      { text: 'Todos los gases nobles son metales.', trap: 'EXTRAPOLACION', reason: 'Contradice directamente la primera premisa.' },
-      { text: 'Algunos metales alcalinos pueden ser gases nobles.', trap: 'CONCEPTO_CRUZADO', reason: 'La palabra "ningún" excluye el 100% de los casos.' },
-      { text: 'Todo lo que no es gas noble es sodio.', trap: 'EXTRAPOLACION', reason: 'Falacia de generalización indebida.' }
-    ],
-    explanation: 'Si los conjuntos $A$ y $B$ son disjuntos (ningún $A$ es $B$) y $x \\in A$, entonces $x \\notin B$.',
-    difficulty: 1
-  }
+const BOLIVIAN_NAMES: ReadonlyArray<string> = [
+  'Carla',
+  'Mateo',
+  'Valeria',
+  'Diego',
+  'Sofía',
+  'Andrés',
+  'Camila',
+  'Lucía'
 ];
+
+const UNIVERSAL_AFFIRMATIVE_PAIRS: ReadonlyArray<{
+  readonly groupA: string;
+  readonly singularA: string;
+  readonly propertyB: string;
+  readonly pastPropertyB: string;
+}> = [
+  { groupA: 'los postulantes admitidos en la ESFM', singularA: 'postulante admitido en la ESFM', propertyB: 'aprueban el examen académico', pastPropertyB: 'aprobó el examen académico' },
+  { groupA: 'los estudiantes de Ingeniería de la UMSA', singularA: 'estudiante de Ingeniería de la UMSA', propertyB: 'cursan Cálculo I', pastPropertyB: 'cursa Cálculo I' },
+  { groupA: 'los residentes de Medicina', singularA: 'residente de Medicina', propertyB: 'dominan Anatomía Humana', pastPropertyB: 'domina Anatomía Humana' },
+  { groupA: 'los cadetes de la ANAPOL', singularA: 'cadete de la ANAPOL', propertyB: 'rinden pruebas físicas', pastPropertyB: 'rinde pruebas físicas' },
+  { groupA: 'los polígonos regulares', singularA: 'polígono regular', propertyB: 'tienen lados congruentes', pastPropertyB: 'tiene lados congruentes' },
+  { groupA: 'los mamíferos marinos', singularA: 'mamífero marino', propertyB: 'respiran mediante pulmones', pastPropertyB: 'respira mediante pulmones' }
+];
+
+const DISJOINT_PAIRS: ReadonlyArray<{
+  readonly setA: string;
+  readonly setB: string;
+  readonly examples: ReadonlyArray<string>;
+}> = [
+  { setA: 'metal alcalino', setB: 'gas noble', examples: ['El sodio', 'El potasio', 'El litio'] },
+  { setA: 'número primo par mayor que 2', setB: 'número divisible por 5', examples: ['Un número de ese tipo'] },
+  { setA: 'célula procariota', setB: 'organismo con núcleo definido', examples: ['Una bacteria', 'El bacilo analizado', 'La arquea estudiada'] },
+  { setA: 'triángulo equilátero', setB: 'triángulo rectángulo', examples: ['La figura P', 'El triángulo ABC', 'El polígono M'] },
+  { setA: 'compuesto orgánico', setB: 'elemento puro de la tabla periódica', examples: ['La glucosa', 'El metano', 'El etanol'] },
+  { setA: 'planeta gaseoso', setB: 'cuerpo con superficie rocosa sólida', examples: ['Júpiter', 'Saturno', 'Neptuno'] }
+];
+
+const MODUS_TOLLENS_CASES: ReadonlyArray<{
+  readonly p: string;
+  readonly q: string;
+  readonly notQ: string;
+  readonly notP: string;
+  readonly wrongP: string;
+}> = [
+  { p: 'llueve en La Paz', q: 'el tráfico se vuelve lento', notQ: 'el tráfico **no** está lento', notP: 'No está lloviendo en La Paz.', wrongP: 'Está lloviendo poco en La Paz.' },
+  { p: 'un alumno estudia el plan diario completo', q: 'sube su puntaje en el simulacro', notQ: 'su puntaje **no** subió en el simulacro', notP: 'El alumno no estudió el plan diario completo.', wrongP: 'El alumno estudió el plan diario completo.' },
+  { p: 'se corta la energía en el laboratorio', q: 'las computadoras se apagan', notQ: 'las computadoras **no** se apagaron', notP: 'No se cortó la energía en el laboratorio.', wrongP: 'Se cortó la energía brevemente en el laboratorio.' },
+  { p: 'un gas se calienta a volumen constante', q: 'su presión interna aumenta', notQ: 'su presión interna **no** aumentó', notP: 'El gas no se calentó a volumen constante.', wrongP: 'El gas se calentó lentamente.' },
+  { p: 'una solución es fuertemente ácida', q: 'su pH es menor que 7', notQ: 'su pH **no** es menor que 7', notP: 'La solución no es fuertemente ácida.', wrongP: 'La solución es fuertemente ácida.' },
+  { p: 'un número es múltiplo de 6', q: 'es divisible entre 3', notQ: 'el número **no** es divisible entre 3', notP: 'El número no es múltiplo de 6.', wrongP: 'El número es múltiplo de 6.' },
+  { p: 'se aplica una fuerza neta distinta de cero', q: 'el cuerpo cambia su velocidad', notQ: 'el cuerpo **no** cambió su velocidad', notP: 'No se aplicó una fuerza neta distinta de cero.', wrongP: 'Se aplicó una fuerza neta muy grande.' },
+  { p: 'hay fotosíntesis activa en una hoja', q: 'la planta libera oxígeno', notQ: 'la planta **no** libera oxígeno', notP: 'No hay fotosíntesis activa en esa hoja.', wrongP: 'Hay fotosíntesis activa pero muy lenta.' }
+];
+
+function buildDynamicSyllogism(difficulty: 1 | 2): SyllogismSeed {
+  if (difficulty === 2 || randInt(0, 2) === 2) {
+    const c = pickRandom(MODUS_TOLLENS_CASES);
+    return {
+      stem: `Si ${c.p}, entonces ${c.q}. Hoy se verifica que ${c.notQ}. ¿Qué se deduce con certeza lógica?`,
+      correct: c.notP,
+      wrongs: [
+        { text: c.wrongP, trap: 'EXTRAPOLACION', reason: 'Contradice la consecuencia garantizada por el condicional.' },
+        { text: `Si no ocurre que ${c.p}, entonces nunca ocurre que ${c.q}.`, trap: 'CONCEPTO_CRUZADO', reason: 'Falacia de negación del antecedente: puede haber otras causas.' },
+        { text: 'No se puede concluir absolutamente nada.', trap: 'CONCEPTO_CRUZADO', reason: 'Sí se puede aplicar Modus Tollens ($\\neg q \\Rightarrow \\neg p$).' }
+      ],
+      explanation: 'Por **Modus Tollens**: si $p \\to q$ y ocurre $\\neg q$, entonces necesariamente ocurre $\\neg p$.',
+      difficulty: 2
+    };
+  }
+
+  if (randInt(0, 1) === 0) {
+    const pair = pickRandom(UNIVERSAL_AFFIRMATIVE_PAIRS);
+    const person = pair.singularA.includes('polígono') || pair.singularA.includes('mamífero')
+      ? `El elemento X`
+      : pickRandom(BOLIVIAN_NAMES);
+    return {
+      stem: `Premisa 1: *Todos ${pair.groupA} ${pair.propertyB}.* Premisa 2: *${person} es ${pair.singularA}.* ¿Qué se concluye necesariamente?`,
+      correct: `${person} ${pair.pastPropertyB}.`,
+      wrongs: [
+        { text: `Todos los que ${pair.propertyB} pertenecen exclusivamente a ese grupo.`, trap: 'EXTRAPOLACION', reason: 'Falacia de inversión: cumplir la consecuencia no implica pertenecer solo al conjunto inicial.' },
+        { text: `Ningún otro caso fuera de ese grupo ${pair.pastPropertyB}.`, trap: 'EXTRAPOLACION', reason: 'Las premisas no afirman nada sobre los elementos externos al grupo.' },
+        { text: `${person} no ${pair.pastPropertyB}.`, trap: 'ERROR_SIGNO', reason: 'Contradice directamente la premisa universal.' }
+      ],
+      explanation: 'Por silogismo categórico universal (Modus Ponens), si todo $A$ es $B$ y el sujeto pertenece a $A$, entonces necesariamente cumple $B$.',
+      difficulty: 1
+    };
+  }
+
+  const disj = pickRandom(DISJOINT_PAIRS);
+  const sample = pickRandom(disj.examples);
+  return {
+    stem: `Premisa 1: *Ningún ${disj.setA} es ${disj.setB}.* Premisa 2: *${sample} es un ${disj.setA}.* ¿Qué conclusión es lógicamente válida?`,
+    correct: `${sample} no es ${disj.setB}.`,
+    wrongs: [
+      { text: `Todos los que son ${disj.setB} también son ${disj.setA}.`, trap: 'EXTRAPOLACION', reason: 'Contradice directamente la exclusión total de la primera premisa.' },
+      { text: `Algunos casos de ${disj.setA} pueden ser ${disj.setB}.`, trap: 'CONCEPTO_CRUZADO', reason: 'El cuantificador "ningún" excluye el 100% de los casos.' },
+      { text: `Todo lo que no es ${disj.setB} es necesariamente ${sample.toLowerCase()}.`, trap: 'EXTRAPOLACION', reason: 'Falacia de generalización indebida.' }
+    ],
+    explanation: 'Si los conjuntos $A$ y $B$ son disjuntos (ningún $A$ es $B$) y $x \\in A$, entonces necesariamente $x \\notin B$.',
+    difficulty: 1
+  };
+}
 
 function generateSyllogismQuestion(
   subjectId: string,
   difficulty: 1 | 2
 ): GeneratedLogicLevelingQuestion {
   const tpl = LOGIC_LEVELING_TEMPLATES[5];
-  const filtered = SYLLOGISM_BANK.filter(s => s.difficulty === difficulty);
-  const item = pickRandom(filtered.length > 0 ? filtered : SYLLOGISM_BANK);
+  const item = buildDynamicSyllogism(difficulty);
   const id = makeUid('q-niv-log-sil');
 
   const options = buildBalancedOptions(
@@ -911,41 +978,52 @@ export const LogicLevelingGeneratorService = {
 
     const safeCount = Math.max(1, Math.min(80, params.count));
     const results: GeneratedLogicLevelingQuestion[] = [];
+    const seenKeys = new Set<string>();
+    let attempts = 0;
+    const maxAttempts = safeCount * 6;
 
-    for (let i = 0; i < safeCount; i++) {
-      const tplId = activeTemplates[i % activeTemplates.length];
+    while (results.length < safeCount && attempts < maxAttempts) {
+      const idx = results.length;
+      attempts += 1;
+      const tplId = activeTemplates[idx % activeTemplates.length];
       const diff: 1 | 2 =
         params.difficultyMode === '1'
           ? 1
           : params.difficultyMode === '2'
           ? 2
-          : i % 2 === 0
+          : idx % 2 === 0
           ? 1
           : 2;
 
+      let candidate: GeneratedLogicLevelingQuestion;
       switch (tplId) {
         case 'LOGICA_SERIES_NUMERICAS':
-          results.push(generateNumericSeriesQuestion(params.subjectId, diff));
+          candidate = generateNumericSeriesQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_SERIES_ALFANUMERICAS':
-          results.push(generateAlphanumericSeriesQuestion(params.subjectId, diff));
+          candidate = generateAlphanumericSeriesQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_ANALOGIAS_NUMERICAS':
-          results.push(generateNumericAnalogyQuestion(params.subjectId, diff));
+          candidate = generateNumericAnalogyQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_SECUENCIAS_DOMINO_SVG':
-          results.push(generateDominoSvgQuestion(params.subjectId, diff));
+          candidate = generateDominoSvgQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_ROTACION_FIGURAS_SVG':
-          results.push(generateRotationSvgQuestion(params.subjectId, diff));
+          candidate = generateRotationSvgQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_SILOGISMOS_PROPOSICIONES':
-          results.push(generateSyllogismQuestion(params.subjectId, diff));
+          candidate = generateSyllogismQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_EDADES_Y_REGLA_INVERSA':
-          results.push(generateAppliedLogicQuestion(params.subjectId, diff));
+          candidate = generateAppliedLogicQuestion(params.subjectId, diff);
           break;
       }
+
+      const dedupKey = `${candidate.questionLatex}::${candidate.diagramImageUrl || ''}`;
+      if (seenKeys.has(dedupKey)) continue;
+      seenKeys.add(dedupKey);
+      results.push(candidate);
     }
 
     return results;
