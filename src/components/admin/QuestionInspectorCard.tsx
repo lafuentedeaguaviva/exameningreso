@@ -10,7 +10,10 @@ import {
   Compass,
   Crown,
   Edit3,
+  Eye,
+  EyeOff,
   FileText,
+  Image as ImageIcon,
   Lightbulb,
   LifeBuoy,
   Loader2,
@@ -27,6 +30,7 @@ import {
   QuestionReviewStatus
 } from '../../domain/services/questionReviewService';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 
 interface QuestionInspectorCardProps {
   readonly question: QuestionCanonical;
@@ -51,11 +55,11 @@ const STATUS_BADGE_MAP: Record<
     className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
   },
   REVISION: {
-    label: 'Observada',
+    label: 'Por Revisar',
     className: 'bg-amber-500/15 text-amber-300 border-amber-500/40'
   },
   BORRADOR: {
-    label: 'Pendiente (Borrador)',
+    label: 'Borrador',
     className: 'bg-slate-800 text-slate-300 border-slate-700'
   },
   OBSOLETA: {
@@ -76,6 +80,9 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
   const [showObserveBox, setShowObserveBox] = useState<boolean>(false);
   const [observeNoteDraft, setObserveNoteDraft] = useState<string>(question.auditNotes || '');
   const [isReadingExpanded, setIsReadingExpanded] = useState<boolean>(true);
+  const [isBlindStudentMode, setIsBlindStudentMode] = useState<boolean>(false);
+  const [simulatedPickId, setSimulatedPickId] = useState<string | null>(null);
+  const [showMashalDetails, setShowMashalDetails] = useState<boolean>(true);
 
   const currentStatus: QuestionReviewStatus = question.status || 'BORRADOR';
   const statusMeta = STATUS_BADGE_MAP[currentStatus] || STATUS_BADGE_MAP.BORRADOR;
@@ -114,9 +121,11 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
     setShowObserveBox(false);
   };
 
+  const revealAnswers = !isBlindStudentMode || simulatedPickId !== null;
+
   return (
     <article
-      className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+      className={`rounded-3xl border transition-all duration-200 overflow-hidden ${
         currentStatus === 'REVISION'
           ? 'bg-slate-900/95 border-amber-500/45 shadow-md shadow-amber-950/20'
           : currentStatus === 'OBSOLETA'
@@ -126,493 +135,546 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
           : 'bg-slate-900/60 border-slate-800/90 hover:border-slate-700 hover:bg-slate-900/90'
       }`}
     >
-      {/* Cabecera clickeable + Enunciado */}
-      <div className="px-4 py-3.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <button
-            type="button"
-            onClick={onToggleExpand}
-            className="flex items-center gap-2 min-w-0 flex-wrap text-[11px] text-left"
-          >
-            <span className="font-mono font-bold text-slate-400 bg-slate-950/80 border border-slate-800 px-2 py-0.5 rounded-md shrink-0">
-              {question.id}
-            </span>
-
-            <span
-              className={`px-2 py-0.5 rounded-md border font-black text-[10px] uppercase tracking-wide shrink-0 ${statusMeta.className}`}
-            >
-              {statusMeta.label}
-            </span>
-
-            <span className="text-cyan-400 font-bold truncate max-w-[190px]">
-              {question.subjectName}
-            </span>
-
-            {question.topic && (
-              <>
-                <span className="text-slate-600">›</span>
-                <span className="text-slate-300 font-medium truncate max-w-[210px]">
-                  {question.topic}
-                </span>
-              </>
-            )}
-
-            {showSubtopicInBreadcrumb && (
-              <>
-                <span className="text-slate-600">›</span>
-                <span className="text-slate-400 truncate max-w-[160px]">
-                  {question.subtopic}
-                </span>
-              </>
-            )}
-
-            {hasReading && (
-              <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold inline-flex items-center gap-1">
-                <FileText className="w-3 h-3" />
-                <span>Con Lectura</span>
-              </span>
-            )}
-          </button>
-
-          {/* Controles Directos de Cambio de Estado en Supabase (1 clic) */}
-          <div className="flex items-center gap-1.5 flex-wrap shrink-0 text-[11px]">
-            {question.pageReference && (
-              <span className="text-slate-400 font-medium hidden md:inline-flex items-center gap-1 bg-slate-950/70 border border-slate-800 px-2 py-0.5 rounded-md">
-                <BookOpen className="w-3 h-3 text-amber-400" />
-                <span>Pág. {question.pageReference}</span>
-              </span>
-            )}
-
-            <button
-              type="button"
-              disabled={isMutating}
-              onClick={() => onQuickDecision(question, 'APROBADA')}
-              className={`px-2.5 py-1 rounded-lg font-black inline-flex items-center gap-1 transition-all ${
-                currentStatus === 'APROBADA'
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-              }`}
-              title="Aprobar directamente en Supabase"
-            >
-              {isMutating ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
-              ) : (
-                <CheckCircle2 className="w-3 h-3" />
-              )}
-              <span>Aprobar</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isMutating}
-              onClick={() => {
-                setObserveNoteDraft(question.auditNotes || '');
-                setShowObserveBox(prev => !prev);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-black inline-flex items-center gap-1 border transition-all ${
-                currentStatus === 'REVISION'
-                  ? 'bg-amber-500/25 border-amber-400 text-amber-200'
-                  : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-300'
-              }`}
-              title="Registrar observación directamente en Supabase"
-            >
-              <MessageSquareWarning className="w-3 h-3" />
-              <span>Observar</span>
-            </button>
-
-            {currentStatus !== 'BORRADOR' && (
-              <button
-                type="button"
-                disabled={isMutating}
-                onClick={() => onQuickDecision(question, 'BORRADOR')}
-                className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold inline-flex items-center gap-1"
-                title="Volver a estado Borrador (Pendiente) en Supabase"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span className="hidden sm:inline">Borrador</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              disabled={isMutating}
-              onClick={() => onOpenEditor(question)}
-              className="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 font-black inline-flex items-center gap-1"
-              title="Editar enunciado, opciones, Mashal y notas"
-            >
-              <Edit3 className="w-3 h-3" />
-              <span>Corregir</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleExpand}
-              className="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center"
-              title={isExpanded ? 'Contraer tarjeta' : 'Expandir lectura, opciones y Mashal'}
-            >
-              {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Enunciado */}
+      {/* ===================================================================== */}
+      {/* BARRA SUPERIOR DE CONTROL (Metadatos ordenados + Acciones 1 clic)     */}
+      {/* ===================================================================== */}
+      <div className="px-4 py-3 bg-slate-950/55 border-b border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
         <button
           type="button"
           onClick={onToggleExpand}
-          className="w-full text-left space-y-2"
+          className="flex items-center gap-2 min-w-0 flex-wrap text-[11px] text-left"
         >
-          <div
-            className={`text-sm sm:text-[15px] font-semibold text-slate-100 leading-relaxed ${
-              isExpanded ? '' : 'line-clamp-2'
-            }`}
+          <span
+            className={`px-2.5 py-0.5 rounded-full border font-black text-[10px] uppercase tracking-wide shrink-0 ${statusMeta.className}`}
           >
-            <MathRenderer text={question.questionLatex} />
-          </div>
+            {statusMeta.label}
+          </span>
 
-          {question.auditNotes && (
-            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-start gap-2">
-              <MessageSquareWarning className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <strong className="text-amber-300">
-                  Observación
-                  {question.reviewedBy ? ` (${question.reviewedBy}` : ''}
-                  {formattedReviewDate ? ` • ${formattedReviewDate}` : ''}
-                  {question.reviewedBy ? ')' : ''}:
-                </strong>{' '}
-                <span>{question.auditNotes}</span>
-              </div>
-            </div>
+          {question.pedagogicalUse && (
+            <span
+              className={`px-2 py-0.5 rounded-full border font-black text-[10px] uppercase tracking-wide shrink-0 ${
+                question.pedagogicalUse === 'NIVELACION'
+                  ? 'bg-violet-500/15 border-violet-500/35 text-violet-300'
+                  : question.pedagogicalUse === 'AMBOS'
+                  ? 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-300'
+              }`}
+            >
+              {question.pedagogicalUse === 'NIVELACION'
+                ? 'Nivelación'
+                : question.pedagogicalUse === 'AMBOS'
+                ? 'Nivelación + Oficial'
+                : 'Examen Oficial'}
+            </span>
           )}
 
-          {!isExpanded && (
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5 flex-wrap">
-              <div className="flex items-center gap-3 flex-wrap min-w-0">
-                {correctOpt && (
-                  <span className="text-emerald-400 font-semibold truncate max-w-lg">
-                    ✓ Clave {correctOpt.label}: {correctOpt.textLatex.slice(0, 85)}
-                    {correctOpt.textLatex.length > 85 ? '…' : ''}
-                  </span>
-                )}
-              </div>
-              <span className="text-cyan-400 font-semibold shrink-0">
-                {hasReading ? 'Clic para ver lectura, opciones y Mashal' : 'Clic para ver opciones y Mashal'}
+          <span className="text-cyan-400 font-black truncate max-w-[180px]">
+            {question.subjectName}
+          </span>
+
+          {question.topic && (
+            <>
+              <span className="text-slate-600">›</span>
+              <span className="text-slate-200 font-semibold truncate max-w-[200px]">
+                {question.topic}
               </span>
-            </div>
+            </>
+          )}
+
+          {showSubtopicInBreadcrumb && (
+            <>
+              <span className="text-slate-600">›</span>
+              <span className="text-slate-400 truncate max-w-[160px]">{question.subtopic}</span>
+            </>
+          )}
+
+          {question.diagramImageUrl && (
+            <span className="px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-500/35 text-teal-300 font-bold inline-flex items-center gap-1">
+              <ImageIcon className="w-3 h-3" />
+              <span>{question.diagramImageUrl.startsWith('svg://') ? 'SVG' : 'Img'}</span>
+            </span>
+          )}
+
+          {hasReading && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold inline-flex items-center gap-1">
+              <FileText className="w-3 h-3" />
+              <span>Lectura</span>
+            </span>
           )}
         </button>
 
-        {/* Caja rápida de Observación (se guarda directo en Supabase) */}
-        {showObserveBox && (
-          <div className="p-3 rounded-xl bg-amber-500/8 border border-amber-500/30 space-y-2 animate-fadeIn">
-            <label className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
-              Escribe la observación a corregir (se registra al instante en Supabase como REVISION):
-            </label>
-            <textarea
-              rows={2}
-              value={observeNoteDraft}
-              onChange={e => setObserveNoteDraft(e.target.value)}
-              placeholder="Ej. Verificar cifra del inciso B con el texto base / mejorar redacción de la analogía Mashal..."
-              className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowObserveBox(false)}
-                className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={isMutating}
-                onClick={handleConfirmObservation}
-                className="px-3.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black"
-              >
-                Registrar Observación en Supabase
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Controles Directos de Decisión */}
+        <div className="flex items-center gap-1.5 flex-wrap shrink-0 text-[11px]">
+          <button
+            type="button"
+            disabled={isMutating}
+            onClick={() => onQuickDecision(question, 'APROBADA')}
+            className={`px-2.5 py-1 rounded-xl font-black inline-flex items-center gap-1 transition-all ${
+              currentStatus === 'APROBADA'
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+            }`}
+            title="Aprobar directamente en Supabase"
+          >
+            {isMutating ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+            <span>Aprobar</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isMutating}
+            onClick={() => {
+              setObserveNoteDraft(question.auditNotes || '');
+              setShowObserveBox(prev => !prev);
+            }}
+            className={`px-2.5 py-1 rounded-xl font-black inline-flex items-center gap-1 border transition-all ${
+              currentStatus === 'REVISION'
+                ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-300'
+            }`}
+            title="Registrar observación en Supabase"
+          >
+            <MessageSquareWarning className="w-3 h-3" />
+            <span>Observar</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isMutating}
+            onClick={() => onOpenEditor(question)}
+            className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 font-black inline-flex items-center gap-1"
+            title="Corregir enunciado, gráfico SVG, opciones y Mashal"
+          >
+            <Edit3 className="w-3 h-3" />
+            <span>Corregir</span>
+          </button>
+
+          {currentStatus !== 'BORRADOR' && (
+            <button
+              type="button"
+              disabled={isMutating}
+              onClick={() => onQuickDecision(question, 'BORRADOR')}
+              className="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold inline-flex items-center gap-1"
+              title="Pasar a Borrador"
+            >
+              <RotateCcw className="w-3 h-3" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onToggleExpand}
+            className="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center"
+            title={isExpanded ? 'Contraer tarjeta' : 'Expandir Vista Estudiante'}
+          >
+            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Cuerpo Expandido: Texto de Lectura Base + Opciones + Mashal */}
-      {isExpanded && (
-        <div className="px-4 pb-4 pt-3 border-t border-slate-800/80 space-y-4">
-          {/* LECTURA BASE DE COMPRENSIÓN LECTORA (Visible para poder responder/corregir la pregunta!) */}
-          {hasReading && (
-            <div
-              className={`rounded-2xl border overflow-hidden ${
-                isPlaceholderReading
-                  ? 'bg-amber-950/25 border-amber-500/45'
-                  : 'bg-sky-950/35 border-sky-500/35'
-              }`}
+      {/* Caja rápida de Observación */}
+      {showObserveBox && (
+        <div className="mx-4 mt-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 animate-fadeIn">
+          <label className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
+            Escribe la observación (se guarda en Supabase como Por Revisar):
+          </label>
+          <textarea
+            rows={2}
+            value={observeNoteDraft}
+            onChange={e => setObserveNoteDraft(e.target.value)}
+            placeholder="Ej. Ajustar ángulo en el gráfico SVG / revisar cálculo del inciso B..."
+            className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowObserveBox(false)}
+              className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold"
             >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={isMutating}
+              onClick={handleConfirmObservation}
+              className="px-3.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black"
+            >
+              Guardar Observación
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Nota de auditoría existente */}
+      {question.auditNotes && (
+        <div className="mx-4 mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-start gap-2">
+          <MessageSquareWarning className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <strong className="text-amber-300">
+              Observación
+              {question.reviewedBy ? ` (${question.reviewedBy}` : ''}
+              {formattedReviewDate ? ` • ${formattedReviewDate}` : ''}
+              {question.reviewedBy ? ')' : ''}:
+            </strong>{' '}
+            <span>{question.auditNotes}</span>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* MODO CONTRAÍDO (Resumen rápido en 2 líneas)                           */}
+      {/* ===================================================================== */}
+      {!isExpanded && (
+        <button
+          type="button"
+          onClick={onToggleExpand}
+          className="w-full px-4 py-3 text-left space-y-2 hover:bg-slate-800/30 transition-colors"
+        >
+          <div className="text-sm font-semibold text-slate-100 leading-relaxed line-clamp-2">
+            <MathRenderer text={question.questionLatex} />
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 flex-wrap">
+            {correctOpt && (
+              <div className="text-emerald-400 font-semibold flex items-center gap-1.5 min-w-0 max-w-lg">
+                <span className="shrink-0">✓ Clave {correctOpt.label}:</span>
+                <div className="truncate">
+                  <MathRenderer text={correctOpt.textLatex} className="inline" />
+                </div>
+              </div>
+            )}
+            <span className="text-cyan-400 font-bold shrink-0">
+              Clic para abrir Vista Estudiante →
+            </span>
+          </div>
+        </button>
+      )}
+
+      {/* ===================================================================== */}
+      {/* MODO EXPANDIDO: 1) VISTA ESTUDIANTE + 2) PANEL MASHAL ORDENADO        */}
+      {/* ===================================================================== */}
+      {isExpanded && (
+        <div className="p-4 space-y-4">
+          {/* 1. TARJETA FIEL A LA VISTA DEL ESTUDIANTE */}
+          <div className="rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-sm">
+            {/* Sub-barra de Vista Estudiante */}
+            <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-black uppercase tracking-wider">
+                  <Eye className="w-3.5 h-3.5" />
+                  Vista como el Estudiante
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                  <Clock className="w-3.5 h-3.5" />
+                  {question.estimatedSeconds || 90}s · Nivel {question.difficultyLevel || 3}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsBlindStudentMode(prev => !prev);
+                  setSimulatedPickId(null);
+                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black border transition-colors ${
+                  isBlindStudentMode
+                    ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
+                    : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+                title="Alterna entre probar la pregunta a ciegas como alumno o ver la clave marcada"
+              >
+                {isBlindStudentMode ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5" />
+                    <span>Probando como alumno</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Probar a ciegas</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Lectura Base (si aplica) */}
+            {hasReading && (
               <div
-                className={`px-4 py-2.5 border-b flex items-center justify-between gap-2 flex-wrap ${
+                className={`rounded-2xl border overflow-hidden ${
                   isPlaceholderReading
-                    ? 'bg-amber-950/45 border-amber-500/30'
-                    : 'bg-sky-950/60 border-sky-500/25'
+                    ? 'bg-amber-50 dark:bg-amber-950/25 border-amber-300 dark:border-amber-500/45'
+                    : 'bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-500/35'
                 }`}
               >
-                <div className="min-w-0">
-                  <span
-                    className={`text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 ${
-                      isPlaceholderReading ? 'text-amber-300' : 'text-sky-400'
-                    }`}
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>
-                      {isPlaceholderReading
-                        ? 'Texto Base Pendiente (Resumen Genérico en BD)'
-                        : 'Texto / Lectura Base de Comprensión'}
+                <div className="px-3.5 py-2 border-b border-sky-200/70 dark:border-sky-500/25 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1">
+                      <FileText className="w-3 h-3" />
+                      {question.readingTitle || 'Lectura de Referencia'}
                     </span>
-                  </span>
-                  <h4 className="text-xs sm:text-sm font-black text-white truncate">
-                    {question.readingTitle || 'Lectura de Referencia'}
-                  </h4>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 text-[11px] flex-wrap">
-                  {(question.readingSource || question.readingPage) && (
-                    <span className="px-2 py-0.5 rounded-md bg-slate-900/90 border border-sky-500/25 text-sky-200 font-semibold">
-                      📖 {question.readingSource || 'Fuente Oficial'}
-                      {question.readingPage ? ` • Pág. ${question.readingPage}` : ''}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onOpenEditor(question)}
-                    className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1 ${
-                      isPlaceholderReading
-                        ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                        : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30'
-                    }`}
-                    title="Editar título, fuente y fragmento completo de lectura en Supabase"
-                  >
-                    <Edit3 className="w-3 h-3" />
-                    <span>{isPlaceholderReading ? 'Pegar / Editar lectura' : 'Editar lectura'}</span>
-                  </button>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setIsReadingExpanded(prev => !prev)}
-                    className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold"
+                    className="text-[10px] font-black text-sky-700 dark:text-sky-300 hover:underline"
                   >
-                    {isReadingExpanded ? 'Contraer texto' : 'Leer texto completo'}
+                    {isReadingExpanded ? 'Ocultar lectura' : 'Ver lectura completa'}
                   </button>
                 </div>
+                {isReadingExpanded && (
+                  <div className="p-3.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
+                    {question.readingContentMarkdown}
+                  </div>
+                )}
               </div>
+            )}
 
-              <div
-                className={`p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed whitespace-pre-line ${
-                  isReadingExpanded ? 'max-h-[420px] overflow-y-auto' : 'line-clamp-4'
-                }`}
-              >
-                {question.readingContentMarkdown}
-              </div>
+            {/* Enunciado (igual al Simulador del Estudiante) */}
+            <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
+              <MathRenderer text={question.questionLatex} />
             </div>
-          )}
 
-          {/* Alternativas 2x2 equilibradas */}
-          {question.options && question.options.length > 0 && (
-            <div className="space-y-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                Alternativas y Diagnóstico de Distractores
-              </span>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 items-start">
-                {question.options.map(opt => (
-                  <div
-                    key={opt.id}
-                    className={`p-3 rounded-xl border transition-colors ${
-                      opt.isCorrect
-                        ? 'bg-emerald-500/8 border-emerald-500/35 border-l-4 border-l-emerald-400'
-                        : 'bg-slate-950/70 border-slate-800/90'
-                    }`}
+            {/* Gráfico SVG / Imagen centrado debajo del enunciado */}
+            {question.diagramImageUrl && (
+              <div className="flex flex-col items-center gap-2 py-1">
+                <QuestionDiagramImage
+                  src={question.diagramImageUrl}
+                  alt={`Gráfico de ${question.topic || question.subjectName}`}
+                  className="max-h-56 w-auto rounded-2xl bg-white p-2 border border-slate-200 dark:border-slate-700 shadow-xs"
+                  showRecipeBadge={!isBlindStudentMode}
+                />
+                {!isBlindStudentMode && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenEditor(question)}
+                    className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
                   >
-                    <div className="flex items-start gap-2.5">
-                      <span
-                        className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 mt-0.5 ${
-                          opt.isCorrect
-                            ? 'bg-emerald-500 text-slate-950'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {opt.label}
-                      </span>
+                    <Edit3 className="w-3 h-3" />
+                    Ajustar gráfico SVG
+                  </button>
+                )}
+              </div>
+            )}
 
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div
-                            className={`text-xs sm:text-[13px] leading-snug ${
-                              opt.isCorrect ? 'font-bold text-emerald-100' : 'text-slate-200'
-                            }`}
-                          >
-                            <MathRenderer text={opt.textLatex} />
-                          </div>
-                          {opt.isCorrect && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black shrink-0">
-                              <CheckCircle2 className="w-3 h-3" />
-                              <span>Correcta</span>
-                            </span>
-                          )}
-                        </div>
+            {/* Opciones A..D estilo botón de estudiante */}
+            {question.options && question.options.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                {question.options.map(opt => {
+                  const isPicked = simulatedPickId === opt.id;
+                  const showAsCorrect = revealAnswers && opt.isCorrect;
+                  const showAsWrongPick = revealAnswers && isPicked && !opt.isCorrect;
 
-                        {opt.isCorrect && opt.explanationLatex && (
-                          <p className="text-[11px] text-emerald-200/80 leading-relaxed border-t border-emerald-500/15 pt-1.5">
-                            {opt.explanationLatex}
-                          </p>
-                        )}
+                  return (
+                    <div
+                      key={opt.id}
+                      onClick={() => {
+                        if (isBlindStudentMode && simulatedPickId === null) {
+                          setSimulatedPickId(opt.id);
+                        }
+                      }}
+                      className={`p-3.5 rounded-2xl border transition-all ${
+                        isBlindStudentMode && simulatedPickId === null ? 'cursor-pointer hover:border-cyan-500' : ''
+                      } ${
+                        showAsCorrect
+                          ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-500/60 ring-1 ring-emerald-500/30'
+                          : showAsWrongPick
+                          ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-500/50'
+                          : 'bg-slate-50 dark:bg-slate-900/80 border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span
+                          className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
+                            showAsCorrect
+                              ? 'bg-emerald-500 text-slate-950'
+                              : showAsWrongPick
+                              ? 'bg-rose-500 text-white'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {opt.label}
+                        </span>
 
-                        {!opt.isCorrect && (opt.cognitiveTrapType || opt.explanationLatex) && (
-                          <div className="border-t border-slate-800/80 pt-1.5 space-y-1">
-                            {opt.cognitiveTrapType && (
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-rose-500/12 text-rose-300 border border-rose-500/25 text-[10px] font-bold tracking-wide">
-                                {opt.cognitiveTrapType}
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div
+                              className={`text-xs sm:text-sm leading-snug ${
+                                showAsCorrect
+                                  ? 'font-bold text-emerald-900 dark:text-emerald-100'
+                                  : 'font-medium text-slate-800 dark:text-slate-100'
+                              }`}
+                            >
+                              <MathRenderer text={opt.textLatex} />
+                            </div>
+                            {showAsCorrect && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-black shrink-0">
+                                ✓ Correcta
                               </span>
                             )}
-                            {opt.explanationLatex && (
-                              <p className="text-[11px] text-slate-400 leading-relaxed">
-                                {opt.explanationLatex}
-                              </p>
-                            )}
                           </div>
-                        )}
+
+                          {revealAnswers && opt.isCorrect && opt.explanationLatex && (
+                            <div className="text-[11px] text-emerald-800 dark:text-emerald-200/90 leading-relaxed pt-1.5 border-t border-emerald-500/20">
+                              <MathRenderer text={opt.explanationLatex} />
+                            </div>
+                          )}
+
+                          {revealAnswers && !opt.isCorrect && (opt.cognitiveTrapType || opt.explanationLatex) && (
+                            <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 space-y-1">
+                              {opt.cognitiveTrapType && (
+                                <span className="inline-block px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[10px] font-bold">
+                                  {opt.cognitiveTrapType}
+                                </span>
+                              )}
+                              {opt.explanationLatex && (
+                                <div className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                  <MathRenderer text={opt.explanationLatex} />
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* Panel Editorial Mashal */}
-          {hasMashal ? (
-            <div className="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-3.5">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2 flex-wrap">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Método Mashal y Guía Pedagógica</span>
+          {/* 2. SECCIÓN PEDAGÓGICA ORDENADA (Solución + Método Mashal) */}
+          {revealAnswers && (
+            <div className="rounded-2xl bg-slate-950/80 border border-slate-800 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowMashalDetails(prev => !prev)}
+                className="w-full px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-900/70 transition-colors"
+              >
+                <span className="text-[11px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Solución Paso a Paso & Guía Mashal ({hasMashal ? 'Completa' : 'Sin Mashal'})</span>
                 </span>
                 <div className="flex items-center gap-2 text-[10px] text-slate-400">
                   {question.isMainQuestion !== undefined && (
                     <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
                       {question.isMainQuestion ? (
                         <>
-                          <Crown className="w-3 h-3" />
-                          Principal
+                          <Crown className="w-3 h-3" /> Principal
                         </>
                       ) : (
                         `Gemelo #${question.variantNumber || 2}`
                       )}
                     </span>
                   )}
-                  <span className="font-mono inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {question.estimatedSeconds || 90}s · D{question.difficultyLevel || 3}
-                  </span>
-                  {question.conceptFamilyId && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenEditor(question)}
-                      className="font-mono text-indigo-300 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 px-2 py-0.5 rounded-md truncate max-w-[220px] inline-flex items-center gap-1"
-                      title="Clic para editar familia de concepto, variante y metadatos"
-                    >
-                      <span>{question.conceptFamilyId}</span>
-                      <Edit3 className="w-2.5 h-2.5 shrink-0" />
-                    </button>
+                  {showMashalDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </div>
+              </button>
+
+              {showMashalDetails && (
+                <div className="px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-3">
+                  {!hasMashal ? (
+                    <p className="text-xs text-slate-400 text-center py-2">
+                      Esta pregunta aún no tiene solución paso a paso ni analogía Mashal.
+                    </p>
+                  ) : (
+                    <>
+                      {/* Bloque A: Solución Paso a Paso + Regla de Oro */}
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
+                        {question.stepByStepSolution && (
+                          <div className="lg:col-span-2 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                              📘 Solución Paso a Paso
+                            </span>
+                            <div className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">
+                              <MathRenderer text={question.stepByStepSolution} />
+                            </div>
+                          </div>
+                        )}
+                        {question.goldenRule && (
+                          <div className="p-3.5 rounded-xl bg-cyan-500/8 border border-cyan-500/25 space-y-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                              <Trophy className="w-3.5 h-3.5" />
+                              <span>Regla de Oro</span>
+                            </span>
+                            <div className="text-xs text-slate-100 font-medium leading-relaxed">
+                              <MathRenderer text={question.goldenRule} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bloque B: 4 Dimensiones Mashal en grilla 2x2 limpia */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                        {question.mashalAnalogy && (
+                          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 border-l-4 border-l-amber-400 space-y-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                              <Lightbulb className="w-3.5 h-3.5" />
+                              <span>Analogía Mashal</span>
+                            </span>
+                            <div className="text-slate-100 italic leading-relaxed">
+                              <MathRenderer text={question.mashalAnalogy} />
+                            </div>
+                          </div>
+                        )}
+
+                        {question.trapAnalysis && (
+                          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                              <AlertTriangle className="w-3.5 h-3.5" />
+                              <span>Trampa Cognitiva</span>
+                            </span>
+                            <div className="text-slate-300 leading-relaxed">
+                              <MathRenderer text={question.trapAnalysis} />
+                            </div>
+                          </div>
+                        )}
+
+                        {question.examTip && (
+                          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                              <Compass className="w-3.5 h-3.5" />
+                              <span>Tip de Examen (&lt; 60s)</span>
+                            </span>
+                            <div className="text-slate-300 leading-relaxed">
+                              <MathRenderer text={question.examTip} />
+                            </div>
+                          </div>
+                        )}
+
+                        {question.lifelineHint && (
+                          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                              <LifeBuoy className="w-3.5 h-3.5" />
+                              <span>Pista Salvavidas (90s)</span>
+                            </span>
+                            <div className="text-slate-300 leading-relaxed">
+                              <MathRenderer text={question.lifelineHint} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </>
                   )}
                 </div>
-              </div>
-
-              {question.mashalAnalogy && (
-                <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 border-l-4 border-l-amber-400 space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    <span>Analogía Mashal</span>
-                  </span>
-                  <p className="text-xs sm:text-[13px] text-slate-100 italic leading-relaxed">
-                    &ldquo;{question.mashalAnalogy}&rdquo;
-                  </p>
-                </div>
               )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-                {question.trapAnalysis && (
-                  <div className="p-3 rounded-xl bg-slate-900/75 border border-slate-800/90 space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      <span>Trampa Cognitiva</span>
-                    </span>
-                    <p className="text-slate-300 leading-relaxed text-[12px]">
-                      {question.trapAnalysis}
-                    </p>
-                  </div>
-                )}
-
-                {question.examTip && (
-                  <div className="p-3 rounded-xl bg-slate-900/75 border border-slate-800/90 space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                      <Compass className="w-3.5 h-3.5" />
-                      <span>Tip de Examen (&lt; 60s)</span>
-                    </span>
-                    <p className="text-slate-300 leading-relaxed text-[12px]">
-                      {question.examTip}
-                    </p>
-                  </div>
-                )}
-
-                {question.goldenRule && (
-                  <div className="p-3 rounded-xl bg-slate-900/75 border border-slate-800/90 space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                      <Trophy className="w-3.5 h-3.5" />
-                      <span>Regla de Oro</span>
-                    </span>
-                    <p className="text-slate-200 font-medium leading-relaxed text-[12px]">
-                      {question.goldenRule}
-                    </p>
-                  </div>
-                )}
-
-                {question.lifelineHint && (
-                  <div className="p-3 rounded-xl bg-slate-900/75 border border-slate-800/90 space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-                      <LifeBuoy className="w-3.5 h-3.5" />
-                      <span>Pista Salvavidas (90s)</span>
-                    </span>
-                    <p className="text-slate-300 leading-relaxed text-[12px]">
-                      {question.lifelineHint}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {question.stepByStepSolution && (
-                <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                    📘 Solución Paso a Paso
-                  </span>
-                  <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">
-                    {question.stepByStepSolution}
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">
-              Esta pregunta aún no tiene analogía Mashal ni guía socrática cargada.
             </div>
           )}
 
-          {/* Pie de trazabilidad + Botón Obsoleta */}
-          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500 pt-1 border-t border-slate-800/60">
+          {/* 3. PIE DE TRAZABILIDAD LIMPIO */}
+          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-400 pt-1">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-slate-400">
+              <span className="font-mono text-[10px] text-slate-500">{question.id}</span>
+              <span className="inline-flex items-center gap-1">
                 <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
                 {question.reviewedBy
-                  ? `Revisó: ${question.reviewedBy}${formattedReviewDate ? ` (${formattedReviewDate})` : ''}`
-                  : 'Sin firma de revisor'}
+                  ? `${question.reviewedBy}${formattedReviewDate ? ` • ${formattedReviewDate}` : ''}`
+                  : 'Pendiente de firma'}
               </span>
               {institutionLabel && <span>🏛️ {institutionLabel}</span>}
-              {question.bibliographicSource && (
-                <span className="truncate max-w-sm">📚 {question.bibliographicSource}</span>
+              {question.pageReference && (
+                <span className="inline-flex items-center gap-1">
+                  <BookOpen className="w-3 h-3 text-amber-400" />
+                  Pág. {question.pageReference}
+                </span>
               )}
               {question.legalCitation && (
                 <span className="inline-flex items-center gap-1 text-emerald-400">
@@ -632,10 +694,10 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
                   question.auditNotes || 'Marcada como obsoleta en revisión'
                 )
               }
-              className="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold inline-flex items-center gap-1 text-[10px]"
+              className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold inline-flex items-center gap-1 text-[10px]"
             >
               <Ban className="w-3 h-3" />
-              <span>Marcar Obsoleta</span>
+              <span>Obsoleta</span>
             </button>
           </div>
         </div>

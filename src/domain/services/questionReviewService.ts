@@ -1,7 +1,18 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { QuestionCanonical, QuestionOption } from '../../types/questions';
+import { AuthenticatedUser } from '../../types/auth';
 
 export type QuestionReviewStatus = 'BORRADOR' | 'REVISION' | 'APROBADA' | 'OBSOLETA';
+
+export function formatAuthenticatedActorLabel(user?: AuthenticatedUser | null): string {
+  if (!user) return '';
+  const name = (user.fullName || '').trim();
+  const email = (user.email || '').trim();
+  if (name && email && name.toLowerCase() !== email.toLowerCase()) {
+    return `${name} (${email})`;
+  }
+  return email || name;
+}
 
 export interface ReadingBaseRecord {
   readonly id: string;
@@ -25,11 +36,13 @@ export const isPlaceholderReadingText = (text?: string | null): boolean => {
 const REVIEWER_NAME_STORAGE_KEY = 'SELAH_ACTIVE_REVIEWER_NAME_V1';
 
 export class QuestionReviewService {
-  public static getSavedReviewerName(): string {
+  public static getSavedReviewerName(authenticatedUser?: AuthenticatedUser | null): string {
+    const authLabel = formatAuthenticatedActorLabel(authenticatedUser);
+    if (authLabel) return authLabel;
     try {
-      return localStorage.getItem(REVIEWER_NAME_STORAGE_KEY) || 'Gabriel Mamani (Revisor Selah)';
+      return localStorage.getItem(REVIEWER_NAME_STORAGE_KEY) || 'Revisor Selah';
     } catch {
-      return 'Gabriel Mamani (Revisor Selah)';
+      return 'Revisor Selah';
     }
   }
 

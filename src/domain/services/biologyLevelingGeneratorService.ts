@@ -1,0 +1,1111 @@
+/**
+ * Fábrica determinística de Nivelación de Biología y Genética ($0 tokens IA)
+ * calibrada para Medicina, Enfermería, Bioquímica, Farmacia y Odontología
+ * (UMSA FMENT, UMSS FMED, UAGRM FCSH, USFX FMED, UTO FCS).
+ * Incluye los 6 campos del Método Mashal, fórmulas \ce{...} y diagramas SVG (Punnett y ADN).
+ */
+import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { DeepSeekIngestionService } from './deepseekIngestionService';
+import {
+  buildBioCellRecipe,
+  buildBioDivisionRecipe,
+  buildBioEnergyRecipe,
+  buildBioHeartRecipe,
+  buildDnaTranscriptionRecipe,
+  buildPunnettSquareRecipe
+} from './svgDiagramResolver';
+
+export type BiologyLevelingTemplateId =
+  | 'BIOLOGIA_GENETICA_PUNNETT'
+  | 'BIOLOGIA_ADN_TRANSCRIPCION'
+  | 'BIOLOGIA_CELULA_ORGANELOS'
+  | 'BIOLOGIA_MITOSIS_MEIOSIS'
+  | 'BIOLOGIA_ANATOMIA_FISIOLOGIA'
+  | 'BIOLOGIA_BIOENERGETICA';
+
+export type BiologyLevelingArea =
+  | 'GENÉTICA'
+  | 'BIOLOGÍA MOLECULAR'
+  | 'BIOLOGÍA CELULAR'
+  | 'ANATOMÍA HUMANA'
+  | 'BIOENERGÉTICA';
+
+export interface BiologyTemplateDefinition {
+  readonly id: BiologyLevelingTemplateId;
+  readonly area: BiologyLevelingArea;
+  readonly topicId: string;
+  readonly topicName: string;
+  readonly subtopicId: string;
+  readonly subtopicName: string;
+  readonly conceptFamilyId: string;
+  readonly label: string;
+}
+
+export interface GeneratedBiologyOption {
+  readonly id: string;
+  readonly label: 'A' | 'B' | 'C' | 'D';
+  readonly textLatex: string;
+  readonly isCorrect: boolean;
+  readonly cognitiveTrapType: string;
+  readonly explanationLatex: string;
+}
+
+export interface GeneratedBiologyLevelingQuestion {
+  readonly id: string;
+  readonly templateId: BiologyLevelingTemplateId;
+  readonly area: BiologyLevelingArea;
+  readonly subjectId: string;
+  readonly topicId: string;
+  readonly topicName: string;
+  readonly subtopicId: string;
+  readonly subtopicName: string;
+  readonly conceptFamilyId: string;
+  readonly difficultyLevel: 1 | 2;
+  readonly estimatedSeconds: number;
+  readonly questionLatex: string;
+  readonly diagramImageUrl?: string;
+  readonly options: ReadonlyArray<GeneratedBiologyOption>;
+  readonly trapAnalysis: string;
+  readonly stepByStepSolution: string;
+  readonly examTip: string;
+  readonly mashalAnalogy: string;
+  readonly goldenRule: string;
+  readonly lifelineHint: string;
+  readonly bibliographicSource: string;
+}
+
+export const BIOLOGY_LEVELING_TEMPLATES: ReadonlyArray<BiologyTemplateDefinition> = [
+  {
+    id: 'BIOLOGIA_GENETICA_PUNNETT',
+    area: 'GENÉTICA',
+    topicId: 'tema-niv-bio-genetica',
+    topicName: 'Genética Mendeliana y Herencia',
+    subtopicId: 'sub-niv-bio-punnett-monohibrido',
+    subtopicName: 'Cruces Monohíbridos y Cuadro de Punnett (SVG)',
+    conceptFamilyId: 'fam-niv-bio-punnett',
+    label: 'Genética · Cuadro de Punnett (SVG)'
+  },
+  {
+    id: 'BIOLOGIA_ADN_TRANSCRIPCION',
+    area: 'BIOLOGÍA MOLECULAR',
+    topicId: 'tema-niv-bio-molecular',
+    topicName: 'Ácidos Nucleicos y Expresión Génica',
+    subtopicId: 'sub-niv-bio-adn-arnm',
+    subtopicName: 'Transcripción ADN → ARNm (SVG)',
+    conceptFamilyId: 'fam-niv-bio-transcripcion',
+    label: 'Molecular · ADN → ARNm (SVG)'
+  },
+  {
+    id: 'BIOLOGIA_CELULA_ORGANELOS',
+    area: 'BIOLOGÍA CELULAR',
+    topicId: 'tema-niv-bio-celula',
+    topicName: 'Citología y Organelos Celulares',
+    subtopicId: 'sub-niv-bio-organelos',
+    subtopicName: 'Estructura y Función de Organelos',
+    conceptFamilyId: 'fam-niv-bio-organelos',
+    label: 'Celular · Organelos y Procariotas'
+  },
+  {
+    id: 'BIOLOGIA_MITOSIS_MEIOSIS',
+    area: 'BIOLOGÍA CELULAR',
+    topicId: 'tema-niv-bio-division',
+    topicName: 'Ciclo Celular: Mitosis y Meiosis',
+    subtopicId: 'sub-niv-bio-cromosomas-fases',
+    subtopicName: 'Ploidía (2n → n) y Fases PMAT',
+    conceptFamilyId: 'fam-niv-bio-mitosis-meiosis',
+    label: 'Celular · Mitosis y Meiosis'
+  },
+  {
+    id: 'BIOLOGIA_ANATOMIA_FISIOLOGIA',
+    area: 'ANATOMÍA HUMANA',
+    topicId: 'tema-niv-bio-anatomia',
+    topicName: 'Anatomía y Fisiología Humana',
+    subtopicId: 'sub-niv-bio-sistemas-humanos',
+    subtopicName: 'Sistemas Circulatorio, Respiratorio y Nervioso',
+    conceptFamilyId: 'fam-niv-bio-anatomia',
+    label: 'Anatomía · Sistemas Humanos'
+  },
+  {
+    id: 'BIOLOGIA_BIOENERGETICA',
+    area: 'BIOENERGÉTICA',
+    topicId: 'tema-niv-bio-metabolismo',
+    topicName: 'Metabolismo y Bioenergética',
+    subtopicId: 'sub-niv-bio-fotosintesis-respiracion',
+    subtopicName: 'Fotosíntesis y Respiración Celular',
+    conceptFamilyId: 'fam-niv-bio-bioenergetica',
+    label: 'Metabolismo · Fotosíntesis y ATP'
+  }
+];
+
+function randInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function pickRandom<T>(items: ReadonlyArray<T>): T {
+  return items[randInt(0, items.length - 1)];
+}
+
+function makeUid(prefix: string): string {
+  const rnd = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now().toString(36)}-${rnd}`;
+}
+
+interface RawOptionSeed {
+  readonly textLatex: string;
+  readonly isCorrect: boolean;
+  readonly cognitiveTrapType: string;
+  readonly explanationLatex: string;
+}
+
+function buildBalancedOptions(
+  questionId: string,
+  correctOption: RawOptionSeed,
+  distractors: ReadonlyArray<RawOptionSeed>
+): ReadonlyArray<GeneratedBiologyOption> {
+  const uniqueDistractors: RawOptionSeed[] = [];
+  const seenTexts = new Set<string>([correctOption.textLatex.trim()]);
+
+  for (const d of distractors) {
+    const key = d.textLatex.trim();
+    if (!seenTexts.has(key)) {
+      seenTexts.add(key);
+      uniqueDistractors.push(d);
+    }
+    if (uniqueDistractors.length === 3) break;
+  }
+
+  const all: RawOptionSeed[] = [correctOption, ...uniqueDistractors];
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+
+  const labels: ReadonlyArray<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
+  return all.map((opt, idx) => ({
+    id: `${questionId}-opt-${labels[idx].toLowerCase()}`,
+    label: labels[idx],
+    textLatex: opt.textLatex,
+    isCorrect: opt.isCorrect,
+    cognitiveTrapType: opt.cognitiveTrapType,
+    explanationLatex: opt.explanationLatex
+  }));
+}
+
+interface PunnettScenario {
+  readonly p1: readonly [string, string];
+  readonly p2: readonly [string, string];
+  readonly ask: string;
+  readonly correct: string;
+  readonly wrongs: ReadonlyArray<{ readonly text: string; readonly trap: string; readonly reason: string }>;
+  readonly solution: string;
+}
+
+function generatePunnettQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[0];
+  const id = makeUid('q-niv-bio-pun');
+
+  const scenarios: ReadonlyArray<PunnettScenario> =
+    difficulty === 1
+      ? [
+          {
+            p1: ['A', 'a'] as const,
+            p2: ['A', 'a'] as const,
+            ask: '¿Qué porcentaje de la descendencia presentará el **fenotipo recesivo** ($aa$)?',
+            correct: '$25\\%$',
+            wrongs: [
+              { text: '$50\\%$', trap: 'CONCEPTO_CRUZADO', reason: '50% corresponde a los heterocigotos ($Aa$), no al fenotipo recesivo ($aa$).' },
+              { text: '$75\\%$', trap: 'LECTURA_APRESURADA', reason: '75% presenta el fenotipo DOMINANTE ($AA$ y $Aa$), no el recesivo.' },
+              { text: '$0\\%$', trap: 'CONCEPTO_CRUZADO', reason: 'Ambos padres portan el alelo $a$, por lo que sí pueden tener descendencia $aa$.' }
+            ],
+            solution: '1. Cruzamos $Aa \\times Aa$: obtenemos $AA, Aa, Aa, aa$.\n2. Solo 1 de los 4 cuadros es $aa$ (recesivo) $\\Rightarrow \\frac{1}{4} = 25\\%$.'
+          },
+          {
+            p1: ['A', 'a'] as const,
+            p2: ['a', 'a'] as const,
+            ask: 'En este cruce de prueba ($Aa \\times aa$), ¿qué porcentaje de la descendencia será **heterocigoto** ($Aa$)?',
+            correct: '$50\\%$',
+            wrongs: [
+              { text: '$25\\%$', trap: 'CONCEPTO_CRUZADO', reason: '25% sería en un cruce $Aa \\times Aa$ para homocigotos; aquí la proporción es 1:1.' },
+              { text: '$75\\%$', trap: 'LECTURA_APRESURADA', reason: 'En $Aa \\times aa$ exactamente la mitad es $Aa$ y la mitad $aa$.' },
+              { text: '$100\\%$', trap: 'CONCEPTO_CRUZADO', reason: '100% heterocigoto solo ocurre en el cruce $AA \\times aa$.' }
+            ],
+            solution: '1. Cruzamos $Aa \\times aa$: obtenemos $Aa, Aa, aa, aa$.\n2. Dos de 4 cuadros son heterocigotos ($Aa$) $\\Rightarrow \\frac{2}{4} = 50\\%$.'
+          }
+        ]
+      : [
+          {
+            p1: ['A', 'a'] as const,
+            p2: ['A', 'a'] as const,
+            ask: 'Del cruce $Aa \\times Aa$, ¿cuál es la probabilidad de obtener un descendiente con **fenotipo dominante** ($AA$ o $Aa$)?',
+            correct: '$75\\%$',
+            wrongs: [
+              { text: '$25\\%$', trap: 'CONCEPTO_CRUZADO', reason: '25% es solo la probabilidad de homocigoto dominante ($AA$), faltan los heterocigotos ($Aa$).' },
+              { text: '$50\\%$', trap: 'CONCEPTO_CRUZADO', reason: '50% corresponde únicamente a los heterocigotos ($Aa$).' },
+              { text: '$100\\%$', trap: 'LECTURA_APRESURADA', reason: 'Existe un 25% de probabilidad de descendencia recesiva ($aa$).' }
+            ],
+            solution: '1. Resultados del cuadro de Punnett: $1\\,AA : 2\\,Aa : 1\\,aa$.\n2. Expresan el fenotipo dominante $AA$ y $Aa$: $\\frac{3}{4} = 75\\%$.'
+          },
+          {
+            p1: ['A', 'A'] as const,
+            p2: ['A', 'a'] as const,
+            ask: 'Del cruce $AA \\times Aa$, ¿qué porcentaje de la descendencia será **homocigoto recesivo** ($aa$)?',
+            correct: '$0\\%$',
+            wrongs: [
+              { text: '$25\\%$', trap: 'LECTURA_APRESURADA', reason: 'El progenitor $AA$ nunca aporta el alelo $a$, por lo que es imposible formar $aa$.' },
+              { text: '$50\\%$', trap: 'CONCEPTO_CRUZADO', reason: '50% es la proporción de portadores heterocigotos ($Aa$), no de recesivos ($aa$).' },
+              { text: '$100\\%$', trap: 'CONCEPTO_CRUZADO', reason: '100% expresa el fenotipo dominante, no el recesivo.' }
+            ],
+            solution: '1. Resultados del cuadro: $AA, AA, Aa, Aa$.\n2. Ningún cuadro contiene $aa$ $\\Rightarrow 0\\%$.'
+          }
+        ];
+
+  const sc = pickRandom(scenarios);
+  const diagram = buildPunnettSquareRecipe(sc.p1, sc.p2);
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: sc.correct,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: ${sc.solution}`
+    },
+    sc.wrongs.map(w => ({
+      textLatex: w.text,
+      isCorrect: false,
+      cognitiveTrapType: w.trap,
+      explanationLatex: w.reason
+    }))
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: 50,
+    questionLatex: `Observa el cuadro de Punnett para un carácter con dominancia completa ($A$ dominante, $a$ recesivo). ${sc.ask}`,
+    diagramImageUrl: diagram,
+    options,
+    trapAnalysis:
+      'La trampa #1 en Genética Mendeliana es confundir proporción GENOTÍPICA (1:2:1) con proporción FENOTÍPICA (3:1).',
+    stepByStepSolution: sc.solution,
+    examTip: 'Cada casilla del cuadro de Punnett 2×2 vale exactamente **25%**: cuenta las casillas que cumplen la condición y multiplica por 25.',
+    mashalAnalogy:
+      'Un alelo dominante es como pintura negra y el recesivo como pintura blanca: basta una gota negra ($Aa$) para que el color visible (fenotipo) sea oscuro.',
+    goldenRule: 'Fenotipo = lo que se expresa; Genotipo = los dos alelos que posee el individuo.',
+    lifelineHint: 'Cuenta cuántas de las 4 casillas del cuadro de Punnett cumplen lo que pide la pregunta (cada casilla = 25%).',
+    bibliographicSource: 'Fábrica Nivelación Biología Selah — Genética Mendeliana'
+  };
+}
+
+function generateDnaTranscriptionQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[1];
+  const id = makeUid('q-niv-bio-adn');
+
+  const bases = ['A', 'T', 'C', 'G'] as const;
+  const len = difficulty === 1 ? 6 : 9;
+  let dna = 'TAC'; // codón de inicio típico en exámenes
+  while (dna.length < len) {
+    dna += pickRandom(bases);
+  }
+
+  const toRna = (seq: string) =>
+    seq
+      .split('')
+      .map(b => (b === 'A' ? 'U' : b === 'T' ? 'A' : b === 'C' ? 'G' : 'C'))
+      .join('');
+
+  const toDnaComp = (seq: string) =>
+    seq
+      .split('')
+      .map(b => (b === 'A' ? 'T' : b === 'T' ? 'A' : b === 'C' ? 'G' : 'C'))
+      .join('');
+
+  const correctRna = toRna(dna);
+  const trapTimina = toDnaComp(dna); // Trampa #1: usar T en vez de U
+  const trapCopy = dna.replace(/T/g, 'U'); // Trampa #2: copiar sin complementar
+  const trapReversed = correctRna.split('').reverse().join('');
+
+  const diagram = buildDnaTranscriptionRecipe(dna, '?'.repeat(len));
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: `\`5'-${correctRna}-3'\``,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: aplicando $A\\to U$, $T\\to A$, $C\\to G$, $G\\to C$ sobre \`${dna}\` se obtiene \`5'-${correctRna}-3'\`.`
+    },
+    [
+      {
+        textLatex: `\`5'-${trapTimina}-3'\``,
+        isCorrect: false,
+        cognitiveTrapType: 'CONCEPTO_CRUZADO',
+        explanationLatex: '¡Trampa clásica de Biología Molecular! Usaste Timina (T) en el ARNm, pero el ARN SIEMPRE lleva Uracilo (U) en lugar de Timina.'
+      },
+      {
+        textLatex: `\`5'-${trapCopy === correctRna ? trapTimina.replace(/C/g, 'G') : trapCopy}-3'\``,
+        isCorrect: false,
+        cognitiveTrapType: 'LECTURA_APRESURADA',
+        explanationLatex: 'Solo cambiaste T por U sin hallar las bases complementarias.'
+      },
+      {
+        textLatex: `\`5'-${trapReversed === correctRna ? 'AUG' + correctRna.slice(3).replace(/U/g, 'A') : trapReversed}-3'\``,
+        isCorrect: false,
+        cognitiveTrapType: 'ERROR_SIGNO',
+        explanationLatex: 'Invertiste el orden de lectura de la cadena complementaria.'
+      }
+    ]
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: 45,
+    questionLatex: `Dada la cadena molde de ADN \`3'-${dna}-5'\`, ¿cuál es la secuencia complementaria de **ARNm** resultante de la transcripción?`,
+    diagramImageUrl: diagram,
+    options,
+    trapAnalysis:
+      'El 70% de los errores en transcripción ocurren por poner Timina (T) en una cadena de ARN (donde solo existe Uracilo U).',
+    stepByStepSolution: `1. Reglas de complementariedad ADN $\\to$ ARNm: $A\\to U$, $T\\to A$, $C\\to G$, $G\\to C$.\n2. Traducimos base por base \`${dna}\` $\\to$ \`5'-${correctRna}-3'\`.`,
+    examTip: 'Descarta al instante cualquier opción de ARNm que contenga la letra **T** (Timina).',
+    mashalAnalogy:
+      'El ADN y el ARN hablan casi el mismo idioma, pero en el diccionario del ARN la letra T fue reemplazada por la U.',
+    goldenRule: 'En el ARN nunca existe Timina (T): Adenina (A) se empareja siempre con Uracilo (U).',
+    lifelineHint: 'Descarta primero las opciones que tengan "T" y verifica que T→A, A→U, C→G y G→C.',
+    bibliographicSource: 'Fábrica Nivelación Biología Selah — Transcripción ADN'
+  };
+}
+
+interface BioConceptSeed {
+  readonly stem: string;
+  readonly correct: string;
+  readonly wrongs: ReadonlyArray<{ readonly text: string; readonly trap: string; readonly reason: string }>;
+  readonly solution: string;
+  readonly tip: string;
+  readonly mashal: string;
+  readonly rule: string;
+  readonly hint: string;
+  readonly difficulty: 1 | 2;
+}
+
+const CELL_ORGANELLES_BANK: ReadonlyArray<BioConceptSeed> = [
+  {
+    stem: '¿Qué organelo celular es el principal responsable de producir la mayor cantidad de **ATP** mediante la respiración celular aeróbica?',
+    correct: 'Mitocondria',
+    wrongs: [
+      { text: 'Ribosoma', trap: 'CONCEPTO_CRUZADO', reason: 'El ribosoma sintetiza proteínas, no ATP.' },
+      { text: 'Lisosoma', trap: 'CONCEPTO_CRUZADO', reason: 'El lisosoma se encarga de la digestión intracelular.' },
+      { text: 'Aparato de Golgi', trap: 'CONCEPTO_CRUZADO', reason: 'El aparato de Golgi modifica, empaqueta y distribuye proteínas y lípidos.' }
+    ],
+    solution: 'La **mitocondria** realiza el ciclo de Krebs y la fosforilación oxidativa para sintetizar ATP.',
+    tip: 'Asocia siempre **Mitocondria = Central eléctrica (ATP)**.',
+    mashal: 'La mitocondria es la planta hidroeléctrica de la célula: convierte combustible (glucosa) en energía útil (ATP).',
+    rule: 'Mitocondria = respiración aeróbica y síntesis de ATP; Ribosoma = síntesis de proteínas.',
+    hint: 'Piensa en el organelo con doble membrana y crestas internas donde ocurre el ciclo de Krebs.',
+    difficulty: 1
+  },
+  {
+    stem: '¿Cuál de las siguientes estructuras está presente tanto en células **procariotas** (bacterias) como en **eucariotas**?',
+    correct: 'Ribosomas y membrana plasmática',
+    wrongs: [
+      { text: 'Núcleo con envoltura nuclear', trap: 'CONCEPTO_CRUZADO', reason: 'Las procariotas carecen de envoltura nuclear (su ADN está en el nucleoide).' },
+      { text: 'Mitocondrias y aparato de Golgi', trap: 'CONCEPTO_CRUZADO', reason: 'Las bacterias no poseen organelos membranosos internos.' },
+      { text: 'Retículo endoplasmático rugoso', trap: 'CONCEPTO_CRUZADO', reason: 'Es exclusivo de células eucariotas.' }
+    ],
+    solution: 'Toda célula viva (procariota o eucariota) necesita membrana plasmática, citoplasma, ADN y **ribosomas** para sintetizar proteínas.',
+    tip: 'En bacterias recuerda: **sin núcleo ni organelos membranosos**, pero SÍ tienen ribosomas (70S).',
+    mashal: 'Una célula procariota es como un monoambiente sin paredes internas: no tiene cuartos separados (organelos membranosos), pero sí tiene cocina (ribosomas).',
+    rule: 'Los ribosomas NO tienen membrana, por eso existen en procariotas y eucariotas.',
+    hint: 'Descarta cualquier organelo rodeado por membrana (núcleo, mitocondria, Golgi).',
+    difficulty: 2
+  },
+  {
+    stem: '¿Qué organelo contiene enzimas hidrolíticas encargadas de la **digestión celular** y el reciclaje de organelos envejecidos (autofagia)?',
+    correct: 'Lisosoma',
+    wrongs: [
+      { text: 'Peroxisoma', trap: 'CONCEPTO_CRUZADO', reason: 'El peroxisoma degrada peróxido de hidrógeno ($\\ce{H2O2}$) mediante catalasa.' },
+      { text: 'Centriolo', trap: 'CONCEPTO_CRUZADO', reason: 'El centriolo organiza el huso mitótico durante la división celular.' },
+      { text: 'Nucléolo', trap: 'CONCEPTO_CRUZADO', reason: 'El nucléolo ensambla subunidades ribosómicas dentro del núcleo.' }
+    ],
+    solution: 'El **lisosoma** contiene hidrolasas ácidas que degradan macromoléculas y desechos celulares.',
+    tip: 'Raíz griega: **Lisis = romper/degradar** $\\Rightarrow$ Lisosoma = digestión celular.',
+    mashal: 'El lisosoma es la planta de reciclaje de la ciudad celular: desarma lo viejo para reutilizar sus piezas.',
+    rule: 'Lisosoma = digestión celular (hidrolasas ácidas).',
+    hint: 'Busca la palabra que empieza con el prefijo griego "lisis" (romper).',
+    difficulty: 1
+  }
+];
+
+function generateCellOrganellesQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[2];
+  const filtered = CELL_ORGANELLES_BANK.filter(c => c.difficulty === difficulty);
+  const item = pickRandom(filtered.length > 0 ? filtered : CELL_ORGANELLES_BANK);
+  const id = makeUid('q-niv-bio-cel');
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: item.correct,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: ${item.solution}`
+    },
+    item.wrongs.map(w => ({
+      textLatex: w.text,
+      isCorrect: false,
+      cognitiveTrapType: w.trap,
+      explanationLatex: w.reason
+    }))
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: 40,
+    questionLatex: item.stem,
+    diagramImageUrl: buildBioCellRecipe(
+      item.correct.toLowerCase().includes('mito')
+        ? 'mitocondria'
+        : item.correct.toLowerCase().includes('liso')
+        ? 'lisosoma'
+        : item.correct.toLowerCase().includes('ribo')
+        ? 'ribosoma'
+        : 'general',
+      'Célula Eucariota'
+    ),
+    options,
+    trapAnalysis:
+      'En exámenes de Medicina suelen intercambiar funciones de organelos parecidos (lisosoma vs peroxisoma, ribosoma vs Golgi).',
+    stepByStepSolution: item.solution,
+    examTip: item.tip,
+    mashalAnalogy: item.mashal,
+    goldenRule: item.rule,
+    lifelineHint: item.hint,
+    bibliographicSource: 'Fábrica Nivelación Biología Selah — Citología'
+  };
+}
+
+function generateMitosisMeiosisQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[3];
+  const id = makeUid('q-niv-bio-div');
+
+  const species = pickRandom([
+    { name: 'ser humano', diploid: 46 },
+    { name: 'mosca de la fruta', diploid: 8 },
+    { name: 'perro', diploid: 78 },
+    { name: 'maíz', diploid: 20 }
+  ]);
+  const haploid = species.diploid / 2;
+  const isMeiosis = difficulty === 2 || randInt(0, 1) === 1;
+
+  if (isMeiosis) {
+    const options = buildBalancedOptions(
+      id,
+      {
+        textLatex: `$${haploid}\\text{ cromosomas (haploide } n\\text{)}$`,
+        isCorrect: true,
+        cognitiveTrapType: 'NINGUNA',
+        explanationLatex: `Correcto: la meiosis es reduccional ($2n \\to n$), por lo que cada gameto recibe $\\frac{${species.diploid}}{2} = ${haploid}$ cromosomas.`
+      },
+      [
+        {
+          textLatex: `$${species.diploid}\\text{ cromosomas (diploide } 2n\\text{)}$`,
+          isCorrect: false,
+          cognitiveTrapType: 'CONCEPTO_CRUZADO',
+          explanationLatex: 'Mantener $2n$ ocurre en la MITOSIS, no en la meiosis.'
+        },
+        {
+          textLatex: `$${species.diploid * 2}\\text{ cromosomas}$`,
+          isCorrect: false,
+          cognitiveTrapType: 'FORMULA_INVERTIDA',
+          explanationLatex: 'La meiosis reduce el número cromosómico a la mitad, nunca lo duplica.'
+        },
+        {
+          textLatex: `$${Math.max(2, Math.round(haploid / 2))}\\text{ cromosomas}$`,
+          isCorrect: false,
+          cognitiveTrapType: 'ERROR_ARITMETICO',
+          explanationLatex: 'Aunque hay dos divisiones (Meiosis I y II), el número de cromosomas solo se reduce una vez ($2n \\to n$).'
+        }
+      ]
+    );
+
+    return {
+      id,
+      templateId: tpl.id,
+      area: tpl.area,
+      subjectId,
+      topicId: tpl.topicId,
+      topicName: tpl.topicName,
+      subtopicId: tpl.subtopicId,
+      subtopicName: tpl.subtopicName,
+      conceptFamilyId: tpl.conceptFamilyId,
+      difficultyLevel: difficulty,
+      estimatedSeconds: 45,
+      questionLatex: `Una célula somática de **${species.name}** tiene $2n = ${species.diploid}$ cromosomas. ¿Cuántos cromosomas tendrá cada célula hija al finalizar la **meiosis** (gametos)?`,
+      diagramImageUrl: buildBioDivisionRecipe('meiosis', species.diploid),
+      options,
+      trapAnalysis:
+        'Un error muy frecuente es dividir entre 4 pensando en "4 células hijas", cuando la ploidía solo baja a la mitad ($2n \\to n$).',
+      stepByStepSolution: `1. La meiosis produce 4 células hijas haploides ($n$).\n2. Como $2n = ${species.diploid}$, dividimos entre 2: $n = ${haploid}$ cromosomas.`,
+      examTip: 'Mnemotécnico: **MI**tosis = **MI**smo número ($2n \\to 2n$); **ME**iosis = **ME**nos (la mitad, $2n \\to n$).',
+      mashalAnalogy:
+        'Los gametos llevan solo medio libro de instrucciones ($n$) para que al unirse óvulo y espermatozoide completen el libro entero ($2n$).',
+      goldenRule: 'Mitosis conserva $2n$; Meiosis reduce a la mitad ($n$).',
+      lifelineHint: `En meiosis el número de cromosomas se reduce a la mitad de ${species.diploid}.`,
+      bibliographicSource: 'Fábrica Nivelación Biología Selah — División Celular'
+    };
+  }
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: `$${species.diploid}\\text{ cromosomas (2 células hijas idénticas)}$`,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: la mitosis conserva intacta la dotación diploide ($2n = ${species.diploid}$) en 2 células hijas.`
+    },
+    [
+      {
+        textLatex: `$${haploid}\\text{ cromosomas (4 células hijas)}$`,
+        isCorrect: false,
+        cognitiveTrapType: 'CONCEPTO_CRUZADO',
+        explanationLatex: 'Eso describe la MEIOSIS, no la mitosis.'
+      },
+      {
+        textLatex: `$${species.diploid * 2}\\text{ cromosomas}$`,
+        isCorrect: false,
+        cognitiveTrapType: 'CONCEPTO_CRUZADO',
+        explanationLatex: 'El ADN se duplica en fase S precisamente para repartirse en partes iguales y mantener $2n$.'
+      },
+      {
+        textLatex: `$${haploid}\\text{ cromosomas (2 células hijas)}$`,
+        isCorrect: false,
+        cognitiveTrapType: 'CONCEPTO_CRUZADO',
+        explanationLatex: 'La mitosis nunca reduce el número de cromosomas.'
+      }
+    ]
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: 1,
+    estimatedSeconds: 40,
+    questionLatex: `Una célula somática de **${species.name}** ($2n = ${species.diploid}$) se divide por **mitosis**. ¿Cuántos cromosomas tendrá cada célula hija?`,
+    diagramImageUrl: buildBioDivisionRecipe('mitosis', species.diploid),
+    options,
+    trapAnalysis: 'Muchos estudiantes confunden mitosis con meiosis y dividen entre 2 cuando no corresponde.',
+    stepByStepSolution: `1. La mitosis es una división ecuacional que origina 2 células hijas genéticamente idénticas.\n2. Por tanto conservan $2n = ${species.diploid}$ cromosomas.`,
+    examTip: '**MI**tosis = **MI**smo número de cromosomas.',
+    mashalAnalogy:
+      'La mitosis es como fotocopiar un documento completo: obtienes dos copias idénticas con el mismo número de páginas.',
+    goldenRule: 'Mitosis: $1\\text{ célula } (2n) \\to 2\\text{ células hijas idénticas } (2n)$.',
+    lifelineHint: 'Recuerda que la mitosis sirve para crecer y reparar tejidos manteniendo idéntica la información genética.',
+    bibliographicSource: 'Fábrica Nivelación Biología Selah — Mitosis'
+  };
+}
+
+const ANATOMY_BANK: ReadonlyArray<BioConceptSeed> = [
+  {
+    stem: '¿Qué vaso sanguíneo transporta sangre **oxigenada** desde el ventrículo izquierdo del corazón hacia todo el organismo?',
+    correct: 'Arteria aorta',
+    wrongs: [
+      { text: 'Arteria pulmonar', trap: 'CONCEPTO_CRUZADO', reason: 'La arteria pulmonar sale del ventrículo derecho llevando sangre DESOXIGENADA hacia los pulmones.' },
+      { text: 'Vena cava superior', trap: 'CONCEPTO_CRUZADO', reason: 'Las venas cavas traen sangre venosa (desoxigenada) hacia la aurícula derecha.' },
+      { text: 'Vena porta hepática', trap: 'CONCEPTO_CRUZADO', reason: 'Conduce sangre desde el tubo digestivo hacia el hígado.' }
+    ],
+    solution: 'El ventrículo izquierdo bombea sangre rica en $\\ce{O2}$ a través de la **arteria aorta** (circulación mayor o sistémica).',
+    tip: 'Regla de oro cardíaca: **Arterias SALEN** del corazón; **Venas LLEGAN** al corazón.',
+    mashal: 'La arteria aorta es la autopista troncal principal que sale del corazón para repartir oxígeno a todos los barrios del cuerpo.',
+    rule: 'Ventrículo izquierdo → Arteria Aorta → Circulación sistémica.',
+    hint: 'Es la arteria más grande del cuerpo humano y nace del ventrículo izquierdo.',
+    difficulty: 1
+  },
+  {
+    stem: '¿En qué estructura microscópica de los pulmones ocurre el intercambio gaseoso (**hematosis**) entre el aire y la sangre capilar?',
+    correct: 'Alvéolos pulmonares',
+    wrongs: [
+      { text: 'Tráquea', trap: 'CONCEPTO_CRUZADO', reason: 'La tráquea es solo un conducto cartilaginoso de paso del aire.' },
+      { text: 'Nefronas', trap: 'CONCEPTO_CRUZADO', reason: 'La nefrona es la unidad funcional del riñón, no del pulmón.' },
+      { text: 'Laringe', trap: 'CONCEPTO_CRUZADO', reason: 'La laringe alberga las cuerdas vocales y conduce el aire.' }
+    ],
+    solution: 'Los **alvéolos pulmonares** poseen paredes extremadamente delgadas rodeadas de capilares donde $\\ce{O2}$ y $\\ce{CO2}$ difunden.',
+    tip: 'Distingue las 3 unidades funcionales clásicas de examen: Pulmón = **Alvéolo**, Riñón = **Nefrona**, Sistema Nervioso = **Neurona**.',
+    mashal: 'Los alvéolos son como millones de globitos microscópicos donde la sangre cambia su carga de $\\ce{CO2}$ por oxígeno fresco.',
+    rule: 'Hematosis (intercambio de $\\ce{O2}$ y $\\ce{CO2}$) = Alvéolos pulmonares.',
+    hint: 'Son los sacos microscópicos al final de los bronquiolos.',
+    difficulty: 1
+  },
+  {
+    stem: '¿Qué hormona pancreática es secretada por las células beta de los islotes de Langerhans para **disminuir** la glucosa en sangre (glucemia)?',
+    correct: 'Insulina',
+    wrongs: [
+      { text: 'Glucagón', trap: 'ERROR_SIGNO', reason: 'El glucagón (células alfa) hace lo contrario: AUMENTA la glucosa en sangre.' },
+      { text: 'Adrenalina', trap: 'CONCEPTO_CRUZADO', reason: 'Se produce en la médula suprarrenal y eleva la glucemia en respuesta al estrés.' },
+      { text: 'Tiroxina (T4)', trap: 'CONCEPTO_CRUZADO', reason: 'Es secretada por la glándula tiroides para regular el metabolismo basal.' }
+    ],
+    solution: 'La **insulina** facilita la entrada de glucosa a las células (músculo, hígado, tejido adiposo), reduciendo la glucemia.',
+    tip: '**IN**sulina mete la glucosa **IN** (adentro de la célula), bajando el azúcar en sangre.',
+    mashal: 'La insulina es la llave que abre las puertas de las células para que el azúcar salga de la sangre y entre a dar energía.',
+    rule: 'Células Beta → Insulina (hipoglucemiante); Células Alfa → Glucagón (hiperglucemiante).',
+    hint: 'Es la hormona cuya deficiencia o resistencia causa la diabetes mellitus.',
+    difficulty: 2
+  }
+];
+
+function generateAnatomyQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[4];
+  const filtered = ANATOMY_BANK.filter(a => a.difficulty === difficulty);
+  const item = pickRandom(filtered.length > 0 ? filtered : ANATOMY_BANK);
+  const id = makeUid('q-niv-bio-ana');
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: item.correct,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: ${item.solution}`
+    },
+    item.wrongs.map(w => ({
+      textLatex: w.text,
+      isCorrect: false,
+      cognitiveTrapType: w.trap,
+      explanationLatex: w.reason
+    }))
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: 45,
+    questionLatex: item.stem,
+    diagramImageUrl: item.stem.toLowerCase().includes('corazón')
+      ? buildBioHeartRecipe('Aorta')
+      : undefined,
+    options,
+    trapAnalysis:
+      'En exámenes de Medicina en Bolivia los distractores siempre colocan el órgano o la hormona antagonista (ej. insulina vs glucagón, arteria aorta vs pulmonar).',
+    stepByStepSolution: item.solution,
+    examTip: item.tip,
+    mashalAnalogy: item.mashal,
+    goldenRule: item.rule,
+    lifelineHint: item.hint,
+    bibliographicSource: 'Fábrica Nivelación Biología Selah — Anatomía y Fisiología'
+  };
+}
+
+const BIOENERGETICS_BANK: ReadonlyArray<BioConceptSeed> = [
+  {
+    stem: 'Observa la ecuación global de la fotosíntesis: $$\\ce{6CO2 + 6H2O ->[\\text{luz}] C6H12O6 + 6O2}$$ ¿En qué organelo vegetal ocurre este proceso?',
+    correct: 'Cloroplasto',
+    wrongs: [
+      { text: 'Mitocondria', trap: 'CONCEPTO_CRUZADO', reason: 'En la mitocondria ocurre la respiración celular (proceso inverso), no la fotosíntesis.' },
+      { text: 'Vacuola central', trap: 'CONCEPTO_CRUZADO', reason: 'La vacuola almacena agua y solutos manteniendo la turgencia.' },
+      { text: 'Ribosoma', trap: 'CONCEPTO_CRUZADO', reason: 'El ribosoma sintetiza proteínas.' }
+    ],
+    solution: 'La fotosíntesis ocurre en los **cloroplastos** (fase luminosa en tilacoides y ciclo de Calvin en el estroma).',
+    tip: 'Clorofila → **Cloroplasto** → Fotosíntesis.',
+    mashal: 'El cloroplasto es el panel solar de la planta: captura luz y fabrica azúcar ($\\ce{C6H12O6}$) liberando oxígeno.',
+    rule: 'Fotosíntesis = Cloroplasto (anabolismo); Respiración celular = Mitocondria (catabolismo).',
+    hint: 'Es el organelo verde exclusivo de células vegetales y algas.',
+    difficulty: 1
+  },
+  {
+    stem: 'En la respiración celular aeróbica ($\\ce{C6H12O6 + 6O2 -> 6CO2 + 6H2O + ATP}$), ¿en qué parte de la célula ocurre la **glucólisis**?',
+    correct: 'Citosol (citoplasma)',
+    wrongs: [
+      { text: 'Matriz mitocondrial', trap: 'CONCEPTO_CRUZADO', reason: 'En la matriz mitocondrial ocurre el ciclo de Krebs, después de la glucólisis.' },
+      { text: 'Crestas mitocondriales', trap: 'CONCEPTO_CRUZADO', reason: 'Allí ocurre la cadena transportadora de electrones y fosforilación oxidativa.' },
+      { text: 'Núcleo celular', trap: 'CONCEPTO_CRUZADO', reason: 'El núcleo almacena y transcribe el ADN.' }
+    ],
+    solution: 'La **glucólisis** degrada 1 glucosa en 2 piruvatos dentro del **citosol** y NO requiere oxígeno (anaeróbica).',
+    tip: 'Ruta espacial de la respiración: **Citosol** (Glucólisis) $\\to$ **Matriz** (Krebs) $\\to$ **Crestas** (Cadena respiratoria).',
+    mashal: 'La glucólisis es pelar la fruta en la entrada (citosol) antes de meterla al horno principal (mitocondria).',
+    rule: 'Glucólisis = citosol (anaeróbica, genera 2 ATP netos y 2 piruvatos).',
+    hint: 'Es la única etapa de la respiración celular que sucede FUERA de la mitocondria.',
+    difficulty: 2
+  }
+];
+
+function generateBioenergeticsQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[5];
+  const filtered = BIOENERGETICS_BANK.filter(b => b.difficulty === difficulty);
+  const item = pickRandom(filtered.length > 0 ? filtered : BIOENERGETICS_BANK);
+  const id = makeUid('q-niv-bio-met');
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: item.correct,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: ${item.solution}`
+    },
+    item.wrongs.map(w => ({
+      textLatex: w.text,
+      isCorrect: false,
+      cognitiveTrapType: w.trap,
+      explanationLatex: w.reason
+    }))
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: 45,
+    questionLatex: item.stem,
+    diagramImageUrl: buildBioEnergyRecipe(
+      item.stem.toLowerCase().includes('fotosíntesis') ? 'fotosintesis' : 'respiracion'
+    ),
+    options,
+    trapAnalysis:
+      'La trampa clásica en bioenergética es ubicar la glucólisis dentro de la mitocondria o invertir los reactivos de fotosíntesis y respiración.',
+    stepByStepSolution: item.solution,
+    examTip: item.tip,
+    mashalAnalogy: item.mashal,
+    goldenRule: item.rule,
+    lifelineHint: item.hint,
+    bibliographicSource: 'Fábrica Nivelación Biología Selah — Bioenergética'
+  };
+}
+
+export const BiologyLevelingGeneratorService = {
+  generateBatch(params: {
+    readonly subjectId: string;
+    readonly templates: ReadonlyArray<BiologyLevelingTemplateId>;
+    readonly count: number;
+    readonly difficultyMode: '1' | '2' | 'MIXTO';
+  }): ReadonlyArray<GeneratedBiologyLevelingQuestion> {
+    const activeTemplates =
+      params.templates.length > 0
+        ? params.templates
+        : BIOLOGY_LEVELING_TEMPLATES.map(t => t.id);
+
+    const safeCount = Math.max(1, Math.min(80, params.count));
+    const results: GeneratedBiologyLevelingQuestion[] = [];
+
+    for (let i = 0; i < safeCount; i++) {
+      const tplId = activeTemplates[i % activeTemplates.length];
+      const diff: 1 | 2 =
+        params.difficultyMode === '1'
+          ? 1
+          : params.difficultyMode === '2'
+          ? 2
+          : i % 2 === 0
+          ? 1
+          : 2;
+
+      switch (tplId) {
+        case 'BIOLOGIA_GENETICA_PUNNETT':
+          results.push(generatePunnettQuestion(params.subjectId, diff));
+          break;
+        case 'BIOLOGIA_ADN_TRANSCRIPCION':
+          results.push(generateDnaTranscriptionQuestion(params.subjectId, diff));
+          break;
+        case 'BIOLOGIA_CELULA_ORGANELOS':
+          results.push(generateCellOrganellesQuestion(params.subjectId, diff));
+          break;
+        case 'BIOLOGIA_MITOSIS_MEIOSIS':
+          results.push(generateMitosisMeiosisQuestion(params.subjectId, diff));
+          break;
+        case 'BIOLOGIA_ANATOMIA_FISIOLOGIA':
+          results.push(generateAnatomyQuestion(params.subjectId, diff));
+          break;
+        case 'BIOLOGIA_BIOENERGETICA':
+          results.push(generateBioenergeticsQuestion(params.subjectId, diff));
+          break;
+      }
+    }
+
+    return results;
+  },
+
+  async saveBatchToSupabase(
+    questions: ReadonlyArray<GeneratedBiologyLevelingQuestion>,
+    examId: string | null = null
+  ): Promise<{ readonly ok: boolean; readonly insertedCount: number; readonly message: string }> {
+    const client = supabaseWrapper.getClient();
+    if (!client) {
+      return { ok: false, insertedCount: 0, message: 'Supabase no está configurado.' };
+    }
+    if (questions.length === 0) {
+      return { ok: false, insertedCount: 0, message: 'No hay preguntas generadas para guardar.' };
+    }
+
+    try {
+      const topicsMap = new Map<
+        string,
+        { id: string; materia_id: string; nombre: string; codigo_tema: string; orden: number }
+      >();
+      const subtopicsMap = new Map<
+        string,
+        { id: string; tema_id: string; nombre: string; orden: number }
+      >();
+
+      questions.forEach(q => {
+        if (!topicsMap.has(q.topicId)) {
+          topicsMap.set(q.topicId, {
+            id: q.topicId,
+            materia_id: q.subjectId,
+            nombre: q.topicName,
+            codigo_tema: q.topicId.toUpperCase().slice(0, 12),
+            orden: topicsMap.size + 1
+          });
+        }
+        if (!subtopicsMap.has(q.subtopicId)) {
+          subtopicsMap.set(q.subtopicId, {
+            id: q.subtopicId,
+            tema_id: q.topicId,
+            nombre: q.subtopicName,
+            orden: subtopicsMap.size + 1
+          });
+        }
+      });
+
+      for (const topic of topicsMap.values()) {
+        await client.from('temas_materia').upsert(topic, { onConflict: 'id' });
+      }
+      for (const sub of subtopicsMap.values()) {
+        await client.from('subtemas_materia').upsert(sub, { onConflict: 'id' });
+      }
+
+      const preguntaRows = questions.map((q, idx) => ({
+        id: q.id,
+        materia_id: q.subjectId,
+        tema_id: q.topicId,
+        subtema_id: q.subtopicId,
+        familia_concepto_id: q.conceptFamilyId,
+        es_pregunta_principal: idx === 0,
+        variante_num: (idx % 10) + 1,
+        institucion_origen_id: null,
+        gestion_examen_origen: 'Nivelación Preuniversitaria Biología',
+        fuente_bibliografica: q.bibliographicSource,
+        dificultad: q.difficultyLevel,
+        tiempo_estimado_segundos: q.estimatedSeconds,
+        pregunta_latex: q.questionLatex,
+        imagen_url: q.diagramImageUrl || null,
+        analisis_trampa: q.trapAnalysis,
+        solucion_paso_a_paso: q.stepByStepSolution,
+        tip_examen: q.examTip,
+        analogia_mashal: q.mashalAnalogy,
+        regla_de_oro: q.goldenRule,
+        pista_salvavidas: q.lifelineHint,
+        estado: 'REVISION',
+        uso_pedagogico: 'NIVELACION',
+        examen_admision_id: examId,
+        activo: true
+      }));
+
+      let { error: pregErr } = await client
+        .from('preguntas_banco_canonico')
+        .upsert(preguntaRows, { onConflict: 'id' });
+
+      if (pregErr && String(pregErr.code) === '42703') {
+        const fallbackRows = preguntaRows.map(
+          ({ uso_pedagogico: _u, examen_admision_id: _e, ...rest }) => rest
+        );
+        const retry = await client
+          .from('preguntas_banco_canonico')
+          .upsert(fallbackRows, { onConflict: 'id' });
+        pregErr = retry.error;
+      }
+
+      if (pregErr) {
+        return { ok: false, insertedCount: 0, message: `Error en preguntas: ${pregErr.message}` };
+      }
+
+      const optionRows = questions.flatMap(q =>
+        q.options.map(opt => ({
+          id: opt.id,
+          pregunta_id: q.id,
+          letra: opt.label,
+          texto_latex: opt.textLatex,
+          es_correcta: opt.isCorrect,
+          tipo_trampa_cognitiva: opt.cognitiveTrapType,
+          explicacion_latex: opt.explanationLatex
+        }))
+      );
+
+      const { error: optErr } = await client
+        .from('opciones_pregunta')
+        .upsert(optionRows, { onConflict: 'id' });
+
+      if (optErr) {
+        return { ok: false, insertedCount: 0, message: `Error en opciones: ${optErr.message}` };
+      }
+
+      return {
+        ok: true,
+        insertedCount: questions.length,
+        message: `¡${questions.length} preguntas de Nivelación Biología (+ 6 campos Mashal y SVG de Genética/ADN) guardadas en Supabase en estado REVISION!`
+      };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        insertedCount: 0,
+        message: err instanceof Error ? err.message : 'Error inesperado al guardar en Supabase.'
+      };
+    }
+  },
+
+  async enrichBatchMashalWithDeepSeek(
+    questions: ReadonlyArray<GeneratedBiologyLevelingQuestion>
+  ): Promise<{
+    readonly ok: boolean;
+    readonly questions: ReadonlyArray<GeneratedBiologyLevelingQuestion>;
+    readonly message: string;
+  }> {
+    const cfg = DeepSeekIngestionService.getConfig();
+    if (!cfg.apiKey?.trim()) {
+      return {
+        ok: false,
+        questions,
+        message: 'Configura primero tu API Key de DeepSeek en "Ingesta Curricular IA" o en .env.'
+      };
+    }
+
+    try {
+      const samplePayload = questions.slice(0, 15).map(q => ({
+        id: q.id,
+        tema: q.topicName,
+        enunciado: q.questionLatex
+      }));
+
+      const resp = await fetch(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cfg.apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: cfg.model || 'deepseek-chat',
+          temperature: 0.6,
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Eres un profesor boliviano de Biología y Medicina experto en el Método Mashal. Devuelve SOLO JSON con clave "items": array de { "id", "analogia_mashal", "tip_examen", "pista_salvavidas" }. Usa ejemplos claros y memorables. NO cambies los resultados biológicos.'
+            },
+            {
+              role: 'user',
+              content: JSON.stringify(samplePayload)
+            }
+          ]
+        })
+      });
+
+      if (!resp.ok) {
+        return {
+          ok: false,
+          questions,
+          message: `DeepSeek respondió HTTP ${resp.status}. Se conservaron los campos Mashal base.`
+        };
+      }
+
+      const data = await resp.json();
+      const rawText = data?.choices?.[0]?.message?.content || '{}';
+      const parsed = JSON.parse(rawText) as {
+        items?: Array<{
+          id: string;
+          analogia_mashal?: string;
+          tip_examen?: string;
+          pista_salvavidas?: string;
+        }>;
+      };
+      const byId = new Map((parsed.items || []).map(it => [it.id, it]));
+
+      const enriched = questions.map(q => {
+        const match = byId.get(q.id);
+        if (!match) return q;
+        return {
+          ...q,
+          mashalAnalogy: match.analogia_mashal?.trim() || q.mashalAnalogy,
+          examTip: match.tip_examen?.trim() || q.examTip,
+          lifelineHint: match.pista_salvavidas?.trim() || q.lifelineHint
+        };
+      });
+
+      return {
+        ok: true,
+        questions: enriched,
+        message: `¡Analogías Mashal y tips de Biología enriquecidos con DeepSeek para ${byId.size} preguntas!`
+      };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        questions,
+        message:
+          err instanceof Error
+            ? `Error al consultar DeepSeek: ${err.message}`
+            : 'No se pudo conectar con DeepSeek.'
+      };
+    }
+  }
+};

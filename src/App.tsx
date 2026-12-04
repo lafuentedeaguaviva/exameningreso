@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Sidebar, ActiveNavView, WorkspaceTab } from './components/layout/Sidebar';
 import { UserProfileModal } from './components/profile/UserProfileModal';
 import { SettingsModal } from './components/settings/SettingsModal';
@@ -11,18 +11,44 @@ import { ProgressHistoryService } from './domain/services/progressHistoryService
 import { useTheme } from './domain/theme/ThemeContext';
 
 import { CareerDetailWorkspaceView } from './components/catalog/CareerDetailWorkspaceView';
-import { AcademicExplorerView } from './components/catalog/AcademicExplorerView';
-import { GeneralAdmissionCalendarView } from './components/calendar/GeneralAdmissionCalendarView';
 import { ExamRunnerView } from './components/exam/ExamRunnerView';
 import { ExamResultsView } from './components/exam/ExamResultsView';
-import { CompetitiveArenaView } from './components/arena/CompetitiveArenaView';
-import { AdminDashboardView } from './components/admin/AdminDashboardView';
 import { LandingPageView } from './components/landing/LandingPageView';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
 import { PasswordRecoveryModal } from './components/auth/PasswordRecoveryModal';
-import { PlansAndQrCheckoutView } from './components/subscription/PlansAndQrCheckoutView';
 import { FreemiumPaywallModal } from './components/subscription/DayOneTrialBannerAndPaywallModal';
 import { RoleViewSwitcherBar } from './components/layout/RoleViewSwitcherBar';
+
+const AcademicExplorerView = lazy(() =>
+  import('./components/catalog/AcademicExplorerView').then(m => ({
+    default: m.AcademicExplorerView
+  }))
+);
+const GeneralAdmissionCalendarView = lazy(() =>
+  import('./components/calendar/GeneralAdmissionCalendarView').then(m => ({
+    default: m.GeneralAdmissionCalendarView
+  }))
+);
+const CompetitiveArenaView = lazy(() =>
+  import('./components/arena/CompetitiveArenaView').then(m => ({
+    default: m.CompetitiveArenaView
+  }))
+);
+const AdminDashboardView = lazy(() =>
+  import('./components/admin/AdminDashboardView').then(m => ({
+    default: m.AdminDashboardView
+  }))
+);
+const PlansAndQrCheckoutView = lazy(() =>
+  import('./components/subscription/PlansAndQrCheckoutView').then(m => ({
+    default: m.PlansAndQrCheckoutView
+  }))
+);
+const PeriodicTableModal = lazy(() =>
+  import('./components/chemistry/PeriodicTableModal').then(m => ({
+    default: m.PeriodicTableModal
+  }))
+);
 import {
   FreemiumAccessService,
   PaywallTriggerReason
@@ -44,7 +70,8 @@ import {
   Flame,
   Plus,
   GraduationCap,
-  ChevronDown
+  ChevronDown,
+  FlaskConical
 } from 'lucide-react';
 
 export function App() {
@@ -73,6 +100,7 @@ export function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
+  const [isPeriodicTableOpen, setIsPeriodicTableOpen] = useState<boolean>(false);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
   const [careerResetNonce, setCareerResetNonce] = useState<number>(0);
@@ -353,18 +381,27 @@ export function App() {
         : 'ADMIN';
     return (
       <>
-        <AdminDashboardView
-          role={adminPanelRole}
-          onBackToJourney={() => handleSwitchRoleView('ESTUDIANTE')}
-          onImpersonateUser={authUser.role === 'ADMIN' ? handleImpersonateUser : undefined}
-          roleSwitcherSlot={
-            <RoleViewSwitcherBar
-              realRole={authUser.role}
-              activeRoleView={adminPanelRole}
-              onSwitchRoleView={handleSwitchRoleView}
-            />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300 text-sm font-bold">
+              Cargando Consola Administrativa Selah...
+            </div>
           }
-        />
+        >
+          <AdminDashboardView
+            role={adminPanelRole}
+            currentUser={authUser}
+            onBackToJourney={() => handleSwitchRoleView('ESTUDIANTE')}
+            onImpersonateUser={authUser.role === 'ADMIN' ? handleImpersonateUser : undefined}
+            roleSwitcherSlot={
+              <RoleViewSwitcherBar
+                realRole={authUser.role}
+                activeRoleView={adminPanelRole}
+                onSwitchRoleView={handleSwitchRoleView}
+              />
+            }
+          />
+        </Suspense>
         <PasswordRecoveryModal
           isOpen={isPasswordRecoveryOpen}
           onClose={() => setIsPasswordRecoveryOpen(false)}
@@ -472,6 +509,18 @@ export function App() {
               </span>
             </button>
 
+            {activeView !== 'exam' && (
+              <button
+                type="button"
+                onClick={() => setIsPeriodicTableOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-black transition-colors"
+                title="Tabla Periódica de Bolsillo + Flashcards 5s"
+              >
+                <FlaskConical className="w-4 h-4" />
+                <span className="hidden sm:inline">Tabla Periódica</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setIsSettingsModalOpen(true)}
@@ -507,6 +556,13 @@ export function App() {
 
         {/* Cuerpo Principal (con holgura inferior para el dock flotante móvil) */}
         <main className="flex-1 p-3.5 sm:p-6 pb-28 lg:pb-10 max-w-6xl w-full mx-auto">
+          <Suspense
+            fallback={
+              <div className="p-10 text-center text-xs font-bold text-slate-500">
+                Cargando módulo...
+              </div>
+            }
+          >
           {activeView === 'journey' &&
             (currentActiveCareer ? (
               <CareerDetailWorkspaceView
@@ -717,6 +773,7 @@ export function App() {
               onPlanActivated={handlePlanActivated}
             />
           )}
+          </Suspense>
         </main>
       </div>
 
@@ -770,6 +827,15 @@ export function App() {
         savedCareersList={savedCareersList}
         activeCareerId={activeCareerId}
       />
+
+      {isPeriodicTableOpen && (
+        <Suspense fallback={null}>
+          <PeriodicTableModal
+            isOpen={isPeriodicTableOpen}
+            onClose={() => setIsPeriodicTableOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

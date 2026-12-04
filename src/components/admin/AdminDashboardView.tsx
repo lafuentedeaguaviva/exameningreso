@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Tag,
   Building2,
@@ -30,7 +30,11 @@ import {
   QrCode,
   Users,
   Wallet,
-  Calculator
+  Calculator,
+  FlaskConical,
+  Zap,
+  Brain,
+  Dna
 } from 'lucide-react';
 import {
   AdminCatalogSnapshot,
@@ -63,14 +67,38 @@ import {
   SubjectModal
 } from './AdminModals';
 import { CurriculumAndQuestionsSection } from './CurriculumAndQuestionsSection';
-import { DeepSeekIngestionSection } from './DeepSeekIngestionSection';
+const DeepSeekIngestionSection = lazy(() =>
+  import('./DeepSeekIngestionSection').then(m => ({ default: m.DeepSeekIngestionSection }))
+);
+const MathLevelingFactorySection = lazy(() =>
+  import('./MathLevelingFactorySection').then(m => ({ default: m.MathLevelingFactorySection }))
+);
+const ChemistryLevelingFactorySection = lazy(() =>
+  import('./ChemistryLevelingFactorySection').then(m => ({
+    default: m.ChemistryLevelingFactorySection
+  }))
+);
+const PhysicsLevelingFactorySection = lazy(() =>
+  import('./PhysicsLevelingFactorySection').then(m => ({
+    default: m.PhysicsLevelingFactorySection
+  }))
+);
+const LogicLevelingFactorySection = lazy(() =>
+  import('./LogicLevelingFactorySection').then(m => ({
+    default: m.LogicLevelingFactorySection
+  }))
+);
+const BiologyLevelingFactorySection = lazy(() =>
+  import('./BiologyLevelingFactorySection').then(m => ({
+    default: m.BiologyLevelingFactorySection
+  }))
+);
 import { SupabaseDatabaseInspector, InspectorTabId } from './SupabaseDatabaseInspector';
 import { AdminDoubtInboxSection } from './AdminDoubtInboxSection';
 import { AdminFamiliesInspectorSection } from './AdminFamiliesInspectorSection';
 import { AdminQrPaymentsSection } from './AdminQrPaymentsSection';
 import { AdminUsersSection } from './AdminUsersSection';
 import { AdminFinanceSection } from './AdminFinanceSection';
-import { MathLevelingFactorySection } from './MathLevelingFactorySection';
 import { ReadingBaseRecord } from '../../domain/services/questionReviewService';
 import { AuthenticatedUser } from '../../types/auth';
 
@@ -83,6 +111,10 @@ export type AdminTab =
   | 'familias'
   | 'ingesta_ia'
   | 'fabrica_mate'
+  | 'fabrica_quimica'
+  | 'fabrica_fisica'
+  | 'fabrica_logica'
+  | 'fabrica_biologia'
   | 'buzon_dudas'
   | 'usuarios'
   | 'finanzas'
@@ -98,6 +130,7 @@ const REVISOR_ALLOWED_TABS: ReadonlyArray<AdminTab> = [
 interface AdminDashboardViewProps {
   readonly onBackToJourney: () => void;
   readonly role?: 'ADMIN' | 'REVISOR';
+  readonly currentUser?: AuthenticatedUser | null;
   readonly onImpersonateUser?: (user: AuthenticatedUser) => void;
   readonly roleSwitcherSlot?: React.ReactNode;
 }
@@ -112,6 +145,7 @@ interface PendingDeletion {
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onBackToJourney,
   role = 'ADMIN',
+  currentUser = null,
   onImpersonateUser,
   roleSwitcherSlot
 }) => {
@@ -215,13 +249,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (connected) {
         const client = supabaseWrapper.getClient();
         if (client) {
-          const [counts, qRes, optRes, lectRes] = await Promise.all([
+          const baseQuestionCols =
+            'id, materia_id, tema_id, subtema_id, lectura_id, libro_id, institucion_origen_id, gestion_examen_origen, fuente_bibliografica, pagina_referencia, cita_norma_legal, familia_concepto_id, es_pregunta_principal, variante_num, dificultad, tiempo_estimado_segundos, pregunta_latex, imagen_url, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, pista_salvavidas, estado, nombre_revisor, fecha_revision, notas_auditoria';
+
+          const [counts, qResInitial, optRes, lectRes] = await Promise.all([
             AdminCatalogService.fetchLiveTableCounts(),
             client
               .from('preguntas_banco_canonico')
-              .select(
-                'id, materia_id, tema_id, subtema_id, lectura_id, libro_id, institucion_origen_id, gestion_examen_origen, fuente_bibliografica, pagina_referencia, cita_norma_legal, familia_concepto_id, es_pregunta_principal, variante_num, dificultad, tiempo_estimado_segundos, pregunta_latex, imagen_url, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, pista_salvavidas, estado, nombre_revisor, fecha_revision, notas_auditoria'
-              )
+              .select(`${baseQuestionCols}, uso_pedagogico, examen_admision_id`)
               .limit(2000),
             client
               .from('opciones_pregunta')
@@ -232,6 +267,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               .select('id, materia_id, institucion_id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia, tiempo_lectura_segundos')
               .limit(1000)
           ]);
+          let qRes: { data: any[] | null; error: any } = qResInitial;
+          if (qRes.error && String(qRes.error.code) === '42703') {
+            qRes = await client
+              .from('preguntas_banco_canonico')
+              .select(baseQuestionCols)
+              .limit(2000);
+          }
           setTableCounts(counts);
           if (lectRes.data) {
             setReadingsFromDb(
@@ -750,6 +792,38 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         icon: Calculator
       },
       {
+        id: 'fabrica_quimica',
+        step: 'Quím $0',
+        title: 'Fábrica Química + Mashal',
+        subtitle: 'Nivelación Química ($0 IA)',
+        count: 0,
+        icon: FlaskConical
+      },
+      {
+        id: 'fabrica_fisica',
+        step: 'Fís $0',
+        title: 'Fábrica Física + Mashal',
+        subtitle: 'Nivelación Física ($0 IA)',
+        count: 0,
+        icon: Zap
+      },
+      {
+        id: 'fabrica_logica',
+        step: 'Lóg $0',
+        title: 'Fábrica Lógica + Series',
+        subtitle: 'Psicotécnico & Series ($0 IA)',
+        count: 0,
+        icon: Brain
+      },
+      {
+        id: 'fabrica_biologia',
+        step: 'Bio $0',
+        title: 'Fábrica Biología + ADN',
+        subtitle: 'Genética & Anatomía ($0 IA)',
+        count: 0,
+        icon: Dna
+      },
+      {
         id: 'buzon_dudas',
         step: 'Azriel',
         title: 'Buzón de Dudas',
@@ -976,6 +1050,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 {activeTab === 'familias' && '6. Auditoría de Familias Conceptuales (Preguntas, Retos y FAQs Azriel)'}
                 {activeTab === 'ingesta_ia' && '7. Ingesta Curricular, Edición y Enriquecimiento con DeepSeek'}
                 {activeTab === 'fabrica_mate' && '7.5. Fábrica Determinística de Nivelación Matemática + Mashal ($0 Tokens)'}
+                {activeTab === 'fabrica_quimica' && '7.6. Fábrica Determinística de Nivelación Química + Mashal ($0 Tokens)'}
+                {activeTab === 'fabrica_fisica' && '7.7. Fábrica Determinística de Nivelación Física + Mashal ($0 Tokens)'}
+                {activeTab === 'fabrica_logica' && '7.8. Fábrica Determinística de Razonamiento Lógico y Series ($0 Tokens)'}
+                {activeTab === 'fabrica_biologia' && '7.9. Fábrica Determinística de Biología y Genética ($0 Tokens)'}
                 {activeTab === 'buzon_dudas' && '8. Buzón de Dudas de Estudiantes (Curación para Azriel)'}
                 {activeTab === 'usuarios' && '9. Gestión de Usuarios, Roles y Modo Soporte'}
                 {activeTab === 'finanzas' && '10. Módulo de Ingresos y Finanzas Mensuales (QR)'}
@@ -1780,6 +1858,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   subtopics={catalog.subtemas}
                   readings={readingsFromDb}
                   questions={questionsFromDb}
+                  currentUser={currentUser}
                   onCreateTopic={async (t: TopicRecord) => {
                     const next = await AdminCatalogService.upsertTopic(t);
                     setCatalog(next);
@@ -1873,20 +1952,101 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               )}
 
               {activeTab === 'ingesta_ia' && (
-                <DeepSeekIngestionSection
-                  subjects={catalog.materias}
-                  institutions={catalog.instituciones}
-                  exams={catalog.examenes}
-                  onSubjectsChanged={loadAllData}
-                />
+                <Suspense
+                  fallback={
+                    <div className="p-8 text-center text-xs font-bold text-slate-500">
+                      Cargando Ingesta Curricular IA...
+                    </div>
+                  }
+                >
+                  <DeepSeekIngestionSection
+                    subjects={catalog.materias}
+                    institutions={catalog.instituciones}
+                    exams={catalog.examenes}
+                    currentUser={currentUser}
+                    onSubjectsChanged={loadAllData}
+                  />
+                </Suspense>
               )}
 
               {activeTab === 'fabrica_mate' && !isRevisor && (
-                <MathLevelingFactorySection
-                  subjects={catalog.materias}
-                  exams={catalog.examenes}
-                  onSavedToSupabase={loadAllData}
-                />
+                <Suspense
+                  fallback={
+                    <div className="p-8 text-center text-xs font-bold text-slate-500">
+                      Cargando Fábrica de Matemáticas...
+                    </div>
+                  }
+                >
+                  <MathLevelingFactorySection
+                    subjects={catalog.materias}
+                    exams={catalog.examenes}
+                    onSavedToSupabase={loadAllData}
+                  />
+                </Suspense>
+              )}
+
+              {activeTab === 'fabrica_quimica' && !isRevisor && (
+                <Suspense
+                  fallback={
+                    <div className="p-8 text-center text-xs font-bold text-slate-500">
+                      Cargando Fábrica de Química...
+                    </div>
+                  }
+                >
+                  <ChemistryLevelingFactorySection
+                    subjects={catalog.materias}
+                    exams={catalog.examenes}
+                    onSavedToSupabase={loadAllData}
+                  />
+                </Suspense>
+              )}
+
+              {activeTab === 'fabrica_fisica' && !isRevisor && (
+                <Suspense
+                  fallback={
+                    <div className="p-8 text-center text-xs font-bold text-slate-500">
+                      Cargando Fábrica de Física...
+                    </div>
+                  }
+                >
+                  <PhysicsLevelingFactorySection
+                    subjects={catalog.materias}
+                    exams={catalog.examenes}
+                    onSavedToSupabase={loadAllData}
+                  />
+                </Suspense>
+              )}
+
+              {activeTab === 'fabrica_logica' && !isRevisor && (
+                <Suspense
+                  fallback={
+                    <div className="p-8 text-center text-xs font-bold text-slate-500">
+                      Cargando Fábrica de Razonamiento Lógico y Series...
+                    </div>
+                  }
+                >
+                  <LogicLevelingFactorySection
+                    subjects={catalog.materias}
+                    exams={catalog.examenes}
+                    onSavedToSupabase={loadAllData}
+                  />
+                </Suspense>
+              )}
+
+              {activeTab === 'fabrica_biologia' && !isRevisor && (
+                <Suspense
+                  fallback={
+                    <div className="p-8 text-center text-xs font-bold text-slate-500">
+                      Cargando Fábrica de Biología y Genética...
+                    </div>
+                  }
+                >
+                  <BiologyLevelingFactorySection
+                    subjects={catalog.materias}
+                    exams={catalog.examenes}
+                    onSavedToSupabase={loadAllData}
+                  />
+                </Suspense>
               )}
 
               {/* ============================================================= */}

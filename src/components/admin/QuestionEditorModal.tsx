@@ -20,6 +20,8 @@ import {
 } from '../../domain/services/questionReviewService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { SvgDiagramPicker } from './SvgDiagramPicker';
+import { inferDiagramRecipeFromQuestionText } from '../../domain/services/svgDiagramResolver';
 import { COGNITIVE_TRAP_OPTIONS } from './DeepSeekIngestionSection';
 
 interface QuestionEditorModalProps {
@@ -448,9 +450,28 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-                  URL de Imagen o Receta SVG (opcional):
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">
+                    URL de Imagen o Receta SVG (opcional):
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const inferred = inferDiagramRecipeFromQuestionText(
+                        draft.questionLatex,
+                        draft.subjectName
+                      );
+                      if (inferred) {
+                        setDraft(prev => ({ ...prev, diagramImageUrl: inferred }));
+                      }
+                    }}
+                    className="px-2 py-0.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/35 text-teal-300 text-[10px] font-black inline-flex items-center gap-1"
+                    title="Detecta automáticamente un gráfico SVG de Física, Química, Biología o Lógica a partir del enunciado"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Auto-detectar SVG</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={draft.diagramImageUrl || ''}
@@ -462,6 +483,15 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   }
                   placeholder="https://... o svg://pitagoras?a=3+cm&b=4+cm&c=c+%3D+%3F"
                   className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-[11px]"
+                />
+                <SvgDiagramPicker
+                  value={draft.diagramImageUrl}
+                  onChange={nextUrl =>
+                    setDraft(prev => ({
+                      ...prev,
+                      diagramImageUrl: nextUrl
+                    }))
+                  }
                 />
                 {draft.diagramImageUrl && (
                   <div className="mt-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800 flex justify-center">
@@ -639,7 +669,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           {/* 2. Enunciado + Previsualización KaTeX */}
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-300 block">
-              Enunciado de la Pregunta (soporta LaTeX $...$):
+              Enunciado de la Pregunta (soporta LaTeX $...$ y Química $\ce&#123;...&#125;$):
             </label>
             <textarea
               rows={3}
@@ -695,6 +725,15 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       </span>
                     )}
                   </div>
+
+                  {(opt.textLatex.includes('$') || opt.textLatex.includes('\\ce{')) && (
+                    <div className="pl-9 text-xs text-cyan-200 bg-slate-900/60 border border-slate-800/80 rounded-xl px-2.5 py-1.5">
+                      <span className="text-[9px] font-bold uppercase text-slate-500 mr-1.5">
+                        Fórmula:
+                      </span>
+                      <MathRenderer text={opt.textLatex} className="inline" />
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pl-9">
                     {!opt.isCorrect && (
@@ -783,6 +822,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   onChange={e => setDraft(prev => ({ ...prev, goldenRule: e.target.value }))}
                   className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"
                 />
+                {draft.goldenRule && (draft.goldenRule.includes('$') || draft.goldenRule.includes('\\ce{')) && (
+                  <div className="mt-1 px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-800 text-[11px] text-cyan-200">
+                    <MathRenderer text={draft.goldenRule} />
+                  </div>
+                )}
               </div>
 
               <div>
@@ -808,6 +852,15 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 onChange={e => setDraft(prev => ({ ...prev, stepByStepSolution: e.target.value }))}
                 className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"
               />
+              {draft.stepByStepSolution &&
+                (draft.stepByStepSolution.includes('$') || draft.stepByStepSolution.includes('\\ce{')) && (
+                  <div className="mt-1.5 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-200 whitespace-pre-line">
+                    <span className="text-[9px] font-bold uppercase text-slate-500 block mb-1">
+                      Vista previa solución:
+                    </span>
+                    <MathRenderer text={draft.stepByStepSolution} />
+                  </div>
+                )}
             </div>
           </div>
 
@@ -821,13 +874,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-                  Nombre del Revisor:
+                  Revisor autenticado (Correo / Google):
                 </label>
                 <input
                   type="text"
                   value={reviewerName}
+                  readOnly={Boolean(defaultReviewerName && defaultReviewerName.includes('@'))}
                   onChange={e => setReviewerName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-300 font-semibold read-only:opacity-85"
                 />
               </div>
 

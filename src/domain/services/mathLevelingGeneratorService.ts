@@ -1,6 +1,7 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { DeepSeekIngestionService } from './deepseekIngestionService';
 import {
+  buildCartesianParabolaRecipe,
   buildPythagorasRecipe,
   buildTriangleAreaRecipe,
   buildTrigUnitCircleRecipe
@@ -12,13 +13,24 @@ export type MathLevelingTemplateId =
   | 'ALGEBRA_SISTEMAS_2X2'
   | 'ALGEBRA_POTENCIAS_EXPONENTES'
   | 'ALGEBRA_LOGARITMOS_BASICOS'
+  | 'ALGEBRA_INECUACIONES_LINEALES'
+  | 'ALGEBRA_PROGRESIONES_ARITMETICAS'
+  | 'FUNCIONES_PARABOLA_VERTICE'
+  | 'RAZONAMIENTO_PORCENTAJES_PROPORCIONES'
   | 'TRIGONOMETRIA_ANGULOS_NOTABLES'
   | 'GEOMETRIA_PITAGORAS'
   | 'GEOMETRIA_AREAS_ANGULOS';
 
+export type MathLevelingArea =
+  | 'ÁLGEBRA'
+  | 'TRIGONOMETRÍA'
+  | 'GEOMETRÍA'
+  | 'FUNCIONES'
+  | 'RAZONAMIENTO LÓGICO';
+
 export interface MathTemplateDefinition {
   readonly id: MathLevelingTemplateId;
-  readonly area: 'ÁLGEBRA' | 'TRIGONOMETRÍA' | 'GEOMETRÍA';
+  readonly area: MathLevelingArea;
   readonly topicId: string;
   readonly topicName: string;
   readonly subtopicId: string;
@@ -39,7 +51,7 @@ export interface GeneratedMathOption {
 export interface GeneratedMathLevelingQuestion {
   readonly id: string;
   readonly templateId: MathLevelingTemplateId;
-  readonly area: 'ÁLGEBRA' | 'TRIGONOMETRÍA' | 'GEOMETRÍA';
+  readonly area: MathLevelingArea;
   readonly subjectId: string;
   readonly topicId: string;
   readonly topicName: string;
@@ -141,6 +153,46 @@ export const MATH_LEVELING_TEMPLATES: ReadonlyArray<MathTemplateDefinition> = [
     subtopicName: 'Áreas, Perímetros y Suma de Ángulos Internos',
     conceptFamilyId: 'fam-mat-areas-angulos',
     label: 'Geometría · Áreas y Ángulos'
+  },
+  {
+    id: 'ALGEBRA_INECUACIONES_LINEALES',
+    area: 'ÁLGEBRA',
+    topicId: 'tema-mat-ecuaciones-lineales',
+    topicName: 'Ecuaciones e Inecuaciones',
+    subtopicId: 'sub-mat-inecuaciones-lineales',
+    subtopicName: 'Inecuaciones Lineales y Cambio de Sentido',
+    conceptFamilyId: 'fam-mat-inecuacion-lineal',
+    label: 'Álgebra · Inecuaciones Lineales'
+  },
+  {
+    id: 'ALGEBRA_PROGRESIONES_ARITMETICAS',
+    area: 'ÁLGEBRA',
+    topicId: 'tema-mat-progresiones',
+    topicName: 'Progresiones y Sucesiones',
+    subtopicId: 'sub-mat-progresion-aritmetica',
+    subtopicName: 'Término n-ésimo de una Progresión Aritmética',
+    conceptFamilyId: 'fam-mat-progresion-aritmetica',
+    label: 'Álgebra · Progresiones Aritméticas'
+  },
+  {
+    id: 'FUNCIONES_PARABOLA_VERTICE',
+    area: 'FUNCIONES',
+    topicId: 'tema-mat-funciones',
+    topicName: 'Funciones y Gráficas',
+    subtopicId: 'sub-mat-vertice-parabola',
+    subtopicName: 'Vértice de la Función Cuadrática (SVG)',
+    conceptFamilyId: 'fam-mat-parabola-vertice',
+    label: 'Funciones · Vértice de Parábola (SVG)'
+  },
+  {
+    id: 'RAZONAMIENTO_PORCENTAJES_PROPORCIONES',
+    area: 'RAZONAMIENTO LÓGICO',
+    topicId: 'tema-mat-razonamiento',
+    topicName: 'Razonamiento Lógico y Porcentajes',
+    subtopicId: 'sub-mat-porcentajes-descuentos',
+    subtopicName: 'Porcentajes, Descuentos y Regla de Tres (ESFM/ANAPOL)',
+    conceptFamilyId: 'fam-mat-porcentajes',
+    label: 'Razonamiento · Porcentajes (ESFM/ANAPOL)'
   }
 ];
 
@@ -847,6 +899,248 @@ function generateQuestionForTemplate(
           'Todo triángulo es exactamente la mitad de un rectángulo cortado por su diagonal; por eso siempre dividimos entre 2.',
         goldenRule: 'Área del triángulo: $A = \\frac{\\text{base} \\times \\text{altura}}{2}$.',
         lifelineHint: `Multiplica $${base} \\times ${altura}$ y recuerda dividir el resultado entre $2$.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ALGEBRA_INECUACIONES_LINEALES': {
+      // -a*x + b < c  =>  -a*x < c - b  =>  x > (b - c) / a
+      const a = randInt(2, 5);
+      const sol = randInt(-4, 6);
+      const b = randInt(2, 12);
+      const c = b - a * sol;
+      const ineqSign = difficulty === 1 ? '<' : '\\leq';
+      const flippedSign = difficulty === 1 ? '>' : '\\geq';
+      const flippedLatex = `x ${flippedSign} ${sol}`;
+      const wrongNotFlipped = `x ${ineqSign} ${sol}`;
+      const wrongSignSol = `x ${flippedSign} ${-sol}`;
+      const wrongArith = `x ${flippedSign} ${sol + 2}`;
+
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 50,
+        questionLatex: `Resuelve la siguiente inecuación lineal: $$-${a}x + ${b} ${ineqSign} ${c}$$`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${flippedLatex}$`,
+            explanationLatex: `Correcto: al dividir entre $-${a}$ (negativo), el sentido de la desigualdad se invierte: $${flippedLatex}$.`
+          },
+          [
+            {
+              textLatex: `$${wrongNotFlipped}$`,
+              trapType: 'ERROR_SIGNO',
+              explanationLatex: `Trampa clásica: dividiste entre $-${a}$ olvidando invertir el signo de la desigualdad.`
+            },
+            {
+              textLatex: `$${wrongSignSol}$`,
+              trapType: 'ERROR_SIGNO',
+              explanationLatex: 'Error de signos al dividir ambos lados entre el coeficiente negativo.'
+            },
+            {
+              textLatex: `$${wrongArith}$`,
+              trapType: 'ERROR_CALCULO',
+              explanationLatex: `Revisa la resta $${c} - ${b} = ${c - b}$ antes de dividir entre $-${a}$.`
+            }
+          ]
+        ),
+        trapAnalysis:
+          'La trampa más rentable en inecuaciones de exámenes de ingreso es poner un coeficiente negativo en x para ver si el postulante olvida voltear el signo.',
+        stepByStepSolution: `1. Restamos $${b}$ a ambos lados: $-${a}x ${ineqSign} ${c - b}$.\n2. Dividimos entre $-${a}$ e **invertimos** la desigualdad: $x ${flippedSign} \\frac{${c - b}}{-${a}} = ${sol}$.`,
+        examTip:
+          'Cada vez que multipliques o dividas una inecuación por un número negativo, enciende la alarma: ¡VOLTEA EL SIGNO!',
+        mashalAnalogy:
+          'Si 2 es menor que 5 ($2 < 5$), al multiplicar por $-1$ se vuelven $-2$ y $-5$, y en el termómetro $-2$ es MAYOR que $-5$ ($-2 > -5$).',
+        goldenRule: 'Al multiplicar o dividir una desigualdad por un negativo, el sentido se invierte.',
+        lifelineHint: `Despeja $-${a}x$ y recuerda voltear el signo cuando dividas entre $-${a}$.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ALGEBRA_PROGRESIONES_ARITMETICAS': {
+      const a1 = randInt(2, 10);
+      const d = randInt(2, 6);
+      const n = difficulty === 1 ? randInt(6, 10) : randInt(11, 16);
+      const an = a1 + (n - 1) * d;
+      const trapNd = a1 + n * d;
+      const trapNoA1 = (n - 1) * d;
+      const trapPlus = a1 + (n + 1) * d;
+
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 55,
+        questionLatex: `En una progresión aritmética el primer término es $a_1 = ${a1}$ y la diferencia común es $d = ${d}$. ¿Cuál es el valor del término $a_{${n}}$?`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${an}$`,
+            explanationLatex: `Correcto: $a_{${n}} = ${a1} + (${n} - 1)\\cdot ${d} = ${a1} + ${(n - 1) * d} = ${an}$.`
+          },
+          [
+            {
+              textLatex: `$${trapNd}$`,
+              trapType: 'FORMULA_INVERTIDA',
+              explanationLatex: `Trampa clásica: multiplicaste $n \\cdot d$ en lugar de $(n - 1) \\cdot d$.`
+            },
+            {
+              textLatex: `$${trapNoA1}$`,
+              trapType: 'LECTURA_APRESURADA',
+              explanationLatex: `Olvidaste sumar el primer término $a_1 = ${a1}$.`
+            },
+            {
+              textLatex: `$${trapPlus}$`,
+              trapType: 'ERROR_CALCULO',
+              explanationLatex: `Usaste $(n + 1)$ en lugar de $(n - 1)$ en la fórmula.`
+            }
+          ]
+        ),
+        trapAnalysis:
+          'El 50% de los errores en progresiones aritméticas ocurren por usar $a_1 + n\\cdot d$ en vez de $a_1 + (n-1)\\cdot d$.',
+        stepByStepSolution: `1. Fórmula general: $a_n = a_1 + (n - 1)d$.\n2. Sustituimos: $a_{${n}} = ${a1} + (${n} - 1)\\cdot ${d} = ${a1} + ${n - 1}\\cdot ${d} = ${a1} + ${(n - 1) * d} = ${an}$.`,
+        examTip:
+          'Para llegar del escalón 1 al escalón $n$, solo das $(n - 1)$ saltos de tamaño $d$.',
+        mashalAnalogy:
+          'Si subes desde el piso 1 hasta el piso 10, no subes 10 tramos de escalera, sino 9 tramos ($n - 1$).',
+        goldenRule: 'Término general de Progresión Aritmética: $a_n = a_1 + (n - 1)d$.',
+        lifelineHint: `Resta 1 a $n=${n}$, multiplica por $d=${d}$ y suma $a_1=${a1}$.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'FUNCIONES_PARABOLA_VERTICE': {
+      const a = difficulty === 1 ? 1 : pickRandom([1, -1]);
+      const h = randInt(-3, 3);
+      const k = randInt(-3, 3);
+      // y = a(x - h)^2 + k = a*x^2 - 2*a*h*x + (a*h^2 + k)
+      const bCoef = -2 * a * h;
+      const cCoef = a * h * h + k;
+      const aStr = a === 1 ? '' : '-';
+      const bStr = bCoef === 0 ? '' : bCoef > 0 ? ` + ${bCoef}x` : ` - ${Math.abs(bCoef)}x`;
+      const cStr = cCoef === 0 ? '' : cCoef > 0 ? ` + ${cCoef}` : ` - ${Math.abs(cCoef)}`;
+      const eqLatex = `f(x) = ${aStr}x^2${bStr}${cStr}`;
+      const diagram = buildCartesianParabolaRecipe(a, h, k, `V(${h},${k})`);
+
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 60,
+        questionLatex: `Determina las coordenadas del **vértice** $V(h, k)$ de la parábola: $$${eqLatex}$$`,
+        diagramImageUrl: diagram,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$V(${h}, ${k})$`,
+            explanationLatex: `Correcto: $h = -\\frac{b}{2a} = ${h}$ y $k = f(${h}) = ${k}$.`
+          },
+          [
+            {
+              textLatex: `$V(${-h === h ? h + 1 : -h}, ${k})$`,
+              trapType: 'ERROR_SIGNO',
+              explanationLatex: 'Olvidaste el signo negativo en la fórmula $h = -\\frac{b}{2a}$.'
+            },
+            {
+              textLatex: `$V(${h}, ${cCoef === k ? k + 2 : cCoef})$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: 'Confundiste el término independiente $c$ (intersección con el eje $y$) con la ordenada $k$ del vértice.'
+            },
+            {
+              textLatex: `$V(${k === h ? h - 1 : k}, ${h === k ? k - 1 : h})$`,
+              trapType: 'LECTURA_APRESURADA',
+              explanationLatex: 'Invertiste las coordenadas $(x, y)$ del vértice.'
+            }
+          ]
+        ),
+        trapAnalysis:
+          'Es muy frecuente olvidar el signo menos en $h = -b/(2a)$ o confundir el término independiente $c$ con la altura $k$ del vértice.',
+        stepByStepSolution: `1. Identificamos $a = ${a}$, $b = ${bCoef}$, $c = ${cCoef}$.\n2. Calculamos $h = -\\frac{b}{2a} = -\\frac{${bCoef}}{2(${a})} = ${h}$.\n3. Evaluamos $k = f(${h}) = ${k}$. Vértice: $V(${h}, ${k})$.`,
+        examTip:
+          'Si $a > 0$ la parábola abre hacia arriba (el vértice es mínimo); si $a < 0$ abre hacia abajo (máximo).',
+        mashalAnalogy:
+          'El vértice es el punto exacto donde una pelota lanzada al aire se detiene un instante antes de volver a bajar.',
+        goldenRule: 'Vértice de $ax^2+bx+c$: $h = -\\frac{b}{2a}$ y $k = f(h)$.',
+        lifelineHint: `Calcula primero $h = -\\frac{${bCoef}}{2(${a})}$ y luego reemplaza ese valor en $f(x)$.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'RAZONAMIENTO_PORCENTAJES_PROPORCIONES': {
+      const basePrice = pickRandom([120, 150, 200, 240, 300, 400]);
+      const pct = pickRandom([10, 15, 20, 25, 30]);
+      const discount = (basePrice * pct) / 100;
+      const finalPrice = basePrice - discount;
+
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 45,
+        questionLatex: `Un libro preuniversitario cuesta **Bs ${basePrice}** y tiene un descuento del **$${pct}\\%$** por pago al contado. ¿Cuánto pagará finalmente el estudiante?`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$\\text{Bs } ${finalPrice}$`,
+            explanationLatex: `Correcto: el $${pct}\\%$ de $${basePrice}$ es $${discount}$, así que paga $${basePrice} - ${discount} = \\text{Bs } ${finalPrice}$.`
+          },
+          [
+            {
+              textLatex: `$\\text{Bs } ${discount}$`,
+              trapType: 'LECTURA_APRESURADA',
+              explanationLatex: `Trampa clásica: $\\text{Bs } ${discount}$ es el MONTO descontado, no el precio final a pagar.`
+            },
+            {
+              textLatex: `$\\text{Bs } ${basePrice + discount}$`,
+              trapType: 'ERROR_SIGNO',
+              explanationLatex: 'Sumaste el porcentaje como recargo en lugar de restarlo como descuento.'
+            },
+            {
+              textLatex: `$\\text{Bs } ${basePrice - pct}$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: `Restaste directamente ${pct} bolivianos en lugar del ${pct}% de ${basePrice}.`
+            }
+          ]
+        ),
+        trapAnalysis:
+          'En exámenes de ESFM, ANAPOL y COLMIL la trampa #1 es poner el valor del descuento como distractor para quienes se detienen antes de restar.',
+        stepByStepSolution: `1. Calculamos el descuento: $\\frac{${pct}}{100} \\times ${basePrice} = \\text{Bs } ${discount}$.\n2. Restamos al precio original: $${basePrice} - ${discount} = \\text{Bs } ${finalPrice}$.`,
+        examTip:
+          'Atajo mental: si descuentan $20\\%$, pagas el $80\\%$; calcula el $10\\%$ (corre una coma) y multiplica rápido.',
+        mashalAnalogy:
+          'Un descuento del 20% es como partir tu billete en 10 partes iguales y guardarte 2 partes en el bolsillo: entregas las 8 restantes.',
+        goldenRule: 'Precio con descuento $p\\%$: $P_{\\text{final}} = P_0 \\cdot \\left(1 - \\frac{p}{100}\\right)$.',
+        lifelineHint: `Calcula cuánto es el ${pct}% de ${basePrice} y réstalo al precio inicial.`,
         bibliographicSource: source
       };
     }

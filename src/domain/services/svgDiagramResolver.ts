@@ -21,7 +21,21 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'cartesian-line',
   'cartesian-parabola',
   'vector-2d',
-  'circle-geometry'
+  'circle-geometry',
+  'element-card',
+  'bohr-atom',
+  'inclined-plane',
+  'ohm-circuit',
+  'projectile-motion',
+  'chem-reaction',
+  'logic-domino',
+  'logic-clock-rot',
+  'punnett-square',
+  'dna-transcription',
+  'bio-cell',
+  'bio-division',
+  'bio-heart',
+  'bio-energy'
 ]);
 
 /**
@@ -29,7 +43,7 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
  */
 export const SVG_DIAGRAM_RECIPES_PROMPT_GUIDE = `
 GRAFICOS VECTORIALES LIVIANOS (campo opcional "imagenUrl"):
-Si la pregunta es de Matemática, Trigonometría, Geometría o Física y se entiende mejor con un diagrama, asigna en "imagenUrl" UNA de estas recetas exactas (o deja "" si no necesita gráfico):
+Si la pregunta es de Matemática, Trigonometría, Geometría, Física o Química y se entiende mejor con un diagrama, asigna en "imagenUrl" UNA de estas recetas exactas (o deja "" si no necesita gráfico):
 - Círculo trigonométrico (30°, 45°, 60° u otro): "svg://trig-circle?deg=60"
 - Triángulo rectángulo / Pitágoras: "svg://pitagoras?a=3+cm&b=4+cm&c=c+%3D+%3F"
 - Triángulo con base y altura (áreas): "svg://triangle-area?b=10+cm&h=6+cm"
@@ -37,6 +51,20 @@ Si la pregunta es de Matemática, Trigonometría, Geometría o Física y se enti
 - Parábola en plano cartesiano (y = a(x-h)^2 + k): "svg://cartesian-parabola?a=1&h=1&k=-2&label=V(1,-2)"
 - Vector 2D con componentes Fx, Fy (Física/Vectores): "svg://vector-2d?fx=4&fy=3&label=F%3D5+N"
 - Circunferencia con radio y ángulo central: "svg://circle-geometry?r=6+cm&angle=60"
+- Plano inclinado con bloque y ángulo (Física/Dinámica): "svg://inclined-plane?angle=30&mass=5+kg&f=F"
+- Circuito eléctrico simple Ley de Ohm (Física/Electricidad): "svg://ohm-circuit?v=12+V&r=4+%CE%A9&i=I+%3D+%3F"
+- Movimiento parabólico / Proyectil (Física/Cinemática): "svg://projectile-motion?v0=20+m%2Fs&angle=45&h=h_max"
+- Ficha de elemento químico (Química): "svg://element-card?sym=Fe&z=26&mass=56&name=Hierro&val=%2B2%2C%2B3"
+- Modelo atómico de Bohr (Química): "svg://bohr-atom?sym=C&z=6&shells=2,4"
+- Esquema visual de reacción química (Química): "svg://chem-reaction?reactants=2H2+%2B+O2&products=2H2O&label=S%C3%ADntesis"
+- Secuencia de fichas de dominó (Razonamiento Lógico): "svg://logic-domino?seq=1-6,2-5,3-4"
+- Secuencia de rotación de flecha en cuadrantes (Razonamiento Lógico): "svg://logic-clock-rot?angles=0,90,180"
+- Cuadro de Punnett 2x2 de Genética (Biología): "svg://punnett-square?p1=A,a&p2=A,a"
+- Transcripción de cadena de ADN a ARNm (Biología): "svg://dna-transcription?dna=TACGGA&rna=%3F%3F%3F%3F%3F%3F"
+- Célula eucariota destacando organelo (Biología): "svg://bio-cell?highlight=mitocondria&label=C%C3%A9lula+Eucariota"
+- División celular Mitosis o Meiosis (Biología): "svg://bio-division?mode=meiosis&n2=46"
+- Corazón / Circulación sistémica y pulmonar (Anatomía): "svg://bio-heart?highlight=aorta"
+- Bioenergética Cloroplasto vs Mitocondria (Biología): "svg://bio-energy?mode=fotosintesis"
 NUNCA inventes otro nombre de receta ni pongas código <svg> crudo. Si no aplica ninguno, devuelve "".`.trim();
 
 function escapeXml(value: string): string {
@@ -95,6 +123,120 @@ export function buildPythagorasRecipe(catA: string, catB: string, hypC: string):
 export function buildTriangleAreaRecipe(baseLabel: string, heightLabel: string): string {
   const params = new URLSearchParams({ b: baseLabel, h: heightLabel });
   return `svg://triangle-area?${params.toString()}`;
+}
+
+export function buildCartesianParabolaRecipe(
+  a: number,
+  h: number,
+  k: number,
+  label: string
+): string {
+  const params = new URLSearchParams({
+    a: String(a),
+    h: String(h),
+    k: String(k),
+    label
+  });
+  return `svg://cartesian-parabola?${params.toString()}`;
+}
+
+export function buildVector2DRecipe(
+  fx: number,
+  fy: number,
+  label: string
+): string {
+  const params = new URLSearchParams({
+    fx: String(fx),
+    fy: String(fy),
+    label
+  });
+  return `svg://vector-2d?${params.toString()}`;
+}
+
+export function buildElementCardRecipe(
+  symbol: string,
+  atomicNumber: number,
+  atomicMass: number | string,
+  name: string,
+  valences?: string
+): string {
+  const params = new URLSearchParams({
+    sym: symbol,
+    z: String(atomicNumber),
+    mass: String(atomicMass),
+    name,
+    ...(valences ? { val: valences } : {})
+  });
+  return `svg://element-card?${params.toString()}`;
+}
+
+export function buildBohrAtomRecipe(
+  symbol: string,
+  atomicNumber: number,
+  shells: ReadonlyArray<number>
+): string {
+  const params = new URLSearchParams({
+    sym: symbol,
+    z: String(atomicNumber),
+    shells: shells.join(',')
+  });
+  return `svg://bohr-atom?${params.toString()}`;
+}
+
+export function buildLogicDominoRecipe(
+  pairs: ReadonlyArray<readonly [number, number]>
+): string {
+  const seq = pairs.map(([t, b]) => `${t}-${b}`).join(',');
+  return `svg://logic-domino?seq=${encodeURIComponent(seq)}`;
+}
+
+export function buildLogicClockRotRecipe(anglesDeg: ReadonlyArray<number>): string {
+  return `svg://logic-clock-rot?angles=${encodeURIComponent(anglesDeg.join(','))}`;
+}
+
+export function buildPunnettSquareRecipe(
+  parent1Alleles: readonly [string, string],
+  parent2Alleles: readonly [string, string]
+): string {
+  const params = new URLSearchParams({
+    p1: parent1Alleles.join(','),
+    p2: parent2Alleles.join(',')
+  });
+  return `svg://punnett-square?${params.toString()}`;
+}
+
+export function buildDnaTranscriptionRecipe(dnaStrand: string, rnaDisplay: string = '?'): string {
+  const params = new URLSearchParams({
+    dna: dnaStrand,
+    rna: rnaDisplay
+  });
+  return `svg://dna-transcription?${params.toString()}`;
+}
+
+export function buildBioCellRecipe(
+  highlight: 'mitocondria' | 'ribosoma' | 'lisosoma' | 'nucleo' | 'general' = 'general',
+  label: string = 'Célula Eucariota'
+): string {
+  const params = new URLSearchParams({ highlight, label });
+  return `svg://bio-cell?${params.toString()}`;
+}
+
+export function buildBioDivisionRecipe(
+  mode: 'mitosis' | 'meiosis',
+  diploidNumber: number
+): string {
+  const params = new URLSearchParams({ mode, n2: String(diploidNumber) });
+  return `svg://bio-division?${params.toString()}`;
+}
+
+export function buildBioHeartRecipe(highlight: string = 'aorta'): string {
+  const params = new URLSearchParams({ highlight });
+  return `svg://bio-heart?${params.toString()}`;
+}
+
+export function buildBioEnergyRecipe(mode: 'fotosintesis' | 'respiracion'): string {
+  const params = new URLSearchParams({ mode });
+  return `svg://bio-energy?${params.toString()}`;
 }
 
 function renderTrigUnitCircleSvg(angleDeg: number): string {
@@ -302,6 +444,643 @@ function renderCircleGeometrySvg(radiusLabel: string, angleDeg: number): string 
   return encodeSvgDataUri(svg);
 }
 
+function renderElementCardSvg(
+  symbol: string,
+  atomicNumber: string,
+  atomicMass: string,
+  name: string,
+  valences: string
+): string {
+  const safeSym = escapeXml(symbol || 'X');
+  const safeZ = escapeXml(atomicNumber || '?');
+  const safeMass = escapeXml(atomicMass || '?');
+  const safeName = escapeXml(name || 'Elemento');
+  const safeVal = escapeXml(valences || '');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+    <rect width="280" height="200" rx="14" fill="#f8fafc"/>
+    <rect x="65" y="18" width="150" height="164" rx="16" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+    <text x="80" y="44" font-family="sans-serif" font-size="16" font-weight="800" fill="#0369a1">Z = ${safeZ}</text>
+    <text x="200" y="44" text-anchor="end" font-family="sans-serif" font-size="13" font-weight="700" fill="#475569">${safeMass}</text>
+    <text x="140" y="108" text-anchor="middle" font-family="sans-serif" font-size="52" font-weight="900" fill="#0f172a">${safeSym}</text>
+    <text x="140" y="138" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#334155">${safeName}</text>
+    ${
+      safeVal
+        ? `<rect x="85" y="148" width="110" height="22" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+           <text x="140" y="163" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#047857">Val: ${safeVal}</text>`
+        : ''
+    }
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderBohrAtomSvg(
+  symbol: string,
+  atomicNumber: string,
+  shellsRaw: string
+): string {
+  const safeSym = escapeXml(symbol || 'X');
+  const safeZ = escapeXml(atomicNumber || '?');
+  const shells = shellsRaw
+    .split(',')
+    .map(n => Math.max(0, Math.min(18, Number(n.trim()) || 0)))
+    .filter(n => n > 0)
+    .slice(0, 4);
+
+  const effectiveShells = shells.length > 0 ? shells : [2, 4];
+  const cx = 140;
+  const cy = 100;
+  const maxR = 80;
+  const minR = 32;
+  const step =
+    effectiveShells.length > 1 ? (maxR - minR) / (effectiveShells.length - 1) : 0;
+
+  const orbitsSvg = effectiveShells
+    .map((electronCount, idx) => {
+      const r = minR + idx * step;
+      const dots: string[] = [];
+      for (let i = 0; i < electronCount; i++) {
+        const angle = (2 * Math.PI * i) / electronCount - Math.PI / 2;
+        const ex = (cx + r * Math.cos(angle)).toFixed(1);
+        const ey = (cy + r * Math.sin(angle)).toFixed(1);
+        dots.push(
+          `<circle cx="${ex}" cy="${ey}" r="4.2" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>`
+        );
+      }
+      return `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>${dots.join('')}`;
+    })
+    .join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+    <rect width="280" height="200" rx="14" fill="#ffffff"/>
+    ${orbitsSvg}
+    <circle cx="${cx}" cy="${cy}" r="18" fill="#0f172a"/>
+    <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#ffffff">${safeSym}</text>
+    <text x="14" y="24" font-family="sans-serif" font-size="11" font-weight="800" fill="#0369a1">Z = ${safeZ}</text>
+    <text x="266" y="188" text-anchor="end" font-family="sans-serif" font-size="11" font-weight="700" fill="#475569">Capas: ${escapeXml(effectiveShells.join(' - '))}</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderInclinedPlaneSvg(angleDeg: string, massLabel: string, forceLabel: string): string {
+  const safeAngle = escapeXml(angleDeg || '30');
+  const safeMass = escapeXml(massLabel || 'm');
+  const safeForce = escapeXml(forceLabel || 'F');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+    <rect width="280" height="200" rx="14" fill="#ffffff"/>
+    <polygon points="36,168 244,168 244,64" fill="#f1f5f9" stroke="#334155" stroke-width="2.5"/>
+    <g transform="translate(148,108) rotate(-26.5)">
+      <rect x="-22" y="-28" width="44" height="28" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+      <text x="0" y="-10" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0369a1">${safeMass}</text>
+      <line x1="22" y1="-14" x2="62" y2="-14" stroke="#059669" stroke-width="2.5"/>
+      <polygon points="62,-14 54,-18 54,-10" fill="#059669"/>
+      <text x="44" y="-22" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#059669">${safeForce}</text>
+    </g>
+    <line x1="148" y1="112" x2="148" y2="156" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="4 2"/>
+    <polygon points="148,158 144,150 152,150" fill="#e11d48"/>
+    <text x="156" y="152" font-family="sans-serif" font-size="11" font-weight="800" fill="#e11d48">mg</text>
+    <path d="M 76 168 A 40 40 0 0 0 72 150" fill="none" stroke="#0284c7" stroke-width="2"/>
+    <text x="82" y="160" font-family="sans-serif" font-size="12" font-weight="800" fill="#0369a1">${safeAngle}°</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderOhmCircuitSvg(voltageLabel: string, resistanceLabel: string, currentLabel: string): string {
+  const safeV = escapeXml(voltageLabel || 'V');
+  const safeR = escapeXml(resistanceLabel || 'R');
+  const safeI = escapeXml(currentLabel || 'I');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+    <rect width="280" height="200" rx="14" fill="#ffffff"/>
+    <path d="M 60 80 L 60 44 L 220 44 L 220 74" fill="none" stroke="#334155" stroke-width="2.5"/>
+    <path d="M 220 126 L 220 156 L 60 156 L 60 118" fill="none" stroke="#334155" stroke-width="2.5"/>
+    <!-- Batería -->
+    <line x1="42" y1="80" x2="78" y2="80" stroke="#0284c7" stroke-width="3.5"/>
+    <line x1="50" y1="92" x2="70" y2="92" stroke="#0284c7" stroke-width="2.5"/>
+    <line x1="42" y1="104" x2="78" y2="104" stroke="#0284c7" stroke-width="3.5"/>
+    <line x1="50" y1="116" x2="70" y2="116" stroke="#0284c7" stroke-width="2.5"/>
+    <text x="20" y="102" font-family="sans-serif" font-size="12" font-weight="800" fill="#0369a1">${safeV}</text>
+    <!-- Resistencia zigzag -->
+    <polyline points="220,74 210,80 230,88 210,96 230,104 210,112 230,120 220,126" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linejoin="round"/>
+    <text x="236" y="104" font-family="sans-serif" font-size="12" font-weight="800" fill="#b45309">${safeR}</text>
+    <!-- Flecha corriente I -->
+    <line x1="115" y1="32" x2="165" y2="32" stroke="#059669" stroke-width="2.5"/>
+    <polygon points="168,32 159,27 159,37" fill="#059669"/>
+    <text x="140" y="24" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#059669">${safeI}</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderProjectileMotionSvg(v0Label: string, angleDeg: string, heightLabel: string): string {
+  const safeV0 = escapeXml(v0Label || 'v₀');
+  const safeAngle = escapeXml(angleDeg || '45');
+  const safeH = escapeXml(heightLabel || 'h máx');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+    <rect width="280" height="200" rx="14" fill="#ffffff"/>
+    <line x1="24" y1="166" x2="256" y2="166" stroke="#334155" stroke-width="2.5"/>
+    <path d="M 40 166 Q 140 24 240 166" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="6 4"/>
+    <line x1="40" y1="166" x2="88" y2="118" stroke="#059669" stroke-width="2.8"/>
+    <polygon points="90,116 80,119 87,126" fill="#059669"/>
+    <text x="92" y="114" font-family="sans-serif" font-size="11" font-weight="800" fill="#059669">${safeV0}</text>
+    <text x="68" y="158" font-family="sans-serif" font-size="11" font-weight="800" fill="#0369a1">${safeAngle}°</text>
+    <line x1="140" y1="95" x2="140" y2="166" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="3 3"/>
+    <circle cx="140" cy="95" r="4" fill="#e11d48"/>
+    <text x="148" y="128" font-family="sans-serif" font-size="11" font-weight="800" fill="#e11d48">${safeH}</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderChemReactionSvg(reactants: string, products: string, label: string): string {
+  const safeR = escapeXml(reactants || 'A + B');
+  const safeP = escapeXml(products || 'C');
+  const safeLabel = escapeXml(label || 'Reacción Química');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" width="280" height="180">
+    <rect width="280" height="180" rx="14" fill="#f8fafc"/>
+    <text x="140" y="30" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0f766e">${safeLabel}</text>
+    <rect x="16" y="54" width="104" height="72" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="68" y="74" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#0369a1">REACTIVOS</text>
+    <text x="68" y="102" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900" fill="#0f172a">${safeR}</text>
+    <line x1="126" y1="90" x2="150" y2="90" stroke="#059669" stroke-width="3"/>
+    <polygon points="154,90 145,84 145,96" fill="#059669"/>
+    <rect x="160" y="54" width="104" height="72" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="212" y="74" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#047857">PRODUCTOS</text>
+    <text x="212" y="102" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900" fill="#0f172a">${safeP}</text>
+    <text x="140" y="156" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#64748b">Conservación de la masa (Lavoisier)</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderLogicDominoSvg(seqRaw: string): string {
+  const pairs = seqRaw
+    .split(',')
+    .map(p => p.trim().split('-').map(n => Math.max(0, Math.min(6, Number(n) || 0))))
+    .filter(pair => pair.length === 2)
+    .slice(0, 4);
+
+  const effectivePairs = pairs.length > 0 ? pairs : [[1, 6], [2, 5], [3, 4]];
+
+  const dotCoords = (count: number, cx: number, cy: number): string => {
+    const offsets: Record<number, ReadonlyArray<readonly [number, number]>> = {
+      0: [],
+      1: [[0, 0]],
+      2: [[-9, -9], [9, 9]],
+      3: [[-9, -9], [0, 0], [9, 9]],
+      4: [[-9, -9], [9, -9], [-9, 9], [9, 9]],
+      5: [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]],
+      6: [[-9, -10], [9, -10], [-9, 0], [9, 0], [-9, 10], [9, 10]]
+    };
+    return (offsets[count] || [])
+      .map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="3.1" fill="#0f172a"/>`)
+      .join('');
+  };
+
+  const totalTiles = effectivePairs.length + 1;
+  const tileW = 46;
+  const gap = 14;
+  const startX = Math.max(12, Math.round((280 - (totalTiles * tileW + (totalTiles - 1) * gap)) / 2));
+
+  const tilesSvg = effectivePairs
+    .map(([top, bottom], idx) => {
+      const x = startX + idx * (tileW + gap);
+      return `<g>
+        <rect x="${x}" y="38" width="${tileW}" height="104" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
+        <line x1="${x + 4}" y1="90" x2="${x + tileW - 4}" y2="90" stroke="#94a3b8" stroke-width="1.6"/>
+        ${dotCoords(top, x + tileW / 2, 64)}
+        ${dotCoords(bottom, x + tileW / 2, 116)}
+      </g>`;
+    })
+    .join('');
+
+  const qx = startX + effectivePairs.length * (tileW + gap);
+  const questionTile = `<g>
+    <rect x="${qx}" y="38" width="${tileW}" height="104" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" stroke-dasharray="5 3"/>
+    <line x1="${qx + 4}" y1="90" x2="${qx + tileW - 4}" y2="90" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="${qx + tileW / 2}" y="70" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#b45309">?</text>
+    <text x="${qx + tileW / 2}" y="122" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#b45309">?</text>
+  </g>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" width="280" height="180">
+    <rect width="280" height="180" rx="14" fill="#f8fafc"/>
+    <text x="140" y="22" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#334155">Secuencia Lógica de Dominó</text>
+    ${tilesSvg}
+    ${questionTile}
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderLogicClockRotSvg(anglesRaw: string): string {
+  const angles = anglesRaw
+    .split(',')
+    .map(a => Number(a.trim()))
+    .filter(a => Number.isFinite(a))
+    .slice(0, 4);
+
+  const effective = angles.length > 0 ? angles : [0, 90, 180];
+  const total = effective.length + 1;
+  const boxSize = 54;
+  const gap = 12;
+  const startX = Math.max(10, Math.round((280 - (total * boxSize + (total - 1) * gap)) / 2));
+
+  const boxesSvg = effective
+    .map((deg, idx) => {
+      const x = startX + idx * (boxSize + gap);
+      const cx = x + boxSize / 2;
+      const cy = 96;
+      return `<g>
+        <rect x="${x}" y="69" width="${boxSize}" height="${boxSize}" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="${cx}" cy="${cy}" r="18" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+        <g transform="translate(${cx},${cy}) rotate(${deg})">
+          <line x1="0" y1="12" x2="0" y2="-12" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+          <polygon points="0,-16 -5,-8 5,-8" fill="#0284c7"/>
+        </g>
+        <text x="${cx}" y="140" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="800" fill="#64748b">#${idx + 1}</text>
+      </g>`;
+    })
+    .join('');
+
+  const qx = startX + effective.length * (boxSize + gap);
+  const questionBox = `<g>
+    <rect x="${qx}" y="69" width="${boxSize}" height="${boxSize}" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.2" stroke-dasharray="4 3"/>
+    <text x="${qx + boxSize / 2}" y="104" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="900" fill="#b45309">?</text>
+    <text x="${qx + boxSize / 2}" y="140" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="800" fill="#b45309">#${total}</text>
+  </g>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 170" width="280" height="170">
+    <rect width="280" height="170" rx="14" fill="#f8fafc"/>
+    <text x="140" y="34" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0369a1">Secuencia Espacial (Rotación)</text>
+    ${boxesSvg}
+    ${questionBox}
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderPunnettSquareSvg(p1Raw: string, p2Raw: string): string {
+  const p1 = p1Raw.split(',').map(s => s.trim()).filter(Boolean).slice(0, 2);
+  const p2 = p2Raw.split(',').map(s => s.trim()).filter(Boolean).slice(0, 2);
+  const a1 = escapeXml(p1[0] || 'A');
+  const a2 = escapeXml(p1[1] || 'a');
+  const b1 = escapeXml(p2[0] || 'A');
+  const b2 = escapeXml(p2[1] || 'a');
+
+  const sortPair = (x: string, y: string) => {
+    if (x.toUpperCase() === y.toUpperCase() && x !== y) {
+      return x === x.toUpperCase() ? `${x}${y}` : `${y}${x}`;
+    }
+    return `${x}${y}`;
+  };
+
+  const c11 = escapeXml(sortPair(a1, b1));
+  const c12 = escapeXml(sortPair(a2, b1));
+  const c21 = escapeXml(sortPair(a1, b2));
+  const c22 = escapeXml(sortPair(a2, b2));
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+    <rect width="280" height="200" rx="14" fill="#f8fafc"/>
+    <text x="140" y="22" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0f766e">Cuadro de Punnett (${a1}${a2} × ${b1}${b2})</text>
+    <!-- Encabezados -->
+    <text x="128" y="48" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#0284c7">${a1}</text>
+    <text x="196" y="48" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#0284c7">${a2}</text>
+    <text x="72" y="92" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#059669">${b1}</text>
+    <text x="72" y="150" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#059669">${b2}</text>
+    <!-- Cuadrícula 2x2 -->
+    <rect x="94" y="58" width="68" height="58" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+    <rect x="162" y="58" width="68" height="58" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+    <rect x="94" y="116" width="68" height="58" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+    <rect x="162" y="116" width="68" height="58" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+    <text x="128" y="93" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#0f172a">${c11}</text>
+    <text x="196" y="93" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#0f172a">${c12}</text>
+    <text x="128" y="151" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#0f172a">${c21}</text>
+    <text x="196" y="151" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#0f172a">${c22}</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderDnaTranscriptionSvg(dnaRaw: string, rnaRaw: string): string {
+  const dna = (dnaRaw || 'TACGGA').replace(/[^ACGTacgt]/g, '').toUpperCase().slice(0, 9) || 'TACGGA';
+  const rnaChars = (rnaRaw || '?'.repeat(dna.length)).toUpperCase();
+  const baseColor = (b: string): string => {
+    if (b === 'A') return '#10b981';
+    if (b === 'T' || b === 'U') return '#f59e0b';
+    if (b === 'C') return '#0284c7';
+    if (b === 'G') return '#8b5cf6';
+    return '#64748b';
+  };
+
+  const count = dna.length;
+  const step = Math.min(34, Math.floor(210 / Math.max(1, count)));
+  const startX = Math.round((280 - (count - 1) * step) / 2);
+
+  const rungs = dna
+    .split('')
+    .map((base, idx) => {
+      const x = startX + idx * step;
+      const rChar = rnaChars[idx] || '?';
+      return `<g>
+        <line x1="${x}" y1="68" x2="${x}" y2="112" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 2"/>
+        <rect x="${x - 12}" y="44" width="24" height="24" rx="6" fill="${baseColor(base)}"/>
+        <text x="${x}" y="61" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900" fill="#ffffff">${escapeXml(base)}</text>
+        <rect x="${x - 12}" y="112" width="24" height="24" rx="6" fill="${rChar === '?' ? '#fef3c7' : baseColor(rChar)}" stroke="${rChar === '?' ? '#d97706' : 'none'}" stroke-width="1.5"/>
+        <text x="${x}" y="129" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900" fill="${rChar === '?' ? '#b45309' : '#ffffff'}">${escapeXml(rChar)}</text>
+      </g>`;
+    })
+    .join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175" width="280" height="175">
+    <rect width="280" height="175" rx="14" fill="#f8fafc"/>
+    <text x="140" y="22" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0f766e">Transcripción Genética (ADN 3'→5' a ARNm 5'→3')</text>
+    <text x="16" y="60" font-family="sans-serif" font-size="10" font-weight="800" fill="#334155">ADN</text>
+    <text x="12" y="128" font-family="sans-serif" font-size="10" font-weight="800" fill="#b45309">ARNm</text>
+    ${rungs}
+    <text x="140" y="160" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#64748b">Regla ARN: A→U · T→A · C→G · G→C</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioCellSvg(highlightRaw: string, labelRaw: string): string {
+  const hl = (highlightRaw || 'general').toLowerCase();
+  const safeLabel = escapeXml(labelRaw || 'Célula Eucariota');
+  const isMito = hl.includes('mito');
+  const isLiso = hl.includes('liso');
+  const isRibo = hl.includes('ribo');
+  const isNuc = hl.includes('nuc');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 190" width="280" height="190">
+    <rect width="280" height="190" rx="14" fill="#f8fafc"/>
+    <text x="140" y="20" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0f766e">${safeLabel}</text>
+    <!-- Membrana plasmática -->
+    <ellipse cx="140" cy="106" rx="112" ry="68" fill="#ecfeff" stroke="#0891b2" stroke-width="3"/>
+    <!-- Núcleo -->
+    <circle cx="132" cy="100" r="30" fill="${isNuc ? '#fde68a' : '#dbeafe'}" stroke="${isNuc ? '#d97706' : '#2563eb'}" stroke-width="2.5"/>
+    <circle cx="132" cy="100" r="10" fill="#1d4ed8"/>
+    <text x="132" y="142" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#1e40af">Núcleo</text>
+    <!-- Mitocondria -->
+    <g transform="translate(202,92) rotate(-20)">
+      <ellipse cx="0" cy="0" rx="22" ry="12" fill="${isMito ? '#fef08a' : '#fed7aa'}" stroke="${isMito ? '#dc2626' : '#ea580c'}" stroke-width="${isMito ? '2.8' : '2'}"/>
+      <path d="M -14 0 Q -8 -7 -3 0 T 8 0 T 14 0" fill="none" stroke="#c2410c" stroke-width="1.6"/>
+    </g>
+    <text x="202" y="122" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="${isMito ? '#dc2626' : '#9a3412'}">Mitocondria</text>
+    <!-- Lisosoma -->
+    <circle cx="72" cy="84" r="13" fill="${isLiso ? '#fca5a5' : '#e9d5ff'}" stroke="${isLiso ? '#dc2626' : '#7c3aed'}" stroke-width="${isLiso ? '2.8' : '2'}"/>
+    <circle cx="69" cy="81" r="2.5" fill="#6d28d9"/>
+    <circle cx="76" cy="87" r="2.5" fill="#6d28d9"/>
+    <text x="72" y="109" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="${isLiso ? '#dc2626' : '#6d28d9'}">Lisosoma</text>
+    <!-- Ribosomas -->
+    <g fill="${isRibo ? '#dc2626' : '#0f172a'}">
+      <circle cx="88" cy="134" r="3"/>
+      <circle cx="98" cy="140" r="3"/>
+      <circle cx="106" cy="132" r="3"/>
+    </g>
+    <text x="96" y="156" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="${isRibo ? '#dc2626' : '#334155'}">Ribosomas</text>
+  </svg>`;
+
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioDivisionSvg(modeRaw: string, n2Raw: string): string {
+  const isMeiosis = (modeRaw || '').toLowerCase().includes('meio');
+  const n2 = Math.max(2, Number(n2Raw) || 46);
+  const n = Math.round(n2 / 2);
+
+  if (isMeiosis) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 185" width="280" height="185">
+      <rect width="280" height="185" rx="14" fill="#f8fafc"/>
+      <text x="140" y="22" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#7c3aed">Meiosis (División Reduccional 2n → n)</text>
+      <circle cx="52" cy="96" r="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+      <text x="52" y="94" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#4c1d95">2n=${n2}</text>
+      <text x="52" y="108" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#6d28d9">Madre</text>
+      <line x1="82" y1="96" x2="122" y2="66" stroke="#64748b" stroke-width="2"/>
+      <line x1="82" y1="96" x2="122" y2="126" stroke="#64748b" stroke-width="2"/>
+      <circle cx="144" cy="64" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="144" y="68" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="900" fill="#1e40af">n=?</text>
+      <circle cx="144" cy="128" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="144" y="132" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="900" fill="#1e40af">n=?</text>
+      <line x1="164" y1="64" x2="206" y2="48" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="164" y1="64" x2="206" y2="80" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="164" y1="128" x2="206" y2="112" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="164" y1="128" x2="206" y2="144" stroke="#64748b" stroke-width="1.8"/>
+      ${[48, 80, 112, 144]
+        .map(
+          cy =>
+            `<circle cx="226" cy="${cy}" r="13" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+             <text x="226" y="${cy + 4}" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="900" fill="#b45309">n=?</text>`
+        )
+        .join('')}
+      <text x="140" y="174" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#475569">4 gametos haploides (mitad de cromosomas: ${n})</text>
+    </svg>`;
+    return encodeSvgDataUri(svg);
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175" width="280" height="175">
+    <rect width="280" height="175" rx="14" fill="#f8fafc"/>
+    <text x="140" y="22" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#0f766e">Mitosis (División Ecuacional 2n → 2n)</text>
+    <circle cx="68" cy="92" r="28" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>
+    <text x="68" y="90" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="900" fill="#115e59">2n=${n2}</text>
+    <text x="68" y="105" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f766e">Somática</text>
+    <line x1="100" y1="92" x2="174" y2="62" stroke="#0f766e" stroke-width="2.2"/>
+    <line x1="100" y1="92" x2="174" y2="122" stroke="#0f766e" stroke-width="2.2"/>
+    <circle cx="204" cy="60" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="204" y="64" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#b45309">2n=?</text>
+    <circle cx="204" cy="124" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="204" y="128" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#b45309">2n=?</text>
+    <text x="140" y="164" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#475569">2 células hijas genéticamente idénticas</text>
+  </svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioHeartSvg(highlightRaw: string): string {
+  const safeHl = escapeXml((highlightRaw || 'Circulación Humana').slice(0, 26));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 185" width="280" height="185">
+    <rect width="280" height="185" rx="14" fill="#f8fafc"/>
+    <text x="140" y="20" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#be123c">Circulación Cardíaca (${safeHl})</text>
+    <!-- Lado derecho (venoso azul) -->
+    <rect x="64" y="46" width="74" height="50" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="101" y="75" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#1e40af">AD (CO₂)</text>
+    <rect x="64" y="96" width="74" height="58" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="101" y="128" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#1e3a8a">VD → Pulmón</text>
+    <!-- Lado izquierdo (arterial rojo) -->
+    <rect x="142" y="46" width="74" height="50" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+    <text x="179" y="75" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#9f1239">AI (O₂)</text>
+    <rect x="142" y="96" width="74" height="58" rx="8" fill="#fecdd3" stroke="#be123c" stroke-width="2.5"/>
+    <text x="179" y="128" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#881337">VI → Aorta</text>
+    <text x="140" y="174" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#475569">Arterias SALEN del corazón · Venas LLEGAN</text>
+  </svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioEnergySvg(modeRaw: string): string {
+  const isPhoto = (modeRaw || '').toLowerCase().includes('foto');
+  const title = isPhoto ? 'Fotosíntesis (Cloroplasto)' : 'Respiración Celular (Mitocondria)';
+  const leftLabel = isPhoto ? 'CO₂ + H₂O + Luz' : 'C₆H₁₂O₆ + O₂';
+  const rightLabel = isPhoto ? 'C₆H₁₂O₆ + O₂' : 'CO₂ + H₂O + ATP';
+  const badge = isPhoto ? 'CLOROPLASTO' : 'CITOSOL → MITOCONDRIA';
+  const accent = isPhoto ? '#15803d' : '#c2410c';
+  const bg = isPhoto ? '#dcfce7' : '#ffedd5';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175" width="280" height="175">
+    <rect width="280" height="175" rx="14" fill="#f8fafc"/>
+    <text x="140" y="24" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="${accent}">${title}</text>
+    <rect x="14" y="54" width="98" height="64" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <text x="63" y="76" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#64748b">ENTRADA</text>
+    <text x="63" y="98" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#0f172a">${leftLabel}</text>
+    <line x1="116" y1="86" x2="158" y2="86" stroke="${accent}" stroke-width="3"/>
+    <polygon points="163,86 153,80 153,92" fill="${accent}"/>
+    <rect x="168" y="54" width="98" height="64" rx="12" fill="${bg}" stroke="${accent}" stroke-width="2.2"/>
+    <text x="217" y="76" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="${accent}">SALIDA</text>
+    <text x="217" y="98" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#0f172a">${rightLabel}</text>
+    <rect x="55" y="134" width="170" height="24" rx="8" fill="${bg}" stroke="${accent}" stroke-width="1.2"/>
+    <text x="140" y="150" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="900" fill="${accent}">${badge}</text>
+  </svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+/**
+ * Inferencia determinística ($0 tokens) de una receta `svg://...` a partir del texto
+ * de una pregunta escaneada de Física, Química o Matemática cuando aún no tiene gráfico.
+ */
+export function inferDiagramRecipeFromQuestionText(
+  questionText: string,
+  subjectHint: string = ''
+): string | undefined {
+  const combined = `${subjectHint} ${questionText}`.toLowerCase();
+
+  // 1. Física: Circuito / Ley de Ohm
+  if (/(ley de ohm|resistencia|circuito|voltaje|amperio|ohm|\b\d+\s*(?:ω|ohm))/i.test(combined)) {
+    const vMatch = questionText.match(/(\d+(?:[.,]\d+)?)\s*(?:V|volt)/i);
+    const rMatch = questionText.match(/(\d+(?:[.,]\d+)?)\s*(?:Ω|ohm|\\Omega)/i);
+    const params = new URLSearchParams({
+      v: vMatch ? `${vMatch[1]} V` : 'V',
+      r: rMatch ? `${rMatch[1]} Ω` : 'R',
+      i: 'I = ?'
+    });
+    return `svg://ohm-circuit?${params.toString()}`;
+  }
+
+  // 2. Física: Plano inclinado
+  if (/(plano inclinado|rampa|inclinaci[oó]n)/i.test(combined)) {
+    const angMatch = questionText.match(/(\d{1,2})\s*(?:°|\^\\circ|grados)/i);
+    const mMatch = questionText.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
+    const params = new URLSearchParams({
+      angle: angMatch ? angMatch[1] : '30',
+      mass: mMatch ? `${mMatch[1]} kg` : 'm',
+      f: 'F'
+    });
+    return `svg://inclined-plane?${params.toString()}`;
+  }
+
+  // 3. Física: Movimiento parabólico / Proyectil
+  if (/(proyectil|tiro parab[oó]lico|movimiento parab[oó]lico|lanza.*ángulo|alcance horizontal)/i.test(combined)) {
+    const vMatch = questionText.match(/(\d+(?:[.,]\d+)?)\s*m\/s/i);
+    const angMatch = questionText.match(/(\d{1,2})\s*(?:°|\^\\circ|grados)/i);
+    const params = new URLSearchParams({
+      v0: vMatch ? `${vMatch[1]} m/s` : 'v₀',
+      angle: angMatch ? angMatch[1] : '45',
+      h: 'h máx'
+    });
+    return `svg://projectile-motion?${params.toString()}`;
+  }
+
+  // 4. Física: Vectores perpendiculares / resultante 2D
+  if (/(vector|resultante|fuerzas perpendiculares|componentes?.*f_?x)/i.test(combined)) {
+    const nums = Array.from(questionText.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:N|u|m\/s)/gi)).map(m =>
+      Number(m[1].replace(',', '.'))
+    );
+    const fx = nums[0] && Number.isFinite(nums[0]) ? nums[0] : 4;
+    const fy = nums[1] && Number.isFinite(nums[1]) ? nums[1] : 3;
+    return buildVector2DRecipe(fx, fy, 'R = ?');
+  }
+
+  // 5. Química: Reacción química explícita (A + B -> C)
+  const chemArrowMatch = questionText.match(
+    /([A-Za-z0-9()+\s]{2,28})\s*(?:->|→|\\rightarrow|\\longrightarrow)\s*([A-Za-z0-9()+\s]{2,28})/
+  );
+  if (chemArrowMatch && /(qu[ií]m|balance|reacci[oó]n|ecuaci[oó]n|estequiometr|coeficiente|\\ce\{)/i.test(combined)) {
+    const clean = (s: string) => s.replace(/\\ce\{|\}|[$]/g, '').trim().slice(0, 22);
+    const params = new URLSearchParams({
+      reactants: clean(chemArrowMatch[1]),
+      products: clean(chemArrowMatch[2]),
+      label: 'Reacción Química'
+    });
+    return `svg://chem-reaction?${params.toString()}`;
+  }
+
+  // 6. Química: Átomo / Z / Bohr
+  if (/(bohr|configuraci[oó]n electr[oó]nica|electrones de valencia|n[uú]mero at[oó]mico)/i.test(combined)) {
+    const zMatch = questionText.match(/Z\s*=\s*(\d{1,2})/i);
+    if (zMatch) {
+      const z = Number(zMatch[1]);
+      if (z >= 1 && z <= 20) {
+        const shells: number[] = [];
+        let rem = z;
+        for (const cap of [2, 8, 8, 2]) {
+          if (rem <= 0) break;
+          const take = Math.min(rem, cap);
+          shells.push(take);
+          rem -= take;
+        }
+        return buildBohrAtomRecipe(`Z${z}`, z, shells);
+      }
+    }
+  }
+
+  // 7. Biología: Cruce genético / Punnett
+  const punnettMatch = questionText.match(/\b([A-Za-z]{2})\s*[x×]\s*([A-Za-z]{2})\b/);
+  if (punnettMatch && /(gen[eé]tic|mendel|cruce|alelo|homocig|heterocig|fenotipo|genotipo|punnett)/i.test(combined)) {
+    const p1 = punnettMatch[1];
+    const p2 = punnettMatch[2];
+    return buildPunnettSquareRecipe([p1[0], p1[1]], [p2[0], p2[1]]);
+  }
+
+  // 8. Biología: Transcripción ADN -> ARNm
+  const dnaMatch = questionText.match(/\b([ACGT]{4,9})\b/);
+  if (dnaMatch && /(adn|arnm|transcrip|complementari|cod[oó]n|bases nitrogenadas)/i.test(combined)) {
+    return buildDnaTranscriptionRecipe(dnaMatch[1], '?'.repeat(dnaMatch[1].length));
+  }
+
+  // 9. Biología: Mitosis / Meiosis
+  if (/(mitosis|meiosis|haploide|diploide|cromosomas)/i.test(combined)) {
+    const n2Match = questionText.match(/2n\s*=\s*(\d{1,3})/i);
+    const n2 = n2Match ? Number(n2Match[1]) : 46;
+    return buildBioDivisionRecipe(/meiosis/i.test(combined) ? 'meiosis' : 'mitosis', n2);
+  }
+
+  // 10. Biología: Célula / Organelos
+  if (/(mitocondria|ribosoma|lisosoma|c[eé]lula|organelo|eucariota|procariota)/i.test(combined)) {
+    const hl = /mitocondria/i.test(combined)
+      ? 'mitocondria'
+      : /lisosoma/i.test(combined)
+      ? 'lisosoma'
+      : /ribosoma/i.test(combined)
+      ? 'ribosoma'
+      : 'general';
+    return buildBioCellRecipe(hl, 'Célula Eucariota');
+  }
+
+  // 11. Biología: Corazón / Circulación
+  if (/(aorta|ventr[ií]culo|aur[ií]cula|coraz[oó]n|circulaci[oó]n|arteria pulmonar)/i.test(combined)) {
+    return buildBioHeartRecipe('Corazón');
+  }
+
+  // 12. Biología: Fotosíntesis / Respiración celular
+  if (/(fotos[ií]ntesis|cloroplasto|gluc[oó]lisis|respiraci[oó]n celular)/i.test(combined)) {
+    return buildBioEnergyRecipe(/fotos[ií]ntesis|cloroplasto/i.test(combined) ? 'fotosintesis' : 'respiracion');
+  }
+
+  return undefined;
+}
+
 /**
  * Convierte una receta `svg://...` en un data URI SVG listo para `<img src="..." />`,
  * o devuelve sin modificar cualquier URL normal (`https://`, `data:image/`, `/...`).
@@ -360,6 +1139,74 @@ export function resolveDiagramImageSrc(rawUrlOrRecipe?: string | null): string |
       params.get('r') || 'r',
       Number(params.get('angle') || '60')
     );
+  }
+  if (type === 'element-card') {
+    return renderElementCardSvg(
+      params.get('sym') || 'X',
+      params.get('z') || '?',
+      params.get('mass') || '?',
+      params.get('name') || 'Elemento',
+      params.get('val') || ''
+    );
+  }
+  if (type === 'bohr-atom') {
+    return renderBohrAtomSvg(
+      params.get('sym') || 'X',
+      params.get('z') || '?',
+      params.get('shells') || '2,4'
+    );
+  }
+  if (type === 'inclined-plane') {
+    return renderInclinedPlaneSvg(
+      params.get('angle') || '30',
+      params.get('mass') || 'm',
+      params.get('f') || 'F'
+    );
+  }
+  if (type === 'ohm-circuit') {
+    return renderOhmCircuitSvg(
+      params.get('v') || 'V',
+      params.get('r') || 'R',
+      params.get('i') || 'I'
+    );
+  }
+  if (type === 'projectile-motion') {
+    return renderProjectileMotionSvg(
+      params.get('v0') || 'v₀',
+      params.get('angle') || '45',
+      params.get('h') || 'h máx'
+    );
+  }
+  if (type === 'chem-reaction') {
+    return renderChemReactionSvg(
+      params.get('reactants') || 'A + B',
+      params.get('products') || 'C',
+      params.get('label') || 'Reacción Química'
+    );
+  }
+  if (type === 'logic-domino') {
+    return renderLogicDominoSvg(params.get('seq') || '1-6,2-5,3-4');
+  }
+  if (type === 'logic-clock-rot') {
+    return renderLogicClockRotSvg(params.get('angles') || '0,90,180');
+  }
+  if (type === 'punnett-square') {
+    return renderPunnettSquareSvg(params.get('p1') || 'A,a', params.get('p2') || 'A,a');
+  }
+  if (type === 'dna-transcription') {
+    return renderDnaTranscriptionSvg(params.get('dna') || 'TACGGA', params.get('rna') || '??????');
+  }
+  if (type === 'bio-cell') {
+    return renderBioCellSvg(params.get('highlight') || 'general', params.get('label') || 'Célula Eucariota');
+  }
+  if (type === 'bio-division') {
+    return renderBioDivisionSvg(params.get('mode') || 'mitosis', params.get('n2') || '46');
+  }
+  if (type === 'bio-heart') {
+    return renderBioHeartSvg(params.get('highlight') || 'aorta');
+  }
+  if (type === 'bio-energy') {
+    return renderBioEnergySvg(params.get('mode') || 'fotosintesis');
   }
 
   return null;

@@ -31,7 +31,9 @@ import {
   TopicRecord
 } from '../../types/adminSchema';
 import { QuestionCanonical } from '../../types/questions';
+import { AuthenticatedUser } from '../../types/auth';
 import {
+  formatAuthenticatedActorLabel,
   QuestionReviewService,
   QuestionReviewStatus,
   ReadingBaseRecord
@@ -51,6 +53,7 @@ interface CurriculumAndQuestionsSectionProps {
   readonly subtopics: ReadonlyArray<SubtopicRecord>;
   readonly readings?: ReadonlyArray<ReadingBaseRecord>;
   readonly questions: ReadonlyArray<QuestionCanonical>;
+  readonly currentUser?: AuthenticatedUser | null;
   readonly onCreateTopic: (topic: TopicRecord) => Promise<void>;
   readonly onDeleteTopic: (id: string) => Promise<void>;
   readonly onCreateSubtopic: (subtopic: SubtopicRecord) => Promise<void>;
@@ -101,6 +104,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
   subtopics,
   readings = [],
   questions,
+  currentUser = null,
   onCreateTopic,
   onDeleteTopic,
   onCreateSubtopic,
@@ -135,9 +139,21 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
     }
   }, [questions.length, sortedSubjects]);
 
-  const [reviewerName, setReviewerName] = useState<string>(() =>
-    QuestionReviewService.getSavedReviewerName()
+  const authenticatedReviewerLabel = useMemo(
+    () => formatAuthenticatedActorLabel(currentUser),
+    [currentUser]
   );
+
+  const [reviewerName, setReviewerName] = useState<string>(() =>
+    QuestionReviewService.getSavedReviewerName(currentUser)
+  );
+
+  useEffect(() => {
+    if (authenticatedReviewerLabel) {
+      setReviewerName(authenticatedReviewerLabel);
+      QuestionReviewService.saveReviewerName(authenticatedReviewerLabel);
+    }
+  }, [authenticatedReviewerLabel]);
   const [selectedTopicId, setSelectedTopicId] = useState<string>('ALL');
   const [selectedSubtopicId, setSelectedSubtopicId] = useState<string>('ALL');
   const [selectedFamilyId, setSelectedFamilyId] = useState<string>('ALL');
@@ -499,16 +515,25 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
               <UserCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span className="text-slate-400 font-bold shrink-0">Revisor:</span>
-              <input
-                type="text"
-                value={reviewerName}
-                onChange={e => {
-                  setReviewerName(e.target.value);
-                  QuestionReviewService.saveReviewerName(e.target.value);
-                }}
-                placeholder="Tu nombre..."
-                className="bg-transparent text-white font-bold focus:outline-none w-44 sm:w-52"
-              />
+              {authenticatedReviewerLabel ? (
+                <span
+                  className="text-emerald-300 font-bold truncate max-w-[230px]"
+                  title="Identidad verificada por tu inicio de sesión (Correo / Google)"
+                >
+                  {reviewerName}
+                </span>
+              ) : (
+                <input
+                  type="text"
+                  value={reviewerName}
+                  onChange={e => {
+                    setReviewerName(e.target.value);
+                    QuestionReviewService.saveReviewerName(e.target.value);
+                  }}
+                  placeholder="Tu nombre..."
+                  className="bg-transparent text-white font-bold focus:outline-none w-44 sm:w-52"
+                />
+              )}
             </div>
 
             {selectedSubject && (
@@ -799,7 +824,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
           >
             <div>
               <span className="text-[10px] font-bold uppercase text-slate-500 block">
-                Observadas (Revisión)
+                Por Revisar (Revisión)
               </span>
               <strong className="text-lg font-black text-amber-400">{auditStats.observed}</strong>
             </div>
@@ -969,7 +994,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Vista Completa (Texto + Mashal)
+                Vista Estudiante (Completa)
               </button>
             </div>
           </div>
@@ -980,7 +1005,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
               {[
                 { id: 'ALL', label: `Todas (${subjectQuestions.length})` },
                 { id: 'BORRADOR', label: `📝 Pendientes (${auditStats.draft})` },
-                { id: 'REVISION', label: `🟠 Observadas (${auditStats.observed})` },
+                { id: 'REVISION', label: `🟠 Por Revisar (${auditStats.observed})` },
                 { id: 'APROBADA', label: `✅ Aprobadas (${auditStats.approved})` },
                 { id: 'OBSOLETA', label: `🚫 Obsoletas (${auditStats.obsolete})` },
                 { id: 'NO_MASHAL', label: 'Sin Mashal' }

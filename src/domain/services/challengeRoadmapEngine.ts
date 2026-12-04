@@ -185,6 +185,7 @@ export class ChallengeRoadmapEngine {
       difficultyLevel: drill.difficulty === 'AVANZADO' ? 4 : drill.difficulty === 'BASICO' ? 2 : 3,
       estimatedSeconds: 90,
       questionLatex: drill.questionText,
+      diagramImageUrl: drill.diagramImageUrl,
       options,
       trapAnalysis: drill.trapExplanation
         ? `${drill.trapExplanation}${drill.officialReference ? ` (Referencia: ${drill.officialReference}).` : ''}`
@@ -326,8 +327,9 @@ export class ChallengeRoadmapEngine {
         subjectIds.length > 0
           ? client
               .from('preguntas_banco_canonico')
-              .select('id, materia_id, tema_id, subtema_id, lectura_id, familia_concepto_id, dificultad, tiempo_estimado_segundos, pregunta_latex, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, fuente_bibliografica, opciones_pregunta(id, letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)')
+              .select('id, materia_id, tema_id, subtema_id, lectura_id, familia_concepto_id, dificultad, tiempo_estimado_segundos, pregunta_latex, imagen_url, analisis_trampa, solucion_paso_a_paso, tip_examen, analogia_mashal, regla_de_oro, fuente_bibliografica, opciones_pregunta(id, letra, texto_latex, es_correcta, explicacion_latex), materias(nombre), temas_materia(nombre), lecturas_base(id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia)')
               .eq('activo', true)
+              .eq('estado', 'APROBADA')
               .in('materia_id', subjectIds)
               .limit(150)
           : Promise.resolve({ data: [], error: null }),
@@ -543,6 +545,7 @@ export class ChallengeRoadmapEngine {
             difficultyLevel: validDif,
             estimatedSeconds: Number(pRow.tiempo_estimado_segundos) || 90,
             questionLatex: String(pRow.pregunta_latex || ''),
+            diagramImageUrl: pRow.imagen_url ? String(pRow.imagen_url) : undefined,
             trapAnalysis: pRow.analisis_trampa ? String(pRow.analisis_trampa) : undefined,
             stepByStepSolution: pRow.solucion_paso_a_paso ? String(pRow.solucion_paso_a_paso) : undefined,
             examTip: unifiedTip,
@@ -638,6 +641,7 @@ export class ChallengeRoadmapEngine {
             difficultyLevel: validDif,
             estimatedSeconds: Number(row.tiempo_estimado_segundos) || 90,
             questionLatex: String(row.pregunta_latex || ''),
+            diagramImageUrl: row.imagen_url ? String(row.imagen_url) : undefined,
             trapAnalysis: row.analisis_trampa ? String(row.analisis_trampa) : undefined,
             stepByStepSolution: row.solucion_paso_a_paso ? String(row.solucion_paso_a_paso) : undefined,
             examTip: row.tip_examen ? String(row.tip_examen) : undefined,

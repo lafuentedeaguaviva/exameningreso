@@ -45,6 +45,13 @@ class SpeechSynthesisWrapper {
 
   public sanitizeLatexForSpeech(rawText: string): string {
     return rawText
+      .replace(/\\ce\{([^}]+)\}/g, (_, chem: string) =>
+        chem
+          .replace(/<=>/g, ' en equilibrio con ')
+          .replace(/->/g, ' produce ')
+          .replace(/\^\{([^}]+)\}/g, ' con carga $1 ')
+          .replace(/([A-Za-z])(\d+)/g, '$1 $2')
+      )
       .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1 sobre $2')
       .replace(/\\sqrt\{([^}]+)\}/g, 'raíz cuadrada de $1')
       .replace(/\^2\b/g, ' al cuadrado')

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { StudyChallenge } from '../../types/challenges';
 import { QuestionOption } from '../../types/questions';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { ReadingPassageBox } from '../exam/ReadingPassageBox';
 import { PredefinedTutorPanel } from './PredefinedTutorPanel';
 import { Badge, BadgeVariant } from '../common/Badge';
@@ -408,6 +409,15 @@ export const InteractiveChallengeModal: React.FC<InteractiveChallengeModalProps>
                 <div className="text-sm sm:text-base text-slate-900 dark:text-slate-100 font-semibold leading-relaxed">
                   <MathRenderer text={initialQuestion.questionLatex} />
                 </div>
+                {initialQuestion.diagramImageUrl && (
+                  <div className="mt-3 flex justify-center">
+                    <QuestionDiagramImage
+                      src={initialQuestion.diagramImageUrl}
+                      alt="Diagrama del reto"
+                      className="max-h-52 w-auto rounded-2xl bg-white p-2 border border-slate-200 dark:border-slate-700 shadow-xs"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Opciones de Respuesta */}
@@ -634,9 +644,14 @@ export const InteractiveChallengeModal: React.FC<InteractiveChallengeModalProps>
                     labelIdle="Escuchar Mashal y Tip"
                   />
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {challenge.mashalAnalogia || 'Imagina un caso de la vida diaria: si comprimes un espacio a la mitad, las partículas chocan con el doble de frecuencia; el esfuerzo y la presión no desaparecen, se concentran.'}
-                </p>
+                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <MathRenderer
+                    text={
+                      challenge.mashalAnalogia ||
+                      'Imagina un caso de la vida diaria: si comprimes un espacio a la mitad, las partículas chocan con el doble de frecuencia; el esfuerzo y la presión no desaparecen, se concentran.'
+                    }
+                  />
+                </div>
               </div>
 
               {/* Tarjeta 2: Tip Secreto de Examen */}
@@ -831,6 +846,15 @@ export const InteractiveChallengeModal: React.FC<InteractiveChallengeModalProps>
                   <div className="text-sm sm:text-base text-slate-900 dark:text-slate-100 font-semibold leading-relaxed">
                     <MathRenderer text={currentVerificationQuestion.questionLatex} />
                   </div>
+                  {currentVerificationQuestion.diagramImageUrl && (
+                    <div className="mt-3 flex justify-center">
+                      <QuestionDiagramImage
+                        src={currentVerificationQuestion.diagramImageUrl}
+                        alt="Diagrama del ejercicio gemelo"
+                        className="max-h-52 w-auto rounded-2xl bg-white p-2 border border-slate-200 dark:border-slate-700 shadow-xs"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Opciones de la Comprobación */}

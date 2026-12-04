@@ -13,6 +13,7 @@ import {
 } from '../../types/ingestionPedagogy';
 import { PedagogicalBatchGeneratorService } from './pedagogicalBatchGeneratorService';
 import {
+  inferDiagramRecipeFromQuestionText,
   sanitizeAiDiagramUrl,
   SVG_DIAGRAM_RECIPES_PROMPT_GUIDE
 } from './svgDiagramResolver';
@@ -485,6 +486,7 @@ export class DeepSeekIngestionService {
       difficultyLevel: 3,
       estimatedSeconds: 90,
       questionLatex: raw.enunciado,
+      imageUrl: inferDiagramRecipeFromQuestionText(raw.enunciado, subjectName),
       options,
       stepByStepSolution: mashalData.stepByStepSolution,
       trapAnalysis: mashalData.trapAnalysis,
@@ -674,25 +676,30 @@ export class DeepSeekIngestionService {
     }));
 
     const systemPrompt = `Actúa como Psicómetra y Docente Experto en Exámenes de Admisión de Bolivia para la plataforma educativa Selah.
-Recibirás un lote de preguntas de opción múltiple con su respuesta correcta ya identificada.
+Recibirás un lote de preguntas de opción múltiple escaneadas de un examen con su respuesta correcta ya identificada.
 Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura estricta:
 {
   "id": "string",
+  "enunciadoLatex": "Opcional: si el enunciado escaneado tiene fórmulas matemáticas, físicas o químicas en texto plano (ej. H2SO4 + 2NaOH -> Na2SO4 + 2H2O, x^2 - 4 = 0, m/s^2, 30°), devuélvelo limpio con LaTeX ($...$) y mhchem ($\\ce{...}$) SIN cambiar los datos ni el sentido; si no tiene fórmulas, deja cadena vacía \"\"",
   "analisisTrampa": "1 o 2 oraciones explicando la trampa conceptual o cognitiva principal del ejercicio",
-  "solucionPasoAPaso": "Demostración clara paso a paso con fundamentación pedagógica",
+  "solucionPasoAPaso": "Demostración clara paso a paso con fundamentación pedagógica en LaTeX / \\ce{...} cuando aplique",
   "tipExamen": "Atajo mental o técnica para resolverlo en menos de 60 segundos",
   "analogiaMashal": "Una analogía de la vida cotidiana que fije el concepto en la memoria",
   "reglaDeOro": "Regla mnemotécnica o principio inviolable en 1 línea",
   "pistaSalvavidas": "Pista breve que orienta sin regalar la respuesta (para alerta de 90 segundos)",
-  "imagenUrl": "Receta svg://... si el ejercicio se beneficia de un gráfico, o cadena vacía \"\" si no aplica",
+  "imagenUrl": "Receta svg://... si el ejercicio de Matemática, Física o Química se beneficia de un gráfico, o cadena vacía \"\" si no aplica",
   "opciones": [
     {
       "letra": "A",
+      "textoLatex": "Opcional: si el inciso tiene fórmulas matemáticas/físicas/químicas en texto plano, devuélvelo formateado con $...$ o $\\ce{...}$; si no, deja \"\"",
       "tipoTrampaCognitiva": "Uno de: LECTURA_APRESURADA | CONCEPTO_CRUZADO | ERROR_CALCULO | ERROR_SIGNO | CONVERSION_UNIDADES | EXTRAPOLACION | REACCION_PUNITIVA_O_EVASIVA | DEFINICION_INCOMPLETA | RESPUESTA_CORRECTA",
       "explicacion": "Frase clara y concisa de por qué es falso o por qué es verdadero"
     }
   ]
 }
+REGLAS DE ECUACIONES Y QUÍMICA:
+- Usa $...$ para ecuaciones matemáticas/físicas (fracciones \\frac{a}{b}, potencias, raíces, unidades \\text{m/s}^2).
+- Usa $\\ce{...}$ para fórmulas y reacciones químicas (ej. $\\ce{H2SO4}$, $\\ce{2H2 + O2 -> 2H2O}$, $\\ce{SO4^{2-}}$).
 ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}
 Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio ni markdown adicional.`;
 
@@ -751,14 +758,27 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
         if (!aiOpt) return opt;
         return {
           ...opt,
+          textLatex:
+            typeof aiOpt.textoLatex === 'string' && aiOpt.textoLatex.trim().length > 0
+              ? aiOpt.textoLatex.trim()
+              : opt.textLatex,
           cognitiveTrapType: aiOpt.tipoTrampaCognitiva || opt.cognitiveTrapType,
           explanationLatex: aiOpt.explicacion || opt.explanationLatex
         };
       });
 
+      const normalizedQuestionLatex =
+        typeof ai.enunciadoLatex === 'string' && ai.enunciadoLatex.trim().length > 0
+          ? ai.enunciadoLatex.trim()
+          : q.questionLatex;
+
       return {
         ...q,
-        imageUrl: q.imageUrl || sanitizeAiDiagramUrl(ai.imagenUrl ?? ai.imageUrl),
+        questionLatex: normalizedQuestionLatex,
+        imageUrl:
+          q.imageUrl ||
+          sanitizeAiDiagramUrl(ai.imagenUrl ?? ai.imageUrl) ||
+          inferDiagramRecipeFromQuestionText(normalizedQuestionLatex, q.subjectName),
         options: updatedOptions,
         trapAnalysis: ai.analisisTrampa || q.trapAnalysis,
         stepByStepSolution: ai.solucionPasoAPaso || q.stepByStepSolution,
@@ -832,6 +852,7 @@ Devuelve ÚNICAMENTE un array JSON con esta estructura exacta:
     "imagenUrl": ""
   }
 ]
+REGLAS DE ECUACIONES: Usa LaTeX ($...$) para matemática/física y $\\ce{...}$ para fórmulas y reacciones químicas.
 ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
 
         const resp = await fetch(endpoint, {
@@ -894,7 +915,12 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
                 difficultyLevel: 3,
                 estimatedSeconds: 90,
                 questionLatex: item.enunciado || `Pregunta sobre ${params.subtopicName}`,
-                imageUrl: sanitizeAiDiagramUrl(item.imagenUrl ?? item.imageUrl),
+                imageUrl:
+                  sanitizeAiDiagramUrl(item.imagenUrl ?? item.imageUrl) ||
+                  inferDiagramRecipeFromQuestionText(
+                    item.enunciado || params.subtopicName,
+                    params.subjectName
+                  ),
                 options: opts,
                 stepByStepSolution: item.solucionPasoAPaso || 'Demostración paso a paso basada en el prospecto oficial.',
                 trapAnalysis: item.analisisTrampa || 'Confusión común entre términos similares o lectura veloz.',
@@ -2529,7 +2555,7 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
   } {
     const textAll = `${q.questionLatex} ${q.options.map(o => o.textLatex).join(' ')}`;
     const hasEquation = textAll.includes('$') ||
-      /\\(frac|sqrt|sum|int|cdot|times|pm|alpha|beta|pi|Delta|leq|geq|neq|approx|rightarrow)/.test(textAll) ||
+      /\\(ce|frac|sqrt|sum|int|cdot|times|pm|alpha|beta|pi|Delta|leq|geq|neq|approx|rightarrow)/.test(textAll) ||
       /[\^_{}=]/.test(q.questionLatex);
 
     const hasGraphic = Boolean(

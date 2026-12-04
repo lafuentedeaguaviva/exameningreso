@@ -44,6 +44,7 @@ import {
 import { PdfExtractionService, PdfExtractionResult } from '../../domain/services/pdfExtractionService';
 import { PedagogicalBatchGeneratorService } from '../../domain/services/pedagogicalBatchGeneratorService';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { SvgDiagramPicker } from './SvgDiagramPicker';
 import { BookDeduplicationService } from '../../domain/services/bookDeduplicationService';
 import { FolderPackageExporter } from '../../domain/services/folderPackageExporter';
 import {
@@ -62,11 +63,14 @@ import {
 } from './PedagogicalGeneratorsPanel';
 import { PedagogicalPreviewTab } from './PedagogicalPreviewTab';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { AuthenticatedUser } from '../../types/auth';
+import { formatAuthenticatedActorLabel } from '../../domain/services/questionReviewService';
 
 interface DeepSeekIngestionSectionProps {
   readonly subjects: ReadonlyArray<SubjectRecord>;
   readonly institutions: ReadonlyArray<InstitutionRecord>;
   readonly exams?: ReadonlyArray<AdmissionExamRecord>;
+  readonly currentUser?: AuthenticatedUser | null;
   readonly onSubjectsChanged?: () => void;
 }
 
@@ -94,7 +98,8 @@ export type IngestionWizardStep =
 export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> = ({
   subjects,
   institutions,
-  exams = []
+  exams = [],
+  currentUser = null
 }) => {
   // Configuración de DeepSeek
   const [config, setConfig] = useState<DeepSeekConfig>(() => DeepSeekIngestionService.getConfig());
@@ -216,11 +221,21 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
   const [isHydratingBook, setIsHydratingBook] = useState<boolean>(false);
   const [deltaSummary, setDeltaSummary] = useState<{ existingCount: number; newCount: number } | null>(null);
 
-  // Paso 5: Auditoría, SQL y Sincronización
-  const [creatorUser, setCreatorUser] = useState<string>('Gabriel Mamani (Admin Selah)');
-  const [reviewerUser, setReviewerUser] = useState<string>('Lic. Roberto Flores (Comité Curricular)');
-  const [reviewStatus, setReviewStatus] = useState<'BORRADOR' | 'REVISADO' | 'APROBADO_PRODUCCION'>('APROBADO_PRODUCCION');
-  const [reviewNotes, setReviewNotes] = useState<string>('Validado conforme al temario oficial con 25% balance en incisos A, B, C y D.');
+  // Paso 5: Auditoría, SQL y Sincronización (vinculado a la sesión real Correo / Google)
+  const authenticatedCreatorLabel = useMemo(
+    () => formatAuthenticatedActorLabel(currentUser) || 'Administrador Selah',
+    [currentUser]
+  );
+  const [creatorUser, setCreatorUser] = useState<string>(authenticatedCreatorLabel);
+  const [reviewerUser, setReviewerUser] = useState<string>('Pendiente de revisión');
+  const [reviewStatus, setReviewStatus] = useState<'BORRADOR' | 'REVISADO' | 'APROBADO_PRODUCCION'>('BORRADOR');
+  const [reviewNotes, setReviewNotes] = useState<string>('Generado en ingesta curricular; pendiente de revisión y aprobación humana.');
+
+  useEffect(() => {
+    if (currentUser) {
+      setCreatorUser(formatAuthenticatedActorLabel(currentUser) || 'Administrador Selah');
+    }
+  }, [currentUser]);
   const [auditBatches, setAuditBatches] = useState<IngestionAuditBatch[]>(() => DeepSeekIngestionService.getAuditBatches());
   const [selectedAuditBatch, setSelectedAuditBatch] = useState<IngestionAuditBatch | null>(null);
   const [isSyncingSupabase, setIsSyncingSupabase] = useState<boolean>(false);
@@ -1500,32 +1515,44 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
       <header className="p-4 sm:p-5 rounded-3xl selah-card relative overflow-hidden space-y-4">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-500" />
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center font-black shrink-0 shadow-xs">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                  Asistente de Ingesta Curricular IA por Pasos
-                </h1>
-                <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">
-                  DeepSeek API
-                </span>
+        <div className="space-y-3">
+          <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center font-black shrink-0 shadow-xs">
+                <Sparkles className="w-5 h-5" />
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Lee PDFs, mapea materias oficiales, genera temas y equilibra las preguntas al 25% con trazabilidad completa.
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                    Asistente de Ingesta Curricular IA por Pasos
+                  </h1>
+                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">
+                    DeepSeek API · LaTeX + mhchem + 21 SVG
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Lee PDFs, mapea materias oficiales, formatea ecuaciones, genera gráficos SVG y equilibra las preguntas al 25% con trazabilidad completa.
+                </p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={handleLoadEsfmDataset}
+              className="px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1.5 transition-all shrink-0"
+              title="Cargar las 359 preguntas oficiales del CSV de Normales"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Cargar Normales ESFM (359)</span>
+            </button>
           </div>
 
-          {/* Selector de Institución Destino & Carga Rápida Normales */}
-          <div className="flex items-center gap-2 flex-wrap shrink-0">
+          {/* Selectores de Institución, Examen y Uso Pedagógico (sin aplastar el título) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <select
               value={selectedInstitutionId}
               onChange={e => setSelectedInstitutionId(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
             >
               {institutions.map(inst => (
                 <option key={inst.id} value={inst.id}>
@@ -1537,7 +1564,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
             <select
               value={selectedExamId}
               onChange={e => setSelectedExamId(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-950 border border-amber-500/40 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 border border-amber-500/40 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
               title="Examen oficial al que pertenecerán las preguntas generadas"
             >
               <option value="">🌐 General / Nivelación (sin examen fijo)</option>
@@ -1555,23 +1582,13 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                   e.target.value as 'EXAMEN_OFICIAL' | 'NIVELACION' | 'AMBOS'
                 )
               }
-              className="bg-slate-50 dark:bg-slate-950 border border-cyan-500/40 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 border border-cyan-500/40 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
               title="Tipo de uso pedagógico para las preguntas generadas"
             >
               <option value="EXAMEN_OFICIAL">🏆 Examen Oficial (Simulador)</option>
               <option value="NIVELACION">🌱 Nivelación (Práctica Dif. 1-2)</option>
               <option value="AMBOS">⚡ Ambos (Práctica avanzada)</option>
             </select>
-
-            <button
-              type="button"
-              onClick={handleLoadEsfmDataset}
-              className="px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1.5 transition-all"
-              title="Cargar las 359 preguntas oficiales del CSV de Normales"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>Cargar Normales ESFM (359)</span>
-            </button>
           </div>
         </div>
 
@@ -3924,6 +3941,12 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                     <ImageIcon className="w-5 h-5 text-cyan-500 shrink-0" />
                   )}
                 </div>
+                <SvgDiagramPicker
+                  value={editingQuestion.imageUrl}
+                  onChange={nextUrl =>
+                    setEditingQuestion({ ...editingQuestion, imageUrl: nextUrl })
+                  }
+                />
                 {editingQuestion.imageUrl && (
                   <div className="mt-2 p-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center">
                     <QuestionDiagramImage
