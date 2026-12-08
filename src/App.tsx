@@ -54,6 +54,20 @@ const AnatomyAtlasModal = lazy(() =>
     default: m.AnatomyAtlasModal
   }))
 );
+const StudyToolkitHubModal = lazy(() =>
+  import('./components/tools/StudyToolkitHubModal').then(m => ({
+    default: m.StudyToolkitHubModal
+  }))
+);
+const SubjectPocketToolModal = lazy(() =>
+  import('./components/tools/SubjectPocketToolModal').then(m => ({
+    default: m.SubjectPocketToolModal
+  }))
+);
+import {
+  StudyToolId,
+  StudyToolsRegistryService
+} from './domain/services/studyToolsRegistryService';
 import {
   FreemiumAccessService,
   PaywallTriggerReason
@@ -76,8 +90,7 @@ import {
   Plus,
   GraduationCap,
   ChevronDown,
-  FlaskConical,
-  Bone
+  Wrench
 } from 'lucide-react';
 
 export function App() {
@@ -106,8 +119,12 @@ export function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
+  const [isToolkitHubOpen, setIsToolkitHubOpen] = useState<boolean>(false);
   const [isPeriodicTableOpen, setIsPeriodicTableOpen] = useState<boolean>(false);
   const [isAnatomyAtlasOpen, setIsAnatomyAtlasOpen] = useState<boolean>(false);
+  const [activePocketToolId, setActivePocketToolId] = useState<
+    Exclude<StudyToolId, 'PERIODIC_TABLE' | 'ANATOMY_ATLAS'> | null
+  >(null);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
   const [careerResetNonce, setCareerResetNonce] = useState<number>(0);
@@ -245,6 +262,27 @@ export function App() {
 
   const currentActiveCareer =
     savedCareersList.find(c => c.careerId === activeCareerId) || savedCareersList[0];
+
+  const resolvedActiveCareerTarget = currentActiveCareer
+    ? AcademicSearchService.resolveCareerAndInstitution(currentActiveCareer.careerId).career
+    : null;
+
+  const recommendedToolsCount = StudyToolsRegistryService.resolveToolsForCareer(
+    resolvedActiveCareerTarget
+  ).recommended.length;
+
+  const handleOpenStudyTool = (toolId: StudyToolId) => {
+    setIsToolkitHubOpen(false);
+    if (toolId === 'PERIODIC_TABLE') {
+      setIsPeriodicTableOpen(true);
+      return;
+    }
+    if (toolId === 'ANATOMY_ATLAS') {
+      setIsAnatomyAtlasOpen(true);
+      return;
+    }
+    setActivePocketToolId(toolId);
+  };
 
   const effectiveUser = impersonatedUser || authUser;
   const isImpersonating = Boolean(impersonatedUser && authUser?.role === 'ADMIN');
@@ -517,26 +555,18 @@ export function App() {
             </button>
 
             {activeView !== 'exam' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setIsPeriodicTableOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-black transition-colors"
-                  title="Tabla Periódica de Bolsillo + Flashcards 5s"
-                >
-                  <FlaskConical className="w-4 h-4" />
-                  <span className="hidden sm:inline">Tabla Periódica</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsAnatomyAtlasOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-black transition-colors"
-                  title="Atlas Óseo de Bolsillo + Entrenador 5s y Mnemotecnias Médicas"
-                >
-                  <Bone className="w-4 h-4" />
-                  <span className="hidden sm:inline">Atlas Óseo</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => setIsToolkitHubOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 text-xs font-black transition-colors"
+                title="Herramientas de Bolsillo adaptadas a las materias de tu carrera"
+              >
+                <Wrench className="w-4 h-4" />
+                <span className="hidden sm:inline">Herramientas</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-[10px] font-black leading-none">
+                  {recommendedToolsCount}
+                </span>
+              </button>
             )}
 
             <button
@@ -846,6 +876,17 @@ export function App() {
         activeCareerId={activeCareerId}
       />
 
+      {isToolkitHubOpen && (
+        <Suspense fallback={null}>
+          <StudyToolkitHubModal
+            isOpen={isToolkitHubOpen}
+            activeCareer={resolvedActiveCareerTarget}
+            onClose={() => setIsToolkitHubOpen(false)}
+            onSelectTool={handleOpenStudyTool}
+          />
+        </Suspense>
+      )}
+
       {isPeriodicTableOpen && (
         <Suspense fallback={null}>
           <PeriodicTableModal
@@ -860,6 +901,15 @@ export function App() {
           <AnatomyAtlasModal
             isOpen={isAnatomyAtlasOpen}
             onClose={() => setIsAnatomyAtlasOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {activePocketToolId && (
+        <Suspense fallback={null}>
+          <SubjectPocketToolModal
+            toolId={activePocketToolId}
+            onClose={() => setActivePocketToolId(null)}
           />
         </Suspense>
       )}

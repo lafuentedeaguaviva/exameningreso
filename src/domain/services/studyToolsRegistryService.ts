@@ -1,0 +1,135 @@
+import { CareerAdmissionTarget } from '../../types/admissions';
+
+export type StudyToolId =
+  | 'PERIODIC_TABLE'
+  | 'ANATOMY_ATLAS'
+  | 'PHYSICS_FORMULAS'
+  | 'MATH_TRIG'
+  | 'LOGIC_SHORTCUTS'
+  | 'BOLIVIA_HISTORY_LAW'
+  | 'READING_RADAR';
+
+export interface StudyToolDefinition {
+  readonly id: StudyToolId;
+  readonly title: string;
+  readonly shortSubtitle: string;
+  readonly areaBadge: string;
+  readonly emoji: string;
+  readonly accentClass: string;
+  readonly matchKeywords: ReadonlyArray<string>;
+}
+
+export const STUDY_TOOLS_CATALOG: ReadonlyArray<StudyToolDefinition> = [
+  {
+    id: 'PERIODIC_TABLE',
+    title: 'Tabla Periódica de Bolsillo + 5s',
+    shortSubtitle: 'Valencias, número atómico Z, masa, grupos y flashcards 5s',
+    areaBadge: 'Química',
+    emoji: '🧪',
+    accentClass: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+    matchKeywords: ['quimic', 'bioquim', 'farmac', 'medicin', 'ingenier', 'agronom']
+  },
+  {
+    id: 'ANATOMY_ATLAS',
+    title: 'Atlas Óseo + Mnemotecnias Médicas 5s',
+    shortSubtitle: 'Cráneo, columna 7-12-5, hueso largo SVG, 12 pares craneales y ABO/Rh',
+    areaBadge: 'Biología / Medicina',
+    emoji: '🦴',
+    accentClass: 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300',
+    matchKeywords: ['biolog', 'anatom', 'medicin', 'enfermer', 'odontolog', 'salud', 'bioquim', 'farmac']
+  },
+  {
+    id: 'PHYSICS_FORMULAS',
+    title: 'Formulario de Física + Conversor Rápido',
+    shortSubtitle: 'MRU/MRUV, g=10 m/s², Newton, Energía, Ley de Ohm y conversor km/h ↔ m/s',
+    areaBadge: 'Física',
+    emoji: '⚡',
+    accentClass: 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300',
+    matchKeywords: ['fisic', 'ingenier', 'medicin', 'arquitect', 'electr', 'mecan', 'civil', 'industrial']
+  },
+  {
+    id: 'MATH_TRIG',
+    title: 'Trigonometría, Álgebra y Fórmulas 5s',
+    shortSubtitle: 'Ángulos notables (0°–90°) sin calculadora, productos notables y logaritmos',
+    areaBadge: 'Matemática',
+    emoji: '📐',
+    accentClass: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300',
+    matchKeywords: ['matematic', 'algebr', 'calcul', 'trigonometr', 'ingenier', 'econom', 'arquitect', 'contad', 'financ', 'exacta']
+  },
+  {
+    id: 'LOGIC_SHORTCUTS',
+    title: 'Atajos de Razonamiento Lógico (<60s)',
+    shortSubtitle: 'Regla de tres inversa, descuentos sucesivos, series alternadas y silogismos',
+    areaBadge: 'Razonamiento Lógico',
+    emoji: '🧠',
+    accentClass: 'bg-violet-500/10 border-violet-500/30 text-violet-700 dark:text-violet-300',
+    matchKeywords: ['logico', 'logica', 'razonamiento', 'esfm', 'normal', 'anapol', 'colmil', 'psicotecn', 'aptitud']
+  },
+  {
+    id: 'BOLIVIA_HISTORY_LAW',
+    title: 'Línea de Tiempo & Normativa Bolivia',
+    shortSubtitle: 'Fechas clave (Warisata, Pacífico, Chaco, 1952), CPE y Ley 070 Avelino Siñani',
+    areaBadge: 'Historia / Cívica / CPE',
+    emoji: '🇧🇴',
+    accentClass: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-700 dark:text-cyan-300',
+    matchKeywords: ['historia', 'civica', 'geograf', 'normativ', 'derecho', 'esfm', 'normal', 'anapol', 'colmil', 'conocimientos generales', 'social', 'socioemocional']
+  },
+  {
+    id: 'READING_RADAR',
+    title: 'Radar de Trampas y Conectores',
+    shortSubtitle: 'Conectores lógicos, palabras absolutas trampa y reglas de acentuación',
+    areaBadge: 'Comprensión Lectora',
+    emoji: '📖',
+    accentClass: 'bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-300',
+    matchKeywords: ['lect', 'lenguaje', 'comunicacion', 'comprension', 'literatura', 'esfm', 'normal', 'derecho', 'humanidad']
+  }
+];
+
+function normalize(value: string): string {
+  return (value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export const StudyToolsRegistryService = {
+  resolveToolsForCareer(career?: CareerAdmissionTarget | null): {
+    readonly recommended: ReadonlyArray<StudyToolDefinition>;
+    readonly other: ReadonlyArray<StudyToolDefinition>;
+  } {
+    if (!career) {
+      return {
+        recommended: STUDY_TOOLS_CATALOG,
+        other: []
+      };
+    }
+
+    const haystack = normalize(
+      [
+        career.careerName,
+        career.facultyName,
+        career.examName || '',
+        career.subInstitutionType || '',
+        ...(career.subjectWeights || []).map(sw => `${sw.subjectId} ${sw.name}`)
+      ].join(' ')
+    );
+
+    const recommended: StudyToolDefinition[] = [];
+    const other: StudyToolDefinition[] = [];
+
+    STUDY_TOOLS_CATALOG.forEach(tool => {
+      const matches = tool.matchKeywords.some(kw => haystack.includes(kw));
+      if (matches) {
+        recommended.push(tool);
+      } else {
+        other.push(tool);
+      }
+    });
+
+    if (recommended.length === 0) {
+      return { recommended: STUDY_TOOLS_CATALOG.slice(0, 4), other: STUDY_TOOLS_CATALOG.slice(4) };
+    }
+
+    return { recommended, other };
+  }
+};
