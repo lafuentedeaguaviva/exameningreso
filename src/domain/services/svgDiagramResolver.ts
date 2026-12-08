@@ -38,7 +38,11 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'bio-energy',
   'bio-skull',
   'bio-spine',
-  'bio-long-bone'
+  'bio-long-bone',
+  'bio-neuron',
+  'bio-nephron',
+  'bio-respiratory',
+  'bio-digestive'
 ]);
 
 /**
@@ -68,9 +72,13 @@ Si la pregunta es de Matemática, Trigonometría, Geometría, Física o Química
 - División celular Mitosis o Meiosis (Biología): "svg://bio-division?mode=meiosis&n2=46"
 - Corazón / Circulación sistémica y pulmonar (Anatomía): "svg://bio-heart?highlight=aorta"
 - Bioenergética Cloroplasto vs Mitocondria (Biología): "svg://bio-energy?mode=fotosintesis"
-- Cráneo humano / Osteología craneal (Anatomía/Medicina): "svg://bio-skull?highlight=esfenoides"
-- Columna vertebral / Regiones vertebrales (Anatomía/Medicina): "svg://bio-spine?highlight=toracicas"
-- Anatomía de hueso largo (Anatomía/Medicina): "svg://bio-long-bone?highlight=epifisis"
+- Cráneo humano / Osteología craneal (Anatomía/Medicina, usa &blind=1 para ocultar el nombre): "svg://bio-skull?highlight=esfenoides&blind=1"
+- Columna vertebral / Regiones vertebrales (Anatomía/Medicina, &blind=1 oculta nombres): "svg://bio-spine?highlight=toracicas&blind=1"
+- Anatomía de hueso largo (Anatomía/Medicina, &blind=1 oculta nombres): "svg://bio-long-bone?highlight=epifisis&blind=1"
+- Neurona y sinapsis (Sistema Nervioso / Medicina): "svg://bio-neuron?highlight=mielina&blind=1"
+- Nefrona renal (Sistema Urinario / Medicina): "svg://bio-nephron?highlight=glomerulo&blind=1"
+- Sistema respiratorio / Alvéolo (Medicina): "svg://bio-respiratory?highlight=alveolo&blind=1"
+- Sistema digestivo y enzimas (Medicina): "svg://bio-digestive?highlight=estomago&blind=1"
 NUNCA inventes otro nombre de receta ni pongas código <svg> crudo. Si no aplica ninguno, devuelve "".`.trim();
 
 function escapeXml(value: string): string {
@@ -245,19 +253,46 @@ export function buildBioEnergyRecipe(mode: 'fotosintesis' | 'respiracion'): stri
   return `svg://bio-energy?${params.toString()}`;
 }
 
-export function buildBioSkullRecipe(highlight: string = 'frontal'): string {
+export function buildBioSkullRecipe(highlight: string = 'frontal', blind: boolean = false): string {
   const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
   return `svg://bio-skull?${params.toString()}`;
 }
 
-export function buildBioSpineRecipe(highlight: string = 'cervicales'): string {
+export function buildBioSpineRecipe(highlight: string = 'cervicales', blind: boolean = false): string {
   const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
   return `svg://bio-spine?${params.toString()}`;
 }
 
-export function buildBioLongBoneRecipe(highlight: string = 'epifisis'): string {
+export function buildBioLongBoneRecipe(highlight: string = 'epifisis', blind: boolean = false): string {
   const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
   return `svg://bio-long-bone?${params.toString()}`;
+}
+
+export function buildBioNeuronRecipe(highlight: string = 'mielina', blind: boolean = false): string {
+  const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
+  return `svg://bio-neuron?${params.toString()}`;
+}
+
+export function buildBioNephronRecipe(highlight: string = 'glomerulo', blind: boolean = false): string {
+  const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
+  return `svg://bio-nephron?${params.toString()}`;
+}
+
+export function buildBioRespiratoryRecipe(highlight: string = 'alveolo', blind: boolean = false): string {
+  const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
+  return `svg://bio-respiratory?${params.toString()}`;
+}
+
+export function buildBioDigestiveRecipe(highlight: string = 'estomago', blind: boolean = false): string {
+  const params = new URLSearchParams({ highlight });
+  if (blind) params.set('blind', '1');
+  return `svg://bio-digestive?${params.toString()}`;
 }
 
 function renderTrigUnitCircleSvg(angleDeg: number): string {
@@ -1143,51 +1178,92 @@ export function inferDiagramRecipeFromQuestionText(
     return buildBioLongBoneRecipe(hl);
   }
 
+  // 16. Anatomía / Medicina: Neurona y Sinapsis
+  if (/(neurona|ax[oó]n|dendrita|mielina|ranvier|sinapsis|impulso nervioso)/i.test(combined)) {
+    const hl = /dendrita/i.test(combined)
+      ? 'dendritas'
+      : /ax[oó]n/i.test(combined)
+      ? 'axon'
+      : /sinapsis/i.test(combined)
+      ? 'sinapsis'
+      : 'mielina';
+    return buildBioNeuronRecipe(hl);
+  }
+
+  // 17. Anatomía / Medicina: Nefrona / Sistema Renal
+  if (/(nefrona|glom[eé]rulo|bowman|asa de henle|t[uú]bulo|ri[ñn][oó]n|filtraci[oó]n renal)/i.test(combined)) {
+    const hl = /henle/i.test(combined)
+      ? 'henle'
+      : /colector/i.test(combined)
+      ? 'colector'
+      : /t[uú]bulo/i.test(combined)
+      ? 'tubulo'
+      : 'glomerulo';
+    return buildBioNephronRecipe(hl);
+  }
+
+  // 18. Anatomía / Medicina: Sistema Respiratorio / Alvéolo
+  if (/(alv[eé]olo|tr[aá]quea|bronquio|hematosis|pulm[oó]n|diafragma|respiratorio)/i.test(combined)) {
+    const hl = /tr[aá]quea/i.test(combined)
+      ? 'traquea'
+      : /bronquio/i.test(combined)
+      ? 'bronquios'
+      : /diafragma/i.test(combined)
+      ? 'diafragma'
+      : 'alveolo';
+    return buildBioRespiratoryRecipe(hl);
+  }
+
+  // 19. Anatomía / Medicina: Sistema Digestivo y Enzimas
+  if (/(est[oó]mago|pepsina|duodeno|p[aá]ncreas|h[ií]gado|bilis|amilasa|intestino|digestivo)/i.test(combined)) {
+    const hl = /h[ií]gado|bilis/i.test(combined)
+      ? 'higado'
+      : /p[aá]ncreas/i.test(combined)
+      ? 'pancreas'
+      : /duodeno|intestino/i.test(combined)
+      ? 'intestino'
+      : 'estomago';
+    return buildBioDigestiveRecipe(hl);
+  }
+
   return undefined;
 }
 
-function renderBioSkullSvg(highlight: string): string {
+function renderBioSkullSvg(highlight: string, blind: boolean = false): string {
   const hl = highlight.toLowerCase();
   const isHl = (key: string) => hl.includes(key);
   const fillOf = (key: string, base: string) => (isHl(key) ? '#f59e0b' : base);
   const strokeOf = (key: string) => (isHl(key) ? '#fef3c7' : '#cbd5e1');
+  const lbl = (key: string, full: string) => (blind && isHl(key) ? '• ¿? (Estructura señalada)' : full);
 
   const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
   <rect width="380" height="220" rx="16" fill="#0f172a"/>
   <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">OSTEOLOGÍA DEL CRÁNEO (VISTA LATERAL)</text>
   <g transform="translate(30,10)">
-    <!-- Frontal -->
     <path d="M108,42 C72,46 56,74 58,108 L108,104 Z" fill="${fillOf('frontal', '#1e293b')}" stroke="${strokeOf('frontal')}" stroke-width="2"/>
-    <!-- Parietal -->
     <path d="M108,42 C152,32 192,48 202,84 L152,102 L108,104 Z" fill="${fillOf('parietal', '#334155')}" stroke="${strokeOf('parietal')}" stroke-width="2"/>
-    <!-- Occipital -->
     <path d="M202,84 C210,114 196,144 166,150 L152,102 Z" fill="${fillOf('occipital', '#1e293b')}" stroke="${strokeOf('occipital')}" stroke-width="2"/>
-    <!-- Esfenoides -->
     <polygon points="88,104 114,104 116,130 92,126" fill="${fillOf('esfenoides', '#0f766e')}" stroke="${strokeOf('esfenoides')}" stroke-width="2"/>
-    <!-- Temporal -->
     <path d="M114,104 L152,102 L166,150 C142,154 122,144 116,130 Z" fill="${fillOf('temporal', '#1e3a5f')}" stroke="${strokeOf('temporal')}" stroke-width="2"/>
-    <!-- Órbita y Maxilar -->
     <circle cx="76" cy="116" r="11" fill="#020617" stroke="#94a3b8" stroke-width="1.5"/>
     <path d="M58,108 L88,104 L92,140 L60,140 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" opacity="0.65"/>
-    <!-- Mandíbula -->
     <path d="M62,146 L112,142 L116,166 C100,180 72,178 62,162 Z" fill="${fillOf('mandibula', '#334155')}" stroke="${strokeOf('mandibula')}" stroke-width="2"/>
   </g>
-  <!-- Leyenda -->
   <g font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">
-    <text x="255" y="56" fill="${isHl('frontal') ? '#fbbf24' : '#94a3b8'}">• Frontal (1)</text>
-    <text x="255" y="76" fill="${isHl('parietal') ? '#fbbf24' : '#94a3b8'}">• Parietal (2)</text>
-    <text x="255" y="96" fill="${isHl('temporal') ? '#fbbf24' : '#94a3b8'}">• Temporal (2)</text>
-    <text x="255" y="116" fill="${isHl('occipital') ? '#fbbf24' : '#94a3b8'}">• Occipital (1)</text>
-    <text x="255" y="136" fill="${isHl('esfenoides') ? '#fbbf24' : '#94a3b8'}">• Esfenoides (1)</text>
-    <text x="255" y="156" fill="${isHl('mandibula') ? '#fbbf24' : '#94a3b8'}">• Mandíbula (móvil)</text>
-    <text x="255" y="182" fill="#38bdf8" font-size="9.5">Cráneo: 8 huesos · Cara: 14</text>
+    <text x="242" y="56" fill="${isHl('frontal') ? '#fbbf24' : '#94a3b8'}">${lbl('frontal', '• Frontal (1)')}</text>
+    <text x="242" y="76" fill="${isHl('parietal') ? '#fbbf24' : '#94a3b8'}">${lbl('parietal', '• Parietal (2)')}</text>
+    <text x="242" y="96" fill="${isHl('temporal') ? '#fbbf24' : '#94a3b8'}">${lbl('temporal', '• Temporal (2)')}</text>
+    <text x="242" y="116" fill="${isHl('occipital') ? '#fbbf24' : '#94a3b8'}">${lbl('occipital', '• Occipital (1)')}</text>
+    <text x="242" y="136" fill="${isHl('esfenoides') ? '#fbbf24' : '#94a3b8'}">${lbl('esfenoides', '• Esfenoides (1)')}</text>
+    <text x="242" y="156" fill="${isHl('mandibula') ? '#fbbf24' : '#94a3b8'}">${lbl('mandibula', '• Mandíbula (móvil)')}</text>
+    <text x="242" y="182" fill="#38bdf8" font-size="9.5">${blind ? 'Identifica la zona en amarillo' : 'Cráneo: 8 huesos · Cara: 14'}</text>
   </g>
 </svg>`;
   return encodeSvgDataUri(svg);
 }
 
-function renderBioSpineSvg(highlight: string): string {
+function renderBioSpineSvg(highlight: string, blind: boolean = false): string {
   const hl = highlight.toLowerCase();
   const regions = [
     { key: 'cervical', label: 'Cervicales (C1–C7)', count: '7 vértebras', y: 38, h: 28, color: '#38bdf8' },
@@ -1203,10 +1279,11 @@ function renderBioSpineSvg(highlight: string): string {
       const fill = active ? '#f59e0b' : r.color;
       const opacity = active ? '1' : '0.45';
       const textFill = active ? '#fef08a' : '#cbd5e1';
+      const textLabel = blind && active ? '¿? Región señalada (identifica nombre y cantidad)' : `${r.label} — ${r.count}`;
       return `
-      <rect x="64" y="${r.y}" width="32" height="${r.h}" rx="7" fill="${fill}" fill-opacity="${opacity}" stroke="${active ? '#fef3c7' : fill}" stroke-width="${active ? '2.5' : '1.4'}"/>
-      <line x1="98" y1="${r.y + r.h / 2}" x2="128" y2="${r.y + r.h / 2}" stroke="${active ? '#fbbf24' : '#475569'}" stroke-width="1.5"/>
-      <text x="134" y="${r.y + r.h / 2 + 4}" fill="${textFill}" font-family="system-ui,sans-serif" font-size="10.5" font-weight="${active ? '800' : '600'}">${escapeXml(r.label)} — ${escapeXml(r.count)}</text>`;
+      <rect x="52" y="${r.y}" width="32" height="${r.h}" rx="7" fill="${fill}" fill-opacity="${opacity}" stroke="${active ? '#fef3c7' : fill}" stroke-width="${active ? '2.5' : '1.4'}"/>
+      <line x1="86" y1="${r.y + r.h / 2}" x2="112" y2="${r.y + r.h / 2}" stroke="${active ? '#fbbf24' : '#475569'}" stroke-width="1.5"/>
+      <text x="118" y="${r.y + r.h / 2 + 4}" fill="${textFill}" font-family="system-ui,sans-serif" font-size="10.2" font-weight="${active ? '800' : '600'}">${escapeXml(textLabel)}</text>`;
     })
     .join('');
 
@@ -1219,38 +1296,155 @@ function renderBioSpineSvg(highlight: string): string {
   return encodeSvgDataUri(svg);
 }
 
-function renderBioLongBoneSvg(highlight: string): string {
+function renderBioLongBoneSvg(highlight: string, blind: boolean = false): string {
   const hl = highlight.toLowerCase();
   const isHl = (key: string) => hl.includes(key);
+  const lbl = (key: string, full: string) => (blind && isHl(key) ? '¿? Estructura señalada en amarillo' : full);
 
   const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
   <rect width="380" height="220" rx="16" fill="#0f172a"/>
   <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">ANATOMÍA DE UN HUESO LARGO (EJ. FÉMUR)</text>
-  <!-- Epífisis proximal -->
   <ellipse cx="95" cy="56" rx="26" ry="18" fill="${isHl('epifisis') ? '#f59e0b' : '#cbd5e1'}" stroke="#f8fafc" stroke-width="2"/>
-  <!-- Metáfisis proximal -->
   <rect x="78" y="68" width="34" height="16" rx="4" fill="${isHl('metafisis') ? '#f59e0b' : '#94a3b8'}" stroke="#e2e8f0" stroke-width="1.5"/>
-  <!-- Diáfisis (hueso compacto + periostio) -->
   <rect x="81" y="84" width="28" height="72" rx="4" fill="${isHl('diafisis') ? '#f59e0b' : '#e2e8f0'}" stroke="${isHl('periostio') ? '#38bdf8' : '#94a3b8'}" stroke-width="${isHl('periostio') ? '4' : '2'}"/>
-  <!-- Cavidad medular -->
   <rect x="89" y="92" width="12" height="56" rx="5" fill="${isHl('medula') ? '#f43f5e' : '#7f1d1d'}" stroke="${isHl('medula') ? '#fecdd3' : '#ef4444'}" stroke-width="1.5"/>
-  <!-- Metáfisis distal -->
   <rect x="78" y="156" width="34" height="14" rx="4" fill="${isHl('metafisis') ? '#f59e0b' : '#94a3b8'}" stroke="#e2e8f0" stroke-width="1.5"/>
-  <!-- Epífisis distal -->
   <ellipse cx="95" cy="182" rx="26" ry="16" fill="${isHl('epifisis') ? '#f59e0b' : '#cbd5e1'}" stroke="#f8fafc" stroke-width="2"/>
-  <!-- Etiquetas -->
-  <g font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">
-    <line x1="122" y1="56" x2="160" y2="56" stroke="#64748b" stroke-width="1.4"/>
-    <text x="166" y="60" fill="${isHl('epifisis') ? '#fbbf24' : '#e2e8f0'}">Epífisis (hueso esponjoso + médula roja)</text>
-    <line x1="114" y1="76" x2="160" y2="82" stroke="#64748b" stroke-width="1.4"/>
-    <text x="166" y="86" fill="${isHl('metafisis') ? '#fbbf24' : '#cbd5e1'}">Metáfisis (cartílago de crecimiento)</text>
-    <line x1="110" y1="112" x2="160" y2="112" stroke="#64748b" stroke-width="1.4"/>
-    <text x="166" y="116" fill="${isHl('diafisis') ? '#fbbf24' : '#cbd5e1'}">Diáfisis (cuerpo · hueso compacto)</text>
-    <line x1="102" y1="132" x2="160" y2="140" stroke="#64748b" stroke-width="1.4"/>
-    <text x="166" y="144" fill="${isHl('medula') ? '#fb7185' : '#cbd5e1'}">Cavidad medular (médula ósea amarilla)</text>
-    <line x1="110" y1="150" x2="160" y2="168" stroke="#64748b" stroke-width="1.4"/>
-    <text x="166" y="172" fill="${isHl('periostio') ? '#38bdf8' : '#cbd5e1'}">Periostio (membrana nutritiva externa)</text>
+  <g font-family="system-ui,sans-serif" font-size="10.2" font-weight="700">
+    <line x1="122" y1="56" x2="156" y2="56" stroke="#64748b" stroke-width="1.4"/>
+    <text x="162" y="60" fill="${isHl('epifisis') ? '#fbbf24' : '#e2e8f0'}">${lbl('epifisis', 'Epífisis (hueso esponjoso + médula roja)')}</text>
+    <line x1="114" y1="76" x2="156" y2="82" stroke="#64748b" stroke-width="1.4"/>
+    <text x="162" y="86" fill="${isHl('metafisis') ? '#fbbf24' : '#cbd5e1'}">${lbl('metafisis', 'Metáfisis (cartílago de crecimiento)')}</text>
+    <line x1="110" y1="112" x2="156" y2="112" stroke="#64748b" stroke-width="1.4"/>
+    <text x="162" y="116" fill="${isHl('diafisis') ? '#fbbf24' : '#cbd5e1'}">${lbl('diafisis', 'Diáfisis (cuerpo · hueso compacto)')}</text>
+    <line x1="102" y1="132" x2="156" y2="140" stroke="#64748b" stroke-width="1.4"/>
+    <text x="162" y="144" fill="${isHl('medula') ? '#fb7185' : '#cbd5e1'}">${lbl('medula', 'Cavidad medular (médula amarilla)')}</text>
+    <line x1="110" y1="150" x2="156" y2="168" stroke="#64748b" stroke-width="1.4"/>
+    <text x="162" y="172" fill="${isHl('periostio') ? '#38bdf8' : '#cbd5e1'}">${lbl('periostio', 'Periostio (membrana nutritiva externa)')}</text>
+  </g>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioNeuronSvg(highlight: string, blind: boolean = false): string {
+  const hl = highlight.toLowerCase();
+  const isHl = (k: string) => hl.includes(k);
+  const lbl = (k: string, full: string) => (blind && isHl(k) ? '¿? Estructura señalada' : full);
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">NEURONA Y CONDUCCIÓN DEL IMPULSO NERVIOSO</text>
+  <!-- Dendritas -->
+  <g stroke="${isHl('dendrit') ? '#f59e0b' : '#38bdf8'}" stroke-width="${isHl('dendrit') ? '3' : '2'}" fill="none">
+    <path d="M62,102 L34,76 M62,108 L28,108 M62,114 L34,140 M44,86 L38,68 M44,130 L38,148"/>
+  </g>
+  <!-- Soma y núcleo -->
+  <circle cx="80" cy="108" r="22" fill="${isHl('soma') ? '#f59e0b' : '#1e3a5f'}" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="80" cy="108" r="8" fill="#a78bfa"/>
+  <!-- Axón -->
+  <line x1="102" y1="108" x2="296" y2="108" stroke="${isHl('axon') ? '#f59e0b' : '#94a3b8'}" stroke-width="${isHl('axon') ? '5' : '3'}"/>
+  <!-- Vainas de mielina (Células de Schwann) + Nodos de Ranvier -->
+  <rect x="116" y="96" width="38" height="24" rx="10" fill="${isHl('mielina') ? '#f59e0b' : '#14b8a6'}" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.4"/>
+  <rect x="166" y="96" width="38" height="24" rx="10" fill="${isHl('mielina') ? '#f59e0b' : '#14b8a6'}" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.4"/>
+  <rect x="216" y="96" width="38" height="24" rx="10" fill="${isHl('mielina') ? '#f59e0b' : '#14b8a6'}" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.4"/>
+  <!-- Botones sinápticos -->
+  <g stroke="${isHl('sinapsis') ? '#f59e0b' : '#f43f5e'}" stroke-width="2.2" fill="${isHl('sinapsis') ? '#f59e0b' : '#f43f5e'}">
+    <line x1="296" y1="108" x2="328" y2="86"/><circle cx="332" cy="84" r="5"/>
+    <line x1="296" y1="108" x2="334" y2="108"/><circle cx="338" cy="108" r="5"/>
+    <line x1="296" y1="108" x2="328" y2="130"/><circle cx="332" cy="132" r="5"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="10" font-weight="700" text-anchor="middle">
+    <text x="58" y="54" fill="${isHl('dendrit') ? '#fbbf24' : '#7dd3fc'}">${lbl('dendrit', 'Dendritas (reciben)')}</text>
+    <text x="185" y="72" fill="${isHl('mielina') ? '#fbbf24' : '#5eead4'}">${lbl('mielina', 'Vaina de Mielina (conducción saltatoria)')}</text>
+    <text x="210" y="148" fill="${isHl('ranvier') ? '#fbbf24' : '#cbd5e1'}">${lbl('ranvier', 'Nodos de Ranvier (espacios sin mielina)')}</text>
+    <text x="315" y="164" fill="${isHl('sinapsis') ? '#fbbf24' : '#fda4af'}">${lbl('sinapsis', 'Botón sináptico')}</text>
+    <text x="190" y="198" fill="#94a3b8" font-size="9.5">Dirección del impulso: Dendritas → Soma → Axón → Sinapsis</text>
+  </g>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioNephronSvg(highlight: string, blind: boolean = false): string {
+  const hl = highlight.toLowerCase();
+  const isHl = (k: string) => hl.includes(k);
+  const lbl = (k: string, full: string) => (blind && isHl(k) ? '¿? Estructura señalada' : full);
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">NEFRONA RENAL (UNIDAD FUNCIONAL DEL RIÑÓN)</text>
+  <!-- Cápsula de Bowman y Glomérulo -->
+  <circle cx="72" cy="82" r="24" fill="none" stroke="#94a3b8" stroke-width="3"/>
+  <circle cx="72" cy="82" r="14" fill="${isHl('glomerulo') ? '#f59e0b' : '#ef4444'}" stroke="#fecaca" stroke-width="1.5"/>
+  <!-- Túbulo Proximal -> Asa de Henle -> Túbulo Distal -> Colector -->
+  <path d="M96,82 C122,64 134,104 152,82" fill="none" stroke="${isHl('tubulo') ? '#f59e0b' : '#38bdf8'}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M152,82 L152,168 C152,184 188,184 188,168 L188,82" fill="none" stroke="${isHl('henle') ? '#f59e0b' : '#a78bfa'}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M188,82 C210,64 224,100 246,82" fill="none" stroke="${isHl('tubulo') ? '#f59e0b' : '#34d399'}" stroke-width="5" stroke-linecap="round"/>
+  <line x1="246" y1="54" x2="246" y2="188" stroke="${isHl('colector') ? '#f59e0b' : '#fbbf24'}" stroke-width="6" stroke-linecap="round"/>
+  <g font-family="system-ui,sans-serif" font-size="9.8" font-weight="700">
+    <text x="262" y="64" fill="${isHl('glomerulo') ? '#fbbf24' : '#fca5a5'}">1. ${lbl('glomerulo', 'Glomérulo (filtración)')}</text>
+    <text x="262" y="92" fill="${isHl('tubulo') ? '#fbbf24' : '#7dd3fc'}">2. ${lbl('tubulo', 'Túbulos (reabsorción)')}</text>
+    <text x="262" y="120" fill="${isHl('henle') ? '#fbbf24' : '#c4b5fd'}">3. ${lbl('henle', 'Asa de Henle (agua/sales)')}</text>
+    <text x="262" y="148" fill="${isHl('colector') ? '#fbbf24' : '#fde68a'}">4. ${lbl('colector', 'T. Colector (orina/ADH)')}</text>
+  </g>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioRespiratorySvg(highlight: string, blind: boolean = false): string {
+  const hl = highlight.toLowerCase();
+  const isHl = (k: string) => hl.includes(k);
+  const lbl = (k: string, full: string) => (blind && isHl(k) ? '¿? Estructura señalada' : full);
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">SISTEMA RESPIRATORIO Y HEMATOSIS ALVEOLAR</text>
+  <!-- Tráquea y bronquios -->
+  <rect x="96" y="42" width="16" height="52" rx="4" fill="${isHl('traquea') ? '#f59e0b' : '#38bdf8'}" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M104,94 L66,126 M104,94 L142,126" stroke="${isHl('bronquio') ? '#f59e0b' : '#7dd3fc'}" stroke-width="8" stroke-linecap="round"/>
+  <!-- Alvéolos (zoom) -->
+  <g fill="${isHl('alveolo') ? '#f59e0b' : '#fb7185'}" fill-opacity="0.85" stroke="#fecdd3" stroke-width="1.5">
+    <circle cx="54" cy="138" r="11"/><circle cx="72" cy="144" r="11"/><circle cx="136" cy="144" r="11"/><circle cx="154" cy="138" r="11"/>
+  </g>
+  <!-- Diafragma -->
+  <path d="M36,184 Q104,158 172,184" fill="none" stroke="${isHl('diafragma') ? '#f59e0b' : '#34d399'}" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="system-ui,sans-serif" font-size="10.2" font-weight="700">
+    <text x="198" y="64" fill="${isHl('traquea') ? '#fbbf24' : '#7dd3fc'}">• ${lbl('traquea', 'Tráquea (anillos cartilaginosos)')}</text>
+    <text x="198" y="96" fill="${isHl('bronquio') ? '#fbbf24' : '#cbd5e1'}">• ${lbl('bronquio', 'Bronquios y bronquiolos')}</text>
+    <text x="198" y="128" fill="${isHl('alveolo') ? '#fbbf24' : '#fda4af'}">• ${lbl('alveolo', 'Alvéolos (hematosis O₂ ↔ CO₂)')}</text>
+    <text x="198" y="160" fill="${isHl('diafragma') ? '#fbbf24' : '#6ee7b7'}">• ${lbl('diafragma', 'Diafragma (músculo inspiratorio)')}</text>
+  </g>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioDigestiveSvg(highlight: string, blind: boolean = false): string {
+  const hl = highlight.toLowerCase();
+  const isHl = (k: string) => hl.includes(k);
+  const lbl = (k: string, full: string) => (blind && isHl(k) ? '¿? Órgano señalado' : full);
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">SISTEMA DIGESTIVO Y ENZIMAS CLAVE</text>
+  <!-- Esófago -->
+  <rect x="96" y="40" width="12" height="34" rx="4" fill="#64748b"/>
+  <!-- Hígado -->
+  <path d="M44,78 L92,72 L86,104 L46,98 Z" fill="${isHl('higado') ? '#f59e0b' : '#b45309'}" stroke="#fde68a" stroke-width="1.5"/>
+  <!-- Estómago -->
+  <path d="M102,72 C136,72 146,104 126,120 C110,130 92,118 96,100 Z" fill="${isHl('estomago') ? '#f59e0b' : '#f43f5e'}" stroke="#fecdd3" stroke-width="1.8"/>
+  <!-- Páncreas -->
+  <ellipse cx="106" cy="136" rx="28" ry="9" fill="${isHl('pancreas') ? '#f59e0b' : '#eab308'}" stroke="#fef08a" stroke-width="1.5"/>
+  <!-- Intestino (Duodeno/Yeyuno) -->
+  <path d="M74,154 C74,186 138,186 138,154 C138,168 74,168 74,182" fill="none" stroke="${isHl('intestino') ? '#f59e0b' : '#34d399'}" stroke-width="7" stroke-linecap="round"/>
+  <g font-family="system-ui,sans-serif" font-size="10.2" font-weight="700">
+    <text x="168" y="64" fill="${isHl('higado') ? '#fbbf24' : '#fcd34d'}">• ${lbl('higado', 'Hígado (produce bilis → grasas)')}</text>
+    <text x="168" y="96" fill="${isHl('estomago') ? '#fbbf24' : '#fda4af'}">• ${lbl('estomago', 'Estómago (HCl + Pepsina → proteínas)')}</text>
+    <text x="168" y="128" fill="${isHl('pancreas') ? '#fbbf24' : '#fef08a'}">• ${lbl('pancreas', 'Páncreas (lipasa, amilasa, insulina)')}</text>
+    <text x="168" y="160" fill="${isHl('intestino') ? '#fbbf24' : '#6ee7b7'}">• ${lbl('intestino', 'Intestino delgado (absorción/vellosidades)')}</text>
   </g>
 </svg>`;
   return encodeSvgDataUri(svg);
@@ -1383,14 +1577,27 @@ export function resolveDiagramImageSrc(rawUrlOrRecipe?: string | null): string |
   if (type === 'bio-energy') {
     return renderBioEnergySvg(params.get('mode') || 'fotosintesis');
   }
+  const blindMode = params.get('blind') === '1' || params.get('blind') === 'true';
   if (type === 'bio-skull') {
-    return renderBioSkullSvg(params.get('highlight') || 'frontal');
+    return renderBioSkullSvg(params.get('highlight') || 'frontal', blindMode);
   }
   if (type === 'bio-spine') {
-    return renderBioSpineSvg(params.get('highlight') || 'cervicales');
+    return renderBioSpineSvg(params.get('highlight') || 'cervicales', blindMode);
   }
   if (type === 'bio-long-bone') {
-    return renderBioLongBoneSvg(params.get('highlight') || 'epifisis');
+    return renderBioLongBoneSvg(params.get('highlight') || 'epifisis', blindMode);
+  }
+  if (type === 'bio-neuron') {
+    return renderBioNeuronSvg(params.get('highlight') || 'mielina', blindMode);
+  }
+  if (type === 'bio-nephron') {
+    return renderBioNephronSvg(params.get('highlight') || 'glomerulo', blindMode);
+  }
+  if (type === 'bio-respiratory') {
+    return renderBioRespiratorySvg(params.get('highlight') || 'alveolo', blindMode);
+  }
+  if (type === 'bio-digestive') {
+    return renderBioDigestiveSvg(params.get('highlight') || 'estomago', blindMode);
   }
 
   return null;

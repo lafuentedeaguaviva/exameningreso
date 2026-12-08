@@ -8,10 +8,14 @@ import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { DeepSeekIngestionService } from './deepseekIngestionService';
 import {
   buildBioCellRecipe,
+  buildBioDigestiveRecipe,
   buildBioDivisionRecipe,
   buildBioEnergyRecipe,
   buildBioHeartRecipe,
   buildBioLongBoneRecipe,
+  buildBioNephronRecipe,
+  buildBioNeuronRecipe,
+  buildBioRespiratoryRecipe,
   buildBioSkullRecipe,
   buildBioSpineRecipe,
   buildDnaTranscriptionRecipe,
@@ -25,7 +29,11 @@ export type BiologyLevelingTemplateId =
   | 'BIOLOGIA_MITOSIS_MEIOSIS'
   | 'BIOLOGIA_ANATOMIA_FISIOLOGIA'
   | 'BIOLOGIA_BIOENERGETICA'
-  | 'BIOLOGIA_OSTEOLOGIA_HUESOS';
+  | 'BIOLOGIA_OSTEOLOGIA_HUESOS'
+  | 'BIOLOGIA_SISTEMAS_MEDICOS_SVG';
+
+export type BiologyDifficultyLevel = 1 | 2 | 3 | 4 | 5;
+export type BiologyDifficultyMode = '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
 
 export type BiologyLevelingArea =
   | 'GENÉTICA'
@@ -64,7 +72,7 @@ export interface GeneratedBiologyLevelingQuestion {
   readonly subtopicId: string;
   readonly subtopicName: string;
   readonly conceptFamilyId: string;
-  readonly difficultyLevel: 1 | 2;
+  readonly difficultyLevel: BiologyDifficultyLevel;
   readonly estimatedSeconds: number;
   readonly questionLatex: string;
   readonly diagramImageUrl?: string;
@@ -148,6 +156,16 @@ export const BIOLOGY_LEVELING_TEMPLATES: ReadonlyArray<BiologyTemplateDefinition
     subtopicName: 'Cráneo, Columna Vertebral y Hueso Largo (SVG)',
     conceptFamilyId: 'fam-niv-bio-osteologia',
     label: 'Osteología · Huesos y Esqueleto (SVG)'
+  },
+  {
+    id: 'BIOLOGIA_SISTEMAS_MEDICOS_SVG',
+    area: 'ANATOMÍA HUMANA',
+    topicId: 'tema-niv-bio-sistemas-medicos',
+    topicName: 'Sistemas Nervioso, Renal, Respiratorio y Digestivo',
+    subtopicId: 'sub-niv-bio-organos-svg',
+    subtopicName: 'Neurona, Nefrona, Alvéolo y Enzimas Digestivas (SVG)',
+    conceptFamilyId: 'fam-niv-bio-sistemas-svg',
+    label: 'Medicina · Neurona, Nefrona, Alvéolo y Digestivo (SVG)'
   }
 ];
 
@@ -859,7 +877,7 @@ function generateOsteologyQuestion(
   const bank = [
     {
       diff: 1 as const,
-      diagram: buildBioSkullRecipe('esfenoides'),
+      diagram: buildBioSkullRecipe('esfenoides', true),
       question:
         'Observa el esquema lateral del cráneo humano. ¿Qué hueso impar de la base del cráneo tiene forma de murciélago, aloja la silla turca (hipófisis) y se articula con todos los demás huesos craneales?',
       correct: 'Esfenoides',
@@ -880,7 +898,7 @@ function generateOsteologyQuestion(
     },
     {
       diff: 1 as const,
-      diagram: buildBioSpineRecipe('cervicales'),
+      diagram: buildBioSpineRecipe('cervicales', true),
       question:
         'En el esquema de la columna vertebral humana, ¿cuántas vértebras forman la región **cervical**, **torácica** y **lumbar** respectivamente (regla clásica de ingreso a Medicina)?',
       correct: '7 cervicales, 12 torácicas y 5 lumbares',
@@ -901,7 +919,7 @@ function generateOsteologyQuestion(
     },
     {
       diff: 2 as const,
-      diagram: buildBioLongBoneRecipe('diafisis'),
+      diagram: buildBioLongBoneRecipe('diafisis', true),
       question:
         'Observa el corte longitudinal del hueso largo (fémur). ¿Cómo se denomina la porción tubular central formada principalmente por **hueso compacto** que rodea la cavidad medular?',
       correct: 'Diáfisis',
@@ -922,7 +940,7 @@ function generateOsteologyQuestion(
     },
     {
       diff: 2 as const,
-      diagram: buildBioLongBoneRecipe('metafisis'),
+      diagram: buildBioLongBoneRecipe('metafisis', true),
       question:
         'En un adolescente en etapa de crecimiento, ¿en qué región del hueso largo se localiza la **placa epifisaria (cartílago de crecimiento)** responsable del alargamiento óseo?',
       correct: 'Metáfisis',
@@ -987,12 +1005,150 @@ function generateOsteologyQuestion(
   };
 }
 
+function generateMedicalSystemsSvgQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[7];
+  const id = makeUid('q-niv-bio-medsvg');
+
+  const bank = [
+    {
+      diff: 1 as const,
+      diagram: buildBioNeuronRecipe('mielina', true),
+      question:
+        'Observa la neurona con la estructura resaltada en amarillo (`¿?`). ¿Qué cubierta lipídica envuelve el axón permitiendo la **conducción saltatoria** rápida del impulso nervioso?',
+      correct: 'Vaina de mielina',
+      correctExp:
+        'Correcto: la vaina de mielina (formada por células de Schwann en el SNP y oligodendrocitos en el SNC) aísla el axón y acelera el impulso saltando entre nodos de Ranvier.',
+      distractors: [
+        { text: 'Dendritas', trap: 'CONCEPTO_CRUZADO', exp: 'Las dendritas son prolongaciones receptoras en el soma, no recubren el axón.' },
+        { text: 'Botón sináptico', trap: 'CONCEPTO_CRUZADO', exp: 'El botón sináptico está en el extremo terminal donde se liberan neurotransmisores.' },
+        { text: 'Núcleo neuronal', trap: 'LECTURA_APRESURADA', exp: 'El núcleo se encuentra dentro del soma celular.' }
+      ],
+      trap: 'Confundir la vaina de mielina con los nodos de Ranvier (que son los espacios SIN mielina entre vainas).',
+      solution:
+        '1. El impulso viaja siempre en dirección: Dendritas $\\to$ Soma $\\to$ Axón $\\to$ Botón sináptico.\n2. La **vaina de mielina** actúa como aislante eléctrico y hace que el potencial de acción salte de nodo a nodo (conducción saltatoria).',
+      tip: 'Asocia **Mielina = Aislante / Velocidad (saltatoria)**; **Nodos de Ranvier = Espacios descubiertos**.',
+      analogy: 'Es como el recubrimiento plástico de un cable eléctrico que evita fugas y permite que la señal viaje a toda velocidad.',
+      goldenRule: 'SNP: células de Schwann forman mielina; SNC: oligodendrocitos forman mielina.',
+      hint: 'Busca el recubrimiento segmentado alrededor del axón.'
+    },
+    {
+      diff: 1 as const,
+      diagram: buildBioNephronRecipe('glomerulo', true),
+      question:
+        'En el esquema de la nefrona renal, ¿cómo se denomina el ovillo de capilares resaltado en amarillo donde ocurre la **filtración glomerular** del plasma sanguíneo?',
+      correct: 'Glomérulo de Malpighi',
+      correctExp:
+        'Correcto: el glomérulo renal, rodeado por la cápsula de Bowman, realiza la filtración inicial de la sangre sin dejar pasar proteínas grandes ni células.',
+      distractors: [
+        { text: 'Asa de Henle', trap: 'CONCEPTO_CRUZADO', exp: 'El asa de Henle concentra la orina reabsorbiendo agua y sales en la médula renal.' },
+        { text: 'Túbulo colector', trap: 'CONCEPTO_CRUZADO', exp: 'El túbulo colector realiza el ajuste final de agua bajo efecto de la hormona ADH.' },
+        { text: 'Uréter', trap: 'LECTURA_APRESURADA', exp: 'El uréter conduce la orina desde la pelvis renal hasta la vejiga.' }
+      ],
+      trap: 'Confundir filtración (glomérulo) con reabsorción tubular (túbulo proximal / asa de Henle).',
+      solution:
+        '1. **Filtración:** ocurre en el **glomérulo** hacia la cápsula de Bowman.\n2. **Reabsorción:** ocurre principalmente en el túbulo contorneado proximal y asa de Henle.\n3. **Regulación final (ADH):** túbulo colector.',
+      tip: 'Regla de oro renal: **Glomérulo = Filtra**; **Túbulos = Reabsorben**; **Colector + ADH = Concentra**.',
+      analogy: 'El glomérulo es como un colador fino al inicio de una planta purificadora: deja pasar agua y solutos pequeños, pero retiene glóbulos rojos y proteínas.',
+      goldenRule: 'Unidad funcional del riñón = Nefrona; primera etapa = Filtración en el glomérulo.',
+      hint: 'Ubica el ovillo capilar al inicio izquierdo de la nefrona.'
+    },
+    {
+      diff: 2 as const,
+      diagram: buildBioRespiratoryRecipe('alveolo', true),
+      question:
+        'En el diagrama del sistema respiratorio, ¿en qué estructura microscópica resaltada en amarillo ocurre la **hematosis** (intercambio gaseoso de $\\ce{O2}$ y $\\ce{CO2}$ por difusión simple)?',
+      correct: 'Alvéolos pulmonares',
+      correctExp:
+        'Correcto: los alvéolos poseen paredes muy delgadas (neumocitos tipo I) rodeadas de capilares donde el O2 pasa a la sangre y el CO2 sale al aire alveolar.',
+      distractors: [
+        { text: 'Tráquea', trap: 'CONCEPTO_CRUZADO', exp: 'La tráquea es vía de conducción con anillos cartilaginosos; no hace hematosis.' },
+        { text: 'Bronquios principales', trap: 'CONCEPTO_CRUZADO', exp: 'Los bronquios conducen aire hacia los pulmones sin intercambio gaseoso.' },
+        { text: 'Diafragma', trap: 'CONCEPTO_CRUZADO', exp: 'El diafragma es el músculo principal de la inspiración.' }
+      ],
+      trap: 'Confundir las vías de conducción (tráquea/bronquios) con la zona respiratoria real (alvéolos).',
+      solution:
+        '1. La **hematosis** es el intercambio pasivo por difusión simple de $\\ce{O2}$ (del alvéolo al capilar) y $\\ce{CO2}$ (del capilar al alvéolo).\n2. Solo ocurre en los **alvéolos pulmonares**, revestidos además por surfactante (neumocitos tipo II) para evitar su colapso.',
+      tip: 'Asocia **Hematosis / Surfactante = Alvéolos**; **Músculo inspiratorio = Diafragma**.',
+      analogy: 'Los alvéolos son como millones de globitos diminutos con paredes tan finas que el oxígeno los atraviesa hacia la sangre en milisegundos.',
+      goldenRule: 'Intercambio gaseoso (hematosis) = exclusivamente en los alvéolos por difusión simple.',
+      hint: 'Observa los racimos terminales al final de los bronquiolos.'
+    },
+    {
+      diff: 2 as const,
+      diagram: buildBioDigestiveRecipe('estomago', true),
+      question:
+        'Observa el órgano resaltado en amarillo en el sistema digestivo. ¿Qué combinación de ácido y enzima secreta para iniciar la **digestión química de las proteínas**?',
+      correct: 'Ácido clorhídrico ($\\ce{HCl}$) y pepsina',
+      correctExp:
+        'Correcto: las células parietales secretan HCl (pH ~2) que activa el pepsinógeno (células principales) en pepsina para hidrolizar proteínas.',
+      distractors: [
+        { text: 'Amilasa salival y bicarbonato', trap: 'CONCEPTO_CRUZADO', exp: 'La amilasa salival actúa en la boca sobre el almidón a pH neutro.' },
+        { text: 'Bilis y lipasa pancreática', trap: 'CONCEPTO_CRUZADO', exp: 'La bilis se produce en el hígado y la lipasa pancreática actúa en el duodeno.' },
+        { text: 'Insulina y glucagón', trap: 'CONCEPTO_CRUZADO', exp: 'Son hormonas endocrinas del páncreas que regulan la glucemia, no enzimas digestivas.' }
+      ],
+      trap: 'Mezclar las enzimas de la boca (amilasa), estómago (pepsina + HCl) y duodeno/páncreas (tripsina, lipasa, bilis).',
+      solution:
+        '1. **Boca:** amilasa salival $\\to$ almidón.\n2. **Estómago:** $\\ce{HCl}$ + **pepsina** $\\to$ proteínas.\n3. **Duodeno:** bilis (emulsiona grasas) + jugo pancreático.',
+      tip: 'Recuerda: **P**epsina digiere **P**roteínas en medio ácido ($\\ce{HCl}$) del estómago.',
+      analogy: 'El HCl del estómago es el interruptor que enciende a las tijeras químicas (pepsina) encargadas de cortar las proteínas.',
+      goldenRule: 'Estómago = células parietales (HCl) + células principales (pepsinógeno → pepsina).',
+      hint: 'Piensa en el órgano en forma de J con pH muy ácido (~2).'
+    }
+  ];
+
+  const filtered = bank.filter(item => item.diff === difficulty);
+  const chosen = pickRandom(filtered.length > 0 ? filtered : bank);
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: chosen.correct,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: chosen.correctExp
+    },
+    chosen.distractors.map(d => ({
+      textLatex: d.text,
+      isCorrect: false,
+      cognitiveTrapType: d.trap,
+      explanationLatex: d.exp
+    }))
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: difficulty === 1 ? 50 : 65,
+    questionLatex: chosen.question,
+    diagramImageUrl: chosen.diagram,
+    options,
+    trapAnalysis: chosen.trap,
+    stepByStepSolution: chosen.solution,
+    examTip: chosen.tip,
+    mashalAnalogy: chosen.analogy,
+    goldenRule: chosen.goldenRule,
+    lifelineHint: chosen.hint,
+    bibliographicSource: 'Fábrica Biología/Medicina Selah — Sistemas Anatómicos (SVG)'
+  };
+}
+
 export const BiologyLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
     readonly templates: ReadonlyArray<BiologyLevelingTemplateId>;
     readonly count: number;
-    readonly difficultyMode: '1' | '2' | 'MIXTO';
+    readonly difficultyMode: BiologyDifficultyMode;
   }): ReadonlyArray<GeneratedBiologyLevelingQuestion> {
     const activeTemplates =
       params.templates.length > 0
@@ -1004,38 +1160,67 @@ export const BiologyLevelingGeneratorService = {
 
     for (let i = 0; i < safeCount; i++) {
       const tplId = activeTemplates[i % activeTemplates.length];
-      const diff: 1 | 2 =
+      const targetDifficulty: BiologyDifficultyLevel =
         params.difficultyMode === '1'
           ? 1
           : params.difficultyMode === '2'
           ? 2
+          : params.difficultyMode === '3'
+          ? 3
+          : params.difficultyMode === '4'
+          ? 4
+          : params.difficultyMode === '5'
+          ? 5
+          : params.difficultyMode === 'OFICIAL_3_5'
+          ? (([3, 4, 5] as const)[i % 3])
+          : params.difficultyMode === 'ESCALERA_1_5'
+          ? (([1, 2, 3, 3, 4, 5] as const)[i % 6])
           : i % 2 === 0
           ? 1
           : 2;
+      const diff: 1 | 2 = targetDifficulty <= 1 ? 1 : 2;
 
+      let candidate: GeneratedBiologyLevelingQuestion;
       switch (tplId) {
         case 'BIOLOGIA_GENETICA_PUNNETT':
-          results.push(generatePunnettQuestion(params.subjectId, diff));
+          candidate = generatePunnettQuestion(params.subjectId, diff);
           break;
         case 'BIOLOGIA_ADN_TRANSCRIPCION':
-          results.push(generateDnaTranscriptionQuestion(params.subjectId, diff));
+          candidate = generateDnaTranscriptionQuestion(params.subjectId, diff);
           break;
         case 'BIOLOGIA_CELULA_ORGANELOS':
-          results.push(generateCellOrganellesQuestion(params.subjectId, diff));
+          candidate = generateCellOrganellesQuestion(params.subjectId, diff);
           break;
         case 'BIOLOGIA_MITOSIS_MEIOSIS':
-          results.push(generateMitosisMeiosisQuestion(params.subjectId, diff));
+          candidate = generateMitosisMeiosisQuestion(params.subjectId, diff);
           break;
         case 'BIOLOGIA_ANATOMIA_FISIOLOGIA':
-          results.push(generateAnatomyQuestion(params.subjectId, diff));
+          candidate = generateAnatomyQuestion(params.subjectId, diff);
           break;
         case 'BIOLOGIA_BIOENERGETICA':
-          results.push(generateBioenergeticsQuestion(params.subjectId, diff));
+          candidate = generateBioenergeticsQuestion(params.subjectId, diff);
           break;
         case 'BIOLOGIA_OSTEOLOGIA_HUESOS':
-          results.push(generateOsteologyQuestion(params.subjectId, diff));
+          candidate = generateOsteologyQuestion(params.subjectId, diff);
+          break;
+        case 'BIOLOGIA_SISTEMAS_MEDICOS_SVG':
+          candidate = generateMedicalSystemsSvgQuestion(params.subjectId, diff);
           break;
       }
+
+      if (targetDifficulty !== candidate.difficultyLevel) {
+        candidate = {
+          ...candidate,
+          difficultyLevel: targetDifficulty,
+          estimatedSeconds:
+            targetDifficulty >= 4
+              ? Math.max(candidate.estimatedSeconds, 80)
+              : targetDifficulty === 3
+              ? Math.max(candidate.estimatedSeconds, 65)
+              : candidate.estimatedSeconds
+        };
+      }
+      results.push(candidate);
     }
 
     return results;
@@ -1112,7 +1297,12 @@ export const BiologyLevelingGeneratorService = {
         regla_de_oro: q.goldenRule,
         pista_salvavidas: q.lifelineHint,
         estado: 'REVISION',
-        uso_pedagogico: 'NIVELACION',
+        uso_pedagogico:
+          q.difficultyLevel >= 4
+            ? 'EXAMEN_OFICIAL'
+            : q.difficultyLevel === 3
+            ? 'AMBOS'
+            : 'NIVELACION',
         examen_admision_id: examId,
         activo: true
       }));

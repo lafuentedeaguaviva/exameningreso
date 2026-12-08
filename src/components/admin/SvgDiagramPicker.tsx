@@ -218,7 +218,8 @@ const SVG_RECIPE_PRESETS: ReadonlyArray<RecipePresetDef> = [
         key: 'highlight',
         label: 'Resaltar (frontal/parietal/temporal/occipital/esfenoides/mandibula)',
         defaultValue: 'esfenoides'
-      }
+      },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
     ]
   },
   {
@@ -230,7 +231,8 @@ const SVG_RECIPE_PRESETS: ReadonlyArray<RecipePresetDef> = [
         key: 'highlight',
         label: 'Región (cervicales/toracicas/lumbares/sacro/coxis)',
         defaultValue: 'toracicas'
-      }
+      },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
     ]
   },
   {
@@ -242,7 +244,44 @@ const SVG_RECIPE_PRESETS: ReadonlyArray<RecipePresetDef> = [
         key: 'highlight',
         label: 'Parte (epifisis/diafisis/metafisis/medula/periostio)',
         defaultValue: 'epifisis'
-      }
+      },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
+    ]
+  },
+  {
+    type: 'bio-neuron',
+    group: 'BIOLOGÍA',
+    label: 'Anatomía: Neurona y Sinapsis',
+    fields: [
+      { key: 'highlight', label: 'Parte (dendritas/mielina/ranvier/axon/sinapsis)', defaultValue: 'mielina' },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
+    ]
+  },
+  {
+    type: 'bio-nephron',
+    group: 'BIOLOGÍA',
+    label: 'Anatomía: Nefrona Renal',
+    fields: [
+      { key: 'highlight', label: 'Parte (glomerulo/tubulo/henle/colector)', defaultValue: 'glomerulo' },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
+    ]
+  },
+  {
+    type: 'bio-respiratory',
+    group: 'BIOLOGÍA',
+    label: 'Anatomía: Sistema Respiratorio / Alvéolo',
+    fields: [
+      { key: 'highlight', label: 'Parte (traquea/bronquios/alveolo/diafragma)', defaultValue: 'alveolo' },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
+    ]
+  },
+  {
+    type: 'bio-digestive',
+    group: 'BIOLOGÍA',
+    label: 'Anatomía: Sistema Digestivo y Enzimas',
+    fields: [
+      { key: 'highlight', label: 'Órgano (higado/estomago/pancreas/intestino)', defaultValue: 'estomago' },
+      { key: 'blind', label: 'Sin spoiler (1 = oculta nombre, 0 = normal)', defaultValue: '1' }
     ]
   }
 ];

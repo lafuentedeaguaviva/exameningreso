@@ -49,6 +49,11 @@ const PeriodicTableModal = lazy(() =>
     default: m.PeriodicTableModal
   }))
 );
+const AnatomyAtlasModal = lazy(() =>
+  import('./components/biology/AnatomyAtlasModal').then(m => ({
+    default: m.AnatomyAtlasModal
+  }))
+);
 import {
   FreemiumAccessService,
   PaywallTriggerReason
@@ -71,7 +76,8 @@ import {
   Plus,
   GraduationCap,
   ChevronDown,
-  FlaskConical
+  FlaskConical,
+  Bone
 } from 'lucide-react';
 
 export function App() {
@@ -101,6 +107,7 @@ export function App() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
   const [isPeriodicTableOpen, setIsPeriodicTableOpen] = useState<boolean>(false);
+  const [isAnatomyAtlasOpen, setIsAnatomyAtlasOpen] = useState<boolean>(false);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
   const [careerResetNonce, setCareerResetNonce] = useState<number>(0);
@@ -510,15 +517,26 @@ export function App() {
             </button>
 
             {activeView !== 'exam' && (
-              <button
-                type="button"
-                onClick={() => setIsPeriodicTableOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-black transition-colors"
-                title="Tabla Periódica de Bolsillo + Flashcards 5s"
-              >
-                <FlaskConical className="w-4 h-4" />
-                <span className="hidden sm:inline">Tabla Periódica</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsPeriodicTableOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-black transition-colors"
+                  title="Tabla Periódica de Bolsillo + Flashcards 5s"
+                >
+                  <FlaskConical className="w-4 h-4" />
+                  <span className="hidden sm:inline">Tabla Periódica</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAnatomyAtlasOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-black transition-colors"
+                  title="Atlas Óseo de Bolsillo + Entrenador 5s y Mnemotecnias Médicas"
+                >
+                  <Bone className="w-4 h-4" />
+                  <span className="hidden sm:inline">Atlas Óseo</span>
+                </button>
+              </>
             )}
 
             <button
@@ -833,6 +851,15 @@ export function App() {
           <PeriodicTableModal
             isOpen={isPeriodicTableOpen}
             onClose={() => setIsPeriodicTableOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {isAnatomyAtlasOpen && (
+        <Suspense fallback={null}>
+          <AnatomyAtlasModal
+            isOpen={isAnatomyAtlasOpen}
+            onClose={() => setIsAnatomyAtlasOpen(false)}
           />
         </Suspense>
       )}
