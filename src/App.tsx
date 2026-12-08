@@ -470,6 +470,8 @@ export function App() {
         userRole={authUser.role}
         planCode={authUser.planCode}
         onSignOut={handleSignOut}
+        onOpenStudyTools={() => setIsToolkitHubOpen(true)}
+        recommendedToolsCount={recommendedToolsCount}
       />
 
       <div
@@ -553,21 +555,6 @@ export function App() {
                 {userProfile.avatarInitials}
               </span>
             </button>
-
-            {activeView !== 'exam' && (
-              <button
-                type="button"
-                onClick={() => setIsToolkitHubOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 text-xs font-black transition-colors"
-                title="Herramientas de Bolsillo adaptadas a las materias de tu carrera"
-              >
-                <Wrench className="w-4 h-4" />
-                <span className="hidden sm:inline">Herramientas</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-[10px] font-black leading-none">
-                  {recommendedToolsCount}
-                </span>
-              </button>
-            )}
 
             <button
               type="button"
@@ -876,6 +863,20 @@ export function App() {
         activeCareerId={activeCareerId}
       />
 
+      {activeView !== 'exam' && !isToolkitHubOpen && (
+        <button
+          type="button"
+          onClick={() => setIsToolkitHubOpen(true)}
+          className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-1.5 px-2 py-3 rounded-l-2xl bg-white/95 dark:bg-slate-900/95 border border-r-0 border-cyan-500/40 text-cyan-700 dark:text-cyan-300 shadow-lg hover:bg-cyan-50 dark:hover:bg-slate-800 transition-all"
+          title="Abrir Herramientas de Estudio por Materia"
+        >
+          <Wrench className="w-4 h-4" />
+          <span className="text-[10px] font-black [writing-mode:vertical-rl] rotate-180 tracking-wide">
+            Herramientas ({recommendedToolsCount})
+          </span>
+        </button>
+      )}
+
       {isToolkitHubOpen && (
         <Suspense fallback={null}>
           <StudyToolkitHubModal
@@ -910,6 +911,10 @@ export function App() {
           <SubjectPocketToolModal
             toolId={activePocketToolId}
             onClose={() => setActivePocketToolId(null)}
+            onBackToHub={() => {
+              setActivePocketToolId(null);
+              setIsToolkitHubOpen(true);
+            }}
           />
         </Suspense>
       )}

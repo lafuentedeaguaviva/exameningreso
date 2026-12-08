@@ -11,6 +11,7 @@ export interface PocketFormulaCard {
 
 export interface PocketBlitzQuestion {
   readonly id: string;
+  readonly category: string;
   readonly prompt: string;
   readonly answerLatex: string;
   readonly explanation: string;
@@ -86,21 +87,45 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
     blitzQuestions: [
       {
         id: 'bf-1',
+        category: 'UNIDADES SI',
         prompt: '¿A cuántos m/s equivalen 72 km/h sin calculadora?',
         answerLatex: '$20\\text{ m/s}$',
         explanation: 'Divide entre 3.6: $72 / 3.6 = 20\\text{ m/s}$.'
       },
       {
         id: 'bf-2',
+        category: 'CAÍDA LIBRE Y PROYECTILES',
         prompt: 'Si un cuerpo cae desde el reposo durante 3 s ($g = 10\\text{ m/s}^2$), ¿qué altura recorrió?',
         answerLatex: '$h = \\frac{1}{2}(10)(3^2) = 45\\text{ m}$',
         explanation: 'Con $v_0=0$, $h = 5t^2 = 5(9) = 45\\text{ m}$.'
       },
       {
         id: 'bf-3',
+        category: 'DINÁMICA',
         prompt: '¿Qué componente del peso desliza un bloque por un plano inclinado de ángulo $\\theta$?',
         answerLatex: '$P_x = m g \\sin\\theta$',
         explanation: 'Seno desliza paralelo al plano; coseno va hacia la normal.'
+      },
+      {
+        id: 'bf-4',
+        category: 'ELECTRICIDAD',
+        prompt: 'Si un circuito tiene $V = 12\\text{ V}$ y $R = 4\\,\\Omega$, ¿cuánta corriente $I$ circula?',
+        answerLatex: '$I = \\frac{12}{4} = 3\\text{ A}$',
+        explanation: 'Por Ley de Ohm: $I = V / R$.'
+      },
+      {
+        id: 'bf-5',
+        category: 'CINEMÁTICA',
+        prompt: '¿Qué ecuación del MRUV se usa cuando el enunciado NO da el tiempo?',
+        answerLatex: '$v_f^2 = v_0^2 \\pm 2 a d$',
+        explanation: 'Es la ecuación independiente del tiempo.'
+      },
+      {
+        id: 'bf-6',
+        category: 'TRABAJO Y ENERGÍA',
+        prompt: 'Sin rozamiento, ¿de qué depende la velocidad final al caer desde una altura $h$?',
+        answerLatex: '$v = \\sqrt{2 g h}$ (no depende de la masa)',
+        explanation: 'Al igualar $mgh = \\frac{1}{2}mv^2$, la masa $m$ se cancela.'
       }
     ]
   },
@@ -152,21 +177,31 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
     blitzQuestions: [
       {
         id: 'bm-1',
+        category: 'TRIGONOMETRÍA',
         prompt: '¿Cuánto vale $\\sin(60^\\circ)$ y $\\cos(60^\\circ)$?',
         answerLatex: '$\\sin 60^\\circ = \\frac{\\sqrt{3}}{2},\\; \\cos 60^\\circ = \\frac{1}{2}$',
         explanation: 'Usa la regla $\\sqrt{0,1,2,3,4}/2$ para seno.'
       },
       {
         id: 'bm-2',
+        category: 'ÁLGEBRA',
         prompt: 'En $x^2 - 7x + 12 = 0$, ¿cuánto valen la suma y el producto de sus raíces sin resolverla?',
         answerLatex: '$x_1 + x_2 = 7,\\; x_1 \\cdot x_2 = 12$',
         explanation: 'Suma $= -b/a = 7$; Producto $= c/a = 12$.'
       },
       {
         id: 'bm-3',
+        category: 'LOGARITMOS',
         prompt: '¿Cuánto vale $\\log_2(32)$?',
         answerLatex: '$5$',
         explanation: 'Porque $2^5 = 32$.'
+      },
+      {
+        id: 'bm-4',
+        category: 'GEOMETRÍA',
+        prompt: 'Si un triángulo rectángulo tiene catetos $6\\text{ cm}$ y $8\\text{ cm}$, ¿cuánto mide su hipotenusa?',
+        answerLatex: '$10\\text{ cm}$',
+        explanation: 'Es el doble del triángulo pitagórico clásico $(3, 4, 5)$.'
       }
     ]
   },
@@ -216,21 +251,38 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
     blitzQuestions: [
       {
         id: 'bl-1',
+        category: 'PORCENTAJES',
         prompt: 'Dos descuentos sucesivos del 10% y 20% equivalen a un descuento único de:',
         answerLatex: '$28\\%$',
         explanation: '$10 + 20 - (10 \\times 20)/100 = 30 - 2 = 28\\%$.'
       },
       {
         id: 'bl-2',
+        category: 'PROPORCIONALIDAD',
         prompt: 'Si 6 obreros terminan una obra en 10 días, ¿cuántos días tardan 12 obreros?',
         answerLatex: '$5\\text{ días}$',
         explanation: 'Relación inversa: $6 \\times 10 = 12 \\times x \\Rightarrow x = 5$.'
       },
       {
         id: 'bl-3',
+        category: 'SILOGISMOS',
         prompt: 'Si "Todos los médicos estudian anatomía" y "Luis estudia anatomía", ¿se concluye obligatoriamente que Luis es médico?',
         answerLatex: '$\\text{Falso (falacia de inversión)}$',
         explanation: 'Puede estudiar enfermería u odontología; $A \\to B$ no implica $B \\to A$.'
+      },
+      {
+        id: 'bl-4',
+        category: 'ECUACIONES RÁPIDAS',
+        prompt: 'Dos números suman $15$ y su producto es $56$. ¿Cuáles son en 5 segundos?',
+        answerLatex: '$7\\text{ y }8$',
+        explanation: '$7 + 8 = 15$ y $7 \\times 8 = 56$.'
+      },
+      {
+        id: 'bl-5',
+        category: 'SERIES NUMÉRICAS',
+        prompt: '¿Qué hacer primero cuando una serie numérica sube y baja alternadamente?',
+        answerLatex: '$\\text{Separar posiciones impares y pares}$',
+        explanation: 'Casi siempre son dos subseries independientes intercaladas.'
       }
     ]
   },
@@ -280,21 +332,31 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
     blitzQuestions: [
       {
         id: 'bb-1',
+        category: 'HISTORIA DE BOLIVIA',
         prompt: '¿En qué año y quiénes fundaron la Escuela Ayllu de Warisata?',
         answerLatex: '$1931\\text{ — Avelino Siñani y Elizardo Pérez}$',
         explanation: 'Fundada el 2 de agosto de 1931, base pedagógica de la Ley 070.'
       },
       {
         id: 'bb-2',
+        category: 'LEY 070 (ESFM)',
         prompt: '¿Cuáles son las 4 dimensiones de evaluación del MESCP (Ley 070)?',
         answerLatex: '$\\text{Ser, Saber, Hacer y Decidir}$',
         explanation: 'Ser (valores), Saber (conocimientos), Hacer (práctica) y Decidir (impacto comunitario).'
       },
       {
         id: 'bb-3',
+        category: 'GEOGRAFÍA DE BOLIVIA',
         prompt: '¿Qué porcentaje aproximado del territorio boliviano ocupan los Llanos?',
         answerLatex: '$59\\%$',
         explanation: 'Llanos 59%, Altiplano 28%, Valles 13%.'
+      },
+      {
+        id: 'bb-4',
+        category: 'CPE (2009)',
+        prompt: '¿Qué establece el Art. 77 de la CPE sobre la educación?',
+        answerLatex: '$\\text{Función suprema y primera responsabilidad financiera del Estado}$',
+        explanation: 'Es una de las preguntas más frecuentes en ESFM y Derecho.'
       }
     ]
   },
@@ -337,15 +399,24 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
     blitzQuestions: [
       {
         id: 'br-1',
+        category: 'CONECTORES LÓGICOS',
         prompt: '¿Qué tipo de conector es "no obstante" y qué señala en un párrafo argumentativo?',
         answerLatex: '$\\text{Conector de contraste / oposición}$',
         explanation: 'Introduce un giro o matiz clave frente a la idea anterior.'
       },
       {
         id: 'br-2',
+        category: 'ORTOGRAFÍA',
         prompt: '¿Por qué lleva tilde la palabra "país" si termina en "s" y es aguda?',
         answerLatex: '$\\text{Hiato acentual (vocal cerrada tónica í + abierta a)}$',
         explanation: 'El hiato acentual siempre se tilda para romper el diptongo.'
+      },
+      {
+        id: 'br-3',
+        category: 'RADAR DE TRAMPAS',
+        prompt: '¿Qué palabras en las opciones suelen delatar un distractor falso en Comprensión Lectora?',
+        answerLatex: '$\\text{Absolutos: siempre, nunca, exclusivamente, todos, ninguno}$',
+        explanation: 'Exageran lo que realmente afirma el autor.'
       }
     ]
   }

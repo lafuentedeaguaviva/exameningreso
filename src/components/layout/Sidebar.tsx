@@ -17,7 +17,8 @@ import {
   QrCode,
   LogOut,
   FileCheck2,
-  LineChart
+  LineChart,
+  Wrench
 } from 'lucide-react';
 import { PlanCode, UserRole } from '../../types/auth';
 import { APP_VERSION } from '../../config/appVersion';
@@ -52,6 +53,8 @@ interface SidebarProps {
   readonly userRole?: UserRole;
   readonly planCode?: PlanCode;
   readonly onSignOut?: () => void;
+  readonly onOpenStudyTools?: () => void;
+  readonly recommendedToolsCount?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -66,7 +69,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
   userRole = 'ESTUDIANTE',
   planCode = 'GRATIS',
-  onSignOut
+  onSignOut,
+  onOpenStudyTools,
+  recommendedToolsCount = 0
 }) => {
   const [isWorkspaceOpen, setIsWorkspaceOpen] = useState<boolean>(true);
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(false);
@@ -252,6 +257,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             )}
           </div>
+
+          {/* 1.6 HERRAMIENTAS DE BOLSILLO POR MATERIA (OCULTAS EN SIMULADOR OFICIAL) */}
+          {activeView !== 'exam' && onOpenStudyTools && (
+            <div>
+              {!isCollapsed ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenStudyTools();
+                    onCloseMobile();
+                  }}
+                  className="w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all hover:bg-cyan-500/10 text-slate-700 dark:text-slate-200 border border-transparent hover:border-cyan-500/30"
+                  title="Herramientas de estudio por materia y repaso por tema"
+                >
+                  <div className="flex items-center gap-2">
+                    <Wrench className="w-4 h-4 text-cyan-500 shrink-0" />
+                    <span className="text-xs font-bold">Herramientas</span>
+                  </div>
+                  {recommendedToolsCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
+                      {recommendedToolsCount} activas
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenStudyTools();
+                      onCloseMobile();
+                    }}
+                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-all text-cyan-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    title="Herramientas de estudio por materia"
+                  >
+                    <Wrench className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* 2. EXPLORADOR DE CARRERAS (SELECCIONAR / ELIMINAR CARRERAS) */}
           <div className="space-y-1">
