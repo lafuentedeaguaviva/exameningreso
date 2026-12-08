@@ -33,25 +33,47 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
 > = {
   PHYSICS_FORMULAS: {
     id: 'PHYSICS_FORMULAS',
-    headerTitle: 'Formulario Visual de Física + Conversor',
-    headerSubtitle: 'Ecuaciones clave con g = 10 m/s², prefijos SI y conversor instantáneo',
+    headerTitle: 'Formulario Completo de Física (Bolivia) + Conversor',
+    headerSubtitle: 'Vectores, Cinemática, Estática, Dinámica, Fluidos, Calor, Electricidad y Óptica',
     accentBgClass: 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300',
     supportsPhysicsConverter: true,
     cards: [
       {
+        id: 'fis-vectores',
+        category: 'VECTORES',
+        title: 'Descomposición y Resultante de Vectores',
+        formulaLatex: 'F_x = F\\cos\\theta,\\; F_y = F\\sin\\theta \\quad ; \\quad R = \\sqrt{A^2 + B^2 + 2AB\\cos\\alpha}',
+        examTip: 'Si dos vectores son perpendiculares ($90^\\circ$), $\\cos 90^\\circ = 0$ y queda Pitágoras puro: $R = \\sqrt{A^2 + B^2}$.',
+        svgRecipe: 'svg://vector-2d?fx=4&fy=3&label=R%3D5+N'
+      },
+      {
         id: 'fis-mru-mruv',
         category: 'CINEMÁTICA',
-        title: 'MRU y MRUV (Sin Tiempo)',
-        formulaLatex: 'd = v \\cdot t \\qquad ; \\qquad v_f = v_0 \\pm a t \\qquad ; \\qquad v_f^2 = v_0^2 \\pm 2 a d',
+        title: 'MRU y MRUV (Ecuaciones Fundamentales)',
+        formulaLatex: 'd = v t \\quad ; \\quad v_f = v_0 \\pm a t \\quad ; \\quad d = v_0 t \\pm \\frac{1}{2}at^2 \\quad ; \\quad v_f^2 = v_0^2 \\pm 2 a d',
         examTip: 'Si el problema NO menciona el tiempo, usa de inmediato la ecuación sin tiempo ($v_f^2 = v_0^2 \\pm 2ad$).'
       },
       {
         id: 'fis-caida-parabolico',
         category: 'CAÍDA LIBRE Y PROYECTILES',
-        title: 'Altura Máxima y Tiempo de Subida ($g = 10\\text{ m/s}^2$)',
-        formulaLatex: 't_{\\text{sub}} = \\frac{v_0 \\sin\\theta}{g} \\qquad ; \\qquad h_{\\text{máx}} = \\frac{(v_0 \\sin\\theta)^2}{2g}',
-        examTip: 'En exámenes de Bolivia se usa $g = 10\\text{ m/s}^2$ salvo que indiquen $9.8$. A $45^\\circ$ el alcance horizontal es máximo.',
+        title: 'Proyectiles y Caída Libre ($g = 10\\text{ m/s}^2$)',
+        formulaLatex: 't_{\\text{sub}} = \\frac{v_0 \\sin\\theta}{g} \\quad ; \\quad h_{\\text{máx}} = \\frac{(v_0 \\sin\\theta)^2}{2g} \\quad ; \\quad R = \\frac{v_0^2 \\sin(2\\theta)}{g}',
+        examTip: 'En el punto más alto $v_y = 0$, pero $v_x = v_0\\cos\\theta$ se mantiene constante. A $45^\\circ$ el alcance $R$ es máximo.',
         svgRecipe: 'svg://projectile-motion?v0=20+m%2Fs&angle=45&h=h_max'
+      },
+      {
+        id: 'fis-mcu',
+        category: 'MOVIMIENTO CIRCULAR (MCU)',
+        title: 'Velocidad Angular, Tangencial y Centrípeta',
+        formulaLatex: '\\omega = \\frac{2\\pi}{T} = 2\\pi f \\quad ; \\quad v = \\omega R \\quad ; \\quad a_c = \\frac{v^2}{R} = \\omega^2 R',
+        examTip: 'En poleas unidas por correa tienen la misma velocidad tangencial ($v_1 = v_2$); si comparten eje tienen la misma $\\omega$.'
+      },
+      {
+        id: 'fis-estatica-torque',
+        category: 'ESTÁTICA Y EQUILIBRIO',
+        title: 'Equilibrio, Rozamiento y Torque (Momento)',
+        formulaLatex: '\\sum F = 0 \\quad ; \\quad \\sum \\tau = 0 \\quad ; \\quad \\tau = F \\cdot d \\cdot \\sin\\theta \\quad ; \\quad f_r = \\mu \\cdot N',
+        examTip: 'Elige el punto de pivote donde concurran más fuerzas desconocidas para anular su torque ($d = 0$) y despejar directo.'
       },
       {
         id: 'fis-newton-plano',
@@ -64,27 +86,62 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
       {
         id: 'fis-energia',
         category: 'TRABAJO Y ENERGÍA',
-        title: 'Energía Cinética, Potencial y Potencia',
-        formulaLatex: 'E_c = \\frac{1}{2} m v^2 \\qquad ; \\qquad E_p = m g h \\qquad ; \\qquad P = \\frac{W}{t} = F \\cdot v',
+        title: 'Trabajo, Energía Mecánica y Potencia',
+        formulaLatex: 'W = F d \\cos\\theta \\quad ; \\quad E_c = \\frac{1}{2} m v^2 \\quad ; \\quad E_p = m g h \\quad ; \\quad P = \\frac{W}{t} = F v',
         examTip: 'Sin rozamiento, $E_c + E_p = \\text{cte}$: la masa $m$ se cancela y $v = \\sqrt{2gh}$ directo.'
+      },
+      {
+        id: 'fis-hidrostatica',
+        category: 'HIDROSTÁTICA Y FLUIDOS',
+        title: 'Presión, Pascal y Empuje de Arquímedes',
+        formulaLatex: '\\rho = \\frac{m}{V} \\quad ; \\quad P = \\rho g h \\quad ; \\quad \\frac{F_1}{A_1} = \\frac{F_2}{A_2} \\quad ; \\quad E = \\rho_{\\text{líq}} \\cdot g \\cdot V_{\\text{sum}}',
+        examTip: 'El empuje $E$ depende de la densidad del LÍQUIDO (agua $= 1000\\text{ kg/m}^3$) y del volumen SUMERGIDO, no del peso del cuerpo.'
+      },
+      {
+        id: 'fis-calorimetria',
+        category: 'CALOR Y TERMODINÁMICA',
+        title: 'Calor Sensible, Latente y Escalas Térmicas',
+        formulaLatex: 'Q = m c \\Delta T \\quad ; \\quad Q = m L \\quad ; \\quad K = {}^\\circ\\text{C} + 273 \\quad ; \\quad \\frac{C}{5} = \\frac{F - 32}{9}',
+        examTip: 'Agua: $c = 1\\text{ cal/(g}\\cdot{}^\\circ\\text{C)}$, $L_{\\text{fusión}} = 80\\text{ cal/g}$, $L_{\\text{vapor}} = 540\\text{ cal/g}$. En mezclas: $Q_{\\text{ganado}} + Q_{\\text{perdido}} = 0$.'
+      },
+      {
+        id: 'fis-electrostatica',
+        category: 'ELECTROSTÁTICA',
+        title: 'Ley de Coulomb y Campo Eléctrico',
+        formulaLatex: 'F = k \\frac{|q_1 q_2|}{r^2} \\quad ; \\quad E = \\frac{F}{q} = k \\frac{|Q|}{r^2} \\quad (k = 9\\times 10^9\\,\\frac{\\text{N}\\cdot\\text{m}^2}{\\text{C}^2})',
+        examTip: 'Si duplicas la distancia $r$, la fuerza $F$ cae a la CUARTA parte ($1/4$) por el cuadrado en el denominador.'
       },
       {
         id: 'fis-ohm',
         category: 'ELECTRICIDAD',
-        title: 'Ley de Ohm y Potencia Eléctrica',
-        formulaLatex: 'V = I \\cdot R \\qquad ; \\qquad P = V \\cdot I = I^2 R = \\frac{V^2}{R}',
-        examTip: 'En serie la corriente $I$ es igual y las resistencias se suman; en paralelo el voltaje $V$ es igual.',
+        title: 'Ley de Ohm, Serie/Paralelo y Potencia',
+        formulaLatex: 'V = I R \\quad ; \\quad R_{\\text{serie}} = R_1+R_2 \\quad ; \\quad \\frac{1}{R_{\\text{par}}} = \\frac{1}{R_1}+\\frac{1}{R_2} \\quad ; \\quad P = V I',
+        examTip: 'Para 2 resistencias en paralelo usa el atajo: $R_{\\text{eq}} = \\frac{R_1 \\cdot R_2}{R_1 + R_2}$. En serie $I$ es igual; en paralelo $V$ es igual.',
         svgRecipe: 'svg://ohm-circuit?v=12+V&r=4+%CE%A9&i=I+%3D+3+A'
+      },
+      {
+        id: 'fis-optica-ondas',
+        category: 'ONDAS Y ÓPTICA',
+        title: 'Ecuación de Onda, Refracción y Lentes',
+        formulaLatex: 'v = \\lambda f \\quad ; \\quad n = \\frac{c}{v} \\quad ; \\quad n_1\\sin\\theta_1 = n_2\\sin\\theta_2 \\quad ; \\quad \\frac{1}{f} = \\frac{1}{d_o} + \\frac{1}{d_i}',
+        examTip: 'Velocidad de la luz en el vacío: $c = 3\\times 10^8\\text{ m/s}$. Al cambiar de medio, la frecuencia $f$ NO cambia.'
       },
       {
         id: 'fis-prefijos',
         category: 'UNIDADES SI',
-        title: 'Conversión Rápida y Prefijos',
-        formulaLatex: '1\\text{ m/s} = 3.6\\text{ km/h} \\quad ; \\quad \\text{k}=10^3,\\; \\text{m}=10^{-3},\\; \\mu=10^{-6}',
-        examTip: 'De km/h a m/s divide entre $3.6$ (ej. $72\\text{ km/h} = 20\\text{ m/s}$, $36\\text{ km/h} = 10\\text{ m/s}$).'
+        title: 'Conversión Rápida y Constantes SI',
+        formulaLatex: '1\\text{ m/s} = 3.6\\text{ km/h} \\quad ; \\quad \\text{k}=10^3,\\; \\text{m}=10^{-3},\\; \\mu=10^{-6},\\; \\text{n}=10^{-9}',
+        examTip: 'De km/h a m/s divide entre $3.6$ ($36\\text{ km/h}=10\\text{ m/s}$, $72\\text{ km/h}=20\\text{ m/s}$, $108\\text{ km/h}=30\\text{ m/s}$).'
       }
     ],
     blitzQuestions: [
+      {
+        id: 'bf-0',
+        category: 'VECTORES',
+        prompt: 'Dos fuerzas perpendiculares miden $6\\text{ N}$ y $8\\text{ N}$. ¿Cuánto vale su resultante?',
+        answerLatex: '$R = \\sqrt{6^2 + 8^2} = 10\\text{ N}$',
+        explanation: 'A $90^\\circ$ se aplica Pitágoras puro (múltiplo de 3-4-5).'
+      },
       {
         id: 'bf-1',
         category: 'UNIDADES SI',
@@ -109,9 +166,9 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
       {
         id: 'bf-4',
         category: 'ELECTRICIDAD',
-        prompt: 'Si un circuito tiene $V = 12\\text{ V}$ y $R = 4\\,\\Omega$, ¿cuánta corriente $I$ circula?',
-        answerLatex: '$I = \\frac{12}{4} = 3\\text{ A}$',
-        explanation: 'Por Ley de Ohm: $I = V / R$.'
+        prompt: '¿Cuál es la resistencia equivalente de dos resistencias de $6\\,\\Omega$ y $3\\,\\Omega$ en paralelo?',
+        answerLatex: '$R_{\\text{eq}} = \\frac{6 \\times 3}{6 + 3} = 2\\,\\Omega$',
+        explanation: 'En paralelo la equivalente siempre es menor que la resistencia más pequeña.'
       },
       {
         id: 'bf-5',
@@ -126,6 +183,48 @@ export const POCKET_STUDY_TOOLS_DATA: Record<
         prompt: 'Sin rozamiento, ¿de qué depende la velocidad final al caer desde una altura $h$?',
         answerLatex: '$v = \\sqrt{2 g h}$ (no depende de la masa)',
         explanation: 'Al igualar $mgh = \\frac{1}{2}mv^2$, la masa $m$ se cancela.'
+      },
+      {
+        id: 'bf-7',
+        category: 'HIDROSTÁTICA Y FLUIDOS',
+        prompt: '¿Qué presión hidrostática ejerce el agua ($\\rho = 1000\\text{ kg/m}^3$) a $5\\text{ m}$ de profundidad ($g=10$)?',
+        answerLatex: '$P = 1000 \\times 10 \\times 5 = 50\\,000\\text{ Pa} = 50\\text{ kPa}$',
+        explanation: 'Aplica $P = \\rho g h$.'
+      },
+      {
+        id: 'bf-8',
+        category: 'CALOR Y TERMODINÁMICA',
+        prompt: '¿A cuántos Kelvin equivalen $27^\\circ\\text{C}$?',
+        answerLatex: '$300\\text{ K}$',
+        explanation: '$K = {}^\\circ\\text{C} + 273 = 27 + 273 = 300\\text{ K}$.'
+      },
+      {
+        id: 'bf-9',
+        category: 'ELECTROSTÁTICA',
+        prompt: 'Si la distancia entre dos cargas eléctricas se duplica, ¿qué ocurre con la fuerza de Coulomb?',
+        answerLatex: '$\\text{Se reduce a la cuarta parte } (F/4)$',
+        explanation: 'Porque la fuerza es inversamente proporcional a $r^2$.'
+      },
+      {
+        id: 'bf-10',
+        category: 'ESTÁTICA Y EQUILIBRIO',
+        prompt: 'Una fuerza de $10\\text{ N}$ actúa perpendicularmente a $0.5\\text{ m}$ del pivote. ¿Cuánto vale el torque?',
+        answerLatex: '$\\tau = 10 \\times 0.5 = 5\\text{ N}\\cdot\\text{m}$',
+        explanation: '$\\tau = F \\cdot d \\cdot \\sin 90^\\circ = 5\\text{ N}\\cdot\\text{m}$.'
+      },
+      {
+        id: 'bf-11',
+        category: 'ONDAS Y ÓPTICA',
+        prompt: 'Cuando un rayo de luz pasa del aire al agua, ¿qué magnitud de la onda permanece constante?',
+        answerLatex: '$\\text{La frecuencia } f$',
+        explanation: 'Cambian la velocidad $v$ y la longitud de onda $\\lambda$, pero nunca la frecuencia $f$.'
+      },
+      {
+        id: 'bf-12',
+        category: 'MOVIMIENTO CIRCULAR (MCU)',
+        prompt: 'Si una rueda gira a $\\omega = 4\\text{ rad/s}$ con radio $R = 0.5\\text{ m}$, ¿cuál es su velocidad tangencial?',
+        answerLatex: '$v = \\omega R = 4 \\times 0.5 = 2\\text{ m/s}$',
+        explanation: 'Relación lineal-angular: $v = \\omega R$.'
       }
     ]
   },
