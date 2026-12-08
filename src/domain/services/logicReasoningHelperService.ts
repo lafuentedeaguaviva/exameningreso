@@ -2,6 +2,7 @@ import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 
 export type LogicSkillId =
   | 'DOS_CONDICIONES_ECUACIONES'
+  | 'RELACION_LINEAL_TABLAS'
   | 'SERIES_NUMERICAS'
   | 'SERIES_ALFANUMERICAS'
   | 'ANALOGIAS_DISTRIBUCIONES'
@@ -23,6 +24,12 @@ export const LOGIC_SKILL_TIPS: Record<LogicSkillId, LogicSkillTip> = {
     name: 'Sistemas de Dos Condiciones (Suma/Producto/Ecuaciones)',
     examTip:
       'En lugar de resolver toda la ecuación cuadrática o el sistema, evalúa mentalmente las opciones verificando AMBAS condiciones (suma y producto, o las dos ecuaciones) y descarta al instante las que fallan una.'
+  },
+  RELACION_LINEAL_TABLAS: {
+    id: 'RELACION_LINEAL_TABLAS',
+    name: 'Tablas de Pares, Pendiente y Saltos Constantes',
+    examTip:
+      'Halla primero el salto constante de la primera variable (ΔA) y el de la segunda (ΔB): cuenta cuántos saltos de A separan el último dato del valor pedido y aplica exactamente esa misma cantidad de saltos a B.'
   },
   SERIES_NUMERICAS: {
     id: 'SERIES_NUMERICAS',
@@ -125,6 +132,9 @@ export const LogicReasoningHelperService = {
     }
     if (/(analogia|distribucion numerica|numero central|fila|parentesis)/.test(q)) {
       return LOGIC_SKILL_TIPS.ANALOGIAS_DISTRIBUCIONES;
+    }
+    if (/(tabla|aumenta de|salto|pendiente|cuando a=|valor de b|pares ordenados|funcion lineal)/.test(q)) {
+      return LOGIC_SKILL_TIPS.RELACION_LINEAL_TABLAS;
     }
     if (/(serie|sucesion|termino siguiente|que numero sigue|patron numerico)/.test(q)) {
       return LOGIC_SKILL_TIPS.SERIES_NUMERICAS;

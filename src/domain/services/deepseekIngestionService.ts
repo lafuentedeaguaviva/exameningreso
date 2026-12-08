@@ -2637,8 +2637,9 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         questionLatex: q.questionLatex,
         currentTip:
           universalTip ||
+          q.examTip?.trim() ||
           (resolvedFamId && familyOfficialTipMap.get(resolvedFamId)) ||
-          q.examTip
+          ''
       });
       const escapedTip = escapeSql(unifiedTip);
       const escapedMashal = escapeSql(q.mashalAnalogy);
@@ -3239,8 +3240,9 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
             questionLatex: q.questionLatex,
             currentTip:
               universalTip ||
+              q.examTip?.trim() ||
               (resolvedFamId && familyTipMapDb.get(resolvedFamId)) ||
-              q.examTip
+              ''
           });
 
           return {
