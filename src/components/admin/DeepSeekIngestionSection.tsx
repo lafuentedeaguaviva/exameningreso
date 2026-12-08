@@ -1438,6 +1438,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
         institutionCity: selectedInstitution?.ciudad_o_municipio,
         questions: questionsToExport,
         mappings: mappingsToExport,
+        curricularTopics: topicsToExport,
         readingContexts,
         officialBook: effectiveOfficialBook,
         socraticChallenges: challengesToExport,

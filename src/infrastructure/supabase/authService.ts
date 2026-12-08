@@ -272,7 +272,7 @@ export const AuthService = {
     if (!client) {
       return {
         ok: false,
-        message: 'Para iniciar sesión con Google necesitas conectar Supabase (ver GUIA_PAGOS_QR_SIN_NIT_ANDROID.md).'
+        message: 'No pudimos conectar con el servicio de acceso en este momento. Recarga la página e intenta nuevamente.'
       };
     }
 

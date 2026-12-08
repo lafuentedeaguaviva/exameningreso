@@ -29,8 +29,12 @@ class SupabaseServiceWrapper {
     this.initFromSources();
   }
 
+  private static stripQuotes(raw: string): string {
+    return raw.trim().replace(/^['"]+|['"]+$/g, '').trim();
+  }
+
   private static normalizeProjectUrl(rawUrl: string): string {
-    const trimmed = rawUrl.trim();
+    const trimmed = SupabaseServiceWrapper.stripQuotes(rawUrl);
     if (!trimmed.startsWith('https://')) return trimmed;
     try {
       const parsed = new URL(trimmed);
@@ -40,19 +44,33 @@ class SupabaseServiceWrapper {
     }
   }
 
+  private static isValidCredentials(url: string, key: string): boolean {
+    if (!url || !key) return false;
+    if (!url.startsWith('https://') || key.length <= 20) return false;
+    const lowerUrl = url.toLowerCase();
+    if (lowerUrl.includes('tu-proyecto') || lowerUrl.includes('your-project') || lowerUrl.includes('placeholder')) {
+      return false;
+    }
+    return true;
+  }
+
   private initFromSources(): void {
     let url = SupabaseServiceWrapper.normalizeProjectUrl(import.meta.env.VITE_SUPABASE_URL || '');
-    let key = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+    let key = SupabaseServiceWrapper.stripQuotes(import.meta.env.VITE_SUPABASE_ANON_KEY || '');
 
-    if (!url || !key) {
+    if (!SupabaseServiceWrapper.isValidCredentials(url, key)) {
+      url = '';
+      key = '';
       if (typeof window !== 'undefined') {
         try {
           const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw) as SupabaseConfig;
-            if (parsed.url && parsed.anonKey) {
-              url = SupabaseServiceWrapper.normalizeProjectUrl(parsed.url);
-              key = parsed.anonKey.trim();
+            const storedUrl = SupabaseServiceWrapper.normalizeProjectUrl(parsed.url || '');
+            const storedKey = SupabaseServiceWrapper.stripQuotes(parsed.anonKey || '');
+            if (SupabaseServiceWrapper.isValidCredentials(storedUrl, storedKey)) {
+              url = storedUrl;
+              key = storedKey;
             }
           }
         } catch {
@@ -61,19 +79,28 @@ class SupabaseServiceWrapper {
       }
     }
 
-    if (!url || !key) {
+    if (!SupabaseServiceWrapper.isValidCredentials(url, key)) {
       url = DEFAULT_PUBLIC_SUPABASE_URL;
       key = DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     }
 
-    if (url && key && url.startsWith('https://') && key.length > 20) {
+    try {
+      this.client = createClient(url, key);
+      this.isConfigured = true;
+      this.currentUrl = url;
+      this.currentKey = key;
+    } catch (e) {
+      console.warn('Error inicializando SupabaseClient, usando conexión pública por defecto:', e);
       try {
-        this.client = createClient(url, key);
+        this.client = createClient(
+          DEFAULT_PUBLIC_SUPABASE_URL,
+          DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        );
         this.isConfigured = true;
-        this.currentUrl = url;
-        this.currentKey = key;
-      } catch (e) {
-        console.warn('Error inicializando SupabaseClient:', e);
+        this.currentUrl = DEFAULT_PUBLIC_SUPABASE_URL;
+        this.currentKey = DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      } catch (fallbackErr) {
+        console.warn('Error inicializando SupabaseClient por defecto:', fallbackErr);
       }
     }
   }

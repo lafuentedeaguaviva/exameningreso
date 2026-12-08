@@ -2808,6 +2808,7 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
       institutionCity?: string;
       questions: IngestedQuestionItem[];
       mappings: IngestionSubjectMapping[];
+      curricularTopics?: CurricularTopicItem[];
       readingContexts?: ReadingContextItem[];
       officialBook?: OfficialBookMetadata | null;
       socraticChallenges?: ReadonlyArray<GeneratedSocraticChallengeItem>;
@@ -2874,6 +2875,11 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
           if (r.subjectId) referencedMateriaIds.add(r.subjectId);
         });
       }
+      if (params.curricularTopics) {
+        params.curricularTopics.forEach(t => {
+          if (t.subjectId) referencedMateriaIds.add(t.subjectId);
+        });
+      }
 
       for (const mId of Array.from(referencedMateriaIds)) {
         const known = KNOWN_SUBJECTS_META[mId];
@@ -2916,8 +2922,19 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         );
       }
 
-      // 2. Temas
+      // 2. Temas (incorporando malla curricular estructurada del Paso 3)
       const topicsMap = new Map<string, any>();
+      if (params.curricularTopics && params.curricularTopics.length > 0) {
+        params.curricularTopics.forEach((t, idx) => {
+          topicsMap.set(t.id, {
+            id: t.id,
+            materia_id: t.subjectId,
+            nombre: t.nombre,
+            codigo_tema: t.codigoTema || `T-${String(idx + 1).padStart(2, '0')}`,
+            orden: t.orden || idx + 1
+          });
+        });
+      }
       params.questions.forEach(q => {
         if (!topicsMap.has(q.topicId)) {
           topicsMap.set(q.topicId, {
@@ -2934,8 +2951,26 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         await client.from('temas_materia').upsert(t, { onConflict: 'id' });
       }
 
-      // 3. Subtemas
+      // 3. Subtemas (preservando fórmulas LaTeX de bolsillo y flashcards 5s del Paso 3)
       const subtopicsMap = new Map<string, any>();
+      if (params.curricularTopics && params.curricularTopics.length > 0) {
+        params.curricularTopics.forEach(t => {
+          if (t.subtopics && Array.isArray(t.subtopics)) {
+            t.subtopics.forEach((st, sIdx) => {
+              subtopicsMap.set(st.id, {
+                id: st.id,
+                tema_id: t.id,
+                nombre: st.nombre,
+                codigo_subtema: st.codigoSubtema || `ST-${String(sIdx + 1).padStart(2, '0')}`,
+                formula_o_resumen_latex: st.formulaLatex || 'Concepto fundamental y definición canónica',
+                dato_flashcard_frente: st.flashcardFrente || `¿Cuál es el principio clave de ${st.nombre}?`,
+                dato_flashcard_reverso: st.flashcardReverso || 'Revisar la regla de oro oficial.',
+                orden: sIdx + 1
+              });
+            });
+          }
+        });
+      }
       params.questions.forEach(q => {
         const sId = q.subtopicId || `${q.topicId}-sub1`;
         if (!subtopicsMap.has(sId)) {
