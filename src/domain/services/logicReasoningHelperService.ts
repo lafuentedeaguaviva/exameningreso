@@ -166,11 +166,14 @@ export const LogicReasoningHelperService = {
   /**
    * Audita y repara en Supabase preguntas de Razonamiento Lógico que hayan quedado
    * con un tip de Comprensión Lectora filtrado por versiones anteriores.
+   * Además devuelve el script SQL exacto para ejecutarlo en Supabase SQL Editor si RLS bloquea el UPDATE.
    */
   async repairLeakedLogicTipsInSupabase(): Promise<{
     readonly ok: boolean;
     readonly scanned: number;
+    readonly found: number;
     readonly repaired: number;
+    readonly repairSql: string;
     readonly message: string;
   }> {
     const client = supabaseWrapper.getClient();
@@ -178,57 +181,111 @@ export const LogicReasoningHelperService = {
       return {
         ok: false,
         scanned: 0,
+        found: 0,
         repaired: 0,
+        repairSql: '',
         message: 'Supabase no está conectado.'
       };
     }
 
-    const { data, error } = await client
-      .from('preguntas_banco_canonico')
-      .select('id, materia_id, pregunta_latex, tip_examen')
-      .limit(2500);
+    const [{ data: materiasData }, { data, error }] = await Promise.all([
+      client.from('materias').select('id, nombre').limit(500),
+      client
+        .from('preguntas_banco_canonico')
+        .select('id, materia_id, lectura_id, pregunta_latex, tip_examen')
+        .limit(2500)
+    ]);
 
     if (error || !data) {
       return {
         ok: false,
         scanned: 0,
+        found: 0,
         repaired: 0,
+        repairSql: '',
         message: `No se pudo leer preguntas_banco_canonico: ${error?.message || 'Error desconocido'}`
       };
     }
 
-    const candidates = data.filter(row => {
+    const materiaNameMap = new Map<string, string>();
+    (materiasData || []).forEach((m: any) => {
+      if (m?.id) materiaNameMap.set(String(m.id), String(m.nombre || ''));
+    });
+
+    const candidates = data.filter((row: any) => {
       const mId = String(row.materia_id || '');
+      const mName = materiaNameMap.get(mId) || '';
       const tip = String(row.tip_examen || '');
-      return this.isLogicSubject(mId, '') && (!tip.trim() || this.isLeakedReadingTip(tip));
+      const isLogic = this.isLogicSubject(mId, mName);
+      const hasLeakedTip = this.isLeakedReadingTip(tip);
+      const isReadingSubject =
+        normalizeText(`${mId} ${mName}`).includes('lect') ||
+        normalizeText(`${mId} ${mName}`).includes('comprension');
+
+      if (isLogic) {
+        return !tip.trim() || hasLeakedTip;
+      }
+      // Si no es Comprensión Lectora y no tiene lectura_id, tampoco debería tener tip de lectura filtrado
+      return !isReadingSubject && !row.lectura_id && hasLeakedTip;
     });
 
     if (candidates.length === 0) {
       return {
         ok: true,
         scanned: data.length,
+        found: 0,
         repaired: 0,
+        repairSql: '',
         message: `Auditoría completada (${data.length} preguntas revisadas): no se encontraron tips de lectura filtrados en Razonamiento Lógico.`
       };
     }
 
+    const escapeSql = (text: string) => text.replace(/'/g, "''");
+    const sqlLines: string[] = [
+      '-- ============================================================================',
+      `-- REPARACIÓN DE TIPS DE RAZONAMIENTO LÓGICO (${candidates.length} preguntas detectadas)`,
+      '-- Ejecutar en Supabase -> SQL Editor',
+      '-- ============================================================================',
+      'BEGIN;'
+    ];
+
     let repaired = 0;
     for (const row of candidates) {
       const skill = this.classifyLogicSkill(String(row.pregunta_latex || ''));
-      const { error: updErr } = await client
+      sqlLines.push(
+        `UPDATE public.preguntas_banco_canonico SET tip_examen = '${escapeSql(skill.examTip)}' WHERE id = '${escapeSql(String(row.id))}';`
+      );
+      const { data: updatedRows, error: updErr } = await client
         .from('preguntas_banco_canonico')
         .update({ tip_examen: skill.examTip })
-        .eq('id', row.id);
-      if (!updErr) {
+        .eq('id', row.id)
+        .select('id');
+      if (!updErr && Array.isArray(updatedRows) && updatedRows.length > 0) {
         repaired += 1;
       }
+    }
+
+    sqlLines.push('COMMIT;');
+    const repairSql = sqlLines.join('\n');
+
+    if (repaired === candidates.length) {
+      return {
+        ok: true,
+        scanned: data.length,
+        found: candidates.length,
+        repaired,
+        repairSql,
+        message: `Se detectaron y repararon ${repaired} preguntas en Supabase. También tienes el SQL de respaldo abajo.`
+      };
     }
 
     return {
       ok: true,
       scanned: data.length,
+      found: candidates.length,
       repaired,
-      message: `Se repararon ${repaired} de ${candidates.length} preguntas de Razonamiento Lógico con tips de examen específicos.`
+      repairSql,
+      message: `Se detectaron ${candidates.length} preguntas con tip de lectura filtrado (reparadas directo: ${repaired}). Copia y ejecuta el SQL generado abajo en Supabase SQL Editor para aplicarlas todas.`
     };
   }
 };

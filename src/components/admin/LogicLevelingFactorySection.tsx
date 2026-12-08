@@ -59,6 +59,8 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
   const [isEnrichingDeepSeek, setIsEnrichingDeepSeek] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isRepairingTips, setIsRepairingTips] = useState<boolean>(false);
+  const [repairSqlOutput, setRepairSqlOutput] = useState<string>('');
+  const [copiedRepairSql, setCopiedRepairSql] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ readonly ok: boolean; readonly text: string } | null>(
     null
   );
@@ -108,9 +110,14 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
   const handleRepairLeakedLogicTips = async () => {
     setIsRepairingTips(true);
     setFeedback(null);
+    setRepairSqlOutput('');
+    setCopiedRepairSql(false);
     const res = await LogicReasoningHelperService.repairLeakedLogicTipsInSupabase();
     setIsRepairingTips(false);
     setFeedback({ ok: res.ok, text: res.message });
+    if (res.repairSql) {
+      setRepairSqlOutput(res.repairSql);
+    }
     if (res.ok && res.repaired > 0) {
       await onSavedToSupabase?.();
     }
@@ -334,6 +341,33 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
               <AlertCircle className="w-4 h-4 shrink-0" />
             )}
             <span>{feedback.text}</span>
+          </div>
+        )}
+
+        {repairSqlOutput && (
+          <div className="rounded-2xl border border-amber-500/35 bg-slate-950 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                SQL de Reparación (ejecutar en Supabase → SQL Editor)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(repairSqlOutput);
+                  setCopiedRepairSql(true);
+                  setTimeout(() => setCopiedRepairSql(false), 2500);
+                }}
+                className="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-[11px] font-black transition-colors"
+              >
+                {copiedRepairSql ? '✓ SQL Copiado' : 'Copiar SQL'}
+              </button>
+            </div>
+            <textarea
+              readOnly
+              rows={8}
+              value={repairSqlOutput}
+              className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2.5 text-[11px] font-mono text-emerald-300 focus:outline-none"
+            />
           </div>
         )}
       </div>
