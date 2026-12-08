@@ -208,6 +208,42 @@ const SVG_RECIPE_PRESETS: ReadonlyArray<RecipePresetDef> = [
     group: 'BIOLOGÍA',
     label: 'Fotosíntesis / Respiración Celular',
     fields: [{ key: 'mode', label: 'Proceso (fotosintesis / respiracion)', defaultValue: 'fotosintesis' }]
+  },
+  {
+    type: 'bio-skull',
+    group: 'BIOLOGÍA',
+    label: 'Osteología: Cráneo Humano (8 huesos)',
+    fields: [
+      {
+        key: 'highlight',
+        label: 'Resaltar (frontal/parietal/temporal/occipital/esfenoides/mandibula)',
+        defaultValue: 'esfenoides'
+      }
+    ]
+  },
+  {
+    type: 'bio-spine',
+    group: 'BIOLOGÍA',
+    label: 'Osteología: Columna Vertebral (33 vértebras)',
+    fields: [
+      {
+        key: 'highlight',
+        label: 'Región (cervicales/toracicas/lumbares/sacro/coxis)',
+        defaultValue: 'toracicas'
+      }
+    ]
+  },
+  {
+    type: 'bio-long-bone',
+    group: 'BIOLOGÍA',
+    label: 'Osteología: Anatomía de Hueso Largo',
+    fields: [
+      {
+        key: 'highlight',
+        label: 'Parte (epifisis/diafisis/metafisis/medula/periostio)',
+        defaultValue: 'epifisis'
+      }
+    ]
   }
 ];
 

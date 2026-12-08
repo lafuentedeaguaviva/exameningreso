@@ -35,7 +35,10 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'bio-cell',
   'bio-division',
   'bio-heart',
-  'bio-energy'
+  'bio-energy',
+  'bio-skull',
+  'bio-spine',
+  'bio-long-bone'
 ]);
 
 /**
@@ -65,6 +68,9 @@ Si la pregunta es de Matemática, Trigonometría, Geometría, Física o Química
 - División celular Mitosis o Meiosis (Biología): "svg://bio-division?mode=meiosis&n2=46"
 - Corazón / Circulación sistémica y pulmonar (Anatomía): "svg://bio-heart?highlight=aorta"
 - Bioenergética Cloroplasto vs Mitocondria (Biología): "svg://bio-energy?mode=fotosintesis"
+- Cráneo humano / Osteología craneal (Anatomía/Medicina): "svg://bio-skull?highlight=esfenoides"
+- Columna vertebral / Regiones vertebrales (Anatomía/Medicina): "svg://bio-spine?highlight=toracicas"
+- Anatomía de hueso largo (Anatomía/Medicina): "svg://bio-long-bone?highlight=epifisis"
 NUNCA inventes otro nombre de receta ni pongas código <svg> crudo. Si no aplica ninguno, devuelve "".`.trim();
 
 function escapeXml(value: string): string {
@@ -237,6 +243,21 @@ export function buildBioHeartRecipe(highlight: string = 'aorta'): string {
 export function buildBioEnergyRecipe(mode: 'fotosintesis' | 'respiracion'): string {
   const params = new URLSearchParams({ mode });
   return `svg://bio-energy?${params.toString()}`;
+}
+
+export function buildBioSkullRecipe(highlight: string = 'frontal'): string {
+  const params = new URLSearchParams({ highlight });
+  return `svg://bio-skull?${params.toString()}`;
+}
+
+export function buildBioSpineRecipe(highlight: string = 'cervicales'): string {
+  const params = new URLSearchParams({ highlight });
+  return `svg://bio-spine?${params.toString()}`;
+}
+
+export function buildBioLongBoneRecipe(highlight: string = 'epifisis'): string {
+  const params = new URLSearchParams({ highlight });
+  return `svg://bio-long-bone?${params.toString()}`;
 }
 
 function renderTrigUnitCircleSvg(angleDeg: number): string {
@@ -1078,7 +1099,161 @@ export function inferDiagramRecipeFromQuestionText(
     return buildBioEnergyRecipe(/fotos[ií]ntesis|cloroplasto/i.test(combined) ? 'fotosintesis' : 'respiracion');
   }
 
+  // 13. Anatomía / Medicina: Cráneo (Osteología)
+  if (/(cr[aá]neo|frontal|parietal|temporal|occipital|esfenoides|etmoides|mand[ií]bula|maxilar)/i.test(combined)) {
+    const hl = /esfenoides/i.test(combined)
+      ? 'esfenoides'
+      : /occipital/i.test(combined)
+      ? 'occipital'
+      : /temporal/i.test(combined)
+      ? 'temporal'
+      : /parietal/i.test(combined)
+      ? 'parietal'
+      : /mand[ií]bula/i.test(combined)
+      ? 'mandibula'
+      : 'frontal';
+    return buildBioSkullRecipe(hl);
+  }
+
+  // 14. Anatomía / Medicina: Columna vertebral
+  if (/(columna vertebral|v[eé]rtebra|cervical|tor[aá]cic|dorsal|lumbar|sacro|coxis|atlas|axis)/i.test(combined)) {
+    const hl = /tor[aá]cic|dorsal/i.test(combined)
+      ? 'toracicas'
+      : /lumbar/i.test(combined)
+      ? 'lumbares'
+      : /sacro/i.test(combined)
+      ? 'sacro'
+      : /coxis/i.test(combined)
+      ? 'coxis'
+      : 'cervicales';
+    return buildBioSpineRecipe(hl);
+  }
+
+  // 15. Anatomía / Medicina: Hueso largo / Osteología general
+  if (/(ep[ií]fisis|di[aá]fisis|met[aá]fisis|periostio|m[eé]dula [oó]sea|hueso largo|f[eé]mur|h[uú]mero|tibia|osteolog[ií]a|esqueleto)/i.test(combined)) {
+    const hl = /di[aá]fisis/i.test(combined)
+      ? 'diafisis'
+      : /met[aá]fisis/i.test(combined)
+      ? 'metafisis'
+      : /m[eé]dula/i.test(combined)
+      ? 'medula'
+      : /periostio/i.test(combined)
+      ? 'periostio'
+      : 'epifisis';
+    return buildBioLongBoneRecipe(hl);
+  }
+
   return undefined;
+}
+
+function renderBioSkullSvg(highlight: string): string {
+  const hl = highlight.toLowerCase();
+  const isHl = (key: string) => hl.includes(key);
+  const fillOf = (key: string, base: string) => (isHl(key) ? '#f59e0b' : base);
+  const strokeOf = (key: string) => (isHl(key) ? '#fef3c7' : '#cbd5e1');
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">OSTEOLOGÍA DEL CRÁNEO (VISTA LATERAL)</text>
+  <g transform="translate(30,10)">
+    <!-- Frontal -->
+    <path d="M108,42 C72,46 56,74 58,108 L108,104 Z" fill="${fillOf('frontal', '#1e293b')}" stroke="${strokeOf('frontal')}" stroke-width="2"/>
+    <!-- Parietal -->
+    <path d="M108,42 C152,32 192,48 202,84 L152,102 L108,104 Z" fill="${fillOf('parietal', '#334155')}" stroke="${strokeOf('parietal')}" stroke-width="2"/>
+    <!-- Occipital -->
+    <path d="M202,84 C210,114 196,144 166,150 L152,102 Z" fill="${fillOf('occipital', '#1e293b')}" stroke="${strokeOf('occipital')}" stroke-width="2"/>
+    <!-- Esfenoides -->
+    <polygon points="88,104 114,104 116,130 92,126" fill="${fillOf('esfenoides', '#0f766e')}" stroke="${strokeOf('esfenoides')}" stroke-width="2"/>
+    <!-- Temporal -->
+    <path d="M114,104 L152,102 L166,150 C142,154 122,144 116,130 Z" fill="${fillOf('temporal', '#1e3a5f')}" stroke="${strokeOf('temporal')}" stroke-width="2"/>
+    <!-- Órbita y Maxilar -->
+    <circle cx="76" cy="116" r="11" fill="#020617" stroke="#94a3b8" stroke-width="1.5"/>
+    <path d="M58,108 L88,104 L92,140 L60,140 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" opacity="0.65"/>
+    <!-- Mandíbula -->
+    <path d="M62,146 L112,142 L116,166 C100,180 72,178 62,162 Z" fill="${fillOf('mandibula', '#334155')}" stroke="${strokeOf('mandibula')}" stroke-width="2"/>
+  </g>
+  <!-- Leyenda -->
+  <g font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">
+    <text x="255" y="56" fill="${isHl('frontal') ? '#fbbf24' : '#94a3b8'}">• Frontal (1)</text>
+    <text x="255" y="76" fill="${isHl('parietal') ? '#fbbf24' : '#94a3b8'}">• Parietal (2)</text>
+    <text x="255" y="96" fill="${isHl('temporal') ? '#fbbf24' : '#94a3b8'}">• Temporal (2)</text>
+    <text x="255" y="116" fill="${isHl('occipital') ? '#fbbf24' : '#94a3b8'}">• Occipital (1)</text>
+    <text x="255" y="136" fill="${isHl('esfenoides') ? '#fbbf24' : '#94a3b8'}">• Esfenoides (1)</text>
+    <text x="255" y="156" fill="${isHl('mandibula') ? '#fbbf24' : '#94a3b8'}">• Mandíbula (móvil)</text>
+    <text x="255" y="182" fill="#38bdf8" font-size="9.5">Cráneo: 8 huesos · Cara: 14</text>
+  </g>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioSpineSvg(highlight: string): string {
+  const hl = highlight.toLowerCase();
+  const regions = [
+    { key: 'cervical', label: 'Cervicales (C1–C7)', count: '7 vértebras', y: 38, h: 28, color: '#38bdf8' },
+    { key: 'torac', label: 'Torácicas / Dorsales (T1–T12)', count: '12 vértebras', y: 70, h: 44, color: '#34d399' },
+    { key: 'lumbar', label: 'Lumbares (L1–L5)', count: '5 vértebras', y: 118, h: 32, color: '#a78bfa' },
+    { key: 'sacro', label: 'Sacro (5 fusionadas)', count: '1 hueso', y: 154, h: 22, color: '#fb7185' },
+    { key: 'coxis', label: 'Coxis (3–5 fusionadas)', count: '1 hueso', y: 180, h: 16, color: '#f59e0b' }
+  ];
+
+  const blocks = regions
+    .map(r => {
+      const active = hl.includes(r.key) || (r.key === 'torac' && hl.includes('dorsal'));
+      const fill = active ? '#f59e0b' : r.color;
+      const opacity = active ? '1' : '0.45';
+      const textFill = active ? '#fef08a' : '#cbd5e1';
+      return `
+      <rect x="64" y="${r.y}" width="32" height="${r.h}" rx="7" fill="${fill}" fill-opacity="${opacity}" stroke="${active ? '#fef3c7' : fill}" stroke-width="${active ? '2.5' : '1.4'}"/>
+      <line x1="98" y1="${r.y + r.h / 2}" x2="128" y2="${r.y + r.h / 2}" stroke="${active ? '#fbbf24' : '#475569'}" stroke-width="1.5"/>
+      <text x="134" y="${r.y + r.h / 2 + 4}" fill="${textFill}" font-family="system-ui,sans-serif" font-size="10.5" font-weight="${active ? '800' : '600'}">${escapeXml(r.label)} — ${escapeXml(r.count)}</text>`;
+    })
+    .join('');
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">COLUMNA VERTEBRAL HUMANA (33 VÉRTEBRAS)</text>
+  ${blocks}
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBioLongBoneSvg(highlight: string): string {
+  const hl = highlight.toLowerCase();
+  const isHl = (key: string) => hl.includes(key);
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
+  <rect width="380" height="220" rx="16" fill="#0f172a"/>
+  <text x="190" y="22" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">ANATOMÍA DE UN HUESO LARGO (EJ. FÉMUR)</text>
+  <!-- Epífisis proximal -->
+  <ellipse cx="95" cy="56" rx="26" ry="18" fill="${isHl('epifisis') ? '#f59e0b' : '#cbd5e1'}" stroke="#f8fafc" stroke-width="2"/>
+  <!-- Metáfisis proximal -->
+  <rect x="78" y="68" width="34" height="16" rx="4" fill="${isHl('metafisis') ? '#f59e0b' : '#94a3b8'}" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Diáfisis (hueso compacto + periostio) -->
+  <rect x="81" y="84" width="28" height="72" rx="4" fill="${isHl('diafisis') ? '#f59e0b' : '#e2e8f0'}" stroke="${isHl('periostio') ? '#38bdf8' : '#94a3b8'}" stroke-width="${isHl('periostio') ? '4' : '2'}"/>
+  <!-- Cavidad medular -->
+  <rect x="89" y="92" width="12" height="56" rx="5" fill="${isHl('medula') ? '#f43f5e' : '#7f1d1d'}" stroke="${isHl('medula') ? '#fecdd3' : '#ef4444'}" stroke-width="1.5"/>
+  <!-- Metáfisis distal -->
+  <rect x="78" y="156" width="34" height="14" rx="4" fill="${isHl('metafisis') ? '#f59e0b' : '#94a3b8'}" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Epífisis distal -->
+  <ellipse cx="95" cy="182" rx="26" ry="16" fill="${isHl('epifisis') ? '#f59e0b' : '#cbd5e1'}" stroke="#f8fafc" stroke-width="2"/>
+  <!-- Etiquetas -->
+  <g font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">
+    <line x1="122" y1="56" x2="160" y2="56" stroke="#64748b" stroke-width="1.4"/>
+    <text x="166" y="60" fill="${isHl('epifisis') ? '#fbbf24' : '#e2e8f0'}">Epífisis (hueso esponjoso + médula roja)</text>
+    <line x1="114" y1="76" x2="160" y2="82" stroke="#64748b" stroke-width="1.4"/>
+    <text x="166" y="86" fill="${isHl('metafisis') ? '#fbbf24' : '#cbd5e1'}">Metáfisis (cartílago de crecimiento)</text>
+    <line x1="110" y1="112" x2="160" y2="112" stroke="#64748b" stroke-width="1.4"/>
+    <text x="166" y="116" fill="${isHl('diafisis') ? '#fbbf24' : '#cbd5e1'}">Diáfisis (cuerpo · hueso compacto)</text>
+    <line x1="102" y1="132" x2="160" y2="140" stroke="#64748b" stroke-width="1.4"/>
+    <text x="166" y="144" fill="${isHl('medula') ? '#fb7185' : '#cbd5e1'}">Cavidad medular (médula ósea amarilla)</text>
+    <line x1="110" y1="150" x2="160" y2="168" stroke="#64748b" stroke-width="1.4"/>
+    <text x="166" y="172" fill="${isHl('periostio') ? '#38bdf8' : '#cbd5e1'}">Periostio (membrana nutritiva externa)</text>
+  </g>
+</svg>`;
+  return encodeSvgDataUri(svg);
 }
 
 /**
@@ -1207,6 +1382,15 @@ export function resolveDiagramImageSrc(rawUrlOrRecipe?: string | null): string |
   }
   if (type === 'bio-energy') {
     return renderBioEnergySvg(params.get('mode') || 'fotosintesis');
+  }
+  if (type === 'bio-skull') {
+    return renderBioSkullSvg(params.get('highlight') || 'frontal');
+  }
+  if (type === 'bio-spine') {
+    return renderBioSpineSvg(params.get('highlight') || 'cervicales');
+  }
+  if (type === 'bio-long-bone') {
+    return renderBioLongBoneSvg(params.get('highlight') || 'epifisis');
   }
 
   return null;

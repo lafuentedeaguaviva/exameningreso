@@ -11,6 +11,9 @@ import {
   buildBioDivisionRecipe,
   buildBioEnergyRecipe,
   buildBioHeartRecipe,
+  buildBioLongBoneRecipe,
+  buildBioSkullRecipe,
+  buildBioSpineRecipe,
   buildDnaTranscriptionRecipe,
   buildPunnettSquareRecipe
 } from './svgDiagramResolver';
@@ -21,7 +24,8 @@ export type BiologyLevelingTemplateId =
   | 'BIOLOGIA_CELULA_ORGANELOS'
   | 'BIOLOGIA_MITOSIS_MEIOSIS'
   | 'BIOLOGIA_ANATOMIA_FISIOLOGIA'
-  | 'BIOLOGIA_BIOENERGETICA';
+  | 'BIOLOGIA_BIOENERGETICA'
+  | 'BIOLOGIA_OSTEOLOGIA_HUESOS';
 
 export type BiologyLevelingArea =
   | 'GENÉTICA'
@@ -134,6 +138,16 @@ export const BIOLOGY_LEVELING_TEMPLATES: ReadonlyArray<BiologyTemplateDefinition
     subtopicName: 'Fotosíntesis y Respiración Celular',
     conceptFamilyId: 'fam-niv-bio-bioenergetica',
     label: 'Metabolismo · Fotosíntesis y ATP'
+  },
+  {
+    id: 'BIOLOGIA_OSTEOLOGIA_HUESOS',
+    area: 'ANATOMÍA HUMANA',
+    topicId: 'tema-niv-bio-osteologia',
+    topicName: 'Osteología y Sistema Esquelético',
+    subtopicId: 'sub-niv-bio-craneo-columna-hueso',
+    subtopicName: 'Cráneo, Columna Vertebral y Hueso Largo (SVG)',
+    conceptFamilyId: 'fam-niv-bio-osteologia',
+    label: 'Osteología · Huesos y Esqueleto (SVG)'
   }
 ];
 
@@ -835,6 +849,144 @@ function generateBioenergeticsQuestion(
   };
 }
 
+function generateOsteologyQuestion(
+  subjectId: string,
+  difficulty: 1 | 2
+): GeneratedBiologyLevelingQuestion {
+  const tpl = BIOLOGY_LEVELING_TEMPLATES[6];
+  const id = makeUid('q-niv-bio-osteo');
+
+  const bank = [
+    {
+      diff: 1 as const,
+      diagram: buildBioSkullRecipe('esfenoides'),
+      question:
+        'Observa el esquema lateral del cráneo humano. ¿Qué hueso impar de la base del cráneo tiene forma de murciélago, aloja la silla turca (hipófisis) y se articula con todos los demás huesos craneales?',
+      correct: 'Esfenoides',
+      correctExp:
+        'Correcto: el esfenoides es un hueso impar central que funciona como "piedra angular" de la base craneal y aloja la hipófisis en la silla turca.',
+      distractors: [
+        { text: 'Parietal', trap: 'CONCEPTO_CRUZADO', exp: 'Los parietales son dos huesos pares que forman la bóveda superior.' },
+        { text: 'Occipital', trap: 'CONCEPTO_CRUZADO', exp: 'El occipital forma la región posterior y contiene el foramen magno.' },
+        { text: 'Mandíbula', trap: 'LECTURA_APRESURADA', exp: 'La mandíbula es el único hueso móvil de la cara, no de la base craneal.' }
+      ],
+      trap: 'Muchos postulantes confunden el esfenoides con el etmoides (zona nasal) o con el occipital (foramen magno).',
+      solution:
+        '1. El cráneo tiene 8 huesos: frontal (1), parietales (2), temporales (2), occipital (1), esfenoides (1) y etmoides (1).\n2. El **esfenoides** forma la llave de la base craneal y contiene la silla turca donde descansa la glándula hipófisis.',
+      tip: 'Asocia palabras clave de Medicina: **Silla turca / Hipófisis = Esfenoides**; **Foramen magno = Occipital**; **Lámina cribosa = Etmoides**.',
+      analogy: 'El esfenoides es como la piedra central de un arco de piedra: sostiene y conecta a todos los demás huesos del cráneo.',
+      goldenRule: 'Cráneo = 8 huesos (4 impares: frontal, occipital, esfenoides, etmoides; 2 pares: parietales y temporales).',
+      hint: 'Recuerda cuál hueso impar de la base craneal tiene la silla turca.'
+    },
+    {
+      diff: 1 as const,
+      diagram: buildBioSpineRecipe('cervicales'),
+      question:
+        'En el esquema de la columna vertebral humana, ¿cuántas vértebras forman la región **cervical**, **torácica** y **lumbar** respectivamente (regla clásica de ingreso a Medicina)?',
+      correct: '7 cervicales, 12 torácicas y 5 lumbares',
+      correctExp:
+        'Correcto: la fórmula vertebral móvil es 7 cervicales (C1–C7), 12 torácicas/dorsales (T1–T12) y 5 lumbares (L1–L5).',
+      distractors: [
+        { text: '5 cervicales, 12 torácicas y 7 lumbares', trap: 'FORMULA_INVERTIDA', exp: 'Invertiste cervicales (7) con lumbares (5).' },
+        { text: '7 cervicales, 10 torácicas y 5 lumbares', trap: 'ERROR_ARITMETICO', exp: 'Las torácicas son 12 (una por cada par de costillas), no 10.' },
+        { text: '8 cervicales, 12 torácicas y 5 lumbares', trap: 'CONCEPTO_CRUZADO', exp: 'Existen 8 pares de nervios cervicales, pero solo 7 vértebras cervicales.' }
+      ],
+      trap: 'La trampa más famosa en Medicina es confundir los 8 pares de nervios cervicales con el número de vértebras cervicales (que son 7).',
+      solution:
+        '1. Regla de las comidas del día: desayuno a las **7** (7 cervicales), almuerzo a las **12** (12 torácicas), merienda a las **5** (5 lumbares).\n2. Sumando sacro (5 fusionadas) y coxis (4 fusionadas) se completan las 33 vértebras.',
+      tip: 'Mnemotecnia infalible de Medicina: horas de comida **7 – 12 – 5** (7 cervicales, 12 torácicas, 5 lumbares).',
+      analogy: 'Recuerda tus comidas: 7 a.m. (cervicales), 12 p.m. (torácicas) y 5 p.m. (lumbares).',
+      goldenRule: 'Columna móvil = 7 cervicales (C1 Atlas, C2 Axis) + 12 torácicas + 5 lumbares.',
+      hint: 'Aplica la regla de horarios 7 – 12 – 5.'
+    },
+    {
+      diff: 2 as const,
+      diagram: buildBioLongBoneRecipe('diafisis'),
+      question:
+        'Observa el corte longitudinal del hueso largo (fémur). ¿Cómo se denomina la porción tubular central formada principalmente por **hueso compacto** que rodea la cavidad medular?',
+      correct: 'Diáfisis',
+      correctExp:
+        'Correcto: la diáfisis es el cuerpo cilíndrico central del hueso largo, compuesto por tejido óseo compacto que brinda resistencia mecánica.',
+      distractors: [
+        { text: 'Epífisis', trap: 'CONCEPTO_CRUZADO', exp: 'Las epífisis son los extremos proximal y distal, ricos en hueso esponjoso.' },
+        { text: 'Metáfisis', trap: 'CONCEPTO_CRUZADO', exp: 'La metáfisis es la zona de transición donde se ubica el cartílago de crecimiento.' },
+        { text: 'Periostio', trap: 'CONCEPTO_CRUZADO', exp: 'El periostio es la membrana conjuntiva externa que nutre y repara al hueso.' }
+      ],
+      trap: 'Es habitual intercambiar epífisis (extremos) con diáfisis (cuerpo central) al leer rápido.',
+      solution:
+        '1. **Epífisis:** extremos del hueso (hueso esponjoso + médula ósea roja).\n2. **Metáfisis:** unión donde crece el hueso en longitud.\n3. **Diáfisis:** cuerpo tubular central de hueso compacto que aloja la cavidad medular.',
+      tip: 'Asocia **Diá**fisis con **diá**metro/cuerpo largo central, y **Epi**fisis con los **extremos** ("epi" = sobre/punta).',
+      analogy: 'Un hueso largo es como una pesa de gimnasio: la barra central dura es la diáfisis y los dos extremos abultados son las epífisis.',
+      goldenRule: 'Diáfisis = cuerpo compacto central; Epífisis = extremos esponjosos; Metáfisis = crecimiento.',
+      hint: 'Busca el término que designa el cuerpo central tubular del fémur.'
+    },
+    {
+      diff: 2 as const,
+      diagram: buildBioLongBoneRecipe('metafisis'),
+      question:
+        'En un adolescente en etapa de crecimiento, ¿en qué región del hueso largo se localiza la **placa epifisaria (cartílago de crecimiento)** responsable del alargamiento óseo?',
+      correct: 'Metáfisis',
+      correctExp:
+        'Correcto: la metáfisis une la diáfisis con la epífisis y contiene la placa epifisaria que permite el crecimiento longitudinal hasta la adultez.',
+      distractors: [
+        { text: 'Cavidad medular', trap: 'CONCEPTO_CRUZADO', exp: 'La cavidad medular almacena médula ósea amarilla (grasa), no produce crecimiento longitudinal.' },
+        { text: 'Periostio', trap: 'CONCEPTO_CRUZADO', exp: 'El periostio participa en el crecimiento en grosor (aposición) y reparación de fracturas.' },
+        { text: 'Endostio', trap: 'CONCEPTO_CRUZADO', exp: 'El endostio reviste la cavidad medular interna.' }
+      ],
+      trap: 'Confundir el crecimiento en **longitud** (metáfisis / placa epifisaria) con el crecimiento en **grosor** (periostio).',
+      solution:
+        '1. Crecimiento en **longitud**: ocurre en la **metáfisis** (placa o cartílago epifisario).\n2. Crecimiento en **grosor**: ocurre por aposición desde el **periostio**.',
+      tip: 'Distingue siempre: **Longitud = Metáfisis (placa epifisaria)** vs. **Grosor = Periostio**.',
+      analogy: 'La metáfisis es la zona de obra que alarga una columna hacia arriba; el periostio es el revestimiento que la ensancha por fuera.',
+      goldenRule: 'Crecimiento longitudinal del hueso = placa epifisaria en la metáfisis.',
+      hint: 'Ubica en el diagrama la zona de transición entre epífisis y diáfisis.'
+    }
+  ];
+
+  const filtered = bank.filter(item => item.diff === difficulty);
+  const chosen = pickRandom(filtered.length > 0 ? filtered : bank);
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: chosen.correct,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: chosen.correctExp
+    },
+    chosen.distractors.map(d => ({
+      textLatex: d.text,
+      isCorrect: false,
+      cognitiveTrapType: d.trap,
+      explanationLatex: d.exp
+    }))
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: tpl.conceptFamilyId,
+    difficultyLevel: difficulty,
+    estimatedSeconds: difficulty === 1 ? 45 : 60,
+    questionLatex: chosen.question,
+    diagramImageUrl: chosen.diagram,
+    options,
+    trapAnalysis: chosen.trap,
+    stepByStepSolution: chosen.solution,
+    examTip: chosen.tip,
+    mashalAnalogy: chosen.analogy,
+    goldenRule: chosen.goldenRule,
+    lifelineHint: chosen.hint,
+    bibliographicSource: 'Fábrica Biología/Medicina Selah — Osteología Humana (SVG)'
+  };
+}
+
 export const BiologyLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
@@ -879,6 +1031,9 @@ export const BiologyLevelingGeneratorService = {
           break;
         case 'BIOLOGIA_BIOENERGETICA':
           results.push(generateBioenergeticsQuestion(params.subjectId, diff));
+          break;
+        case 'BIOLOGIA_OSTEOLOGIA_HUESOS':
+          results.push(generateOsteologyQuestion(params.subjectId, diff));
           break;
       }
     }
