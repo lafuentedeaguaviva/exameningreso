@@ -204,26 +204,24 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               </div>
               <div>
                 <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-                  Dif (1-5)
+                  Nivel (1-5)
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={5}
+                <select
                   value={draft.difficultyLevel}
                   onChange={e =>
                     setDraft(prev => ({
                       ...prev,
-                      difficultyLevel: Math.min(5, Math.max(1, Number(e.target.value) || 3)) as
-                        | 1
-                        | 2
-                        | 3
-                        | 4
-                        | 5
+                      difficultyLevel: Number(e.target.value) as 1 | 2 | 3 | 4 | 5
                     }))
                   }
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
-                />
+                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold"
+                >
+                  <option value={1}>Nivel 1 · Base</option>
+                  <option value={2}>Nivel 2 · Intermedio Inicial</option>
+                  <option value={3}>Nivel 3 · Estándar Admisión</option>
+                  <option value={4}>Nivel 4 · Avanzado</option>
+                  <option value={5}>Nivel 5 · Reto Maestro</option>
+                </select>
               </div>
               <div>
                 <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">

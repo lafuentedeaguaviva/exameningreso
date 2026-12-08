@@ -6,6 +6,7 @@ import {
 import { SubjectRecord } from '../../types/adminSchema';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { ReadingComprehensionHelperService } from './readingComprehensionHelperService';
+import { LogicReasoningHelperService } from './logicReasoningHelperService';
 import {
   GeneratedSocraticChallengeItem,
   GeneratedTutorFaqItem,
@@ -986,6 +987,157 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
         isAiEnriched: false
       };
     });
+  }
+
+  /**
+   * Genera 3 ejercicios gemelos progresivos (Nivel 2 Base, Nivel 3–4 Espejo Oficial, Nivel 5 Trampa Revancha)
+   * dentro de la misma familia conceptual a partir de una pregunta oficial.
+   */
+  public static async generateProgressiveTwinsForQuestion(params: {
+    readonly source: IngestedQuestionItem;
+    readonly existingVariantCount: number;
+    readonly config: DeepSeekConfig;
+  }): Promise<{
+    readonly twins: IngestedQuestionItem[];
+    readonly tokensUsed: number;
+    readonly costUsd: number;
+  }> {
+    const { source, config } = params;
+    const famId = source.conceptFamilyId || `fam-${source.topicId.replace(/^tema-/, '')}-01`;
+    const targetLevels: ReadonlyArray<2 | 4 | 5> = [2, 4, 5];
+    const letters: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
+
+    if (!config.apiKey.trim()) {
+      return { twins: [], tokensUsed: 0, costUsd: 0 };
+    }
+
+    const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+    const prompt = `A partir de la siguiente pregunta oficial de "${source.subjectName}" (tema "${source.topicName}"), genera EXACTAMENTE 3 ejercicios gemelos isomórficos con dificultad progresiva dentro de la misma familia conceptual:
+1) Gemelo 1 (nivel 2): números/caso más accesible para practicar la mecánica sin perder rigor.
+2) Gemelo 2 (nivel 4): espejo fiel de examen oficial de admisión con otros datos.
+3) Gemelo 3 (nivel 5): variante avanzada con trampa cognitiva fuerte para Simulacro de Revancha.
+
+PREGUNTA BASE:
+${source.questionLatex}
+OPCIONES BASE:
+${source.options.map(o => `${o.label}) ${o.textLatex}${o.isCorrect ? ' [CORRECTA]' : ''}`).join('\n')}
+SOLUCIÓN BASE:
+${source.stepByStepSolution}
+
+REGLAS OBLIGATORIAS:
+- Usa LaTeX ($...$) para fórmulas matemáticas/físicas y $\\ce{...}$ para química.
+- Distribuye la letra correcta entre distintos incisos ('A', 'B', 'C', 'D').
+- NUNCA uses tips de Comprensión Lectora en preguntas de Razonamiento Lógico o Ciencias Exactas.
+- Devuelve ÚNICAMENTE un array JSON de 3 objetos con esta estructura:
+[
+  {
+    "dificultad": 2,
+    "enunciado": "...",
+    "opciones": [
+      { "letra": "A", "texto": "...", "esCorrecta": true, "tipoTrampa": "RESPUESTA_CORRECTA", "explicacion": "..." },
+      { "letra": "B", "texto": "...", "esCorrecta": false, "tipoTrampa": "ERROR_CALCULO", "explicacion": "..." },
+      { "letra": "C", "texto": "...", "esCorrecta": false, "tipoTrampa": "LECTURA_APRESURADA", "explicacion": "..." },
+      { "letra": "D", "texto": "...", "esCorrecta": false, "tipoTrampa": "CONCEPTO_CRUZADO", "explicacion": "..." }
+    ],
+    "analisisTrampa": "...",
+    "solucionPasoAPaso": "...",
+    "tipExamen": "...",
+    "analogiaMashal": "...",
+    "reglaDeOro": "...",
+    "pistaSalvavidas": "..."
+  }
+]`;
+
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.apiKey.trim()}`
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Eres un psicómetra experto en exámenes de admisión de Bolivia (ESFM, UMSA, UMSS, UAGRM). Generas 3 gemelos progresivos calibrados en niveles 2, 4 y 5. Responde únicamente con un array JSON válido.'
+          },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.35,
+        max_tokens: 3500
+      })
+    });
+
+    if (!resp.ok) {
+      throw new Error(`DeepSeek API error: ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const rawContent = data?.choices?.[0]?.message?.content || '[]';
+    const tokensUsed = Number(data?.usage?.total_tokens || 1200);
+    const costUsd = (tokensUsed / 1_000_000) * 0.2;
+    const parsed = this.extractJsonFromLlmResponse(rawContent);
+
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return { twins: [], tokensUsed, costUsd };
+    }
+
+    const stamp = Date.now().toString().slice(-4);
+    const twins: IngestedQuestionItem[] = parsed.slice(0, 3).map((item: any, idx: number) => {
+      const targetDiff = targetLevels[idx] || 4;
+      const nextVar = params.existingVariantCount + idx + 1;
+      const twinId = `${source.id}-prog-n${targetDiff}-${stamp}-${idx + 1}`;
+      const rawOpts = Array.isArray(item.opciones) ? item.opciones : [];
+      const hasMarkedCorrect = rawOpts.some((o: any) => Boolean(o?.esCorrecta));
+      const fallbackCorrectLetter = letters[(idx + 1) % 4];
+
+      const opts: IngestedOption[] = letters.map(letra => {
+        const found = rawOpts.find((o: any) => String(o?.letra || '').toUpperCase() === letra);
+        const isCorr = hasMarkedCorrect ? Boolean(found?.esCorrecta) : letra === fallbackCorrectLetter;
+        return {
+          id: `${twinId}-opt-${letra.toLowerCase()}`,
+          label: letra,
+          textLatex: found?.texto || (isCorr ? 'Opción correcta' : 'Distractor alternativo'),
+          isCorrect: isCorr,
+          cognitiveTrapType: isCorr ? 'RESPUESTA_CORRECTA' : (found?.tipoTrampa || 'LECTURA_APRESURADA'),
+          explanationLatex: found?.explicacion || (isCorr ? 'Respuesta correcta.' : 'Distractor no válido.')
+        };
+      });
+
+      const questionLatex = item.enunciado || source.questionLatex;
+      const safeTip = LogicReasoningHelperService.resolveSafeExamTip({
+        subjectId: source.subjectId,
+        subjectName: source.subjectName,
+        topicName: source.topicName,
+        questionLatex,
+        currentTip: item.tipExamen || source.examTip
+      });
+
+      return {
+        ...source,
+        id: twinId,
+        originalNumber: `${source.originalNumber || '1'}-G${nextVar}`,
+        conceptFamilyId: famId,
+        isPrimaryQuestion: false,
+        variantNumber: nextVar,
+        difficultyLevel: targetDiff,
+        estimatedSeconds: targetDiff >= 4 ? 90 : 60,
+        questionLatex,
+        options: opts,
+        trapAnalysis: item.analisisTrampa || source.trapAnalysis,
+        stepByStepSolution: item.solucionPasoAPaso || source.stepByStepSolution,
+        examTip: safeTip,
+        mashalAnalogy: item.analogiaMashal || source.mashalAnalogy,
+        goldenRule: item.reglaDeOro || source.goldenRule,
+        lifelineHint: item.pistaSalvavidas || source.lifelineHint,
+        status: 'EN_REVISION',
+        isAiEnriched: true,
+        alreadyInSupabase: false
+      };
+    });
+
+    return { twins, tokensUsed, costUsd };
   }
 
   /**
@@ -2478,10 +2630,16 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
       const escapedEnunciado = escapeSql(q.questionLatex);
       const escapedTrampa = escapeSql(q.trapAnalysis);
       const escapedSolucion = escapeSql(q.stepByStepSolution);
-      const unifiedTip =
-        universalTip ||
-        (resolvedFamId && familyOfficialTipMap.get(resolvedFamId)) ||
-        q.examTip;
+      const unifiedTip = LogicReasoningHelperService.resolveSafeExamTip({
+        subjectId: q.subjectId,
+        subjectName: q.subjectName,
+        topicName: q.topicName,
+        questionLatex: q.questionLatex,
+        currentTip:
+          universalTip ||
+          (resolvedFamId && familyOfficialTipMap.get(resolvedFamId)) ||
+          q.examTip
+      });
       const escapedTip = escapeSql(unifiedTip);
       const escapedMashal = escapeSql(q.mashalAnalogy);
       const escapedRegla = escapeSql(q.goldenRule);
@@ -3074,10 +3232,16 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
           const isPrimaryResolved = resolvedFamId
             ? nextVarNum === 1
             : (q.isPrimaryQuestion ?? (q.variantNumber === 1 || !q.variantNumber));
-          const unifiedTip =
-            universalTip ||
-            (resolvedFamId && familyTipMapDb.get(resolvedFamId)) ||
-            q.examTip;
+          const unifiedTip = LogicReasoningHelperService.resolveSafeExamTip({
+            subjectId: q.subjectId,
+            subjectName: q.subjectName,
+            topicName: q.topicName,
+            questionLatex: q.questionLatex,
+            currentTip:
+              universalTip ||
+              (resolvedFamId && familyTipMapDb.get(resolvedFamId)) ||
+              q.examTip
+          });
 
           return {
             id: q.id,

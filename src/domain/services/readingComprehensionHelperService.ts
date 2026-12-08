@@ -228,6 +228,26 @@ function normalizeText(value: string): string {
     .trim();
 }
 
+function isExplicitlyNonReadingSubject(normalizedSubject: string): boolean {
+  return (
+    normalizedSubject.includes('razonamiento logico') ||
+    normalizedSubject.includes('logico') ||
+    normalizedSubject.includes('logica') ||
+    normalizedSubject.includes('matematic') ||
+    normalizedSubject.includes('fisic') ||
+    normalizedSubject.includes('quimic') ||
+    normalizedSubject.includes('biolog') ||
+    normalizedSubject.includes('aritmetic') ||
+    normalizedSubject.includes('algebr') ||
+    normalizedSubject.includes('geometr') ||
+    normalizedSubject.includes('calculo') ||
+    normalizedSubject.includes('trigonometr') ||
+    normalizedSubject.includes('conocimientos generales') ||
+    normalizedSubject.includes('socioemocional') ||
+    normalizedSubject.includes('juicio situacional')
+  );
+}
+
 export class ReadingComprehensionHelperService {
   public static resolveReadingFamilyAndTip(params: {
     readonly subjectId: string;
@@ -236,10 +256,13 @@ export class ReadingComprehensionHelperService {
     readonly hasReadingContext?: boolean;
   }): { readonly familyId: string; readonly skillTip: ReadingSkillTip } | null {
     const sub = normalizeText(`${params.subjectId} ${params.subjectName || ''}`);
+    if (isExplicitlyNonReadingSubject(sub)) {
+      return null;
+    }
+
     const isReading =
       Boolean(params.hasReadingContext) ||
       sub.includes('lect') ||
-      sub.includes('verbal') ||
       sub.includes('comprension');
 
     if (!isReading) return null;
@@ -264,11 +287,14 @@ export class ReadingComprehensionHelperService {
   }
 
   public static isReadingQuestion(question: QuestionCanonical): boolean {
+    const sub = normalizeText(`${question.subjectCode} ${question.subjectName}`);
+    if (isExplicitlyNonReadingSubject(sub)) {
+      return false;
+    }
     if (question.readingContentMarkdown && question.readingContentMarkdown.trim().length > 0) {
       return true;
     }
-    const sub = normalizeText(`${question.subjectCode} ${question.subjectName}`);
-    return sub.includes('lect') || sub.includes('verbal') || sub.includes('comprension');
+    return sub.includes('lect') || sub.includes('comprension');
   }
 
   public static classifyReadingSkill(question: QuestionCanonical): ReadingSkillTip {

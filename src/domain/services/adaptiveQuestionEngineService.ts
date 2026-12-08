@@ -473,5 +473,48 @@ export const AdaptiveQuestionEngineService = {
     return Object.values(ladders)
       .filter(l => l.careerId === careerId)
       .sort((a, b) => a.masteryPct - b.masteryPct);
+  },
+
+  /**
+   * Evalúa si el desempeño real registrado sugiere re-calibrar la dificultad (1..5) de una pregunta.
+   */
+  getDifficultyCalibrationSuggestion(
+    questionId: string,
+    currentDifficulty: number
+  ): {
+    readonly suggestedDifficulty: 1 | 2 | 3 | 4 | 5;
+    readonly accuracyPct: number;
+    readonly totalAttempts: number;
+    readonly reason: string;
+  } | null {
+    const memory = readLocalQuestionMemory();
+    const records = Object.values(memory).filter(r => r.questionId === questionId);
+    const totalAttempts = records.reduce((acc, r) => acc + r.timesSeen, 0);
+    if (totalAttempts < 5) return null;
+
+    const totalCorrect = records.reduce((acc, r) => acc + r.timesCorrect, 0);
+    const accuracyPct = Math.round((totalCorrect / totalAttempts) * 100);
+
+    if (accuracyPct < 35 && currentDifficulty <= 3) {
+      const suggestedDifficulty = (currentDifficulty <= 2 ? 4 : 5) as 4 | 5;
+      return {
+        suggestedDifficulty,
+        accuracyPct,
+        totalAttempts,
+        reason: `Solo ${accuracyPct}% de acierto en ${totalAttempts} intentos → sugerido subir a Nivel ${suggestedDifficulty}.`
+      };
+    }
+
+    if (accuracyPct >= 85 && currentDifficulty >= 4) {
+      const suggestedDifficulty = (currentDifficulty === 5 ? 3 : 2) as 2 | 3;
+      return {
+        suggestedDifficulty,
+        accuracyPct,
+        totalAttempts,
+        reason: `${accuracyPct}% de acierto en ${totalAttempts} intentos → sugerido bajar a Nivel ${suggestedDifficulty}.`
+      };
+    }
+
+    return null;
   }
 };

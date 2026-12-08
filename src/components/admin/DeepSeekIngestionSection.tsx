@@ -173,6 +173,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
   const [generateTargetSubtopicId, setGenerateTargetSubtopicId] = useState<string>('');
   const [generateTargetCount, setGenerateTargetCount] = useState<number>(4);
   const [isGeneratingNewQuestions, setIsGeneratingNewQuestions] = useState<boolean>(false);
+  const [generatingLadderForId, setGeneratingLadderForId] = useState<string | null>(null);
   const [newReadingTitle, setNewReadingTitle] = useState<string>('');
   const [newReadingContent, setNewReadingContent] = useState<string>('');
   const [newReadingPage, setNewReadingPage] = useState<string>('');
@@ -1043,6 +1044,37 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
 
     setQuestions(prev => [twin, ...prev]);
     setEditingQuestion(twin);
+  };
+
+  const handleCreateProgressiveTwins = async (source: IngestedQuestionItem) => {
+    if (!config.apiKey.trim()) {
+      alert('Configura tu API Key de DeepSeek en el Paso 1 para generar Gemelos Progresivos (N2→N5).');
+      return;
+    }
+    const famId = source.conceptFamilyId || `fam-${source.topicId.replace(/^tema-/, '')}-01`;
+    const existingInFam = questions.filter(q => q.conceptFamilyId === famId);
+    setGeneratingLadderForId(source.id);
+    try {
+      const res = await DeepSeekIngestionService.generateProgressiveTwinsForQuestion({
+        source,
+        existingVariantCount: existingInFam.length,
+        config
+      });
+      if (res.twins.length > 0) {
+        setQuestions(prev => [...res.twins, ...prev]);
+        setTotalTokens(prev => prev + res.tokensUsed);
+        setTotalCostUsd(prev => prev + res.costUsd);
+        setProcessingStatusText(
+          `Se generaron ${res.twins.length} gemelos progresivos (Niveles 2, 4 y 5) para la familia ${famId}.`
+        );
+      } else {
+        alert('DeepSeek no devolvió variantes válidas. Intenta nuevamente.');
+      }
+    } catch (err: any) {
+      alert(`Error generando Gemelos Progresivos: ${err?.message || 'Error de conexión'}`);
+    } finally {
+      setGeneratingLadderForId(null);
+    }
   };
 
   // Generador de Preguntas Nuevas por Subtema con DeepSeek
@@ -2812,9 +2844,25 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                         ⏱️ {q.estimatedSeconds || 90}s
                       </span>
 
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[9px] font-bold">
-                        ⭐ Dif. {q.difficultyLevel || 3}/5
-                      </span>
+                      <select
+                        value={q.difficultyLevel || 3}
+                        onChange={e => {
+                          const nextDiff = Number(e.target.value) as 1 | 2 | 3 | 4 | 5;
+                          setQuestions(prev =>
+                            prev.map(item =>
+                              item.id === q.id ? { ...item, difficultyLevel: nextDiff } : item
+                            )
+                          );
+                        }}
+                        title="Cambiar nivel de dificultad (1 a 5)"
+                        className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[9px] font-bold cursor-pointer focus:outline-none focus:ring-1 focus:ring-amber-400"
+                      >
+                        <option value={1}>⭐ Nivel 1/5</option>
+                        <option value={2}>⭐ Nivel 2/5</option>
+                        <option value={3}>⭐ Nivel 3/5</option>
+                        <option value={4}>⭐ Nivel 4/5</option>
+                        <option value={5}>⭐ Nivel 5/5</option>
+                      </select>
 
                       {q.citationLegal && (
                         <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[9px] font-bold border border-emerald-500/30" title="Cita de norma legal o artículo">
@@ -2887,6 +2935,17 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                       >
                         <span>♊</span>
                         <span>+ Gemelo</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={generatingLadderForId === q.id}
+                        onClick={() => handleCreateProgressiveTwins(q)}
+                        className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 disabled:opacity-50 text-cyan-800 dark:text-cyan-300 text-[11px] font-bold flex items-center gap-1 border border-cyan-500/30 transition-all"
+                        title="Generar 3 Gemelos Progresivos con IA (Nivel 2 Base, Nivel 4 Oficial y Nivel 5 Revancha) en la misma familia"
+                      >
+                        <span>{generatingLadderForId === q.id ? '⏳' : '🪜'}</span>
+                        <span>{generatingLadderForId === q.id ? 'Creando...' : '+3 (N2→N5)'}</span>
                       </button>
 
                       <button

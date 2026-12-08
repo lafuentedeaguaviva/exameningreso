@@ -31,6 +31,8 @@ import {
 } from '../../domain/services/questionReviewService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { AdaptiveQuestionEngineService } from '../../domain/services/adaptiveQuestionEngineService';
+import { LogicReasoningHelperService } from '../../domain/services/logicReasoningHelperService';
 
 interface QuestionInspectorCardProps {
   readonly question: QuestionCanonical;
@@ -367,6 +369,30 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
                   <Clock className="w-3.5 h-3.5" />
                   {question.estimatedSeconds || 90}s · Nivel {question.difficultyLevel || 3}
                 </span>
+                {(() => {
+                  const calibration = AdaptiveQuestionEngineService.getDifficultyCalibrationSuggestion(
+                    question.id,
+                    question.difficultyLevel || 3
+                  );
+                  if (!calibration) return null;
+                  return (
+                    <span
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-700 dark:text-indigo-300 text-[10px] font-black"
+                      title={calibration.reason}
+                    >
+                      🎯 Motor sugiere Nivel {calibration.suggestedDifficulty} ({calibration.accuracyPct}%)
+                    </span>
+                  );
+                })()}
+                {LogicReasoningHelperService.isLogicSubject(question.subjectCode, question.subjectName) &&
+                  LogicReasoningHelperService.isLeakedReadingTip(question.examTip) && (
+                    <span
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-black"
+                      title="Esta pregunta de Razonamiento Lógico tiene un tip de Comprensión Lectora; usa 'Auditar y Reparar Tips de Lógica' o edítala."
+                    >
+                      ⚠️ Tip de lectura detectado
+                    </span>
+                  )}
               </div>
 
               <button

@@ -46,6 +46,9 @@ export interface GeneratedLogicOption {
   readonly explanationLatex: string;
 }
 
+export type LogicDifficultyLevel = 1 | 2 | 3 | 4 | 5;
+export type LogicDifficultyMode = '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
+
 export interface GeneratedLogicLevelingQuestion {
   readonly id: string;
   readonly templateId: LogicLevelingTemplateId;
@@ -56,7 +59,7 @@ export interface GeneratedLogicLevelingQuestion {
   readonly subtopicId: string;
   readonly subtopicName: string;
   readonly conceptFamilyId: string;
-  readonly difficultyLevel: 1 | 2;
+  readonly difficultyLevel: LogicDifficultyLevel;
   readonly estimatedSeconds: number;
   readonly questionLatex: string;
   readonly diagramImageUrl?: string;
@@ -964,12 +967,222 @@ function generateAppliedLogicQuestion(
   };
 }
 
+function generateNumericSeriesAdvancedQuestion(
+  subjectId: string,
+  targetDifficulty: 3 | 4 | 5
+): GeneratedLogicLevelingQuestion {
+  const tpl = LOGIC_LEVELING_TEMPLATES[0];
+  const id = makeUid('q-niv-log-snum-adv');
+
+  // Serie alternada doble: posiciones impares (+stepOdd) y posiciones pares (×2 o +stepEven creciente)
+  const a1 = randInt(3, 9);
+  const stepOdd = randInt(3, 6);
+  const b1 = randInt(2, 5);
+  const multEven = targetDifficulty >= 4 ? 2 : 2;
+  const addEven = targetDifficulty === 5 ? randInt(1, 3) : 0;
+
+  const odd1 = a1;
+  const odd2 = odd1 + stepOdd;
+  const odd3 = odd2 + stepOdd;
+  const odd4 = odd3 + stepOdd;
+
+  const even1 = b1;
+  const even2 = even1 * multEven + addEven;
+  const even3 = even2 * multEven + addEven;
+  const even4 = even3 * multEven + addEven;
+
+  // Preguntamos por el término 8 (even4) si nivel >= 4, o término 7 (odd4) si nivel 3
+  const askEven = targetDifficulty >= 4;
+  const visibleSeq = askEven
+    ? [odd1, even1, odd2, even2, odd3, even3, odd4]
+    : [odd1, even1, odd2, even2, odd3, even3];
+  const answer = askEven ? even4 : odd4;
+  const trap1 = askEven ? even3 + (even3 - even2) : odd3 + stepOdd - 1;
+  const trap2 = askEven ? odd4 + stepOdd : even3 * 2;
+  const trap3 = askEven ? even3 * 2 + (addEven === 0 ? 2 : 0) : odd3 + stepOdd + 2;
+
+  const ruleText = askEven
+    ? addEven > 0
+      ? `posiciones pares siguen $\\times 2 + ${addEven}$: $${even1} \\to ${even2} \\to ${even3} \\to ${even4}$`
+      : `posiciones pares se duplican ($\\times 2$): $${even1} \\to ${even2} \\to ${even3} \\to ${even4}$`
+    : `posiciones impares suman $+${stepOdd}$: $${odd1} \\to ${odd2} \\to ${odd3} \\to ${odd4}$`;
+
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: `$${answer}$`,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: es una serie alternada doble donde ${ruleText}.`
+    },
+    [
+      {
+        textLatex: `$${trap1}$`,
+        isCorrect: false,
+        cognitiveTrapType: 'CONCEPTO_CRUZADO',
+        explanationLatex: 'Aplicaste una diferencia lineal simple sin notar el patrón alternado.'
+      },
+      {
+        textLatex: `$${trap2}$`,
+        isCorrect: false,
+        cognitiveTrapType: 'LECTURA_APRESURADA',
+        explanationLatex: 'Usaste la subserie equivocada (impares en lugar de pares o viceversa).'
+      },
+      {
+        textLatex: `$${trap3}$`,
+        isCorrect: false,
+        cognitiveTrapType: 'ERROR_ARITMETICO',
+        explanationLatex: 'Error aritmético al calcular el último paso de la subserie.'
+      }
+    ]
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: 'fam-niv-log-series-alternadas',
+    difficultyLevel: targetDifficulty,
+    estimatedSeconds: targetDifficulty >= 4 ? 90 : 75,
+    questionLatex: `Determina el número que continúa la siguiente sucesión de admisión:\n\n$$${visibleSeq.join(',\\; ')},\\; \\text{?}$$`,
+    options,
+    trapAnalysis:
+      'La trampa clásica en series de nivel examen oficial es restar términos consecutivos cuando en realidad coexisten DOS subseries intercaladas (posiciones impares y pares).',
+    stepByStepSolution: `1. Separa las posiciones impares: $${odd1},\\; ${odd2},\\; ${odd3}${askEven ? `,\\; ${odd4}` : ''}$ (suman $+${stepOdd}$).\n2. Separa las posiciones pares: $${even1},\\; ${even2},\\; ${even3}$ (${addEven > 0 ? `multiplican $\\times 2$ y suman $+${addEven}$` : 'duplican $\\times 2$'}).\n3. El término buscado cae en posición ${askEven ? 'par (8va)' : 'impar (7ma)'}, por tanto vale $${answer}$.`,
+    examTip:
+      'Si las diferencias entre vecinos suben y bajan bruscamente, separa al instante posiciones impares (1, 3, 5, 7) y pares (2, 4, 6, 8).',
+    mashalAnalogy:
+      'Es como dos trenes que avanzan por rieles paralelos pero van alternando sus vagones al pasar por el puente.',
+    goldenRule: 'En series oscilantes, desdobla en subserie impar y subserie par antes de operar.',
+    lifelineHint: `Mira solo los números en posiciones ${askEven ? 'pares (2da, 4ta, 6ta)' : 'impares (1ra, 3ra, 5ta)'}.`,
+    bibliographicSource: `Fábrica Razonamiento Lógico Selah — Nivel ${targetDifficulty} (Series Alternadas)`
+  };
+}
+
+function generateTwoConditionsLogicQuestion(
+  subjectId: string,
+  targetDifficulty: 3 | 4 | 5
+): GeneratedLogicLevelingQuestion {
+  const tpl = LOGIC_LEVELING_TEMPLATES[6];
+  const id = makeUid('q-niv-log-2cond');
+
+  const pairs: ReadonlyArray<readonly [number, number]> =
+    targetDifficulty >= 4
+      ? [
+          [9, 16],
+          [8, 17],
+          [7, 18],
+          [11, 14],
+          [12, 15],
+          [9, 14],
+          [13, 16]
+        ]
+      : [
+          [6, 9],
+          [7, 10],
+          [8, 11],
+          [6, 12],
+          [7, 13],
+          [8, 14]
+        ];
+  const [x, y] = pickRandom(pairs);
+  const sum = x + y;
+  const prod = x * y;
+  const diff = Math.abs(y - x);
+  const askDifference = targetDifficulty === 5;
+
+  const answerText = askDifference ? `$${diff}$` : `$${x}$ y $${y}$`;
+  const options = buildBalancedOptions(
+    id,
+    {
+      textLatex: answerText,
+      isCorrect: true,
+      cognitiveTrapType: 'NINGUNA',
+      explanationLatex: `Correcto: $${x} + ${y} = ${sum}$ y $${x} \\times ${y} = ${prod}$${askDifference ? `, cuya diferencia es $${y} - ${x} = ${diff}$` : ''}.`
+    },
+    askDifference
+      ? [
+          {
+            textLatex: `$${diff + 2}$`,
+            isCorrect: false,
+            cognitiveTrapType: 'CONCEPTO_CRUZADO',
+            explanationLatex: 'Esa diferencia corresponde a otra pareja que suma igual pero no da el producto pedido.'
+          },
+          {
+            textLatex: `$${Math.max(1, diff - 2)}$`,
+            isCorrect: false,
+            cognitiveTrapType: 'ERROR_ARITMETICO',
+            explanationLatex: 'Al probar esa diferencia, el producto no coincide con el enunciado.'
+          },
+          {
+            textLatex: `$${x}$`,
+            isCorrect: false,
+            cognitiveTrapType: 'LECTURA_APRESURADA',
+            explanationLatex: 'Respondiste el número menor en vez de la diferencia entre ambos.'
+          }
+        ]
+      : [
+          {
+            textLatex: `$${x - 1}$ y $${y + 1}$`,
+            isCorrect: false,
+            cognitiveTrapType: 'LECTURA_APRESURADA',
+            explanationLatex: `Suman $${sum}$, pero su producto es $${(x - 1) * (y + 1)} \\neq ${prod}$.`
+          },
+          {
+            textLatex: `$${x + 1}$ y $${y - 1}$`,
+            isCorrect: false,
+            cognitiveTrapType: 'LECTURA_APRESURADA',
+            explanationLatex: `Suman $${sum}$, pero su producto es $${(x + 1) * (y - 1)} \\neq ${prod}$.`
+          },
+          {
+            textLatex: `$${x - 2}$ y $${y + 2}$`,
+            isCorrect: false,
+            cognitiveTrapType: 'ERROR_ARITMETICO',
+            explanationLatex: `Suman $${sum}$, pero su producto es $${(x - 2) * (y + 2)} \\neq ${prod}$.`
+          }
+        ]
+  );
+
+  return {
+    id,
+    templateId: tpl.id,
+    area: tpl.area,
+    subjectId,
+    topicId: tpl.topicId,
+    topicName: tpl.topicName,
+    subtopicId: tpl.subtopicId,
+    subtopicName: tpl.subtopicName,
+    conceptFamilyId: 'fam-niv-log-dos-condiciones',
+    difficultyLevel: targetDifficulty,
+    estimatedSeconds: targetDifficulty >= 4 ? 90 : 75,
+    questionLatex: askDifference
+      ? `Dos números positivos cumplen simultáneamente que su **suma es $${sum}$** y su **producto es $${prod}$**. ¿Cuál es la **diferencia positiva** entre ambos números?`
+      : `Dos números positivos suman **$${sum}$** y su producto es **$${prod}$**. ¿Cuáles son esos dos números?`,
+    options,
+    trapAnalysis:
+      'La trampa es que varias parejas en las opciones cumplen la primera condición (suman lo mismo), y el postulante marca la primera sin comprobar el producto.',
+    stepByStepSolution: `1. Planteamos las dos condiciones: $x + y = ${sum}$ y $x \\cdot y = ${prod}$.\n2. Sustituyendo $y = ${sum} - x$: $x(${sum} - x) = ${prod} \\Rightarrow x^2 - ${sum}x + ${prod} = 0$.\n3. Factorizando: $(x - ${x})(x - ${y}) = 0 \\Rightarrow$ los números son $${x}$ y $${y}$${askDifference ? `.\n4. Diferencia positiva: $${y} - ${x} = ${diff}$` : ''}.`,
+    examTip:
+      'Con dos condiciones simultáneas, evalúa las opciones verificando AMBAS condiciones (suma y producto) en vez de resolver toda la cuadrática.',
+    mashalAnalogy:
+      'Es como un candado de dos claves: la suma abre la primera cerradura y el producto la segunda; si solo giras una, la caja no se abre.',
+    goldenRule: 'Con dos condiciones, verifica siempre las dos; una sola no basta.',
+    lifelineHint: `Multiplica las parejas candidatas que suman $${sum}$: solo una da exactamente $${prod}$.`,
+    bibliographicSource: `Fábrica Razonamiento Lógico Selah — Nivel ${targetDifficulty} (Dos Condiciones)`
+  };
+}
+
 export const LogicLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
     readonly templates: ReadonlyArray<LogicLevelingTemplateId>;
     readonly count: number;
-    readonly difficultyMode: '1' | '2' | 'MIXTO';
+    readonly difficultyMode: LogicDifficultyMode;
   }): ReadonlyArray<GeneratedLogicLevelingQuestion> {
     const activeTemplates =
       params.templates.length > 0
@@ -986,19 +1199,33 @@ export const LogicLevelingGeneratorService = {
       const idx = results.length;
       attempts += 1;
       const tplId = activeTemplates[idx % activeTemplates.length];
-      const diff: 1 | 2 =
+      const targetDifficulty: LogicDifficultyLevel =
         params.difficultyMode === '1'
           ? 1
           : params.difficultyMode === '2'
           ? 2
+          : params.difficultyMode === '3'
+          ? 3
+          : params.difficultyMode === '4'
+          ? 4
+          : params.difficultyMode === '5'
+          ? 5
+          : params.difficultyMode === 'OFICIAL_3_5'
+          ? (([3, 4, 5] as const)[idx % 3])
+          : params.difficultyMode === 'ESCALERA_1_5'
+          ? (([1, 2, 3, 3, 4, 5] as const)[idx % 6])
           : idx % 2 === 0
           ? 1
           : 2;
+      const diff: 1 | 2 = targetDifficulty <= 1 ? 1 : 2;
 
       let candidate: GeneratedLogicLevelingQuestion;
       switch (tplId) {
         case 'LOGICA_SERIES_NUMERICAS':
-          candidate = generateNumericSeriesQuestion(params.subjectId, diff);
+          candidate =
+            targetDifficulty >= 3
+              ? generateNumericSeriesAdvancedQuestion(params.subjectId, targetDifficulty as 3 | 4 | 5)
+              : generateNumericSeriesQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_SERIES_ALFANUMERICAS':
           candidate = generateAlphanumericSeriesQuestion(params.subjectId, diff);
@@ -1016,8 +1243,24 @@ export const LogicLevelingGeneratorService = {
           candidate = generateSyllogismQuestion(params.subjectId, diff);
           break;
         case 'LOGICA_EDADES_Y_REGLA_INVERSA':
-          candidate = generateAppliedLogicQuestion(params.subjectId, diff);
+          candidate =
+            targetDifficulty >= 3
+              ? generateTwoConditionsLogicQuestion(params.subjectId, targetDifficulty as 3 | 4 | 5)
+              : generateAppliedLogicQuestion(params.subjectId, diff);
           break;
+      }
+
+      if (targetDifficulty !== candidate.difficultyLevel) {
+        candidate = {
+          ...candidate,
+          difficultyLevel: targetDifficulty,
+          estimatedSeconds:
+            targetDifficulty >= 4
+              ? Math.max(candidate.estimatedSeconds, 90)
+              : targetDifficulty === 3
+              ? Math.max(candidate.estimatedSeconds, 75)
+              : candidate.estimatedSeconds
+        };
       }
 
       const dedupKey = `${candidate.questionLatex}::${candidate.diagramImageUrl || ''}`;
@@ -1100,7 +1343,12 @@ export const LogicLevelingGeneratorService = {
         regla_de_oro: q.goldenRule,
         pista_salvavidas: q.lifelineHint,
         estado: 'REVISION',
-        uso_pedagogico: 'NIVELACION',
+        uso_pedagogico:
+          q.difficultyLevel >= 4
+            ? 'EXAMEN_OFICIAL'
+            : q.difficultyLevel === 3
+            ? 'AMBOS'
+            : 'NIVELACION',
         examen_admision_id: examId,
         activo: true
       }));

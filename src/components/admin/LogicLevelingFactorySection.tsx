@@ -15,9 +15,11 @@ import { AdmissionExamRecord, SubjectRecord } from '../../types/adminSchema';
 import {
   GeneratedLogicLevelingQuestion,
   LOGIC_LEVELING_TEMPLATES,
+  LogicDifficultyMode,
   LogicLevelingGeneratorService,
   LogicLevelingTemplateId
 } from '../../domain/services/logicLevelingGeneratorService';
+import { LogicReasoningHelperService } from '../../domain/services/logicReasoningHelperService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { DesignTokens } from '../../styles/designTokens';
@@ -49,13 +51,14 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
   const [selectedTemplates, setSelectedTemplates] = useState<LogicLevelingTemplateId[]>(() =>
     LOGIC_LEVELING_TEMPLATES.map(t => t.id)
   );
-  const [difficultyMode, setDifficultyMode] = useState<'1' | '2' | 'MIXTO'>('MIXTO');
+  const [difficultyMode, setDifficultyMode] = useState<LogicDifficultyMode>('ESCALERA_1_5');
   const [count, setCount] = useState<number>(20);
   const [generatedBatch, setGeneratedBatch] = useState<
     ReadonlyArray<GeneratedLogicLevelingQuestion>
   >([]);
   const [isEnrichingDeepSeek, setIsEnrichingDeepSeek] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isRepairingTips, setIsRepairingTips] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ readonly ok: boolean; readonly text: string } | null>(
     null
   );
@@ -98,6 +101,17 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
     setIsSaving(false);
     setFeedback({ ok: res.ok, text: res.message });
     if (res.ok) {
+      await onSavedToSupabase?.();
+    }
+  };
+
+  const handleRepairLeakedLogicTips = async () => {
+    setIsRepairingTips(true);
+    setFeedback(null);
+    const res = await LogicReasoningHelperService.repairLeakedLogicTipsInSupabase();
+    setIsRepairingTips(false);
+    setFeedback({ ok: res.ok, text: res.message });
+    if (res.ok && res.repaired > 0) {
       await onSavedToSupabase?.();
     }
   };
@@ -166,16 +180,21 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
 
           <div>
             <label className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block mb-1">
-              Dificultad de Nivelación
+              Nivel de Dificultad (1–5)
             </label>
             <select
               value={difficultyMode}
-              onChange={e => setDifficultyMode(e.target.value as '1' | '2' | 'MIXTO')}
+              onChange={e => setDifficultyMode(e.target.value as LogicDifficultyMode)}
               className="w-full px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-900 dark:text-white"
             >
-              <option value="MIXTO">Mixto (Dificultad 1 y 2)</option>
-              <option value="1">Solo Dificultad 1 (Base)</option>
-              <option value="2">Solo Dificultad 2 (Intermedio)</option>
+              <option value="ESCALERA_1_5">🪜 Escalera Adaptativa Completa (Nivel 1 → 5)</option>
+              <option value="MIXTO">Mixto Nivelación (Nivel 1 y 2)</option>
+              <option value="OFICIAL_3_5">Mixto Admisión Oficial (Nivel 3 a 5)</option>
+              <option value="1">Solo Nivel 1 (Base)</option>
+              <option value="2">Solo Nivel 2 (Intermedio Inicial)</option>
+              <option value="3">Solo Nivel 3 (Estándar Admisión)</option>
+              <option value="4">Solo Nivel 4 (Avanzado / Trampa)</option>
+              <option value="5">Solo Nivel 5 (Reto Maestro)</option>
             </select>
           </div>
 
@@ -284,6 +303,21 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={handleRepairLeakedLogicTips}
+            disabled={isRepairingTips || isSaving || isEnrichingDeepSeek}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-black transition-colors"
+            title="Audita en Supabase todas las preguntas de Razonamiento Lógico y corrige automáticamente cualquier tip de Comprensión Lectora filtrado"
+          >
+            {isRepairingTips ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <ShieldAlert className="w-4 h-4" />
+            )}
+            Auditar y Reparar Tips de Lógica en Supabase
+          </button>
         </div>
 
         {feedback && (
