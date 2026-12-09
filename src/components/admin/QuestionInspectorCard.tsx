@@ -839,11 +839,10 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
                   Pág. {question.pageReference}
                 </span>
               )}
-              {(question.legalCitation || question.bibliographicSource) && (
+              {question.legalCitation && (
                 <span className="inline-flex items-center gap-1 text-emerald-400">
-                  <Scale className="w-3 h-3 shrink-0" />
-                  {question.legalCitation ||
-                    `${question.bibliographicSource}${question.pageReference ? ` — Pág. ${question.pageReference}` : ''}`}
+                  <Scale className="w-3 h-3" />
+                  {question.legalCitation}
                 </span>
               )}
             </div>
