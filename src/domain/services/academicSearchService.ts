@@ -14,7 +14,14 @@ import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 
 const STORAGE_SAVED_CAREERS_LIST_KEY = 'selah_saved_careers_list';
 const STORAGE_ACTIVE_CAREER_ID_KEY = 'selah_active_career_id';
-const DEFAULT_SYNC_USER_ID = '00000000-0000-0000-0000-000000000001';
+
+function buildScopedKey(baseKey: string, userId: string | null): string {
+  return userId ? `${baseKey}::${userId}` : `${baseKey}::guest`;
+}
+
+function isRealCloudUserId(userId: string | null): boolean {
+  return Boolean(userId && !userId.startsWith('local-') && userId.includes('-'));
+}
 
 function inferCategoryFromTarget(target: SelectedCareerTarget): InstitutionCategory {
   const acr = target.institutionAcronym.toUpperCase();
@@ -32,6 +39,16 @@ function inferCategoryFromTarget(target: SelectedCareerTarget): InstitutionCateg
 }
 
 export class AcademicSearchService {
+  private static currentUserId: string | null = null;
+
+  public static setCurrentUserId(userId: string | null): void {
+    this.currentUserId = userId ? userId.trim() : null;
+  }
+
+  public static getCurrentUserId(): string | null {
+    return this.currentUserId;
+  }
+
   /**
    * Catálogo unificado: combina el snapshot vivo de Supabase (89 carreras / 35 exámenes)
    * con el catálogo local embebido como respaldo garantizado, nunca retornando vacío.
@@ -303,42 +320,103 @@ export class AcademicSearchService {
 
   public static getSavedCareersList(): SelectedCareerTarget[] {
     if (typeof window === 'undefined') {
-      return [this.getDefaultTarget()];
+      return [];
     }
 
     try {
-      const raw = localStorage.getItem(STORAGE_SAVED_CAREERS_LIST_KEY);
+      const scopedKey = buildScopedKey(STORAGE_SAVED_CAREERS_LIST_KEY, this.currentUserId);
+      const raw = localStorage.getItem(scopedKey);
       if (!raw) {
-        const umsa = this.findCareerTargetById('umsa-medicina') || this.getDefaultTarget();
-        this.saveCareersList([umsa]);
-        return [umsa];
+        // Usuario nuevo: siempre inicia con su módulo limpio y vacío para elegir sus propias carreras/materias
+        return [];
       }
       const parsed = JSON.parse(raw) as SelectedCareerTarget[];
       if (Array.isArray(parsed)) {
-        // Respetar lista vacía [] si el estudiante eliminó todas sus carreras voluntariamente
         return parsed.map(saved => {
           const fresh = this.findCareerTargetById(saved.careerId);
           return fresh ? { ...fresh, savedAtIso: saved.savedAtIso } : saved;
         });
       }
-      return [this.getDefaultTarget()];
+      return [];
     } catch {
-      return [this.getDefaultTarget()];
+      return [];
     }
   }
 
   public static saveCareersList(list: SelectedCareerTarget[]): void {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(STORAGE_SAVED_CAREERS_LIST_KEY, JSON.stringify(list));
+      const scopedKey = buildScopedKey(STORAGE_SAVED_CAREERS_LIST_KEY, this.currentUserId);
+      localStorage.setItem(scopedKey, JSON.stringify(list));
     } catch (err) {
       console.error('Error saving career list to localStorage:', err);
     }
   }
 
   /**
+   * Hidrata desde Supabase las carreras guardadas exclusivas del usuario autenticado.
+   * Si es un usuario nuevo (0 registros en la nube), garantiza que inicie vacío ([]).
+   */
+  public static async hydrateUserCareersFromSupabase(
+    userId: string
+  ): Promise<{ readonly list: SelectedCareerTarget[]; readonly activeCareerId: string }> {
+    this.setCurrentUserId(userId);
+    const localList = this.getSavedCareersList();
+    const localActive = this.getActiveCareerId();
+
+    const client = supabaseWrapper.getClient();
+    if (!client || !supabaseWrapper.hasActiveConnection() || !isRealCloudUserId(userId)) {
+      return { list: localList, activeCareerId: localActive };
+    }
+
+    try {
+      const { data, error } = await client
+        .from('carreras_postuladas')
+        .select('carrera_id, es_activa, fecha_ultimo_estudio')
+        .eq('usuario_id', userId);
+
+      if (error || !Array.isArray(data)) {
+        return { list: localList, activeCareerId: localActive };
+      }
+
+      if (data.length === 0) {
+        // Usuario nuevo sin carreras en Supabase: respetar su estado local si ya eligió en esta sesión o vacío []
+        return { list: localList, activeCareerId: localActive };
+      }
+
+      const hydrated: SelectedCareerTarget[] = [];
+      let cloudActiveId = '';
+
+      data.forEach((row: any) => {
+        const cId = String(row.carrera_id || '');
+        if (!cId) return;
+        const found = this.findCareerTargetById(cId);
+        if (found) {
+          hydrated.push({
+            ...found,
+            savedAtIso: row.fecha_ultimo_estudio || found.savedAtIso
+          });
+          if (row.es_activa) cloudActiveId = cId;
+        }
+      });
+
+      this.saveCareersList(hydrated);
+      const resolvedActive = cloudActiveId || hydrated[0]?.careerId || '';
+      if (resolvedActive) {
+        localStorage.setItem(
+          buildScopedKey(STORAGE_ACTIVE_CAREER_ID_KEY, this.currentUserId),
+          resolvedActive
+        );
+      }
+      return { list: hydrated, activeCareerId: resolvedActive };
+    } catch {
+      return { list: localList, activeCareerId: localActive };
+    }
+  }
+
+  /**
    * Sincroniza en segundo plano la carrera activa y la lista de carreras seleccionadas
-   * con las tablas perfiles_usuario y carreras_postuladas en Supabase.
+   * con las tablas perfiles_usuario y carreras_postuladas en Supabase para el usuario actual.
    */
   public static async syncCareerStateWithSupabase(
     activeCareerId: string | null,
@@ -346,32 +424,35 @@ export class AcademicSearchService {
     removedCareerId?: string
   ): Promise<void> {
     const client = supabaseWrapper.getClient();
-    if (!client || !supabaseWrapper.hasActiveConnection()) return;
+    const userId = this.currentUserId;
+    if (!client || !supabaseWrapper.hasActiveConnection() || !isRealCloudUserId(userId) || !userId) {
+      return;
+    }
 
     try {
-      // 1. Actualizar carrera_activa_id en perfiles_usuario
+      // 1. Actualizar carrera_activa_id en perfiles_usuario (si existe)
       await client
         .from('perfiles_usuario')
         .update({
           carrera_activa_id: activeCareerId || null,
           fecha_actualizacion: new Date().toISOString()
         })
-        .eq('id', DEFAULT_SYNC_USER_ID);
+        .eq('id', userId);
 
       // 2. Si se eliminó una carrera, borrarla de carreras_postuladas
       if (removedCareerId) {
         await client
           .from('carreras_postuladas')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId);
       }
 
-      // 3. Upsert de las carreras seleccionadas actuales
+      // 3. Upsert de las carreras seleccionadas actuales del usuario
       for (const item of savedList) {
         await client.from('carreras_postuladas').upsert(
           {
-            usuario_id: DEFAULT_SYNC_USER_ID,
+            usuario_id: userId,
             carrera_id: item.careerId,
             institucion_id: item.institutionId,
             categoria_postulacion: inferCategoryFromTarget(item),
@@ -543,10 +624,11 @@ export class AcademicSearchService {
     const nextActive = filtered[0]?.careerId || '';
     if (typeof window !== 'undefined') {
       try {
+        const scopedActiveKey = buildScopedKey(STORAGE_ACTIVE_CAREER_ID_KEY, this.currentUserId);
         if (nextActive) {
-          localStorage.setItem(STORAGE_ACTIVE_CAREER_ID_KEY, nextActive);
+          localStorage.setItem(scopedActiveKey, nextActive);
         } else {
-          localStorage.removeItem(STORAGE_ACTIVE_CAREER_ID_KEY);
+          localStorage.removeItem(scopedActiveKey);
         }
       } catch {
         // ignore storage error
@@ -562,39 +644,42 @@ export class AcademicSearchService {
     remainingList: ReadonlyArray<SelectedCareerTarget>
   ): Promise<void> {
     const client = supabaseWrapper.getClient();
-    if (!client || !supabaseWrapper.hasActiveConnection()) return;
+    const userId = this.currentUserId;
+    if (!client || !supabaseWrapper.hasActiveConnection() || !isRealCloudUserId(userId) || !userId) {
+      return;
+    }
 
     try {
       await Promise.all([
         client
           .from('diagnosticos_brecha_agi')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId),
         client
           .from('planes_estudio_postulante')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId),
         client
           .from('actividades_diarias_progreso')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId),
         client
           .from('sesiones_simulacro')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId),
         client
           .from('retos_socraticos_progreso')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId),
         client
           .from('carreras_postuladas')
           .delete()
-          .eq('usuario_id', DEFAULT_SYNC_USER_ID)
+          .eq('usuario_id', userId)
           .eq('carrera_id', removedCareerId)
       ]);
       await this.syncCareerStateWithSupabase(nextActiveCareerId, remainingList);
@@ -605,26 +690,33 @@ export class AcademicSearchService {
 
   public static getActiveCareerId(): string {
     if (typeof window === 'undefined') {
-      return 'umsa-medicina';
+      return '';
     }
     try {
       const list = this.getSavedCareersList();
-      const active = localStorage.getItem(STORAGE_ACTIVE_CAREER_ID_KEY);
+      if (list.length === 0) return '';
+      const scopedActiveKey = buildScopedKey(STORAGE_ACTIVE_CAREER_ID_KEY, this.currentUserId);
+      const active = localStorage.getItem(scopedActiveKey);
       if (active && list.some(c => c.careerId === active)) {
         return active;
       }
-      return list[0]?.careerId || 'umsa-medicina';
+      return list[0]?.careerId || '';
     } catch {
-      return 'umsa-medicina';
+      return '';
     }
   }
 
   public static setActiveCareerId(careerId: string): void {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(STORAGE_ACTIVE_CAREER_ID_KEY, careerId);
+      const scopedActiveKey = buildScopedKey(STORAGE_ACTIVE_CAREER_ID_KEY, this.currentUserId);
+      if (!careerId) {
+        localStorage.removeItem(scopedActiveKey);
+      } else {
+        localStorage.setItem(scopedActiveKey, careerId);
+      }
       const list = this.getSavedCareersList();
-      void this.syncCareerStateWithSupabase(careerId, list);
+      void this.syncCareerStateWithSupabase(careerId || null, list);
     } catch (err) {
       console.error('Error saving active career id to localStorage:', err);
     }

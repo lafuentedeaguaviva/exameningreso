@@ -191,18 +191,32 @@ export function App() {
     };
   }, []);
 
-  // Hidratar automáticamente desde Supabase las 89 carreras y sus ponderaciones reales
+  // Hidratar automáticamente desde Supabase las 89 carreras y luego las carreras exclusivas del usuario actual
+  const activeSessionUserId = (impersonatedUser || authUser)?.id || null;
   useEffect(() => {
     let mounted = true;
-    AcademicSearchService.refreshCatalogFromSupabase().then(() => {
+    AcademicSearchService.setCurrentUserId(activeSessionUserId);
+
+    // Mostrar al instante el estado limpio/aislado de este usuario antes de esperar la red
+    setSavedCareersList(AcademicSearchService.getSavedCareersList());
+    setActiveCareerId(AcademicSearchService.getActiveCareerId());
+
+    AcademicSearchService.refreshCatalogFromSupabase().then(async () => {
       if (!mounted) return;
-      setSavedCareersList(AcademicSearchService.getSavedCareersList());
-      setActiveCareerId(AcademicSearchService.getActiveCareerId());
+      if (activeSessionUserId) {
+        const res = await AcademicSearchService.hydrateUserCareersFromSupabase(activeSessionUserId);
+        if (!mounted) return;
+        setSavedCareersList(res.list);
+        setActiveCareerId(res.activeCareerId);
+      } else {
+        setSavedCareersList([]);
+        setActiveCareerId('');
+      }
     });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [activeSessionUserId]);
 
   const handleSwitchActiveCareer = (careerId: string) => {
     AcademicSearchService.setActiveCareerId(careerId);
