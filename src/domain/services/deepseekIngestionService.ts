@@ -2655,9 +2655,18 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         ? (nextVarNum === 1 ? 'true' : 'false')
         : (q.isPrimaryQuestion ?? (q.variantNumber === 1 || !q.variantNumber)) ? 'true' : 'false';
       const variantNumVal = Math.min(10, nextVarNum);
-      const citaVal = q.citationLegal ? `'${escapeSql(q.citationLegal)}'` : 'NULL';
+      const fuenteRaw =
+        officialSourceLabel ||
+        (params.officialBook?.title?.trim()
+          ? `${params.officialBook.title.trim()}${params.officialBook.authorOrEditorial?.trim() ? ` — ${params.officialBook.authorOrEditorial.trim()}` : ''}${params.officialBook.editionYear?.trim() ? ` (${params.officialBook.editionYear.trim()})` : ''}`
+          : '') ||
+        q.originSourceReference ||
+        meta.sourceDocumentName ||
+        'Repositorio Académico Oficial';
+      const autoDocCitation = `${fuenteRaw}${q.pageReference ? ` — Pág. ${q.pageReference}` : ''}`;
+      const citaVal = `'${escapeSql(q.citationLegal?.trim() || autoDocCitation)}'`;
       const gestionVal = q.examOriginSession ? `'${escapeSql(q.examOriginSession)}'` : `'Admisión Oficial'`;
-      const fuenteVal = escapeSql(officialSourceLabel || q.originSourceReference || meta.sourceDocumentName || 'Repositorio Académico Oficial');
+      const fuenteVal = escapeSql(fuenteRaw);
 
       const sqlEstado = q.status === 'EN_REVISION' ? 'REVISION' : (q.status || 'BORRADOR');
 
@@ -3245,6 +3254,15 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
               ''
           });
 
+          const resolvedSourceText =
+            officialSourceLabel ||
+            (params.officialBook?.title?.trim()
+              ? `${params.officialBook.title.trim()}${params.officialBook.authorOrEditorial?.trim() ? ` — ${params.officialBook.authorOrEditorial.trim()}` : ''}${params.officialBook.editionYear?.trim() ? ` (${params.officialBook.editionYear.trim()})` : ''}`
+              : '') ||
+            q.originSourceReference ||
+            'Repositorio Académico Oficial';
+          const autoDocCitationDb = `${resolvedSourceText}${q.pageReference ? ` — Pág. ${q.pageReference}` : ''}`;
+
           return {
             id: q.id,
             materia_id: q.subjectId,
@@ -3257,8 +3275,8 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
             variante_num: Math.min(10, nextVarNum),
             institucion_origen_id: params.institutionId,
             gestion_examen_origen: q.examOriginSession || 'Admisión Oficial',
-            fuente_bibliografica: officialSourceLabel || q.originSourceReference || 'Repositorio Académico Oficial',
-            cita_norma_legal: q.citationLegal || null,
+            fuente_bibliografica: resolvedSourceText,
+            cita_norma_legal: q.citationLegal?.trim() || autoDocCitationDb,
             dificultad: q.difficultyLevel,
             tiempo_estimado_segundos: q.estimatedSeconds,
             pregunta_latex: q.questionLatex,

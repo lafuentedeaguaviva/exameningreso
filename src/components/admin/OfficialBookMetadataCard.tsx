@@ -65,79 +65,87 @@ export const OfficialBookMetadataCard: React.FC<OfficialBookMetadataCardProps> =
         </div>
       </div>
 
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="sm:col-span-2">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+              Nombre del Libro / Documento / Fuente *
+            </label>
+            <input
+              type="text"
+              value={value.title}
+              onChange={e => onChange({ ...value, title: e.target.value })}
+              placeholder="ej. Compendio Oficial de Admisión ESFM / Texto Guía Prefacultativo"
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+            />
+          </div>
+
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+              Año / Edición *
+            </label>
+            <input
+              type="text"
+              value={value.editionYear}
+              onChange={e => onChange({ ...value, editionYear: e.target.value })}
+              placeholder="ej. 2025 / 3ra Ed."
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+            />
+          </div>
+
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+              Autor / Editorial / Institución *
+            </label>
+            <input
+              type="text"
+              value={value.authorOrEditorial}
+              onChange={e => onChange({ ...value, authorOrEditorial: e.target.value })}
+              placeholder="ej. Ministerio de Educación / FMENT UMSA"
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+            />
+          </div>
+
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+              Tipo de Documento
+            </label>
+            <select
+              value={value.documentType}
+              onChange={e =>
+                onChange({ ...value, documentType: e.target.value as OfficialDocumentKind })
+              }
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-semibold"
+            >
+              {DOCUMENT_KIND_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-end">
+            <div className="w-full px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 leading-snug">
+              ⚖️ Cita automática: <strong>Nombre + Autor + Pág.</strong> se asignará a todas las preguntas del lote.
+            </div>
+          </div>
+        </div>
+      </div>
+
       {value.isOfficial ? (
         <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                Nombre del Libro / Material Oficial *
-              </label>
-              <input
-                type="text"
-                value={value.title}
-                onChange={e => onChange({ ...value, title: e.target.value })}
-                placeholder="ej. Compendio Oficial de Admisión ESFM / Texto Guía Prefacultativo"
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
-              />
-            </div>
-
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                Año / Edición *
-              </label>
-              <input
-                type="text"
-                value={value.editionYear}
-                onChange={e => onChange({ ...value, editionYear: e.target.value })}
-                placeholder="ej. 2025 / 3ra Ed."
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
-              />
-            </div>
-
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                Autor / Editorial *
-              </label>
-              <input
-                type="text"
-                value={value.authorOrEditorial}
-                onChange={e => onChange({ ...value, authorOrEditorial: e.target.value })}
-                placeholder="ej. Ministerio de Educación / FMENT UMSA"
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
-              />
-            </div>
-
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                Tipo de Documento
-              </label>
-              <select
-                value={value.documentType}
-                onChange={e =>
-                  onChange({ ...value, documentType: e.target.value as OfficialDocumentKind })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-semibold"
-              >
-                {DOCUMENT_KIND_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                Enlace PDF (Opcional)
-              </label>
-              <input
-                type="url"
-                value={value.pdfUrl || ''}
-                onChange={e => onChange({ ...value, pdfUrl: e.target.value })}
-                placeholder="https://... (si está publicado)"
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
-              />
-            </div>
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+              Enlace PDF Oficial (Opcional)
+            </label>
+            <input
+              type="url"
+              value={value.pdfUrl || ''}
+              onChange={e => onChange({ ...value, pdfUrl: e.target.value })}
+              placeholder="https://... (si está publicado)"
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+            />
           </div>
 
           <div
