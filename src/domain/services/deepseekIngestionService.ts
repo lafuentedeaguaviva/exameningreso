@@ -5,7 +5,10 @@ import {
 } from '../../data/esfmReadingPassages';
 import { SubjectRecord } from '../../types/adminSchema';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
-import { ReadingComprehensionHelperService } from './readingComprehensionHelperService';
+import {
+  READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE,
+  ReadingComprehensionHelperService
+} from './readingComprehensionHelperService';
 import { LogicReasoningHelperService } from './logicReasoningHelperService';
 import {
   GeneratedSocraticChallengeItem,
@@ -659,7 +662,8 @@ export class DeepSeekIngestionService {
    */
   public static async enrichBatchWithDeepSeek(
     questionsBatch: IngestedQuestionItem[],
-    config: DeepSeekConfig
+    config: DeepSeekConfig,
+    readingContexts?: ReadonlyArray<ReadingContextItem>
   ): Promise<{
     enriched: IngestedQuestionItem[];
     tokensUsed: number;
@@ -669,28 +673,59 @@ export class DeepSeekIngestionService {
       return { enriched: questionsBatch, tokensUsed: 0, costUsd: 0 };
     }
 
-    const promptPayload = questionsBatch.map(q => ({
-      id: q.id,
-      materia: q.subjectName,
-      tema: q.topicName,
-      enunciado: q.questionLatex,
-      opciones: q.options.map(o => ({ letra: o.label, texto: o.textLatex, esCorrecta: o.isCorrect })),
-      sustentoOriginal: q.stepByStepSolution
-    }));
+    const readingById = new Map<string, ReadingContextItem>();
+    const readingByTitle = new Map<string, ReadingContextItem>();
+    (readingContexts || []).forEach(r => {
+      if (r.id) readingById.set(r.id, r);
+      if (r.titulo) readingByTitle.set(r.titulo.trim().toLowerCase(), r);
+    });
+
+    const isQuestionReading = (q: IngestedQuestionItem) =>
+      ReadingComprehensionHelperService.isReadingSubjectOrContext({
+        subjectId: q.subjectId,
+        subjectName: q.subjectName,
+        hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
+      });
+
+    const hasReadingQuestions = questionsBatch.some(isQuestionReading);
+    const allReadingQuestions = questionsBatch.every(isQuestionReading);
+
+    const promptPayload = questionsBatch.map(q => {
+      const readingObj =
+        (q.readingContextId ? readingById.get(q.readingContextId) : undefined) ||
+        (q.readingContextTitle ? readingByTitle.get(q.readingContextTitle.trim().toLowerCase()) : undefined);
+      const readingExcerpt = readingObj?.contenidoMarkdown
+        ? readingObj.contenidoMarkdown.slice(0, 2200)
+        : undefined;
+
+      return {
+        id: q.id,
+        materia: q.subjectName,
+        tema: q.topicName,
+        esComprensionLectora: isQuestionReading(q),
+        ...(q.readingContextTitle || readingObj?.titulo
+          ? { tituloLectura: q.readingContextTitle || readingObj?.titulo }
+          : {}),
+        ...(readingExcerpt ? { extractoLectura: readingExcerpt } : {}),
+        enunciado: q.questionLatex,
+        opciones: q.options.map(o => ({ letra: o.label, texto: o.textLatex, esCorrecta: o.isCorrect })),
+        sustentoOriginal: q.stepByStepSolution
+      };
+    });
 
     const systemPrompt = `Actúa como Psicómetra y Docente Experto en Exámenes de Admisión de Bolivia para la plataforma educativa Selah.
 Recibirás un lote de preguntas de opción múltiple escaneadas de un examen con su respuesta correcta ya identificada.
 Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura estricta:
 {
   "id": "string",
-  "enunciadoLatex": "Opcional: si el enunciado escaneado tiene fórmulas matemáticas, físicas o químicas en texto plano (ej. H2SO4 + 2NaOH -> Na2SO4 + 2H2O, x^2 - 4 = 0, m/s^2, 30°), devuélvelo limpio con LaTeX ($...$) y mhchem ($\\ce{...}$) SIN cambiar los datos ni el sentido; si no tiene fórmulas, deja cadena vacía \"\"",
-  "analisisTrampa": "1 o 2 oraciones explicando la trampa conceptual o cognitiva principal del ejercicio",
-  "solucionPasoAPaso": "Demostración clara paso a paso con fundamentación pedagógica en LaTeX / \\ce{...} cuando aplique",
-  "tipExamen": "Atajo mental ÚNICO y ESPECÍFICO para resolver ESTE ejercicio exacto en menos de 60 segundos sin calculadora (PROHIBIDO repetir el mismo tip entre preguntas o usar tips de Comprensión Lectora en Razonamiento Lógico / Ciencias Exactas)",
-  "analogiaMashal": "Una analogía de la vida cotidiana que fije el concepto en la memoria",
-  "reglaDeOro": "Regla mnemotécnica o principio inviolable en 1 línea",
+  "enunciadoLatex": "Opcional: si el enunciado escaneado tiene fórmulas matemáticas, físicas o químicas en texto plano (ej. H2SO4 + 2NaOH -> Na2SO4 + 2H2O, x^2 - 4 = 0, m/s^2, 30°), devuélvelo limpio con LaTeX ($...$) y mhchem ($\\ce{...}$) SIN cambiar los datos ni el sentido; si es Comprensión Lectora o no tiene fórmulas, deja cadena vacía \"\"",
+  "analisisTrampa": "1 o 2 oraciones explicando la trampa conceptual o lectora principal del ejercicio",
+  "solucionPasoAPaso": "Demostración clara paso a paso acorde a la materia (en Comprensión Lectora: ubicación en el texto, evidencia textual y descarte de distractores; en Ciencias Exactas: desarrollo matemático/científico con LaTeX cuando aplique)",
+  "tipExamen": "Atajo mental ÚNICO y ESPECÍFICO para resolver ESTE ejercicio exacto en menos de 60 segundos sin calculadora (PROHIBIDO repetir el mismo tip entre preguntas o usar tips genéricos)",
+  "analogiaMashal": "Una analogía de la vida cotidiana acorde a la materia que fije el concepto en la memoria",
+  "reglaDeOro": "Regla mnemotécnica o principio transferible inviolable en 1 línea (NUNCA repitas simplemente la respuesta de este ejercicio)",
   "pistaSalvavidas": "Pista breve que orienta sin regalar la respuesta (para alerta de 90 segundos)",
-  "imagenUrl": "Receta svg://... si el ejercicio de Matemática, Física o Química se beneficia de un gráfico, o cadena vacía \"\" si no aplica",
+  "imagenUrl": "Receta svg://... solo si es Matemática, Física, Química o Biología y se beneficia de un gráfico; en Comprensión Lectora deja siempre \"\"",
   "opciones": [
     {
       "letra": "A",
@@ -700,10 +735,15 @@ Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura est
     }
   ]
 }
-REGLAS DE ECUACIONES Y QUÍMICA:
+${hasReadingQuestions ? READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE : ''}
+${
+  allReadingQuestions
+    ? ''
+    : `REGLAS DE ECUACIONES Y QUÍMICA:
 - Usa $...$ para ecuaciones matemáticas/físicas (fracciones \\frac{a}{b}, potencias, raíces, unidades \\text{m/s}^2).
 - Usa $\\ce{...}$ para fórmulas y reacciones químicas (ej. $\\ce{H2SO4}$, $\\ce{2H2 + O2 -> 2H2O}$, $\\ce{SO4^{2-}}$).
-${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}
+${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`
+}
 Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio ni markdown adicional.`;
 
     const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
@@ -775,13 +815,15 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
           ? ai.enunciadoLatex.trim()
           : q.questionLatex;
 
+      const readingQuestion = isQuestionReading(q);
       return {
         ...q,
         questionLatex: normalizedQuestionLatex,
-        imageUrl:
-          q.imageUrl ||
-          sanitizeAiDiagramUrl(ai.imagenUrl ?? ai.imageUrl) ||
-          inferDiagramRecipeFromQuestionText(normalizedQuestionLatex, q.subjectName),
+        imageUrl: readingQuestion
+          ? q.imageUrl
+          : q.imageUrl ||
+            sanitizeAiDiagramUrl(ai.imagenUrl ?? ai.imageUrl) ||
+            inferDiagramRecipeFromQuestionText(normalizedQuestionLatex, q.subjectName),
         options: updatedOptions,
         trapAnalysis: ai.analisisTrampa || q.trapAnalysis,
         stepByStepSolution: ai.solucionPasoAPaso || q.stepByStepSolution,
@@ -819,6 +861,10 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
   }): Promise<IngestedQuestionItem[]> {
     const letters: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
     const count = Math.max(1, Math.min(15, params.count || 4));
+    const isReadingSubject = ReadingComprehensionHelperService.isReadingSubjectOrContext({
+      subjectId: params.subjectCode,
+      subjectName: params.subjectName
+    });
 
     if (params.config.apiKey.trim()) {
       try {
@@ -834,13 +880,13 @@ REGLAS DE ORO OBLIGATORIAS:
 2. CALIDAD SOCRÁTICA SELAH: Para cada pregunta, incluye:
    - "enunciado": Pregunta rigurosa con KaTeX si es matemático/científico.
    - "opciones": Exactamente 4 opciones (A, B, C, D), una correcta y tres distractores con su tipo de trampa cognitiva.
-   - "analisisTrampa": La trampa conceptual o cognitiva principal.
-   - "solucionPasoAPaso": Explicación pedagógica paso a paso.
-   - "tipExamen": Atajo mental ÚNICO y ESPECÍFICO para resolver ESTE ejercicio exacto en menos de 60 segundos sin calculadora (nunca repitas tips genéricos ni de lectura en lógica/ciencias).
-   - "analogiaMashal": Analogía cotidiana memorable.
-   - "reglaDeOro": Regla mnemotécnica en una sola línea.
+   - "analisisTrampa": La trampa conceptual o lectora principal.
+   - "solucionPasoAPaso": Explicación pedagógica paso a paso acorde a la materia.
+   - "tipExamen": Atajo mental ÚNICO y ESPECÍFICO para resolver ESTE ejercicio exacto en menos de 60 segundos sin calculadora (nunca repitas tips genéricos).
+   - "analogiaMashal": Analogía cotidiana memorable acorde a la materia.
+   - "reglaDeOro": Principio transferible en una sola línea (nunca repitas solo los datos de la respuesta).
    - "pistaSalvavidas": Pista que guía sin hacer spoiler.
-
+${isReadingSubject ? READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE : ''}
 Devuelve ÚNICAMENTE un array JSON con esta estructura exacta:
 [
   {
@@ -861,8 +907,12 @@ Devuelve ÚNICAMENTE un array JSON con esta estructura exacta:
     "imagenUrl": ""
   }
 ]
-REGLAS DE ECUACIONES: Usa LaTeX ($...$) para matemática/física y $\\ce{...}$ para fórmulas y reacciones químicas.
-${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
+${
+  isReadingSubject
+    ? ''
+    : `REGLAS DE ECUACIONES: Usa LaTeX ($...$) para matemática/física y $\\ce{...}$ para fórmulas y reacciones químicas.
+${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`
+}`;
 
         const resp = await fetch(endpoint, {
           method: 'POST',
@@ -924,12 +974,13 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
                 difficultyLevel: 3,
                 estimatedSeconds: 90,
                 questionLatex: item.enunciado || `Pregunta sobre ${params.subtopicName}`,
-                imageUrl:
-                  sanitizeAiDiagramUrl(item.imagenUrl ?? item.imageUrl) ||
-                  inferDiagramRecipeFromQuestionText(
-                    item.enunciado || params.subtopicName,
-                    params.subjectName
-                  ),
+                imageUrl: isReadingSubject
+                  ? undefined
+                  : sanitizeAiDiagramUrl(item.imagenUrl ?? item.imageUrl) ||
+                    inferDiagramRecipeFromQuestionText(
+                      item.enunciado || params.subtopicName,
+                      params.subjectName
+                    ),
                 options: opts,
                 stepByStepSolution: item.solucionPasoAPaso || 'Demostración paso a paso basada en el prospecto oficial.',
                 trapAnalysis: item.analisisTrampa || 'Confusión común entre términos similares o lectura veloz.',
@@ -1025,6 +1076,12 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
       return { twins: [], tokensUsed: 0, costUsd: 0 };
     }
 
+    const isReadingSource = ReadingComprehensionHelperService.isReadingSubjectOrContext({
+      subjectId: source.subjectId,
+      subjectName: source.subjectName,
+      hasReadingContext: Boolean(source.readingContextId || source.readingContextTitle)
+    });
+
     const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
     const prompt = `A partir de la siguiente pregunta oficial de "${source.subjectName}" (tema "${source.topicName}"), genera EXACTAMENTE 3 ejercicios gemelos isomórficos con dificultad progresiva dentro de la misma familia conceptual:
 1) Gemelo 1 (nivel 2): números/caso más accesible para practicar la mecánica sin perder rigor.
@@ -1039,9 +1096,14 @@ SOLUCIÓN BASE:
 ${source.stepByStepSolution}
 
 REGLAS OBLIGATORIAS:
-- Usa LaTeX ($...$) para fórmulas matemáticas/físicas y $\\ce{...}$ para química.
 - Distribuye la letra correcta entre distintos incisos ('A', 'B', 'C', 'D').
-- NUNCA uses tips de Comprensión Lectora en preguntas de Razonamiento Lógico o Ciencias Exactas.
+- Genera un "tipExamen" ÚNICO y ESPECÍFICO para cada gemelo (no repitas el mismo texto genérico).
+${
+  isReadingSource
+    ? READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE
+    : `- Usa LaTeX ($...$) para fórmulas matemáticas/físicas y $\\ce{...}$ para química.
+- NUNCA uses tips de Comprensión Lectora en preguntas de Razonamiento Lógico o Ciencias Exactas.`
+}
 - Devuelve ÚNICAMENTE un array JSON de 3 objetos con esta estructura:
 [
   {
@@ -2630,15 +2692,15 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
     const familyVariantCounter = new Map<string, number>();
     params.questions.forEach(q => {
       const { familyId, universalTip } = resolveEffectiveFamilyAndTip(q);
-      const tip = universalTip || q.examTip?.trim();
+      const tip = q.examTip?.trim() || universalTip;
       if (!familyId || !tip) return;
       const isPrimary = q.isPrimaryQuestion ?? (q.variantNumber === 1 || !q.variantNumber);
-      if (universalTip || isPrimary || !familyOfficialTipMap.has(familyId)) {
+      if (isPrimary || !familyOfficialTipMap.has(familyId)) {
         familyOfficialTipMap.set(familyId, tip);
       }
     });
 
-    lines.push('-- 4. PREGUNTAS DEL BANCO CANÓNICO UNIFICADO (CON IMÁGENES, BIBLIOGRAFÍA, LECTURAS Y TIP UNIFICADO POR FAMILIA)');
+    lines.push('-- 4. PREGUNTAS DEL BANCO CANÓNICO UNIFICADO (CON IMÁGENES, BIBLIOGRAFÍA, LECTURAS Y TIP ESPECÍFICO POR PREGUNTA)');
     params.questions.forEach(q => {
       const { familyId: resolvedFamId, universalTip } = resolveEffectiveFamilyAndTip(q);
       const escapedEnunciado = escapeSql(q.questionLatex);
@@ -2650,8 +2712,8 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         topicName: q.topicName,
         questionLatex: q.questionLatex,
         currentTip:
-          universalTip ||
           q.examTip?.trim() ||
+          universalTip ||
           (resolvedFamId && familyOfficialTipMap.get(resolvedFamId)) ||
           ''
       });
@@ -3226,10 +3288,10 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
       const familyVariantCounterDb = new Map<string, number>();
       params.questions.forEach(q => {
         const { familyId, universalTip } = resolveEffectiveFamilyAndTipDb(q);
-        const tip = universalTip || q.examTip?.trim();
+        const tip = q.examTip?.trim() || universalTip;
         if (!familyId || !tip) return;
         const isPrimary = q.isPrimaryQuestion ?? (q.variantNumber === 1 || !q.variantNumber);
-        if (universalTip || isPrimary || !familyTipMapDb.has(familyId)) {
+        if (isPrimary || !familyTipMapDb.has(familyId)) {
           familyTipMapDb.set(familyId, tip);
         }
       });
@@ -3253,8 +3315,8 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
             topicName: q.topicName,
             questionLatex: q.questionLatex,
             currentTip:
-              universalTip ||
               q.examTip?.trim() ||
+              universalTip ||
               (resolvedFamId && familyTipMapDb.get(resolvedFamId)) ||
               ''
           });
@@ -3350,6 +3412,169 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
     } catch (err: any) {
       return { success: false, inserted, errors: [err?.message || 'Error desconocido'] };
     }
+  }
+
+  /**
+   * Re-enriquece con DeepSeek preguntas existentes de Comprensión Lectora en Supabase
+   * usando la rúbrica pedagógica lectora (solución basada en evidencia textual, tip único,
+   * regla de oro transferible y analogía lectora) y guarda los cambios directamente.
+   */
+  public static async reEnrichReadingQuestionsInSupabase(params: {
+    readonly questions: ReadonlyArray<{
+      readonly id: string;
+      readonly subjectCode: string;
+      readonly subjectName: string;
+      readonly topicId?: string;
+      readonly topic: string;
+      readonly subtopicId?: string;
+      readonly subtopicName?: string;
+      readonly readingId?: string;
+      readonly readingTitle?: string;
+      readonly readingContentMarkdown?: string;
+      readonly difficultyLevel: number;
+      readonly estimatedSeconds: number;
+      readonly questionLatex: string;
+      readonly stepByStepSolution?: string;
+      readonly trapAnalysis?: string;
+      readonly examTip?: string;
+      readonly mashalAnalogy?: string;
+      readonly goldenRule?: string;
+      readonly lifelineHint?: string;
+      readonly options: ReadonlyArray<{
+        readonly id: string;
+        readonly label: string;
+        readonly textLatex: string;
+        readonly isCorrect: boolean;
+        readonly cognitiveTrapType?: string;
+        readonly explanationLatex?: string;
+      }>;
+    }>;
+    readonly config?: DeepSeekConfig;
+    readonly onProgress?: (done: number, total: number) => void;
+    readonly onItemUpdated?: (item: IngestedQuestionItem) => void;
+  }): Promise<{
+    readonly updatedCount: number;
+    readonly totalTokens: number;
+    readonly totalCostUsd: number;
+    readonly errors: string[];
+  }> {
+    const activeConfig = params.config || this.getConfig();
+    if (!activeConfig.apiKey.trim()) {
+      return {
+        updatedCount: 0,
+        totalTokens: 0,
+        totalCostUsd: 0,
+        errors: ['Configura tu API Key de DeepSeek en Ingesta IA o en .env.local para re-enriquecer Comprensión Lectora.']
+      };
+    }
+
+    const client = supabaseWrapper.getClient();
+    if (!client) {
+      return {
+        updatedCount: 0,
+        totalTokens: 0,
+        totalCostUsd: 0,
+        errors: ['Supabase no está conectado.']
+      };
+    }
+
+    const readingContextsMap = new Map<string, ReadingContextItem>();
+    const ingestedBatch: IngestedQuestionItem[] = params.questions.map(q => {
+      if (q.readingId && q.readingContentMarkdown && !readingContextsMap.has(q.readingId)) {
+        readingContextsMap.set(q.readingId, {
+          id: q.readingId,
+          subjectId: q.subjectCode,
+          titulo: q.readingTitle || 'Lectura Base',
+          contenidoMarkdown: q.readingContentMarkdown
+        });
+      }
+      const clampedDifficulty = Math.max(1, Math.min(5, Math.round(q.difficultyLevel || 3))) as 1 | 2 | 3 | 4 | 5;
+      return {
+        id: q.id,
+        subjectId: q.subjectCode,
+        subjectName: q.subjectName,
+        topicId: q.topicId || 'tema-general',
+        topicName: q.topic,
+        subtopicId: q.subtopicId || 'subtema-general',
+        subtopicName: q.subtopicName || q.topic,
+        readingContextId: q.readingId,
+        readingContextTitle: q.readingTitle,
+        difficultyLevel: clampedDifficulty,
+        estimatedSeconds: q.estimatedSeconds,
+        questionLatex: q.questionLatex,
+        options: q.options.map(o => ({
+          id: o.id,
+          label: (['A', 'B', 'C', 'D'].includes(o.label.toUpperCase())
+            ? o.label.toUpperCase()
+            : 'A') as 'A' | 'B' | 'C' | 'D',
+          textLatex: o.textLatex,
+          isCorrect: o.isCorrect,
+          cognitiveTrapType: o.cognitiveTrapType || (o.isCorrect ? 'RESPUESTA_CORRECTA' : 'LECTURA_APRESURADA'),
+          explanationLatex: o.explanationLatex || ''
+        })),
+        stepByStepSolution: q.stepByStepSolution || '',
+        trapAnalysis: q.trapAnalysis || '',
+        examTip: q.examTip || '',
+        mashalAnalogy: q.mashalAnalogy || '',
+        goldenRule: q.goldenRule || '',
+        lifelineHint: q.lifelineHint || '',
+        status: 'EN_REVISION',
+        isAiEnriched: true
+      };
+    });
+
+    const readingContexts = Array.from(readingContextsMap.values());
+    const BATCH_SIZE = 4;
+    let updatedCount = 0;
+    let totalTokens = 0;
+    let totalCostUsd = 0;
+    const errors: string[] = [];
+
+    for (let i = 0; i < ingestedBatch.length; i += BATCH_SIZE) {
+      const slice = ingestedBatch.slice(i, i + BATCH_SIZE);
+      try {
+        const res = await this.enrichBatchWithDeepSeek(slice, activeConfig, readingContexts);
+        totalTokens += res.tokensUsed;
+        totalCostUsd += res.costUsd;
+
+        for (const item of res.enriched) {
+          const { error: qErr } = await client
+            .from('preguntas_banco_canonico')
+            .update({
+              analisis_trampa: item.trapAnalysis,
+              solucion_paso_a_paso: item.stepByStepSolution,
+              tip_examen: item.examTip,
+              analogia_mashal: item.mashalAnalogy,
+              regla_de_oro: item.goldenRule,
+              pista_salvavidas: item.lifelineHint
+            })
+            .eq('id', item.id);
+
+          if (qErr) {
+            errors.push(`Pregunta ${item.id}: ${qErr.message}`);
+            continue;
+          }
+
+          for (const opt of item.options) {
+            await client
+              .from('opciones_pregunta')
+              .update({
+                tipo_trampa_cognitiva: opt.cognitiveTrapType,
+                explicacion_latex: opt.explanationLatex
+              })
+              .eq('id', opt.id);
+          }
+
+          updatedCount += 1;
+          params.onItemUpdated?.(item);
+        }
+      } catch (err: any) {
+        errors.push(`Lote ${Math.floor(i / BATCH_SIZE) + 1}: ${err?.message || 'Error DeepSeek'}`);
+      }
+      params.onProgress?.(Math.min(i + slice.length, ingestedBatch.length), ingestedBatch.length);
+    }
+
+    return { updatedCount, totalTokens, totalCostUsd, errors };
   }
 }
 

@@ -886,7 +886,11 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
             });
 
             try {
-              const res = await DeepSeekIngestionService.enrichBatchWithDeepSeek(batch, config);
+              const res = await DeepSeekIngestionService.enrichBatchWithDeepSeek(
+                batch,
+                config,
+                readingContexts
+              );
               tokensRun += res.tokensUsed;
               costRun += res.costUsd;
 

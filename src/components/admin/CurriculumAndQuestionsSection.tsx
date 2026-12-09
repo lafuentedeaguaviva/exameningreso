@@ -44,6 +44,8 @@ import { resolveRootInstitutionId } from './HierarchyInstitutionPicker';
 import { QuestionInspectorCard } from './QuestionInspectorCard';
 import { QuestionEditorModal } from './QuestionEditorModal';
 import { SubjectSqlBackupExporter } from '../../domain/services/subjectSqlBackupExporter';
+import { DeepSeekIngestionService } from '../../domain/services/deepseekIngestionService';
+import { ReadingComprehensionHelperService } from '../../domain/services/readingComprehensionHelperService';
 
 interface CurriculumAndQuestionsSectionProps {
   readonly subjects: ReadonlyArray<SubjectRecord>;
@@ -173,6 +175,8 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
 
   // Paneles colapsables superiores (0 columnas verticales quitando espacio)
   const [isExportingSubjectSql, setIsExportingSubjectSql] = useState<boolean>(false);
+  const [isReEnrichingReading, setIsReEnrichingReading] = useState<boolean>(false);
+  const [reEnrichReadingProgress, setReEnrichReadingProgress] = useState<{ done: number; total: number } | null>(null);
   const [showExamUsageDrawer, setShowExamUsageDrawer] = useState<boolean>(false);
   const [showTopicManagerDrawer, setShowTopicManagerDrawer] = useState<boolean>(false);
   const [newTopicName, setNewTopicName] = useState<string>('');
@@ -541,6 +545,82 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
 
             {selectedSubject && (
               <>
+                {ReadingComprehensionHelperService.isReadingSubjectOrContext({
+                  subjectId: selectedSubject.id,
+                  subjectName: selectedSubject.nombre
+                }) &&
+                  subjectQuestions.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={isReEnrichingReading}
+                      onClick={async () => {
+                        const targetQuestions =
+                          visibleQuestions.length > 0 ? visibleQuestions : subjectQuestions;
+                        const confirmed = window.confirm(
+                          `¿Re-generar con DeepSeek la Solución Paso a Paso, Tip de Examen único, Regla de Oro y Analogía Mashal con enfoque 100% de Comprensión Lectora para ${targetQuestions.length} pregunta(s) visible(s) y guardarlas en Supabase?`
+                        );
+                        if (!confirmed) return;
+
+                        setIsReEnrichingReading(true);
+                        setReEnrichReadingProgress({ done: 0, total: targetQuestions.length });
+                        try {
+                          const byId = new Map(targetQuestions.map(q => [q.id, q]));
+                          const res = await DeepSeekIngestionService.reEnrichReadingQuestionsInSupabase({
+                            questions: targetQuestions,
+                            onProgress: (done, total) => setReEnrichReadingProgress({ done, total }),
+                            onItemUpdated: item => {
+                              const orig = byId.get(item.id);
+                              if (!orig || !onQuestionUpdated) return;
+                              onQuestionUpdated({
+                                ...orig,
+                                trapAnalysis: item.trapAnalysis,
+                                stepByStepSolution: item.stepByStepSolution,
+                                examTip: item.examTip,
+                                mashalAnalogy: item.mashalAnalogy,
+                                goldenRule: item.goldenRule,
+                                lifelineHint: item.lifelineHint,
+                                options: orig.options.map(o => {
+                                  const aiOpt = item.options.find(x => x.id === o.id || x.label === o.label);
+                                  if (!aiOpt) return o;
+                                  return {
+                                    ...o,
+                                    cognitiveTrapType: aiOpt.cognitiveTrapType as any,
+                                    explanationLatex: aiOpt.explanationLatex
+                                  };
+                                })
+                              });
+                            }
+                          });
+
+                          if (res.errors.length > 0 && res.updatedCount === 0) {
+                            onNotify?.(res.errors[0], 'error');
+                          } else {
+                            onNotify?.(
+                              `Guía Lectora corregida en Supabase: ${res.updatedCount}/${targetQuestions.length} preguntas actualizadas (~$${res.totalCostUsd.toFixed(4)} USD).`,
+                              res.errors.length > 0 ? 'error' : 'success'
+                            );
+                          }
+                        } finally {
+                          setIsReEnrichingReading(false);
+                          setReEnrichReadingProgress(null);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 disabled:opacity-50 border border-indigo-500/40 text-xs font-black text-indigo-200 flex items-center gap-1.5 shrink-0 transition-colors"
+                      title="Re-enriquece con DeepSeek las preguntas visibles de Comprensión Lectora usando evidencia textual, tip único y regla lectora, guardando directo en Supabase"
+                    >
+                      {isReEnrichingReading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {isReEnrichingReading && reEnrichReadingProgress
+                          ? `Corrigiendo (${reEnrichReadingProgress.done}/${reEnrichReadingProgress.total})...`
+                          : `Corregir Guía Lectora IA (${visibleQuestions.length || subjectQuestions.length})`}
+                      </span>
+                    </button>
+                  )}
+
                 <button
                   type="button"
                   disabled={isExportingSubjectSql}

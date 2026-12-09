@@ -399,8 +399,8 @@ export class PedagogicalBatchGeneratorService {
       trampaTipica: q.trapAnalysis || 'Lectura apresurada o confusión de términos clave.',
       solucionPasoAPaso: q.stepByStepSolution || 'Aplicar el principio oficial del subtema.',
       tipExamen:
+        q.examTip?.trim() ||
         readingMatch?.skillTip.universalTip ||
-        q.examTip ||
         'Identifica el verbo rector y descarta distractores extremos.',
       reglaDeOro: q.goldenRule || 'Verifica las condiciones del enunciado antes de marcar.',
       analogiaMashal: q.mashalAnalogy || 'Como revisar el plano antes de construir cada muro.',

@@ -218,6 +218,21 @@ const ACADEMIC_GLOSSARY_BANK: ReadonlyArray<GlossaryTermEntry> = [
   }
 ];
 
+export const READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE = `
+REGLAS ESTRICTAS PARA PREGUNTAS DE COMPRENSIÓN LECTORA (OBLIGATORIO CUANDO LA MATERIA ES COMPRENSIÓN LECTORA O TIENE LECTURA BASE):
+- NO trates la pregunta como ejercicio de matemática ni uses fórmulas LaTeX innecesarias. Toda explicación debe estar centrada en comprensión de lectura y evidencia textual.
+- "solucionPasoAPaso": Estructura en 3 o 4 pasos breves de lectura crítica:
+  Paso 1: Ubicar el párrafo o sección exacta de la lectura donde aparece el dato o idea clave.
+  Paso 2: Citar o parafrasear con precisión la evidencia textual que respalda la respuesta correcta.
+  Paso 3: Explicar brevemente por qué los distractores fallan (invierten datos/fechas, extrapolan fuera del texto, usan extremos o mezclan conceptos).
+  (Solo si la pregunta compara cifras del texto, explica la comparación en lenguaje natural claro sin convertir la solución en una clase de álgebra).
+- "tipExamen": Atajo lector (< 60s) ÚNICO y ESPECÍFICO para ESTA pregunta concreta (ej. qué relación temporal, causal, conector o cruce de datos revisar en el texto para descartar rápido). PROHIBIDO repetir tips genéricos tipo "Lee primero la pregunta, identifica la palabra ancla...".
+- "reglaDeOro": Principio transferible de comprensión lectora en 1 línea aplicable a futuras lecturas. PROHIBIDO limitarse a repetir los datos o la respuesta de esta pregunta.
+- "analogiaMashal": Analogía breve y natural relacionada con leer, revisar evidencias, contrastar fechas/fuentes o interpretar mensajes (NO uses analogías de dietas, física ni matemática).
+- "analisisTrampa": Explica el error lector concreto (cruce de períodos/cifras, inferencia no sustentada, lectura superficial, palabra extrema o confusión entre detalle e idea central).
+- "pistaSalvavidas": Indica qué pista, sección o contraste buscar en el texto para hallar la respuesta sin regalar el inciso correcto.
+- "imagenUrl": SIEMPRE cadena vacía "" en Comprensión Lectora.`;
+
 function normalizeText(value: string): string {
   return value
     .toLowerCase()
@@ -249,23 +264,40 @@ function isExplicitlyNonReadingSubject(normalizedSubject: string): boolean {
 }
 
 export class ReadingComprehensionHelperService {
+  public static isReadingSubjectOrContext(params: {
+    readonly subjectId?: string;
+    readonly subjectName?: string;
+    readonly hasReadingContext?: boolean;
+  }): boolean {
+    const sub = normalizeText(`${params.subjectId || ''} ${params.subjectName || ''}`);
+    if (isExplicitlyNonReadingSubject(sub)) {
+      return false;
+    }
+    return (
+      Boolean(params.hasReadingContext) ||
+      sub.includes('lect') ||
+      sub.includes('comprension')
+    );
+  }
+
+  public static isGenericReadingUniversalTip(tip?: string | null): boolean {
+    if (!tip || !tip.trim()) return true;
+    const normTip = normalizeText(tip);
+    return Object.values(READING_SKILL_TIPS).some(entry => {
+      const normUniversal = normalizeText(entry.universalTip);
+      return normTip === normUniversal || normTip.includes(normUniversal.slice(0, 60));
+    });
+  }
+
   public static resolveReadingFamilyAndTip(params: {
     readonly subjectId: string;
     readonly subjectName?: string;
     readonly questionLatex: string;
     readonly hasReadingContext?: boolean;
   }): { readonly familyId: string; readonly skillTip: ReadingSkillTip } | null {
-    const sub = normalizeText(`${params.subjectId} ${params.subjectName || ''}`);
-    if (isExplicitlyNonReadingSubject(sub)) {
+    if (!this.isReadingSubjectOrContext(params)) {
       return null;
     }
-
-    const isReading =
-      Boolean(params.hasReadingContext) ||
-      sub.includes('lect') ||
-      sub.includes('comprension');
-
-    if (!isReading) return null;
 
     const q = normalizeText(params.questionLatex);
     let skillId: ReadingSkillId = 'ESCANEO_LITERAL';

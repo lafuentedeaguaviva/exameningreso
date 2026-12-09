@@ -32,6 +32,7 @@ import {
   ReadingBaseRecord
 } from '../../domain/services/questionReviewService';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { ReadingMarkdownContent } from '../exam/ReadingPassageBox';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { AdaptiveQuestionEngineService } from '../../domain/services/adaptiveQuestionEngineService';
 import { LogicReasoningHelperService } from '../../domain/services/logicReasoningHelperService';
@@ -583,8 +584,8 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
                   </div>
                 ) : (
                   isReadingExpanded && (
-                    <div className="p-3.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
-                      {question.readingContentMarkdown}
+                    <div className="p-3.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed max-h-64 overflow-y-auto">
+                      <ReadingMarkdownContent content={question.readingContentMarkdown || ''} />
                     </div>
                   )
                 )}
