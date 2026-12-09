@@ -4,6 +4,34 @@ Todos los cambios relevantes de la plataforma siguen **Versionado Semántico (`M
 
 ---
 
+## [v1.7.0] — Blindaje de Producción, Aislamiento Usuario+Carrera, Herramientas de Bolsillo por Materia, Medicina SVG y Curaduría Avanzada
+### Agregado
+- **Menú Contextual de Herramientas de Bolsillo (`StudyToolkitHubModal` + `SubjectPocketToolModal`):**
+  - Ubicado en pestaña deslizable del **borde derecho** y en el menú lateral (`Sidebar`), oculto automáticamente durante el Simulador Oficial (`activeView === 'exam'`).
+  - Detecta las materias de la carrera activa y organiza **7 herramientas completas** con buscador, **filtro por tema** y **Entrenador Relámpago 5s por tema**:
+    - 🧪 Tabla Periódica de Bolsillo + 5s (Química)
+    - 🦴 **Atlas Óseo de Bolsillo + Mnemotecnias Médicas 5s** (Cráneo 8, Columna 7-12-5, Hueso Largo, 12 Pares Craneales, 8 Huesos del Carpo, Vitaminas A-D-E-K y ABO/Rh)
+    - ⚡ **Física (13 temas + conversor `km/h ↔ m/s`)**: Vectores, Cinemática, Proyectiles, MCU, Estática/Torque, Dinámica, Trabajo/Energía, Hidrostática/Arquímedes, Calorimetría, Electrostática/Coulomb, Electricidad Serie/Paralelo, Ondas/Óptica y Unidades SI
+    - 📐 **Matemática (10 temas)**: Exponentes, Álgebra, Cuadrática/Vieta, Inecuaciones, Logaritmos, Progresiones, Geometría Plana/Analítica, Trigonometría y Combinatoria
+    - 🧠 **Razonamiento Lógico (9 temas)**: Regla de tres inversa, descuentos sucesivos, reducción a la unidad, edades, dos condiciones (`x+y`, `xy`), tablas/pendientes, series alternadas, dominó SVG y silogismos
+    - 🇧🇴 **Historia, Geografía y Leyes de Bolivia (9 temas)**: Prehistoria/Colonia, Independencia, Guerras, Warisata/1952/1982, CPE 2009, Ley 070 MESCP, Normativa Policial/Militar y Cuencas
+    - 📖 **Comprensión Lectora y Lenguaje (8 temas)**: Radar de trampas absolutas, Idea Principal, Inferencia, Propósito/Tono, Conectores, Scanning, Ortografía y Sintaxis
+- **Medicina y Anatomía SVG sin Spoiler (`&blind=1`):**
+  - 7 recetas SVG livianas (~30 bytes en BD): `bio-skull`, `bio-spine`, `bio-long-bone`, `bio-neuron`, `bio-nephron`, `bio-respiratory` y `bio-digestive`, conectadas a DeepSeek y al Constructor Visual SVG.
+- **Escalera Adaptativa `1 → 5` unificada en las 5 Fábricas (`$0 tokens`):**
+  - Lógica, Biología, Matemática, Física y Química permiten generar `ESCALERA_1_5`, `OFICIAL_3_5`, `MIXTO` y niveles individuales `1..5` con asignación automática de `uso_pedagogico` (`NIVELACION` / `AMBOS` / `EXAMEN_OFICIAL`).
+- **Curaduría Avanzada en el Revisor y DeepSeek:**
+  - Edición directa de **lecturas base (`public.lecturas_base`)** en la tarjeta del Revisor con sincronización inmediata a todas las preguntas vinculadas.
+  - Botón **`Descargar SQL Completo (9 capas)`** por materia desde el Revisor (materias, temas, subtemas, libros oficiales, lecturas, preguntas, opciones, Retos Mashal y FAQs de Isa).
+  - Escudo anti-fuga de tips de Comprensión Lectora (`LogicReasoningHelperService`), generador de **Gemelos Progresivos (`🪜 +3 N2→N5`)**, auto-calibrador de dificultad (`🎯 Motor sugiere Nivel X`) y botón **`Crear Tip Único por Pregunta (DeepSeek IA)`**.
+
+### Seguridad, Aislamiento y Rendimiento
+- **Aislamiento 100% por `Usuario + Carrera` (`userSessionScope.ts`):** cada cuenta nueva inicia completamente vacía (sin carreras ni materias precargadas) y cada carrera mantiene aislados su diagnóstico, plan, actividades diarias, micro-simulacros, retos, trampas, flashcards, racha e historial.
+- **Blindaje de producción:** botones de prueba rápida (`Estudiante / Revisor / Admin`) ocultos en producción (`import.meta.env.DEV`), eliminación de API Key de DeepSeek hardcodeada, fallback universal robusto de `supabaseClient.ts` y actualización de `public.es_administrador()` en `01_ESTRUCTURA_SUPABASE_SELAH.sql` para reconocer `ADMIN`/`REVISOR` en `cuentas_usuario`.
+- **Optimización móvil (`-64%` bundle inicial):** `bancoPreguntasMaterias.ts` (1.57 MB) diferido a chunk lazy solo offline, bajando `index-*.js` de `2.47 MB` a `899 KB`.
+
+---
+
 ## [v1.5.0] — Aprobación Obligatoria, Separación Nivelación vs. Examen Oficial y Motor Adaptativo de Preguntas
 ### Agregado
 - **Migración SQL `20261203_aprobacion_nivelacion_y_dominio_temas.sql`:**
