@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { DeepSeekIngestionService } from './deepseekIngestionService';
 
 export type LogicSkillId =
   | 'DOS_CONDICIONES_ECUACIONES'
@@ -296,6 +297,188 @@ export const LogicReasoningHelperService = {
       repaired,
       repairSql,
       message: `Se detectaron ${candidates.length} preguntas con tip de lectura filtrado (reparadas directo: ${repaired}). Copia y ejecuta el SQL generado abajo en Supabase SQL Editor para aplicarlas todas.`
+    };
+  },
+
+  /**
+   * Genera un TIP DE EXAMEN (< 60s) ÚNICO y ESPECÍFICO para cada pregunta de Razonamiento Lógico
+   * en Supabase usando DeepSeek (en lotes de 10), basándose en su enunciado, solución y trampa.
+   * Actualiza Supabase directamente y devuelve también el SQL de respaldo.
+   */
+  async regenerateUniqueLogicTipsWithDeepSeek(
+    onlyLeakedOrGeneric: boolean = true
+  ): Promise<{
+    readonly ok: boolean;
+    readonly scanned: number;
+    readonly processed: number;
+    readonly updated: number;
+    readonly repairSql: string;
+    readonly message: string;
+  }> {
+    const client = supabaseWrapper.getClient();
+    if (!client) {
+      return {
+        ok: false,
+        scanned: 0,
+        processed: 0,
+        updated: 0,
+        repairSql: '',
+        message: 'Supabase no está conectado.'
+      };
+    }
+
+    const dsConfig = DeepSeekIngestionService.getConfig();
+    if (!dsConfig.apiKey.trim()) {
+      return {
+        ok: false,
+        scanned: 0,
+        processed: 0,
+        updated: 0,
+        repairSql: '',
+        message:
+          'Configura tu API Key de DeepSeek en el Paso 1 de Ingesta IA (o .env local) para generar tips únicos por pregunta.'
+      };
+    }
+
+    const [{ data: materiasData }, { data, error }] = await Promise.all([
+      client.from('materias').select('id, nombre').limit(500),
+      client
+        .from('preguntas_banco_canonico')
+        .select('id, materia_id, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, tip_examen')
+        .limit(2500)
+    ]);
+
+    if (error || !data) {
+      return {
+        ok: false,
+        scanned: 0,
+        processed: 0,
+        updated: 0,
+        repairSql: '',
+        message: `Error leyendo preguntas_banco_canonico: ${error?.message || 'Error desconocido'}`
+      };
+    }
+
+    const materiaNameMap = new Map<string, string>();
+    (materiasData || []).forEach((m: any) => {
+      if (m?.id) materiaNameMap.set(String(m.id), String(m.nombre || ''));
+    });
+
+    const genericTipSet = new Set(
+      Object.values(LOGIC_SKILL_TIPS).map(t => normalizeText(t.examTip))
+    );
+
+    const targets = data.filter((row: any) => {
+      const mId = String(row.materia_id || '');
+      const mName = materiaNameMap.get(mId) || '';
+      if (!this.isLogicSubject(mId, mName)) return false;
+      if (!onlyLeakedOrGeneric) return true;
+      const tip = String(row.tip_examen || '').trim();
+      return !tip || this.isLeakedReadingTip(tip) || genericTipSet.has(normalizeText(tip));
+    });
+
+    if (targets.length === 0) {
+      return {
+        ok: true,
+        scanned: data.length,
+        processed: 0,
+        updated: 0,
+        repairSql: '',
+        message: `Todas las preguntas de Razonamiento Lógico ya tienen un tip específico (revisadas: ${data.length}).`
+      };
+    }
+
+    const escapeSql = (text: string) => text.replace(/'/g, "''");
+    const sqlLines: string[] = [
+      '-- ============================================================================',
+      `-- TIPS DE EXAMEN ÚNICOS POR PREGUNTA — RAZONAMIENTO LÓGICO (${targets.length} preguntas)`,
+      '-- Generado con DeepSeek · Ejecutar en Supabase SQL Editor si deseas respaldo',
+      '-- ============================================================================',
+      'BEGIN;'
+    ];
+
+    const endpoint = `${dsConfig.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+    let processed = 0;
+    let updated = 0;
+
+    for (let i = 0; i < targets.length; i += 10) {
+      const chunk = targets.slice(i, i + 10);
+      const payload = chunk.map((r: any) => ({
+        id: r.id,
+        enunciado: String(r.pregunta_latex || '').slice(0, 320),
+        solucion: String(r.solucion_paso_a_paso || '').slice(0, 260),
+        trampa: String(r.analisis_trampa || '').slice(0, 180)
+      }));
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${dsConfig.apiKey.trim()}`
+          },
+          body: JSON.stringify({
+            model: dsConfig.model,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'Eres docente experto en Razonamiento Lógico Matemático para exámenes de admisión en Bolivia (ESFM, ANAPOL, UMSA). Para CADA pregunta recibida, escribe un "tipExamen" ÚNICO, CONCRETO y PRÁCTICO (1 a 2 oraciones, < 60 segundos sin calculadora) específico para ESE ejercicio exacto. PROHIBIDO usar tips de Comprensión Lectora o textos genéricos repetidos. Responde SOLO un array JSON: [{"id":"...","tipExamen":"..."}].'
+              },
+              { role: 'user', content: JSON.stringify(payload) }
+            ],
+            temperature: 0.3,
+            max_tokens: 2200
+          })
+        });
+
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        const content = String(json?.choices?.[0]?.message?.content || '[]')
+          .replace(/```json\s*/gi, '')
+          .replace(/```\s*/g, '')
+          .trim();
+        const start = content.indexOf('[');
+        const end = content.lastIndexOf(']');
+        if (start === -1 || end <= start) continue;
+        const items = JSON.parse(content.slice(start, end + 1));
+        if (!Array.isArray(items)) continue;
+
+        for (const item of items) {
+          const qId = String(item?.id || '').trim();
+          const newTip = String(item?.tipExamen || '').trim();
+          if (!qId || !newTip || this.isLeakedReadingTip(newTip)) continue;
+          processed += 1;
+          sqlLines.push(
+            `UPDATE public.preguntas_banco_canonico SET tip_examen = '${escapeSql(newTip)}' WHERE id = '${escapeSql(qId)}';`
+          );
+          const { data: updRows, error: updErr } = await client
+            .from('preguntas_banco_canonico')
+            .update({ tip_examen: newTip })
+            .eq('id', qId)
+            .select('id');
+          if (!updErr && Array.isArray(updRows) && updRows.length > 0) {
+            updated += 1;
+          }
+        }
+      } catch {
+        // continuar con siguiente lote
+      }
+    }
+
+    sqlLines.push('COMMIT;');
+    const repairSql = processed > 0 ? sqlLines.join('\n') : '';
+
+    return {
+      ok: processed > 0,
+      scanned: data.length,
+      processed,
+      updated,
+      repairSql,
+      message:
+        processed > 0
+          ? `DeepSeek creó ${processed} tips únicos para Razonamiento Lógico (actualizados directo en Supabase: ${updated}). También tienes el SQL abajo.`
+          : 'No se pudieron generar tips nuevos. Verifica tu API Key de DeepSeek.'
     };
   }
 };

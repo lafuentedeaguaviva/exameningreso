@@ -59,6 +59,7 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
   const [isEnrichingDeepSeek, setIsEnrichingDeepSeek] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isRepairingTips, setIsRepairingTips] = useState<boolean>(false);
+  const [isGeneratingUniqueTipsAi, setIsGeneratingUniqueTipsAi] = useState<boolean>(false);
   const [repairSqlOutput, setRepairSqlOutput] = useState<string>('');
   const [copiedRepairSql, setCopiedRepairSql] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ readonly ok: boolean; readonly text: string } | null>(
@@ -119,6 +120,22 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
       setRepairSqlOutput(res.repairSql);
     }
     if (res.ok && res.repaired > 0) {
+      await onSavedToSupabase?.();
+    }
+  };
+
+  const handleRegenerateUniqueTipsWithDeepSeek = async () => {
+    setIsGeneratingUniqueTipsAi(true);
+    setFeedback(null);
+    setRepairSqlOutput('');
+    setCopiedRepairSql(false);
+    const res = await LogicReasoningHelperService.regenerateUniqueLogicTipsWithDeepSeek(true);
+    setIsGeneratingUniqueTipsAi(false);
+    setFeedback({ ok: res.ok, text: res.message });
+    if (res.repairSql) {
+      setRepairSqlOutput(res.repairSql);
+    }
+    if (res.ok && res.updated > 0) {
       await onSavedToSupabase?.();
     }
   };
@@ -314,16 +331,33 @@ export const LogicLevelingFactorySection: React.FC<LogicLevelingFactorySectionPr
           <button
             type="button"
             onClick={handleRepairLeakedLogicTips}
-            disabled={isRepairingTips || isSaving || isEnrichingDeepSeek}
+            disabled={isRepairingTips || isGeneratingUniqueTipsAi || isSaving || isEnrichingDeepSeek}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-black transition-colors"
-            title="Audita en Supabase todas las preguntas de Razonamiento Lógico y corrige automáticamente cualquier tip de Comprensión Lectora filtrado"
+            title="Audita en Supabase todas las preguntas de Razonamiento Lógico y corrige automáticamente cualquier tip de Comprensión Lectora filtrado ($0 tokens)"
           >
             {isRepairingTips ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <ShieldAlert className="w-4 h-4" />
             )}
-            Auditar y Reparar Tips de Lógica en Supabase
+            Reparar Tips Rápido ($0)
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRegenerateUniqueTipsWithDeepSeek}
+            disabled={isGeneratingUniqueTipsAi || isRepairingTips || isSaving || isEnrichingDeepSeek}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-black transition-colors"
+            title="Usa DeepSeek para redactar un Tip de Examen (<60s) ÚNICO y ESPECÍFICO para cada pregunta de Razonamiento Lógico con tip equivocado o genérico, lo guarda en Supabase y genera el SQL"
+          >
+            {isGeneratingUniqueTipsAi ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4" />
+            )}
+            {isGeneratingUniqueTipsAi
+              ? 'Creando tips únicos con DeepSeek...'
+              : 'Crear Tip Único por Pregunta (DeepSeek IA)'}
           </button>
         </div>
 
