@@ -5,6 +5,7 @@ import { GOLDEN_SEED_QUESTIONS } from '../../data/seedQuestions';
 import { QuestionBankService } from './questionBankService';
 import { DrillQuestion } from '../../data/extendedQuestionBank';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { scopedUserKey } from './userSessionScope';
 import { resolveRealReadingContent } from '../../data/esfmReadingPassages';
 
 const ROADMAP_STORAGE_KEY = 'SELAH_STUDENT_ROADMAP_PROGRESS_V1';
@@ -894,12 +895,12 @@ export class ChallengeRoadmapEngine {
     const currentIds = this.getCompletedChallengeIds();
     if (!currentIds.includes(challengeId)) {
       currentIds.push(challengeId);
-      localStorage.setItem(ROADMAP_STORAGE_KEY, JSON.stringify(currentIds));
+      localStorage.setItem(scopedUserKey(ROADMAP_STORAGE_KEY), JSON.stringify(currentIds));
     }
     const dates = this.getCompletedChallengeDates();
     dates[challengeId] = new Date().toISOString();
     try {
-      localStorage.setItem(ROADMAP_DATES_STORAGE_KEY, JSON.stringify(dates));
+      localStorage.setItem(scopedUserKey(ROADMAP_DATES_STORAGE_KEY), JSON.stringify(dates));
     } catch {
       // ignore quota errors
     }
@@ -907,7 +908,7 @@ export class ChallengeRoadmapEngine {
 
   public static getCompletedChallengeDates(): Record<string, string> {
     try {
-      const raw = localStorage.getItem(ROADMAP_DATES_STORAGE_KEY);
+      const raw = localStorage.getItem(scopedUserKey(ROADMAP_DATES_STORAGE_KEY));
       if (!raw) return {};
       return JSON.parse(raw);
     } catch {
@@ -917,7 +918,7 @@ export class ChallengeRoadmapEngine {
 
   public static getCompletedChallengeIds(): string[] {
     try {
-      const raw = localStorage.getItem(ROADMAP_STORAGE_KEY);
+      const raw = localStorage.getItem(scopedUserKey(ROADMAP_STORAGE_KEY));
       if (!raw) return [];
       return JSON.parse(raw);
     } catch {
@@ -926,8 +927,8 @@ export class ChallengeRoadmapEngine {
   }
 
   public static resetProgress(): void {
-    localStorage.removeItem(ROADMAP_STORAGE_KEY);
-    localStorage.removeItem(ROADMAP_DATES_STORAGE_KEY);
+    localStorage.removeItem(scopedUserKey(ROADMAP_STORAGE_KEY));
+    localStorage.removeItem(scopedUserKey(ROADMAP_DATES_STORAGE_KEY));
   }
 
   /**

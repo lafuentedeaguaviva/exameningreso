@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { scopedUserKey } from './userSessionScope';
 import { AdaptiveQuestionEngineService } from './adaptiveQuestionEngineService';
 import { CompletedExamSummary } from '../../types/exam';
 import {
@@ -43,7 +44,7 @@ function createEntryId(): string {
 
 function readAllLocalEntries(): ReadonlyArray<ProgressHistoryEntry> {
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const raw = localStorage.getItem(scopedUserKey(LOCAL_STORAGE_KEY));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -58,7 +59,7 @@ function writeAllLocalEntries(entries: ReadonlyArray<ProgressHistoryEntry>): voi
     const sorted = [...entries].sort(
       (a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()
     );
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sorted.slice(0, 500)));
+    localStorage.setItem(scopedUserKey(LOCAL_STORAGE_KEY), JSON.stringify(sorted.slice(0, 500)));
   } catch {
     // Ignorar error de cuota de almacenamiento local
   }

@@ -1,5 +1,6 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { PedagogicalUse } from '../../types/questions';
+import { scopedUserKey } from './userSessionScope';
 
 const QUESTION_MEMORY_STORAGE_KEY = 'selah_adaptive_question_memory_v1';
 const TOPIC_LADDER_STORAGE_KEY = 'selah_adaptive_topic_ladder_v1';
@@ -80,7 +81,7 @@ function buildTopicKey(
 function readLocalQuestionMemory(): Record<string, QuestionMemoryRecord> {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = localStorage.getItem(QUESTION_MEMORY_STORAGE_KEY);
+    const raw = localStorage.getItem(scopedUserKey(QUESTION_MEMORY_STORAGE_KEY));
     return raw ? (JSON.parse(raw) as Record<string, QuestionMemoryRecord>) : {};
   } catch {
     return {};
@@ -90,7 +91,7 @@ function readLocalQuestionMemory(): Record<string, QuestionMemoryRecord> {
 function writeLocalQuestionMemory(map: Record<string, QuestionMemoryRecord>): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(QUESTION_MEMORY_STORAGE_KEY, JSON.stringify(map));
+    localStorage.setItem(scopedUserKey(QUESTION_MEMORY_STORAGE_KEY), JSON.stringify(map));
   } catch {
     // ignore storage quota errors
   }
@@ -99,7 +100,7 @@ function writeLocalQuestionMemory(map: Record<string, QuestionMemoryRecord>): vo
 function readLocalTopicLadders(): Record<string, TopicLadderRecord> {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = localStorage.getItem(TOPIC_LADDER_STORAGE_KEY);
+    const raw = localStorage.getItem(scopedUserKey(TOPIC_LADDER_STORAGE_KEY));
     return raw ? (JSON.parse(raw) as Record<string, TopicLadderRecord>) : {};
   } catch {
     return {};
@@ -109,7 +110,7 @@ function readLocalTopicLadders(): Record<string, TopicLadderRecord> {
 function writeLocalTopicLadders(map: Record<string, TopicLadderRecord>): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(TOPIC_LADDER_STORAGE_KEY, JSON.stringify(map));
+    localStorage.setItem(scopedUserKey(TOPIC_LADDER_STORAGE_KEY), JSON.stringify(map));
   } catch {
     // ignore storage quota errors
   }

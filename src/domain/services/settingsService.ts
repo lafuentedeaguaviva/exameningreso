@@ -6,6 +6,7 @@ import {
   calculateDaysAndWeeks
 } from '../../types/settings';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { getActiveCloudUserId, scopedUserCareerKey } from './userSessionScope';
 
 const STORAGE_KEY = 'selah_app_settings_v1';
 const SIDEBAR_COLLAPSED_KEY = 'selah_sidebar_collapsed_v1';
@@ -61,7 +62,7 @@ export class SettingsService {
   ): StudentStudyPlan {
     const defaultPlan = createDefaultStudyPlan(careerId, careerName || 'Carrera Meta', defaultCutoff || 70.0, defaultExamDate);
     try {
-      const raw = localStorage.getItem(`${STUDY_PLAN_PREFIX}${careerId}`);
+      const raw = localStorage.getItem(scopedUserCareerKey(STUDY_PLAN_PREFIX, careerId));
       if (raw) {
         const parsed = JSON.parse(raw);
         const examDate = parsed.targetExamDate || defaultPlan.targetExamDate;
@@ -105,19 +106,20 @@ export class SettingsService {
       lastUpdatedIso: new Date().toISOString()
     };
 
-    // 1. Persistencia Inmediata en Base de Datos Local (Offline-first)
+    // 1. Persistencia Inmediata en Base de Datos Local (Offline-first aislada por usuario+carrera)
     try {
-      localStorage.setItem(`${STUDY_PLAN_PREFIX}${plan.careerId}`, JSON.stringify(updated));
+      localStorage.setItem(scopedUserCareerKey(STUDY_PLAN_PREFIX, plan.careerId), JSON.stringify(updated));
     } catch {
       // fallback
     }
 
-    // 2. Sincronización en Base de Datos Cloud (Supabase) si hay conexión activa
-    if (supabaseWrapper.hasActiveConnection()) {
+    // 2. Sincronización en Base de Datos Cloud (Supabase) si hay usuario real autenticado
+    const cloudUserId = getActiveCloudUserId();
+    if (supabaseWrapper.hasActiveConnection() && cloudUserId) {
       const client = supabaseWrapper.getClient();
       if (client) {
         const basePayload = {
-          usuario_id: '00000000-0000-0000-0000-000000000001',
+          usuario_id: cloudUserId,
           carrera_id: updated.careerId,
           carrera_nombre: updated.careerName,
           puntaje_meta: updated.targetScore,
@@ -165,7 +167,8 @@ export class SettingsService {
     careerName?: string,
     defaultCutoff?: number
   ): Promise<StudentStudyPlan | null> {
-    if (!supabaseWrapper.hasActiveConnection()) return null;
+    const cloudUserId = getActiveCloudUserId();
+    if (!supabaseWrapper.hasActiveConnection() || !cloudUserId) return null;
     const client = supabaseWrapper.getClient();
     if (!client) return null;
 
@@ -173,7 +176,7 @@ export class SettingsService {
       const { data, error } = await client
         .from('planes_estudio_postulante')
         .select('*')
-        .eq('usuario_id', '00000000-0000-0000-0000-000000000001')
+        .eq('usuario_id', cloudUserId)
         .eq('carrera_id', careerId)
         .maybeSingle();
 
@@ -205,7 +208,7 @@ export class SettingsService {
       };
 
       try {
-        localStorage.setItem(`${STUDY_PLAN_PREFIX}${careerId}`, JSON.stringify(hydrated));
+        localStorage.setItem(scopedUserCareerKey(STUDY_PLAN_PREFIX, careerId), JSON.stringify(hydrated));
       } catch {
         // fallback
       }

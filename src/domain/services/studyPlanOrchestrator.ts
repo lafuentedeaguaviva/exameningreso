@@ -3,6 +3,7 @@ import { StudentStudyPlan } from '../../types/settings';
 import { StudyChallenge } from '../../types/challenges';
 import { CareerGapDiagnosticRecord } from './gapDiagnosticService';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { getActiveCloudUserId, scopedUserCareerKey } from './userSessionScope';
 
 export const FLASHCARD_DAILY_MINUTES = 5;
 export const MASHAL_MINUTES_PER_ITEM = 5;
@@ -435,7 +436,7 @@ export class StudyPlanOrchestrator {
       minutesStudiedToday: 0
     };
     try {
-      const raw = localStorage.getItem(`${DAILY_PROGRESS_PREFIX}${careerId}_${dateKey}`);
+      const raw = localStorage.getItem(scopedUserCareerKey(DAILY_PROGRESS_PREFIX, `${careerId}_${dateKey}`));
       if (raw) {
         return { ...defaults, ...JSON.parse(raw) };
       }
@@ -537,7 +538,7 @@ export class StudyPlanOrchestrator {
     mashalGoal: number = 8
   ): void {
     try {
-      localStorage.setItem(`${DAILY_PROGRESS_PREFIX}${careerId}_${progress.dateIso}`, JSON.stringify(progress));
+      localStorage.setItem(scopedUserCareerKey(DAILY_PROGRESS_PREFIX, `${careerId}_${progress.dateIso}`), JSON.stringify(progress));
     } catch {
       // ignore storage quota errors
     }
@@ -558,8 +559,10 @@ export class StudyPlanOrchestrator {
           progress.completedRevanchaToday ||
           progress.completedOfficialSimToday;
 
+        const cloudUserId = getActiveCloudUserId();
+        if (!cloudUserId) return;
         const basePayload = {
-          usuario_id: '00000000-0000-0000-0000-000000000001',
+          usuario_id: cloudUserId,
           carrera_id: careerId,
           fecha_iso: progress.dateIso,
           dia_indice: 1,
@@ -602,7 +605,8 @@ export class StudyPlanOrchestrator {
    * Hidrata el progreso diario de hoy desde Supabase si existe un registro en la nube.
    */
   public static async hydrateTodayProgressFromDb(careerId: string): Promise<DailyRoutineProgress | null> {
-    if (!supabaseWrapper.hasActiveConnection()) return null;
+    const cloudUserId = getActiveCloudUserId();
+    if (!supabaseWrapper.hasActiveConnection() || !cloudUserId) return null;
     const client = supabaseWrapper.getClient();
     if (!client) return null;
 
@@ -611,7 +615,7 @@ export class StudyPlanOrchestrator {
       const { data, error } = await client
         .from('actividades_diarias_progreso')
         .select('*')
-        .eq('usuario_id', '00000000-0000-0000-0000-000000000001')
+        .eq('usuario_id', cloudUserId)
         .eq('carrera_id', careerId)
         .eq('fecha_iso', dateKey)
         .maybeSingle();
@@ -632,7 +636,7 @@ export class StudyPlanOrchestrator {
       };
 
       try {
-        localStorage.setItem(`${DAILY_PROGRESS_PREFIX}${careerId}_${dateKey}`, JSON.stringify(merged));
+        localStorage.setItem(scopedUserCareerKey(DAILY_PROGRESS_PREFIX, `${careerId}_${dateKey}`), JSON.stringify(merged));
       } catch {
         // fallback
       }
@@ -814,7 +818,7 @@ export class StudyPlanOrchestrator {
       }
     };
     try {
-      localStorage.setItem(`${MICRO_SPRINT_HISTORY_PREFIX}${careerId}`, JSON.stringify(updated));
+      localStorage.setItem(scopedUserCareerKey(MICRO_SPRINT_HISTORY_PREFIX, careerId), JSON.stringify(updated));
     } catch {
       // ignore quota errors
     }
@@ -822,7 +826,7 @@ export class StudyPlanOrchestrator {
 
   public static getMicroSprintHistory(careerId: string): Record<string, MicroSprintHistoryEntry> {
     try {
-      const raw = localStorage.getItem(`${MICRO_SPRINT_HISTORY_PREFIX}${careerId}`);
+      const raw = localStorage.getItem(scopedUserCareerKey(MICRO_SPRINT_HISTORY_PREFIX, careerId));
       if (!raw) return {};
       return JSON.parse(raw);
     } catch {

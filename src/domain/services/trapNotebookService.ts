@@ -22,6 +22,8 @@ export interface DetectedTrapEntry {
   readonly reviewedCount: number;
 }
 
+import { scopedUserKey } from './userSessionScope';
+
 const STORAGE_KEY = 'selah_detected_traps_notebook';
 
 export class TrapNotebookService {
@@ -31,7 +33,7 @@ export class TrapNotebookService {
   public static getAllTraps(): ReadonlyArray<DetectedTrapEntry> {
     if (typeof window === 'undefined') return [];
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(scopedUserKey(STORAGE_KEY));
       if (!raw) return [];
       const list = JSON.parse(raw);
       return Array.isArray(list) ? list : [];
@@ -65,7 +67,7 @@ export class TrapNotebookService {
     // Limitar a las últimas 100 trampas para optimizar almacenamiento
     const trimmed = all.slice(0, 100);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      localStorage.setItem(scopedUserKey(STORAGE_KEY), JSON.stringify(trimmed));
     } catch {
       // ignore storage quota
     }
@@ -85,7 +87,7 @@ export class TrapNotebookService {
         reviewedCount: (all[index].reviewedCount || 0) + 1
       };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+        localStorage.setItem(scopedUserKey(STORAGE_KEY), JSON.stringify(all));
       } catch {
         // ignore
       }
@@ -107,7 +109,7 @@ export class TrapNotebookService {
   public static clearTraps(): void {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(scopedUserKey(STORAGE_KEY));
     } catch {
       // ignore
     }

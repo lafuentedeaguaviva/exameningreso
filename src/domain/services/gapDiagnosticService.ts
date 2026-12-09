@@ -1,3 +1,5 @@
+import { scopedUserCareerKey } from './userSessionScope';
+
 export interface SubjectDiagnosticBreakdown {
   readonly subjectId: string;
   readonly subjectName: string;
@@ -30,7 +32,7 @@ export class GapDiagnosticService {
   public static readonly MAX_DIAGNOSTIC_ATTEMPTS = 3;
 
   private static getStorageKey(careerId: string): string {
-    return `${STORAGE_PREFIX}${careerId}`;
+    return scopedUserCareerKey(STORAGE_PREFIX, careerId);
   }
 
   public static getAttemptsUsed(record: CareerGapDiagnosticRecord | null): number {

@@ -2,6 +2,7 @@ import { CareerAdmissionTarget } from '../../types/admissions';
 import { StudyChallenge } from '../../types/challenges';
 import { ChallengeRoadmapEngine } from './challengeRoadmapEngine';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { scopedUserKey } from './userSessionScope';
 
 const DB_SUBTEMA_FLASHCARDS_CACHE = new Map<string, ReadonlyArray<LivingFormulaFlashcardItem>>();
 
@@ -35,7 +36,7 @@ export class FormulaAndFlashcardDeckService {
   public static getMasteredIds(): ReadonlyArray<string> {
     if (typeof window === 'undefined') return [];
     try {
-      const raw = localStorage.getItem(MASTERED_STORAGE_KEY);
+      const raw = localStorage.getItem(scopedUserKey(MASTERED_STORAGE_KEY));
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -54,7 +55,7 @@ export class FormulaAndFlashcardDeckService {
     const updated = Array.from(current);
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem(MASTERED_STORAGE_KEY, JSON.stringify(updated));
+        localStorage.setItem(scopedUserKey(MASTERED_STORAGE_KEY), JSON.stringify(updated));
       } catch {
         // Ignorar cuota de almacenamiento llena
       }

@@ -11,6 +11,11 @@ import {
 import { BOLIVIAN_INSTITUTIONS_CATALOG } from '../../data/catalog';
 import { AdminCatalogService } from './adminCatalogService';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import {
+  scopedUserCareerKey,
+  scopedUserKey,
+  setActiveScopeUserId
+} from './userSessionScope';
 
 const STORAGE_SAVED_CAREERS_LIST_KEY = 'selah_saved_careers_list';
 const STORAGE_ACTIVE_CAREER_ID_KEY = 'selah_active_career_id';
@@ -43,6 +48,7 @@ export class AcademicSearchService {
 
   public static setCurrentUserId(userId: string | null): void {
     this.currentUserId = userId ? userId.trim() : null;
+    setActiveScopeUserId(this.currentUserId);
   }
 
   public static getCurrentUserId(): string | null {
@@ -513,7 +519,7 @@ export class AcademicSearchService {
     let completedChallengesCount = 0;
 
     try {
-      const rawGap = localStorage.getItem(`SELAH_GAP_DIAGNOSTIC_V2_${careerId}`);
+      const rawGap = localStorage.getItem(scopedUserCareerKey('SELAH_GAP_DIAGNOSTIC_V2_', careerId));
       if (rawGap) {
         const parsedGap = JSON.parse(rawGap);
         if (parsedGap && parsedGap.hasTakenDiagnostic) {
@@ -522,13 +528,13 @@ export class AcademicSearchService {
         }
       }
 
-      const rawPlan = localStorage.getItem(`selah_study_plan_${careerId}`);
+      const rawPlan = localStorage.getItem(scopedUserCareerKey('selah_study_plan_', careerId));
       if (rawPlan) {
         const parsedPlan = JSON.parse(rawPlan);
         isPlanConfirmed = Boolean(parsedPlan?.isPlanConfirmed);
       }
 
-      const rawRoadmap = localStorage.getItem('SELAH_STUDENT_ROADMAP_PROGRESS_V1');
+      const rawRoadmap = localStorage.getItem(scopedUserKey('SELAH_STUDENT_ROADMAP_PROGRESS_V1'));
       if (rawRoadmap) {
         const ids: string[] = JSON.parse(rawRoadmap);
         if (Array.isArray(ids)) {
@@ -556,50 +562,54 @@ export class AcademicSearchService {
   public static removeCareerAndPurgeAllProgress(careerId: string): SelectedCareerTarget[] {
     if (typeof window !== 'undefined') {
       try {
-        // 1. Borrar Diagnóstico, Plan e Historial de Micro-Simulacros de esta carrera
-        localStorage.removeItem(`SELAH_GAP_DIAGNOSTIC_V2_${careerId}`);
-        localStorage.removeItem(`selah_study_plan_${careerId}`);
-        localStorage.removeItem(`selah_micro_sprint_history_v1_${careerId}`);
+        // 1. Borrar Diagnóstico, Plan e Historial de Micro-Simulacros de esta carrera (usuario actual)
+        localStorage.removeItem(scopedUserCareerKey('SELAH_GAP_DIAGNOSTIC_V2_', careerId));
+        localStorage.removeItem(scopedUserCareerKey('selah_study_plan_', careerId));
+        localStorage.removeItem(scopedUserCareerKey('selah_micro_sprint_history_v1_', careerId));
 
-        // 2. Borrar todas las llaves diarias selah_daily_routine_v1_${careerId}_*
+        // 2. Borrar todas las llaves diarias de esta carrera (usuario actual)
+        const dailyPrefix = scopedUserCareerKey('selah_daily_routine_v1_', `${careerId}_`);
         const keysToDelete: string[] = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k && k.startsWith(`selah_daily_routine_v1_${careerId}_`)) {
+          if (k && k.startsWith(dailyPrefix)) {
             keysToDelete.push(k);
           }
         }
         keysToDelete.forEach(k => localStorage.removeItem(k));
 
-        // 3. Limpiar retos y flashcards asociados a esta carrera
+        // 3. Limpiar retos y flashcards asociados a esta carrera (usuario actual)
         const challengePrefix = `mashal-${careerId}-`;
-        const rawRoadmap = localStorage.getItem('SELAH_STUDENT_ROADMAP_PROGRESS_V1');
+        const roadmapKey = scopedUserKey('SELAH_STUDENT_ROADMAP_PROGRESS_V1');
+        const rawRoadmap = localStorage.getItem(roadmapKey);
         if (rawRoadmap) {
           const ids: string[] = JSON.parse(rawRoadmap);
           if (Array.isArray(ids)) {
             localStorage.setItem(
-              'SELAH_STUDENT_ROADMAP_PROGRESS_V1',
+              roadmapKey,
               JSON.stringify(ids.filter(id => !id.startsWith(challengePrefix)))
             );
           }
         }
 
-        const rawDates = localStorage.getItem('SELAH_CHALLENGE_COMPLETED_DATES_V1');
+        const datesKey = scopedUserKey('SELAH_CHALLENGE_COMPLETED_DATES_V1');
+        const rawDates = localStorage.getItem(datesKey);
         if (rawDates) {
           const dateMap = JSON.parse(rawDates) as Record<string, string>;
           const nextMap: Record<string, string> = {};
           Object.entries(dateMap).forEach(([id, iso]) => {
             if (!id.startsWith(challengePrefix)) nextMap[id] = iso;
           });
-          localStorage.setItem('SELAH_CHALLENGE_COMPLETED_DATES_V1', JSON.stringify(nextMap));
+          localStorage.setItem(datesKey, JSON.stringify(nextMap));
         }
 
-        const rawFlashcards = localStorage.getItem('selah_flashcard_5s_mastered_v2');
+        const flashcardsKey = scopedUserKey('selah_flashcard_5s_mastered_v2');
+        const rawFlashcards = localStorage.getItem(flashcardsKey);
         if (rawFlashcards) {
           const fIds: string[] = JSON.parse(rawFlashcards);
           if (Array.isArray(fIds)) {
             localStorage.setItem(
-              'selah_flashcard_5s_mastered_v2',
+              flashcardsKey,
               JSON.stringify(fIds.filter(id => !id.startsWith(challengePrefix)))
             );
           }

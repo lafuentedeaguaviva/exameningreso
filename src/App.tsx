@@ -615,7 +615,7 @@ export function App() {
           {activeView === 'journey' &&
             (currentActiveCareer ? (
               <CareerDetailWorkspaceView
-                key={`${currentActiveCareer.careerId}-${careerResetNonce}`}
+                key={`${activeSessionUserId || 'guest'}-${currentActiveCareer.careerId}-${careerResetNonce}`}
                 careerId={currentActiveCareer.careerId}
                 onBack={() => setActiveView('explorer')}
                 savedCareersList={savedCareersList}
