@@ -139,6 +139,27 @@ export class QuestionReviewService {
       };
     }
 
+    // 1. Guardar/crear primero public.lecturas_base para garantizar la FK lectura_id antes de actualizar la pregunta
+    if (q.readingId && q.readingContentMarkdown !== undefined) {
+      const readingSave = await this.saveReadingBase({
+        id: q.readingId,
+        materia_id: q.subjectCode,
+        institucion_id:
+          q.institutionId && q.institutionId !== 'general' ? q.institutionId : null,
+        titulo: (q.readingTitle || 'Lectura de Referencia').trim(),
+        contenido_markdown: q.readingContentMarkdown.trim(),
+        autor_o_fuente: q.readingSource?.trim() || null,
+        pagina_referencia: q.readingPage?.trim() || null
+      });
+      if (!readingSave.success) {
+        return {
+          success: false,
+          updated: q,
+          error: `Error actualizando la lectura base: ${readingSave.error}`
+        };
+      }
+    }
+
     const basePayload = {
       tema_id: q.topicId || null,
       subtema_id: q.subtopicId || null,
@@ -187,27 +208,6 @@ export class QuestionReviewService {
 
     if (qErr) {
       return { success: false, updated: q, error: `Error actualizando pregunta: ${qErr.message}` };
-    }
-
-    // Si la pregunta tiene una lectura vinculada con contenido editado, actualizar public.lecturas_base
-    if (q.readingId && q.readingContentMarkdown !== undefined) {
-      const readingSave = await this.saveReadingBase({
-        id: q.readingId,
-        materia_id: q.subjectCode,
-        institucion_id:
-          q.institutionId && q.institutionId !== 'general' ? q.institutionId : null,
-        titulo: (q.readingTitle || 'Lectura de Referencia').trim(),
-        contenido_markdown: q.readingContentMarkdown.trim(),
-        autor_o_fuente: q.readingSource?.trim() || null,
-        pagina_referencia: q.readingPage?.trim() || null
-      });
-      if (!readingSave.success) {
-        return {
-          success: false,
-          updated,
-          error: `Pregunta guardada, pero hubo un error actualizando la lectura base: ${readingSave.error}`
-        };
-      }
     }
 
     // Actualizar las opciones en opciones_pregunta

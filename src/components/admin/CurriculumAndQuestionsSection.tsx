@@ -1089,6 +1089,23 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
                   }
                   onQuickDecision={handleQuickDecision}
                   onOpenEditor={target => setEditingQuestion(target)}
+                  onReadingSaved={savedReading => {
+                    questions.forEach(item => {
+                      if (item.readingId === savedReading.id) {
+                        onQuestionUpdated?.({
+                          ...item,
+                          readingTitle: savedReading.titulo,
+                          readingContentMarkdown: savedReading.contenido_markdown,
+                          readingSource: savedReading.autor_o_fuente || undefined,
+                          readingPage: savedReading.pagina_referencia || undefined
+                        });
+                      }
+                    });
+                    onNotify?.(
+                      `Lectura "${savedReading.titulo}" actualizada en Supabase y sincronizada en sus preguntas vinculadas.`,
+                      'success'
+                    );
+                  }}
                 />
               );
             })}

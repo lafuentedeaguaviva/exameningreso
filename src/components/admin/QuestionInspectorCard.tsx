@@ -27,7 +27,9 @@ import {
 import { QuestionCanonical } from '../../types/questions';
 import {
   isPlaceholderReadingText,
-  QuestionReviewStatus
+  QuestionReviewService,
+  QuestionReviewStatus,
+  ReadingBaseRecord
 } from '../../domain/services/questionReviewService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
@@ -46,6 +48,7 @@ interface QuestionInspectorCardProps {
     auditNotes?: string
   ) => Promise<void>;
   readonly onOpenEditor: (question: QuestionCanonical) => void;
+  readonly onReadingSaved?: (reading: ReadingBaseRecord, sourceQuestionId: string) => void;
 }
 
 const STATUS_BADGE_MAP: Record<
@@ -77,11 +80,21 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
   isMutating = false,
   onToggleExpand,
   onQuickDecision,
-  onOpenEditor
+  onOpenEditor,
+  onReadingSaved
 }) => {
   const [showObserveBox, setShowObserveBox] = useState<boolean>(false);
   const [observeNoteDraft, setObserveNoteDraft] = useState<string>(question.auditNotes || '');
   const [isReadingExpanded, setIsReadingExpanded] = useState<boolean>(true);
+  const [isEditingReadingInline, setIsEditingReadingInline] = useState<boolean>(false);
+  const [readingTitleDraft, setReadingTitleDraft] = useState<string>(question.readingTitle || '');
+  const [readingSourceDraft, setReadingSourceDraft] = useState<string>(question.readingSource || '');
+  const [readingPageDraft, setReadingPageDraft] = useState<string>(question.readingPage || '');
+  const [readingContentDraft, setReadingContentDraft] = useState<string>(
+    question.readingContentMarkdown || ''
+  );
+  const [isSavingReading, setIsSavingReading] = useState<boolean>(false);
+  const [readingSaveError, setReadingSaveError] = useState<string | null>(null);
   const [isBlindStudentMode, setIsBlindStudentMode] = useState<boolean>(false);
   const [simulatedPickId, setSimulatedPickId] = useState<string | null>(null);
   const [showMashalDetails, setShowMashalDetails] = useState<boolean>(true);
@@ -422,7 +435,7 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
               </button>
             </div>
 
-            {/* Lectura Base (si aplica) */}
+            {/* Lectura Base (si aplica — 100% editable directo desde el Revisor) */}
             {hasReading && (
               <div
                 className={`rounded-2xl border overflow-hidden ${
@@ -438,18 +451,142 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
                       {question.readingTitle || 'Lectura de Referencia'}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsReadingExpanded(prev => !prev)}
-                    className="text-[10px] font-black text-sky-700 dark:text-sky-300 hover:underline"
-                  >
-                    {isReadingExpanded ? 'Ocultar lectura' : 'Ver lectura completa'}
-                  </button>
-                </div>
-                {isReadingExpanded && (
-                  <div className="p-3.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
-                    {question.readingContentMarkdown}
+                  <div className="flex items-center gap-2.5">
+                    {question.readingId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isEditingReadingInline) {
+                            setReadingTitleDraft(question.readingTitle || 'Lectura de Referencia');
+                            setReadingSourceDraft(question.readingSource || '');
+                            setReadingPageDraft(question.readingPage || '');
+                            setReadingContentDraft(question.readingContentMarkdown || '');
+                            setReadingSaveError(null);
+                            setIsReadingExpanded(true);
+                          }
+                          setIsEditingReadingInline(prev => !prev);
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-[10px] font-black text-sky-800 dark:text-sky-200 transition-colors"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>{isEditingReadingInline ? 'Cancelar edición' : 'Modificar lectura'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsReadingExpanded(prev => !prev)}
+                      className="text-[10px] font-black text-sky-700 dark:text-sky-300 hover:underline"
+                    >
+                      {isReadingExpanded ? 'Ocultar lectura' : 'Ver lectura completa'}
+                    </button>
                   </div>
+                </div>
+
+                {isEditingReadingInline && question.readingId ? (
+                  <div className="p-3.5 space-y-2.5 bg-white/80 dark:bg-slate-950/80">
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <div className="sm:col-span-2">
+                        <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
+                          Título de la lectura
+                        </label>
+                        <input
+                          type="text"
+                          value={readingTitleDraft}
+                          onChange={e => setReadingTitleDraft(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
+                          Autor / Fuente
+                        </label>
+                        <input
+                          type="text"
+                          value={readingSourceDraft}
+                          onChange={e => setReadingSourceDraft(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
+                          Página
+                        </label>
+                        <input
+                          type="text"
+                          value={readingPageDraft}
+                          onChange={e => setReadingPageDraft(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
+                        Texto completo de la lectura (se actualiza en todas las preguntas vinculadas)
+                      </label>
+                      <textarea
+                        rows={7}
+                        value={readingContentDraft}
+                        onChange={e => setReadingContentDraft(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 leading-relaxed"
+                      />
+                    </div>
+
+                    {readingSaveError && (
+                      <div className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                        ⚠️ {readingSaveError}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        disabled={isSavingReading}
+                        onClick={() => setIsEditingReadingInline(false)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSavingReading || !readingContentDraft.trim()}
+                        onClick={async () => {
+                          if (!question.readingId) return;
+                          setIsSavingReading(true);
+                          setReadingSaveError(null);
+                          const res = await QuestionReviewService.saveReadingBase({
+                            id: question.readingId,
+                            materia_id: question.subjectCode,
+                            institucion_id:
+                              question.institutionId && question.institutionId !== 'general'
+                                ? question.institutionId
+                                : null,
+                            titulo: readingTitleDraft.trim() || 'Lectura de Referencia',
+                            contenido_markdown: readingContentDraft.trim(),
+                            autor_o_fuente: readingSourceDraft.trim() || null,
+                            pagina_referencia: readingPageDraft.trim() || null
+                          });
+                          setIsSavingReading(false);
+                          if (!res.success) {
+                            setReadingSaveError(res.error || 'No se pudo guardar la lectura.');
+                            return;
+                          }
+                          onReadingSaved?.(res.reading, question.id);
+                          setIsEditingReadingInline(false);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-black transition-colors"
+                      >
+                        {isSavingReading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                        <span>Guardar lectura en Supabase</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  isReadingExpanded && (
+                    <div className="p-3.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
+                      {question.readingContentMarkdown}
+                    </div>
+                  )
                 )}
               </div>
             )}
