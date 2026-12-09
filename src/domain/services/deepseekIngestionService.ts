@@ -671,6 +671,8 @@ export class DeepSeekIngestionService {
 
     const promptPayload = questionsBatch.map(q => ({
       id: q.id,
+      materia: q.subjectName,
+      tema: q.topicName,
       enunciado: q.questionLatex,
       opciones: q.options.map(o => ({ letra: o.label, texto: o.textLatex, esCorrecta: o.isCorrect })),
       sustentoOriginal: q.stepByStepSolution
@@ -684,7 +686,7 @@ Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura est
   "enunciadoLatex": "Opcional: si el enunciado escaneado tiene fórmulas matemáticas, físicas o químicas en texto plano (ej. H2SO4 + 2NaOH -> Na2SO4 + 2H2O, x^2 - 4 = 0, m/s^2, 30°), devuélvelo limpio con LaTeX ($...$) y mhchem ($\\ce{...}$) SIN cambiar los datos ni el sentido; si no tiene fórmulas, deja cadena vacía \"\"",
   "analisisTrampa": "1 o 2 oraciones explicando la trampa conceptual o cognitiva principal del ejercicio",
   "solucionPasoAPaso": "Demostración clara paso a paso con fundamentación pedagógica en LaTeX / \\ce{...} cuando aplique",
-  "tipExamen": "Atajo mental o técnica para resolverlo en menos de 60 segundos",
+  "tipExamen": "Atajo mental ÚNICO y ESPECÍFICO para resolver ESTE ejercicio exacto en menos de 60 segundos sin calculadora (PROHIBIDO repetir el mismo tip entre preguntas o usar tips de Comprensión Lectora en Razonamiento Lógico / Ciencias Exactas)",
   "analogiaMashal": "Una analogía de la vida cotidiana que fije el concepto en la memoria",
   "reglaDeOro": "Regla mnemotécnica o principio inviolable en 1 línea",
   "pistaSalvavidas": "Pista breve que orienta sin regalar la respuesta (para alerta de 90 segundos)",
@@ -783,7 +785,13 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
         options: updatedOptions,
         trapAnalysis: ai.analisisTrampa || q.trapAnalysis,
         stepByStepSolution: ai.solucionPasoAPaso || q.stepByStepSolution,
-        examTip: ai.tipExamen || q.examTip,
+        examTip: LogicReasoningHelperService.resolveSafeExamTip({
+          subjectId: q.subjectId,
+          subjectName: q.subjectName,
+          topicName: q.topicName,
+          questionLatex: normalizedQuestionLatex,
+          currentTip: ai.tipExamen || q.examTip
+        }),
         mashalAnalogy: ai.analogiaMashal || q.mashalAnalogy,
         goldenRule: ai.reglaDeOro || q.goldenRule,
         lifelineHint: ai.pistaSalvavidas || q.lifelineHint,
@@ -828,7 +836,7 @@ REGLAS DE ORO OBLIGATORIAS:
    - "opciones": Exactamente 4 opciones (A, B, C, D), una correcta y tres distractores con su tipo de trampa cognitiva.
    - "analisisTrampa": La trampa conceptual o cognitiva principal.
    - "solucionPasoAPaso": Explicación pedagógica paso a paso.
-   - "tipExamen": Atajo mental para resolver en menos de 60 segundos.
+   - "tipExamen": Atajo mental ÚNICO y ESPECÍFICO para resolver ESTE ejercicio exacto en menos de 60 segundos sin calculadora (nunca repitas tips genéricos ni de lectura en lógica/ciencias).
    - "analogiaMashal": Analogía cotidiana memorable.
    - "reglaDeOro": Regla mnemotécnica en una sola línea.
    - "pistaSalvavidas": Pista que guía sin hacer spoiler.
@@ -925,7 +933,13 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`;
                 options: opts,
                 stepByStepSolution: item.solucionPasoAPaso || 'Demostración paso a paso basada en el prospecto oficial.',
                 trapAnalysis: item.analisisTrampa || 'Confusión común entre términos similares o lectura veloz.',
-                examTip: item.tipExamen || 'Identifica la palabra clave antes de evaluar los incisos.',
+                examTip: LogicReasoningHelperService.resolveSafeExamTip({
+                  subjectId: params.subjectCode,
+                  subjectName: params.subjectName,
+                  topicName: params.topicName,
+                  questionLatex: item.enunciado || params.subtopicName,
+                  currentTip: item.tipExamen || ''
+                }),
                 mashalAnalogy: item.analogiaMashal || 'Como un faro que guía la nave en aguas turbulentas.',
                 goldenRule: item.reglaDeOro || 'Aplica la regla de oro del tema antes de operar.',
                 lifelineHint: item.pistaSalvavidas || 'Recuerda las definiciones esenciales del subtema.',
