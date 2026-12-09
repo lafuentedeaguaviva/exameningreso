@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Download,
   FileCheck2,
   GraduationCap,
   Layers,
@@ -42,6 +43,7 @@ import { ADMIN_TOKENS } from './adminTokens';
 import { resolveRootInstitutionId } from './HierarchyInstitutionPicker';
 import { QuestionInspectorCard } from './QuestionInspectorCard';
 import { QuestionEditorModal } from './QuestionEditorModal';
+import { SubjectSqlBackupExporter } from '../../domain/services/subjectSqlBackupExporter';
 
 interface CurriculumAndQuestionsSectionProps {
   readonly subjects: ReadonlyArray<SubjectRecord>;
@@ -537,15 +539,41 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
             </div>
 
             {selectedSubject && (
-              <button
-                type="button"
-                onClick={() => setShowExamUsageDrawer(prev => !prev)}
-                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-xs font-bold text-slate-300 flex items-center gap-1.5 shrink-0"
-              >
-                <Building2 className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Exámenes ({totalExamsCount})</span>
-                {showExamUsageDrawer ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const result = SubjectSqlBackupExporter.buildCorrectedSubjectSql({
+                      subject: selectedSubject,
+                      topics,
+                      subtopics,
+                      readings,
+                      questions: subjectQuestions,
+                      reviewerName
+                    });
+                    SubjectSqlBackupExporter.downloadSqlFile(result.filename, result.sql);
+                    onNotify?.(
+                      `SQL corregido descargado: ${result.filename} (${result.counts.questions} preguntas, ${result.counts.readings} lecturas, ${result.counts.options} opciones).`,
+                      'success'
+                    );
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-black text-emerald-300 flex items-center gap-1.5 shrink-0 transition-colors"
+                  title="Descargar respaldo SQL completo y actualizado de esta materia (temas, subtemas, lecturas, preguntas y opciones corregidas)"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Descargar SQL Corregido ({subjectQuestions.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowExamUsageDrawer(prev => !prev)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-xs font-bold text-slate-300 flex items-center gap-1.5 shrink-0"
+                >
+                  <Building2 className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Exámenes ({totalExamsCount})</span>
+                  {showExamUsageDrawer ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </button>
+              </>
             )}
           </div>
         </div>
