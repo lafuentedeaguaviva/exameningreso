@@ -26,7 +26,7 @@ export interface DeepSeekConfig {
 }
 
 export const DEFAULT_DEEPSEEK_CONFIG: DeepSeekConfig = {
-  apiKey: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_DEEPSEEK_API_KEY) || 'sk-12551a190beb424ba00829142e58cf7f',
+  apiKey: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_DEEPSEEK_API_KEY) || '',
   model: 'deepseek-chat',
   baseUrl: 'https://api.deepseek.com'
 };

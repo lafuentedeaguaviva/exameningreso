@@ -53,7 +53,7 @@ export interface GeneratedPhysicsLevelingQuestion {
   readonly subtopicId: string;
   readonly subtopicName: string;
   readonly conceptFamilyId: string;
-  readonly difficultyLevel: 1 | 2;
+  readonly difficultyLevel: 1 | 2 | 3 | 4 | 5;
   readonly estimatedSeconds: number;
   readonly questionLatex: string;
   readonly diagramImageUrl?: string;
@@ -961,7 +961,7 @@ export const PhysicsLevelingGeneratorService = {
     readonly subjectId: string;
     readonly templates: ReadonlyArray<PhysicsLevelingTemplateId>;
     readonly count: number;
-    readonly difficultyMode: '1' | '2' | 'MIXTO';
+    readonly difficultyMode: '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
   }): ReadonlyArray<GeneratedPhysicsLevelingQuestion> {
     const activeTemplates =
       params.templates.length > 0
@@ -973,38 +973,63 @@ export const PhysicsLevelingGeneratorService = {
 
     for (let i = 0; i < safeCount; i++) {
       const tplId = activeTemplates[i % activeTemplates.length];
-      const diff: 1 | 2 =
+      const targetDiff: 1 | 2 | 3 | 4 | 5 =
         params.difficultyMode === '1'
           ? 1
           : params.difficultyMode === '2'
           ? 2
+          : params.difficultyMode === '3'
+          ? 3
+          : params.difficultyMode === '4'
+          ? 4
+          : params.difficultyMode === '5'
+          ? 5
+          : params.difficultyMode === 'OFICIAL_3_5'
+          ? (([3, 4, 5] as const)[i % 3])
+          : params.difficultyMode === 'ESCALERA_1_5'
+          ? (([1, 2, 3, 3, 4, 5] as const)[i % 6])
           : i % 2 === 0
           ? 1
           : 2;
+      const diff: 1 | 2 = targetDiff <= 1 ? 1 : 2;
 
+      let candidate: GeneratedPhysicsLevelingQuestion;
       switch (tplId) {
         case 'FISICA_VECTORES_RESULTANTE':
-          results.push(generateVectorsQuestion(params.subjectId, diff));
+          candidate = generateVectorsQuestion(params.subjectId, diff);
           break;
         case 'FISICA_MRU_CONVERSION':
-          results.push(generateMruQuestion(params.subjectId, diff));
+          candidate = generateMruQuestion(params.subjectId, diff);
           break;
         case 'FISICA_MRUV_ACELERACION':
-          results.push(generateMruvQuestion(params.subjectId, diff));
+          candidate = generateMruvQuestion(params.subjectId, diff);
           break;
         case 'FISICA_CAIDA_LIBRE':
-          results.push(generateFreeFallQuestion(params.subjectId, diff));
+          candidate = generateFreeFallQuestion(params.subjectId, diff);
           break;
         case 'FISICA_DINAMICA_NEWTON':
-          results.push(generateNewtonQuestion(params.subjectId, diff));
+          candidate = generateNewtonQuestion(params.subjectId, diff);
           break;
         case 'FISICA_TRABAJO_ENERGIA':
-          results.push(generateEnergyQuestion(params.subjectId, diff));
+          candidate = generateEnergyQuestion(params.subjectId, diff);
           break;
         case 'FISICA_LEY_DE_OHM':
-          results.push(generateOhmQuestion(params.subjectId, diff));
+          candidate = generateOhmQuestion(params.subjectId, diff);
           break;
       }
+      if (targetDiff !== candidate.difficultyLevel) {
+        candidate = {
+          ...candidate,
+          difficultyLevel: targetDiff,
+          estimatedSeconds:
+            targetDiff >= 4
+              ? Math.max(candidate.estimatedSeconds, 90)
+              : targetDiff === 3
+              ? Math.max(candidate.estimatedSeconds, 75)
+              : candidate.estimatedSeconds
+        };
+      }
+      results.push(candidate);
     }
 
     return results;
@@ -1081,7 +1106,12 @@ export const PhysicsLevelingGeneratorService = {
         regla_de_oro: q.goldenRule,
         pista_salvavidas: q.lifelineHint,
         estado: 'REVISION',
-        uso_pedagogico: 'NIVELACION',
+        uso_pedagogico:
+          q.difficultyLevel >= 4
+            ? 'EXAMEN_OFICIAL'
+            : q.difficultyLevel === 3
+            ? 'AMBOS'
+            : 'NIVELACION',
         examen_admision_id: examId,
         activo: true
       }));

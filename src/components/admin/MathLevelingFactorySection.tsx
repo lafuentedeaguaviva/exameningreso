@@ -48,7 +48,9 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
   const [selectedTemplates, setSelectedTemplates] = useState<MathLevelingTemplateId[]>(() =>
     MATH_LEVELING_TEMPLATES.map(t => t.id)
   );
-  const [difficultyMode, setDifficultyMode] = useState<'1' | '2' | 'MIXTO'>('MIXTO');
+  const [difficultyMode, setDifficultyMode] = useState<
+    '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5'
+  >('ESCALERA_1_5');
   const [count, setCount] = useState<number>(20);
   const [generatedBatch, setGeneratedBatch] = useState<
     ReadonlyArray<GeneratedMathLevelingQuestion>
@@ -164,16 +166,33 @@ export const MathLevelingFactorySection: React.FC<MathLevelingFactorySectionProp
 
           <div>
             <label className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block mb-1">
-              Dificultad de Nivelación
+              Nivel de Dificultad (1–5)
             </label>
             <select
               value={difficultyMode}
-              onChange={e => setDifficultyMode(e.target.value as '1' | '2' | 'MIXTO')}
+              onChange={e =>
+                setDifficultyMode(
+                  e.target.value as
+                    | '1'
+                    | '2'
+                    | '3'
+                    | '4'
+                    | '5'
+                    | 'MIXTO'
+                    | 'OFICIAL_3_5'
+                    | 'ESCALERA_1_5'
+                )
+              }
               className="w-full px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-900 dark:text-white"
             >
-              <option value="MIXTO">🌱 Mixto (Dif. 1 y Dif. 2)</option>
+              <option value="ESCALERA_1_5">🪜 Escalera Adaptativa Completa (Nivel 1 → 5)</option>
+              <option value="MIXTO">🌱 Mixto Nivelación (Nivel 1 y 2)</option>
+              <option value="OFICIAL_3_5">🎯 Mixto Admisión Oficial (Nivel 3 a 5)</option>
               <option value="1">Nivel 1 — Base absoluta</option>
-              <option value="2">Nivel 2 — Pre-Intermedio</option>
+              <option value="2">Nivel 2 — Intermedio Inicial</option>
+              <option value="3">Nivel 3 — Estándar Admisión</option>
+              <option value="4">Nivel 4 — Avanzado / Trampa</option>
+              <option value="5">Nivel 5 — Reto Maestro</option>
             </select>
           </div>
 

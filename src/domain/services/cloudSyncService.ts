@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { getActiveCloudUserId } from './userSessionScope';
 import { UserProfileService } from './userProfileService';
 import { AcademicSearchService } from './academicSearchService';
 import { GapDiagnosticService } from './gapDiagnosticService';
@@ -71,7 +72,15 @@ export class CloudSyncService {
 
     try {
       let syncedCount = 0;
-      const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000001';
+      const activeUserId = getActiveCloudUserId();
+      if (!activeUserId) {
+        return {
+          success: false,
+          message: 'Inicia sesión con tu cuenta real (correo o Google) para sincronizar con la nube.',
+          syncedCount: 0
+        };
+      }
+      const DEFAULT_USER_ID = activeUserId;
 
       // 1. Sincronizar Perfil del Postulante
       const profile = UserProfileService.getProfile();

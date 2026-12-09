@@ -53,7 +53,7 @@ export interface GeneratedChemistryLevelingQuestion {
   readonly subtopicId: string;
   readonly subtopicName: string;
   readonly conceptFamilyId: string;
-  readonly difficultyLevel: 1 | 2;
+  readonly difficultyLevel: 1 | 2 | 3 | 4 | 5;
   readonly estimatedSeconds: number;
   readonly questionLatex: string;
   readonly diagramImageUrl?: string;
@@ -1080,7 +1080,7 @@ export const ChemistryLevelingGeneratorService = {
     readonly subjectId: string;
     readonly templates: ReadonlyArray<ChemistryLevelingTemplateId>;
     readonly count: number;
-    readonly difficultyMode: '1' | '2' | 'MIXTO';
+    readonly difficultyMode: '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
   }): ReadonlyArray<GeneratedChemistryLevelingQuestion> {
     const activeTemplates =
       params.templates.length > 0
@@ -1092,38 +1092,63 @@ export const ChemistryLevelingGeneratorService = {
 
     for (let i = 0; i < safeCount; i++) {
       const tplId = activeTemplates[i % activeTemplates.length];
-      const diff: 1 | 2 =
+      const targetDiff: 1 | 2 | 3 | 4 | 5 =
         params.difficultyMode === '1'
           ? 1
           : params.difficultyMode === '2'
           ? 2
+          : params.difficultyMode === '3'
+          ? 3
+          : params.difficultyMode === '4'
+          ? 4
+          : params.difficultyMode === '5'
+          ? 5
+          : params.difficultyMode === 'OFICIAL_3_5'
+          ? (([3, 4, 5] as const)[i % 3])
+          : params.difficultyMode === 'ESCALERA_1_5'
+          ? (([1, 2, 3, 3, 4, 5] as const)[i % 6])
           : i % 2 === 0
           ? 1
           : 2;
+      const diff: 1 | 2 = targetDiff <= 1 ? 1 : 2;
 
+      let candidate: GeneratedChemistryLevelingQuestion;
       switch (tplId) {
         case 'QUIMICA_MASA_MOLAR':
-          results.push(generateMolarMassQuestion(params.subjectId, diff));
+          candidate = generateMolarMassQuestion(params.subjectId, diff);
           break;
         case 'QUIMICA_MOLES_GRAMOS':
-          results.push(generateMolesGramsQuestion(params.subjectId, diff));
+          candidate = generateMolesGramsQuestion(params.subjectId, diff);
           break;
         case 'QUIMICA_ESTRUCTURA_ATOMICA':
-          results.push(generateAtomicStructureQuestion(params.subjectId, diff));
+          candidate = generateAtomicStructureQuestion(params.subjectId, diff);
           break;
         case 'QUIMICA_NOMENCLATURA_INORGANICA':
-          results.push(generateNomenclatureQuestion(params.subjectId, diff));
+          candidate = generateNomenclatureQuestion(params.subjectId, diff);
           break;
         case 'QUIMICA_BALANCEO_ECUACIONES':
-          results.push(generateBalancingQuestion(params.subjectId, diff));
+          candidate = generateBalancingQuestion(params.subjectId, diff);
           break;
         case 'QUIMICA_SOLUCIONES_MOLARIDAD':
-          results.push(generateSolutionsQuestion(params.subjectId, diff));
+          candidate = generateSolutionsQuestion(params.subjectId, diff);
           break;
         case 'QUIMICA_GASES_IDEALES':
-          results.push(generateGasesQuestion(params.subjectId, diff));
+          candidate = generateGasesQuestion(params.subjectId, diff);
           break;
       }
+      if (targetDiff !== candidate.difficultyLevel) {
+        candidate = {
+          ...candidate,
+          difficultyLevel: targetDiff,
+          estimatedSeconds:
+            targetDiff >= 4
+              ? Math.max(candidate.estimatedSeconds, 90)
+              : targetDiff === 3
+              ? Math.max(candidate.estimatedSeconds, 75)
+              : candidate.estimatedSeconds
+        };
+      }
+      results.push(candidate);
     }
 
     return results;
@@ -1200,7 +1225,12 @@ export const ChemistryLevelingGeneratorService = {
         regla_de_oro: q.goldenRule,
         pista_salvavidas: q.lifelineHint,
         estado: 'REVISION',
-        uso_pedagogico: 'NIVELACION',
+        uso_pedagogico:
+          q.difficultyLevel >= 4
+            ? 'EXAMEN_OFICIAL'
+            : q.difficultyLevel === 3
+            ? 'AMBOS'
+            : 'NIVELACION',
         examen_admision_id: examId,
         activo: true
       }));

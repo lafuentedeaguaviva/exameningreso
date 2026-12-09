@@ -58,7 +58,7 @@ export interface GeneratedMathLevelingQuestion {
   readonly subtopicId: string;
   readonly subtopicName: string;
   readonly conceptFamilyId: string;
-  readonly difficultyLevel: 1 | 2;
+  readonly difficultyLevel: 1 | 2 | 3 | 4 | 5;
   readonly estimatedSeconds: number;
   readonly questionLatex: string;
   readonly diagramImageUrl?: string;
@@ -1151,7 +1151,7 @@ export const MathLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
     readonly templateIds: ReadonlyArray<MathLevelingTemplateId>;
-    readonly difficultyMode: '1' | '2' | 'MIXTO';
+    readonly difficultyMode: '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
     readonly count: number;
   }): ReadonlyArray<GeneratedMathLevelingQuestion> {
     const selectedTemplates = MATH_LEVELING_TEMPLATES.filter(t =>
@@ -1166,17 +1166,42 @@ export const MathLevelingGeneratorService = {
     let attempts = 0;
     while (results.length < safeCount && attempts < safeCount * 5) {
       attempts += 1;
-      const tpl = pool[results.length % pool.length];
-      const dif: 1 | 2 =
+      const idx = results.length;
+      const tpl = pool[idx % pool.length];
+      const targetDiff: 1 | 2 | 3 | 4 | 5 =
         params.difficultyMode === '1'
           ? 1
           : params.difficultyMode === '2'
           ? 2
-          : results.length % 2 === 0
+          : params.difficultyMode === '3'
+          ? 3
+          : params.difficultyMode === '4'
+          ? 4
+          : params.difficultyMode === '5'
+          ? 5
+          : params.difficultyMode === 'OFICIAL_3_5'
+          ? (([3, 4, 5] as const)[idx % 3])
+          : params.difficultyMode === 'ESCALERA_1_5'
+          ? (([1, 2, 3, 3, 4, 5] as const)[idx % 6])
+          : idx % 2 === 0
           ? 1
           : 2;
+      const dif: 1 | 2 = targetDiff <= 1 ? 1 : 2;
 
-      const candidate = generateQuestionForTemplate(tpl, params.subjectId, dif);
+      const rawCandidate = generateQuestionForTemplate(tpl, params.subjectId, dif);
+      const candidate: GeneratedMathLevelingQuestion =
+        targetDiff !== rawCandidate.difficultyLevel
+          ? {
+              ...rawCandidate,
+              difficultyLevel: targetDiff,
+              estimatedSeconds:
+                targetDiff >= 4
+                  ? Math.max(rawCandidate.estimatedSeconds, 90)
+                  : targetDiff === 3
+                  ? Math.max(rawCandidate.estimatedSeconds, 75)
+                  : rawCandidate.estimatedSeconds
+            }
+          : rawCandidate;
       if (seenStems.has(candidate.questionLatex)) continue;
       seenStems.add(candidate.questionLatex);
       results.push(candidate);
@@ -1255,7 +1280,12 @@ export const MathLevelingGeneratorService = {
         regla_de_oro: q.goldenRule,
         pista_salvavidas: q.lifelineHint,
         estado: 'REVISION',
-        uso_pedagogico: 'NIVELACION',
+        uso_pedagogico:
+          q.difficultyLevel >= 4
+            ? 'EXAMEN_OFICIAL'
+            : q.difficultyLevel === 3
+            ? 'AMBOS'
+            : 'NIVELACION',
         examen_admision_id: examId,
         activo: true
       }));

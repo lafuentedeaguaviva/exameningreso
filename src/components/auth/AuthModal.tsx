@@ -356,38 +356,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
           </form>
 
-          {/* Acceso de prueba local si Supabase aún no tiene credenciales o para probar roles */}
-          <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-500" />
-                {isCloudReady ? 'Modo prueba rápida (sin correo)' : 'Acceso local sin Supabase'}
-              </span>
+          {/* Acceso de prueba local: visible ÚNICAMENTE en entorno de desarrollo (localhost) */}
+          {import.meta.env.DEV && (
+            <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-cyan-500" />
+                  {isCloudReady ? 'Modo prueba local (solo localhost)' : 'Acceso local sin Supabase'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleLocalDemoAccess('ESTUDIANTE')}
+                  className="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 text-[11px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
+                >
+                  Estudiante
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLocalDemoAccess('REVISOR')}
+                  className="py-2 px-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-[11px] font-bold text-amber-800 dark:text-amber-300 border border-amber-500/30 transition-colors"
+                >
+                  Revisor
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLocalDemoAccess('ADMIN')}
+                  className="py-2 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-bold text-rose-700 dark:text-rose-300 border border-rose-500/30 transition-colors"
+                >
+                  Admin
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleLocalDemoAccess('ESTUDIANTE')}
-                className="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 text-[11px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
-              >
-                Estudiante
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLocalDemoAccess('REVISOR')}
-                className="py-2 px-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-[11px] font-bold text-amber-800 dark:text-amber-300 border border-amber-500/30 transition-colors"
-              >
-                Revisor
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLocalDemoAccess('ADMIN')}
-                className="py-2 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-bold text-rose-700 dark:text-rose-300 border border-rose-500/30 transition-colors"
-              >
-                Admin
-              </button>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

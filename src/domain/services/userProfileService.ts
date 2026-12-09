@@ -4,6 +4,7 @@ import {
   NICKNAME_MIN_LENGTH,
   NICKNAME_MAX_LENGTH
 } from '../../types/user';
+import { scopedUserKey } from './userSessionScope';
 
 const USER_STORAGE_KEY = 'SELAH_USER_PROFILE_V1';
 
@@ -31,7 +32,7 @@ const DEPARTMENT_LABELS: Record<string, string> = {
 export class UserProfileService {
   public static getProfile(): UserProfile {
     try {
-      const saved = localStorage.getItem(USER_STORAGE_KEY);
+      const saved = localStorage.getItem(scopedUserKey(USER_STORAGE_KEY));
       if (!saved) return DEFAULT_USER_PROFILE;
       // Fusionar con valores por defecto para perfiles antiguos sin nick/avatar/ciudad
       return { ...DEFAULT_USER_PROFILE, ...JSON.parse(saved) };
@@ -42,7 +43,7 @@ export class UserProfileService {
 
   public static updateProfile(profile: UserProfile): void {
     try {
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(profile));
+      localStorage.setItem(scopedUserKey(USER_STORAGE_KEY), JSON.stringify(profile));
     } catch {
       // ignore
     }

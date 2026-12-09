@@ -1,6 +1,7 @@
 import { StudyChallenge } from '../../types/challenges';
 import { QuestionCanonical, QuestionOption } from '../../types/questions';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { getActiveCloudUserId } from './userSessionScope';
 
 export interface PredefinedTutorQuestion {
   readonly id: string;
@@ -559,7 +560,7 @@ export class SocraticFaqTutorService {
 
     try {
       const { error } = await client.from('buzon_dudas_pendientes_ia').insert({
-        usuario_id: '00000000-0000-0000-0000-000000000001',
+        usuario_id: getActiveCloudUserId(),
         materia_id: params.question.subjectCode || null,
         familia_concepto_id: params.challenge.familyConceptId || null,
         texto_consulta_estudiante: cleanText,

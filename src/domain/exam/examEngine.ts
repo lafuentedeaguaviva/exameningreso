@@ -14,7 +14,6 @@ import { ErrorClassifier } from '../services/errorClassifier';
 import { DetectedTrapEntry, TrapNotebookService } from '../services/trapNotebookService';
 import { GapDiagnosticService } from '../services/gapDiagnosticService';
 import { QuestionBankService } from '../services/questionBankService';
-import { CANONICAL_QUESTIONS_BANK } from '../../data/bancoPreguntasMaterias';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { resolveRealReadingContent } from '../../data/esfmReadingPassages';
 
@@ -211,7 +210,7 @@ export class ExamEngine {
       career.subjectWeights.map(sw => QuestionBankService.mapSubjectId(sw.subjectId, sw.name))
     );
 
-    const combinedPool = [...allQuestions, ...CANONICAL_QUESTIONS_BANK.slice(0, 350)];
+    const combinedPool = [...allQuestions];
     let selectedQuestions = combinedPool.filter(q => {
       const qFamily = QuestionBankService.mapSubjectId(q.subjectCode, q.subjectName);
       if (!isEsfmCareer && qFamily === 'ley070') return false;

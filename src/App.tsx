@@ -198,6 +198,7 @@ export function App() {
     AcademicSearchService.setCurrentUserId(activeSessionUserId);
 
     // Mostrar al instante el estado limpio/aislado de este usuario antes de esperar la red
+    setUserProfile(UserProfileService.getProfile());
     setSavedCareersList(AcademicSearchService.getSavedCareersList());
     setActiveCareerId(AcademicSearchService.getActiveCareerId());
 

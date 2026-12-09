@@ -1,7 +1,6 @@
 import { CareerAdmissionTarget } from '../../types/admissions';
 import { DrillQuestion, EXTENDED_QUESTION_BANK } from '../../data/extendedQuestionBank';
 import { ESFM_OFFICIAL_QUESTIONS } from '../../data/esfmData';
-import { CANONICAL_QUESTIONS_BANK } from '../../data/bancoPreguntasMaterias';
 import { resolveRealReadingContent } from '../../data/esfmReadingPassages';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { AdaptiveQuestionEngineService } from './adaptiveQuestionEngineService';
@@ -63,48 +62,65 @@ export class QuestionBankService {
    * Matemática, Física, Química, Biología, Lenguaje) para que ninguna carrera universitaria,
    * policial o militar mezcle preguntas de la Normal (ESFM).
    */
+  private static isCanonicalLoading = false;
+
   private static getCanonicalAdaptedQuestions(): ReadonlyArray<DrillQuestion> {
     if (cachedCanonicalDrills) return cachedCanonicalDrills;
 
-    cachedCanonicalDrills = CANONICAL_QUESTIONS_BANK.slice(0, 500).map(q => {
-      const validLetters: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
-      const mappedOpts = q.options.slice(0, 4).map((opt, idx) => ({
-        id: validLetters[idx] || 'A',
-        text: opt.textLatex
-      }));
-      const correctIdx = q.options.slice(0, 4).findIndex(o => o.isCorrect);
-      const correctLetter = validLetters[correctIdx >= 0 ? correctIdx : 0];
-      const correctOpt = q.options[correctIdx >= 0 ? correctIdx : 0];
+    if (!this.isCanonicalLoading && !supabaseWrapper.hasActiveConnection()) {
+      this.isCanonicalLoading = true;
+      import('../../data/bancoPreguntasMaterias')
+        .then(({ CANONICAL_QUESTIONS_BANK }) => {
+          cachedCanonicalDrills = CANONICAL_QUESTIONS_BANK.slice(0, 500).map(q => {
+            const validLetters: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
+            const mappedOpts = q.options.slice(0, 4).map((opt, idx) => ({
+              id: validLetters[idx] || 'A',
+              text: opt.textLatex
+            }));
+            const correctIdx = q.options.slice(0, 4).findIndex(o => o.isCorrect);
+            const correctLetter = validLetters[correctIdx >= 0 ? correctIdx : 0];
+            const correctOpt = q.options[correctIdx >= 0 ? correctIdx : 0];
 
-      return {
-        id: q.id,
-        subjectId: q.subjectCode,
-        subjectName: q.subjectName,
-        difficulty: q.difficultyLevel <= 2 ? 'BASICO' : q.difficultyLevel >= 4 ? 'AVANZADO' : 'INTERMEDIO',
-        topic: q.topic || q.subjectName,
-        questionText: q.questionLatex,
-        options: mappedOpts,
-        correctOptionId: correctLetter,
-        justification:
-          q.stepByStepSolution ||
-          correctOpt?.explanationLatex ||
-          q.goldenRule ||
-          'Resolución verificada en el banco oficial de admisión.',
-        trapExplanation:
-          q.trapAnalysis ||
-          'Descarta distractores con fechas cruzadas, unidades sin convertir o afirmaciones extremas.',
-        officialReference: q.bibliographicSource || q.institutionId.toUpperCase(),
-        readingId: q.readingId,
-        readingTitle: q.readingTitle,
-        readingContent: q.readingTitle || q.readingContentMarkdown
-          ? resolveRealReadingContent(q.readingTitle || '', q.readingContentMarkdown)
-          : undefined,
-        readingSource: q.readingSource,
-        readingPage: q.readingPage
-      };
-    });
+            return {
+              id: q.id,
+              subjectId: q.subjectCode,
+              subjectName: q.subjectName,
+              difficulty:
+                q.difficultyLevel <= 2
+                  ? 'BASICO'
+                  : q.difficultyLevel >= 4
+                  ? 'AVANZADO'
+                  : 'INTERMEDIO',
+              topic: q.topic || q.subjectName,
+              questionText: q.questionLatex,
+              options: mappedOpts,
+              correctOptionId: correctLetter,
+              justification:
+                q.stepByStepSolution ||
+                correctOpt?.explanationLatex ||
+                q.goldenRule ||
+                'Resolución verificada en el banco oficial de admisión.',
+              trapExplanation:
+                q.trapAnalysis ||
+                'Descarta distractores con fechas cruzadas, unidades sin convertir o afirmaciones extremas.',
+              officialReference: q.bibliographicSource || q.institutionId.toUpperCase(),
+              readingId: q.readingId,
+              readingTitle: q.readingTitle,
+              readingContent:
+                q.readingTitle || q.readingContentMarkdown
+                  ? resolveRealReadingContent(q.readingTitle || '', q.readingContentMarkdown)
+                  : undefined,
+              readingSource: q.readingSource,
+              readingPage: q.readingPage
+            };
+          });
+        })
+        .catch(() => {
+          // ignore lazy fallback failure
+        });
+    }
 
-    return cachedCanonicalDrills;
+    return [];
   }
 
   /**
