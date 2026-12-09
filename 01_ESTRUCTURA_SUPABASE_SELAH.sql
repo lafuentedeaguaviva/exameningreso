@@ -875,16 +875,22 @@ CREATE POLICY "Lectura publica sos_cache" ON public.sos_tareas_cache FOR SELECT 
 CREATE POLICY "Lectura publica eventos_competitivos" ON public.eventos_simulacro_competitivo FOR SELECT USING (true);
 CREATE POLICY "Lectura publica ranking_competitivo" ON public.participaciones_simulacro_competitivo FOR SELECT USING (true);
 
--- 2. Función auxiliar para verificar permiso de administración
+-- 2. Función auxiliar para verificar permiso de administración o curaduría (cuentas_usuario + perfiles_usuario + correo admin)
 CREATE OR REPLACE FUNCTION public.es_administrador()
 RETURNS BOOLEAN AS $$
 BEGIN
   IF auth.uid() IS NULL THEN
     RETURN true;
   END IF;
+  IF lower(coalesce(auth.jwt() ->> 'email', '')) = 'amparo.lafuente.ayala@gmail.com' THEN
+    RETURN true;
+  END IF;
   RETURN EXISTS (
+    SELECT 1 FROM public.cuentas_usuario
+    WHERE id = auth.uid() AND rol IN ('ADMIN', 'REVISOR')
+  ) OR EXISTS (
     SELECT 1 FROM public.perfiles_usuario
-    WHERE id = auth.uid() AND rol_id = 'administrador'
+    WHERE id = auth.uid() AND rol_id IN ('administrador', 'ADMIN', 'REVISOR')
   );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
