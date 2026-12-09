@@ -1,6 +1,22 @@
 import { SubjectRecord, SubtopicRecord, TopicRecord } from '../../types/adminSchema';
 import { QuestionCanonical } from '../../types/questions';
 import { ReadingBaseRecord } from './questionReviewService';
+import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+
+function sqlJsonb(value: unknown, fallbackJson: string = '[]'): string {
+  try {
+    const serialized = JSON.stringify(value ?? JSON.parse(fallbackJson));
+    return `'${escapeSql(serialized)}'::jsonb`;
+  } catch {
+    return `'${fallbackJson}'::jsonb`;
+  }
+}
+
+function sqlTextArray(values: unknown): string {
+  if (!Array.isArray(values) || values.length === 0) return `ARRAY[]::text[]`;
+  const items = values.map(v => `'${escapeSql(String(v))}'`).join(', ');
+  return `ARRAY[${items}]::text[]`;
+}
 
 function escapeSql(value?: string | null): string {
   if (!value) return '';
@@ -29,13 +45,60 @@ export interface SubjectSqlBackupParams {
   readonly readings: ReadonlyArray<ReadingBaseRecord>;
   readonly questions: ReadonlyArray<QuestionCanonical>;
   readonly reviewerName?: string;
+  readonly books?: ReadonlyArray<any>;
+  readonly socraticChallenges?: ReadonlyArray<any>;
+  readonly tutorFaqs?: ReadonlyArray<any>;
 }
 
 export const SubjectSqlBackupExporter = {
   /**
+   * Consulta en Supabase las capas extra (Libros Oficiales, Retos Socráticos y FAQs de Isa)
+   * de la materia seleccionada y construye el respaldo SQL completo de las 9 capas.
+   */
+  async buildFullCorrectedSubjectSqlFromSupabase(
+    params: Omit<SubjectSqlBackupParams, 'books' | 'socraticChallenges' | 'tutorFaqs'>
+  ) {
+    let books: any[] = [];
+    let socraticChallenges: any[] = [];
+    let tutorFaqs: any[] = [];
+
+    const client = supabaseWrapper.getClient();
+    if (client && supabaseWrapper.hasActiveConnection()) {
+      const [booksRes, retosRes, faqsRes] = await Promise.all([
+        client
+          .from('libros_bibliografia_oficial')
+          .select('*')
+          .eq('materia_id', params.subject.id)
+          .limit(200),
+        client
+          .from('catalogo_retos_socraticos')
+          .select('*')
+          .eq('materia_id', params.subject.id)
+          .limit(2000),
+        client
+          .from('consultas_frecuentes_tutor')
+          .select('*')
+          .eq('materia_id', params.subject.id)
+          .limit(3000)
+      ]);
+
+      if (!booksRes.error && Array.isArray(booksRes.data)) books = booksRes.data;
+      if (!retosRes.error && Array.isArray(retosRes.data)) socraticChallenges = retosRes.data;
+      if (!faqsRes.error && Array.isArray(faqsRes.data)) tutorFaqs = faqsRes.data;
+    }
+
+    return this.buildCorrectedSubjectSql({
+      ...params,
+      books,
+      socraticChallenges,
+      tutorFaqs
+    });
+  },
+
+  /**
    * Genera un script SQL PostgreSQL (Supabase) 100% idempotente (BEGIN ... ON CONFLICT DO UPDATE ... COMMIT)
-   * con el estado ACTUAL y CORREGIDO de una materia: materia, temas, subtemas, lecturas base,
-   * preguntas canónicas (con dificultad, tip_examen, Mashal, uso_pedagogico, estado) y opciones.
+   * con las 9 capas completas de una materia: materia, temas, subtemas, libros oficiales, lecturas base,
+   * preguntas canónicas, opciones, retos socráticos y consultas frecuentes de Isa.
    */
   buildCorrectedSubjectSql(params: SubjectSqlBackupParams): {
     readonly filename: string;
@@ -43,12 +106,25 @@ export const SubjectSqlBackupExporter = {
     readonly counts: {
       readonly topics: number;
       readonly subtopics: number;
+      readonly books: number;
       readonly readings: number;
       readonly questions: number;
       readonly options: number;
+      readonly challenges: number;
+      readonly tutorFaqs: number;
     };
   } {
-    const { subject, topics, subtopics, readings, questions, reviewerName } = params;
+    const {
+      subject,
+      topics,
+      subtopics,
+      readings,
+      questions,
+      reviewerName,
+      books = [],
+      socraticChallenges = [],
+      tutorFaqs = []
+    } = params;
     const todayIso = new Date().toISOString().slice(0, 10);
     const filename = `SQL_CORREGIDO_${sanitizeFileSlug(subject.id || subject.nombre)}_${todayIso}.sql`;
 
@@ -88,7 +164,7 @@ export const SubjectSqlBackupExporter = {
       `-- RESPALDO SQL CORREGIDO POR MATERIA — proyectoedu.cloud (Esquema v7.0.0)`,
       `-- Materia: ${subject.nombre} (${subject.id})`,
       `-- Exportado: ${new Date().toISOString()} · Revisor: ${reviewerName || 'Administrador'}`,
-      `-- Resumen: ${subjectTopics.length} temas · ${subjectSubtopics.length} subtemas · ${subjectReadings.length} lecturas · ${questions.length} preguntas`,
+      `-- Resumen: ${subjectTopics.length} temas · ${subjectSubtopics.length} subtemas · ${books.length} libros · ${subjectReadings.length} lecturas · ${questions.length} preguntas · ${socraticChallenges.length} retos · ${tutorFaqs.length} FAQs Isa`,
       '-- Seguro para re-ejecutar en Supabase SQL Editor (ON CONFLICT DO UPDATE)',
       '-- ============================================================================',
       'BEGIN;',
@@ -124,6 +200,20 @@ export const SubjectSqlBackupExporter = {
             `'${escapeSql(st.codigo_subtema || `ST-${String(idx + 1).padStart(2, '0')}`)}', ` +
             `${sqlNullableText(st.formula_o_resumen_latex)}, ${sqlNullableText(st.dato_flashcard_frente)}, ${sqlNullableText(st.dato_flashcard_reverso)}, ${st.orden || idx + 1}` +
             `) ON CONFLICT (id) DO UPDATE SET nombre = EXCLUDED.nombre, formula_o_resumen_latex = EXCLUDED.formula_o_resumen_latex, dato_flashcard_frente = EXCLUDED.dato_flashcard_frente, dato_flashcard_reverso = EXCLUDED.dato_flashcard_reverso;`
+        );
+      });
+      lines.push('');
+    }
+
+    if (books.length > 0) {
+      lines.push('-- 3.5. LIBROS Y BIBLIOGRAFÍA OFICIAL (public.libros_bibliografia_oficial)');
+      books.forEach((b: any) => {
+        lines.push(
+          `INSERT INTO public.libros_bibliografia_oficial (id, materia_id, institucion_id, examen_admision_id, titulo_libro, autor_o_editorial, edicion_anio, tipo_documento, pdf_url) VALUES (` +
+            `'${escapeSql(b.id)}', ${sqlNullableText(b.materia_id || subject.id)}, ${sqlNullableText(b.institucion_id)}, ${sqlNullableText(b.examen_admision_id)}, ` +
+            `'${escapeSql(b.titulo_libro || 'Material Oficial')}', ${sqlNullableText(b.autor_o_editorial)}, ${sqlNullableText(b.edicion_anio)}, ` +
+            `'${escapeSql(b.tipo_documento || 'TEXTO_GUIA_OFICIAL')}', ${sqlNullableText(b.pdf_url)}` +
+            `) ON CONFLICT (id) DO UPDATE SET titulo_libro = EXCLUDED.titulo_libro, autor_o_editorial = EXCLUDED.autor_o_editorial, edicion_anio = EXCLUDED.edicion_anio, tipo_documento = EXCLUDED.tipo_documento, pdf_url = EXCLUDED.pdf_url;`
         );
       });
       lines.push('');
@@ -197,6 +287,51 @@ export const SubjectSqlBackupExporter = {
       lines.push('');
     }
 
+    if (socraticChallenges.length > 0) {
+      lines.push('-- 7. RETOS SOCRÁTICOS MASHAL Y GEMELOS (public.catalogo_retos_socraticos)');
+      // Ordenar principales primero para respetar la FK autoreferencial reto_padre_id
+      const orderedChallenges = [...socraticChallenges].sort((a: any, b: any) => {
+        const aPrim = a.es_reto_principal ? 0 : 1;
+        const bPrim = b.es_reto_principal ? 0 : 1;
+        if (aPrim !== bPrim) return aPrim - bPrim;
+        return (Number(a.orden_en_familia) || 1) - (Number(b.orden_en_familia) || 1);
+      });
+      orderedChallenges.forEach((r: any) => {
+        lines.push(
+          `INSERT INTO public.catalogo_retos_socraticos (` +
+            `id, materia_id, tema_id, subtema_id, familia_concepto_id, reto_padre_id, es_reto_principal, orden_en_familia, ` +
+            `titulo, enunciado_problema, opciones, opcion_correcta, trampa_tipica, solucion_paso_a_paso, tip_examen, regla_de_oro, analogia_mashal, dificultad` +
+            `) VALUES (` +
+            `'${escapeSql(r.id)}', '${escapeSql(r.materia_id || subject.id)}', ${sqlNullableText(r.tema_id)}, ${sqlNullableText(r.subtema_id)}, ` +
+            `${sqlNullableText(r.familia_concepto_id)}, ${sqlNullableText(r.reto_padre_id)}, ${r.es_reto_principal ? 'true' : 'false'}, ${Number(r.orden_en_familia) || 1}, ` +
+            `'${escapeSql(r.titulo || 'Reto Socrático')}', '${escapeSql(r.enunciado_problema || '')}', ${sqlJsonb(r.opciones, '[]')}, '${escapeSql(r.opcion_correcta || 'A')}', ` +
+            `${sqlNullableText(r.trampa_tipica)}, ${sqlNullableText(r.solucion_paso_a_paso)}, ${sqlNullableText(r.tip_examen)}, ${sqlNullableText(r.regla_de_oro)}, ${sqlNullableText(r.analogia_mashal)}, ` +
+            `'${escapeSql(r.dificultad || 'INTERMEDIO')}'` +
+            `) ON CONFLICT (id) DO UPDATE SET titulo = EXCLUDED.titulo, enunciado_problema = EXCLUDED.enunciado_problema, opciones = EXCLUDED.opciones, opcion_correcta = EXCLUDED.opcion_correcta, solucion_paso_a_paso = EXCLUDED.solucion_paso_a_paso, tip_examen = EXCLUDED.tip_examen, regla_de_oro = EXCLUDED.regla_de_oro, analogia_mashal = EXCLUDED.analogia_mashal, dificultad = EXCLUDED.dificultad;`
+        );
+      });
+      lines.push('');
+    }
+
+    if (tutorFaqs.length > 0) {
+      lines.push('-- 8. CONSULTAS FRECUENTES TUTOR IA "ISA" (public.consultas_frecuentes_tutor)');
+      tutorFaqs.forEach((f: any) => {
+        lines.push(
+          `INSERT INTO public.consultas_frecuentes_tutor (` +
+            `id, institucion_id, examen_admision_id, carrera_id, materia_id, tema_id, subtema_id, pregunta_id, familia_concepto_id, opcion_trampa_letra, ` +
+            `pregunta_frecuente, palabras_clave, pista_socratica_sin_spoiler, pasos_guia_socratica, respuesta_isa_markdown, analogia_didactica, tip_oro_examen, categoria, orden` +
+            `) VALUES (` +
+            `'${escapeSql(f.id)}', ${sqlNullableText(f.institucion_id)}, ${sqlNullableText(f.examen_admision_id)}, ${sqlNullableText(f.carrera_id)}, ` +
+            `'${escapeSql(f.materia_id || subject.id)}', ${sqlNullableText(f.tema_id)}, ${sqlNullableText(f.subtema_id)}, ${sqlNullableText(f.pregunta_id)}, ` +
+            `${sqlNullableText(f.familia_concepto_id)}, ${sqlNullableText(f.opcion_trampa_letra)}, '${escapeSql(f.pregunta_frecuente || '')}', ${sqlTextArray(f.palabras_clave)}, ` +
+            `${sqlNullableText(f.pista_socratica_sin_spoiler)}, ${sqlJsonb(f.pasos_guia_socratica, '[]')}, ${sqlNullableText(f.respuesta_isa_markdown)}, ` +
+            `${sqlNullableText(f.analogia_didactica)}, ${sqlNullableText(f.tip_oro_examen)}, '${escapeSql(f.categoria || 'ACADEMICA')}', ${Number(f.orden) || 1}` +
+            `) ON CONFLICT (id) DO UPDATE SET pregunta_frecuente = EXCLUDED.pregunta_frecuente, palabras_clave = EXCLUDED.palabras_clave, pista_socratica_sin_spoiler = EXCLUDED.pista_socratica_sin_spoiler, pasos_guia_socratica = EXCLUDED.pasos_guia_socratica, respuesta_isa_markdown = EXCLUDED.respuesta_isa_markdown, analogia_didactica = EXCLUDED.analogia_didactica, tip_oro_examen = EXCLUDED.tip_oro_examen;`
+        );
+      });
+      lines.push('');
+    }
+
     lines.push('COMMIT;');
 
     return {
@@ -205,9 +340,12 @@ export const SubjectSqlBackupExporter = {
       counts: {
         topics: subjectTopics.length,
         subtopics: subjectSubtopics.length,
+        books: books.length,
         readings: subjectReadings.length,
         questions: questions.length,
-        options: totalOptions
+        options: totalOptions,
+        challenges: socraticChallenges.length,
+        tutorFaqs: tutorFaqs.length
       }
     };
   },

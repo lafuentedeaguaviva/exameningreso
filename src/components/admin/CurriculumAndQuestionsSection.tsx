@@ -172,6 +172,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
   const [isBulkMutating, setIsBulkMutating] = useState<boolean>(false);
 
   // Paneles colapsables superiores (0 columnas verticales quitando espacio)
+  const [isExportingSubjectSql, setIsExportingSubjectSql] = useState<boolean>(false);
   const [showExamUsageDrawer, setShowExamUsageDrawer] = useState<boolean>(false);
   const [showTopicManagerDrawer, setShowTopicManagerDrawer] = useState<boolean>(false);
   const [newTopicName, setNewTopicName] = useState<string>('');
@@ -542,26 +543,40 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
               <>
                 <button
                   type="button"
-                  onClick={() => {
-                    const result = SubjectSqlBackupExporter.buildCorrectedSubjectSql({
-                      subject: selectedSubject,
-                      topics,
-                      subtopics,
-                      readings,
-                      questions: subjectQuestions,
-                      reviewerName
-                    });
-                    SubjectSqlBackupExporter.downloadSqlFile(result.filename, result.sql);
-                    onNotify?.(
-                      `SQL corregido descargado: ${result.filename} (${result.counts.questions} preguntas, ${result.counts.readings} lecturas, ${result.counts.options} opciones).`,
-                      'success'
-                    );
+                  disabled={isExportingSubjectSql}
+                  onClick={async () => {
+                    setIsExportingSubjectSql(true);
+                    try {
+                      const result = await SubjectSqlBackupExporter.buildFullCorrectedSubjectSqlFromSupabase({
+                        subject: selectedSubject,
+                        topics,
+                        subtopics,
+                        readings,
+                        questions: subjectQuestions,
+                        reviewerName
+                      });
+                      SubjectSqlBackupExporter.downloadSqlFile(result.filename, result.sql);
+                      onNotify?.(
+                        `SQL completo (9 capas) descargado: ${result.filename} (${result.counts.questions} preg., ${result.counts.readings} lecturas, ${result.counts.books} libros, ${result.counts.challenges} retos, ${result.counts.tutorFaqs} FAQs Isa).`,
+                        'success'
+                      );
+                    } finally {
+                      setIsExportingSubjectSql(false);
+                    }
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-black text-emerald-300 flex items-center gap-1.5 shrink-0 transition-colors"
-                  title="Descargar respaldo SQL completo y actualizado de esta materia (temas, subtemas, lecturas, preguntas y opciones corregidas)"
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-50 border border-emerald-500/40 text-xs font-black text-emerald-300 flex items-center gap-1.5 shrink-0 transition-colors"
+                  title="Descargar respaldo SQL completo de las 9 capas de esta materia (temas, subtemas, libros, lecturas, preguntas, opciones, Retos Mashal y FAQs de Isa)"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Descargar SQL Corregido ({subjectQuestions.length})</span>
+                  {isExportingSubjectSql ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {isExportingSubjectSql
+                      ? 'Generando SQL 9 capas...'
+                      : `Descargar SQL Completo (${subjectQuestions.length})`}
+                  </span>
                 </button>
 
                 <button
