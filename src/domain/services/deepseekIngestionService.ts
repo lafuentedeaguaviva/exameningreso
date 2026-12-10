@@ -490,7 +490,13 @@ export class DeepSeekIngestionService {
       difficultyLevel: 3,
       estimatedSeconds: 90,
       questionLatex: raw.enunciado,
-      imageUrl: inferDiagramRecipeFromQuestionText(raw.enunciado, subjectName),
+      imageUrl: ReadingComprehensionHelperService.isReadingSubjectOrContext({
+        subjectId,
+        subjectName,
+        hasReadingContext: Boolean(raw.contextoLectura)
+      })
+        ? undefined
+        : inferDiagramRecipeFromQuestionText(raw.enunciado, subjectName),
       options,
       stepByStepSolution: mashalData.stepByStepSolution,
       trapAnalysis: mashalData.trapAnalysis,
@@ -690,7 +696,12 @@ export class DeepSeekIngestionService {
 
     const isOptionPlaceholder = (txt: string) => {
       const clean = (txt || '').trim();
-      return !clean || /^Opci[oó]n\s+[A-D]$/i.test(clean) || /^Pendiente/i.test(clean);
+      return (
+        !clean ||
+        /^Opci[oó]n\s+[A-D]$/i.test(clean) ||
+        /^Opci[oó]n\s+no\s+especificada$/i.test(clean) ||
+        /^Pendiente/i.test(clean)
+      );
     };
 
     const hasReadingQuestions = questionsBatch.some(isQuestionReading);
@@ -707,7 +718,8 @@ export class DeepSeekIngestionService {
         (q.readingContextTitle ? readingByTitle.get(q.readingContextTitle.trim().toLowerCase()) : undefined);
       const readingKey = q.readingContextTitle || readingObj?.titulo;
       if (readingKey && readingObj?.contenidoMarkdown && !uniqueReadingsInBatch[readingKey]) {
-        uniqueReadingsInBatch[readingKey] = readingObj.contenidoMarkdown.slice(0, 2600);
+        // Enviar el artículo completo (los artículos ESFM miden ~9.500 chars; 16.000 cubre el 100% sin recortar el final)
+        uniqueReadingsInBatch[readingKey] = readingObj.contenidoMarkdown.slice(0, 16000);
       }
       const needsOptions = q.options.some(o => isOptionPlaceholder(o.textLatex));
 
