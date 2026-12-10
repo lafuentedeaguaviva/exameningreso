@@ -482,8 +482,12 @@ export const SubjectSqlBackupExporter = {
     const folderSlug = fullResult.filename.replace(/\.sql$/i, '');
     const safePerPart = Math.max(15, Math.min(60, questionsPerPart));
 
-    // Si tiene pocas preguntas (<= 40), un solo archivo SQL + archivo de borrado total + guía
-    if (params.questions.length <= 40 && fullResult.counts.challenges + fullResult.counts.tutorFaqs <= 80) {
+    // Si tiene pocas preguntas (<= 40) y pocas lecturas (<= 3), un solo archivo SQL + borrado total + guía
+    if (
+      params.questions.length <= 40 &&
+      fullResult.counts.readings <= 3 &&
+      fullResult.counts.challenges + fullResult.counts.tutorFaqs <= 80
+    ) {
       const readmeLines = [
         `RESPALDO SQL COMPLETO — ${params.subject.nombre} (${params.subject.id})`,
         `Fecha: ${new Date().toISOString()}`,
@@ -508,6 +512,7 @@ export const SubjectSqlBackupExporter = {
     // Reconstruir en bloques lógicos garantizando orden de llaves foráneas (100% completo)
     const rawLines = fullResult.sql.replace(/\r\n/g, '\n').split('\n');
     const structureLines: string[] = [];
+    const readingInsertLines: string[] = [];
     const questionInsertLines: string[] = [];
     const optionInsertLines: string[] = [];
     const extraLayerLines: string[] = [];
@@ -517,7 +522,9 @@ export const SubjectSqlBackupExporter = {
       if (!trimmed || trimmed === 'BEGIN;' || trimmed === 'COMMIT;' || trimmed.startsWith('--')) {
         continue;
       }
-      if (trimmed.startsWith('INSERT INTO public.preguntas_banco_canonico')) {
+      if (trimmed.startsWith('INSERT INTO public.lecturas_base')) {
+        readingInsertLines.push(line);
+      } else if (trimmed.startsWith('INSERT INTO public.preguntas_banco_canonico')) {
         questionInsertLines.push(line);
       } else if (trimmed.startsWith('INSERT INTO public.opciones_pregunta')) {
         optionInsertLines.push(line);
@@ -545,14 +552,14 @@ export const SubjectSqlBackupExporter = {
     let stepCounter = 1;
     const nextStepPrefix = () => String(stepCounter++).padStart(2, '0');
 
-    // Parte 1: Materia, Temas, Subtemas, Libros Oficiales y Lecturas Base
+    // Parte 1: Materia, Temas, Subtemas y Libros Oficiales
     if (structureLines.length > 0) {
       const pfx = nextStepPrefix();
       files.push({
-        name: `${pfx}_ESTRUCTURA_LIBROS_Y_LECTURAS.sql`,
+        name: `${pfx}_ESTRUCTURA_Y_LIBROS.sql`,
         content: [
           '-- ============================================================================',
-          `-- ${pfx}. MATERIA, TEMAS, SUBTEMAS, LIBROS OFICIALES Y LECTURAS BASE`,
+          `-- ${pfx}. MATERIA, TEMAS, SUBTEMAS Y LIBROS OFICIALES`,
           `-- Materia: ${params.subject.nombre} (${params.subject.id})`,
           '-- Ejecutar PRIMERO en Supabase SQL Editor',
           '-- ============================================================================',
@@ -563,6 +570,34 @@ export const SubjectSqlBackupExporter = {
           'COMMIT;'
         ].join('\n')
       });
+    }
+
+    // Partes de Lecturas Base (en bloques de 3 lecturas extensas para no saturar el SQL Editor)
+    if (readingInsertLines.length > 0) {
+      const READINGS_PER_PART = 3;
+      const totalReadingParts = Math.ceil(readingInsertLines.length / READINGS_PER_PART);
+      for (let idx = 0; idx < totalReadingParts; idx += 1) {
+        const rSlice = readingInsertLines.slice(idx * READINGS_PER_PART, (idx + 1) * READINGS_PER_PART);
+        if (rSlice.length === 0) continue;
+        const pfx = nextStepPrefix();
+        const startNum = idx * READINGS_PER_PART + 1;
+        const endNum = idx * READINGS_PER_PART + rSlice.length;
+        files.push({
+          name: `${pfx}_LECTURAS_${startNum}_a_${endNum}.sql`,
+          content: [
+            '-- ============================================================================',
+            `-- ${pfx}. LECTURAS BASE ${startNum} a ${endNum} DE ${readingInsertLines.length} (TEXTO COMPLETO)`,
+            `-- Materia: ${params.subject.nombre} (${params.subject.id})`,
+            '-- Ejecutar ANTES de las preguntas para respetar la FK lectura_id',
+            '-- ============================================================================',
+            'BEGIN;',
+            '',
+            ...rSlice,
+            '',
+            'COMMIT;'
+          ].join('\n')
+        });
+      }
     }
 
     // Partes intermedias: Bloques de 35 preguntas + sus opciones exactas
