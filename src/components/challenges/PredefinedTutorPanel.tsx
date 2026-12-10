@@ -6,6 +6,8 @@ import {
   PredefinedTutorQuestion
 } from '../../domain/services/socraticFaqTutorService';
 import { UserProfileService } from '../../domain/services/userProfileService';
+import { getActiveScopeUserName } from '../../domain/services/userSessionScope';
+import { DEFAULT_USER_PROFILE } from '../../types/user';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { SpeakTextButton } from '../common/SpeakTextButton';
 import { Send, Sparkles, CheckCheck, ChevronDown, ChevronUp } from 'lucide-react';
@@ -14,6 +16,49 @@ interface PredefinedTutorPanelProps {
   readonly challenge: StudyChallenge;
   readonly question: QuestionCanonical;
   readonly selectedOption: QuestionOption | null;
+  /** Nombre opcional explícito (ej. simulación de estudiante desde el Revisor). */
+  readonly studentNameOverride?: string;
+  /** En modo vista previa del Revisor, no registra consultas de prueba en el Buzón de Dudas real. */
+  readonly previewMode?: boolean;
+}
+
+const GENERIC_FIRST_NAMES = new Set([
+  'nuevo',
+  'estudiante',
+  'postulante',
+  'usuario',
+  'invitado',
+  'alumno'
+]);
+
+function resolveActiveFirstName(overrideName?: string): string {
+  const candidates = [
+    overrideName,
+    getActiveScopeUserName(),
+    UserProfileService.getProfile().fullName
+  ];
+
+  for (const raw of candidates) {
+    const clean = (raw || '').trim();
+    if (!clean) continue;
+    // Evitar el nombre demo por defecto si no fue elegido explícitamente
+    if (
+      !overrideName &&
+      !getActiveScopeUserName() &&
+      clean.toLowerCase() === DEFAULT_USER_PROFILE.fullName.toLowerCase()
+    ) {
+      continue;
+    }
+    // Si tiene prefijo profesional ("Lic. Amparo..."), tomar el primer nombre real
+    const tokens = clean.split(/\s+/).filter(Boolean);
+    const firstNonTitle =
+      tokens.find(t => !/^(lic\.?|ing\.?|dr\.?|dra\.?|prof\.?|mgr\.?|msc\.?)$/i.test(t)) || tokens[0] || '';
+    const cleanedFirst = firstNonTitle.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ-]/g, '');
+    if (cleanedFirst && !GENERIC_FIRST_NAMES.has(cleanedFirst.toLowerCase())) {
+      return cleanedFirst;
+    }
+  }
+  return '';
 }
 
 interface ChatBubble {
@@ -73,7 +118,9 @@ function renderFormattedAnswer(text: string): React.ReactNode {
 export const PredefinedTutorPanel: React.FC<PredefinedTutorPanelProps> = ({
   challenge,
   question,
-  selectedOption
+  selectedOption,
+  studentNameOverride,
+  previewMode = false
 }) => {
   const [predefinedList, setPredefinedList] = useState<ReadonlyArray<PredefinedTutorQuestion>>([]);
   const [isLoadingFaqs, setIsLoadingFaqs] = useState<boolean>(true);
@@ -87,12 +134,7 @@ export const PredefinedTutorPanel: React.FC<PredefinedTutorPanelProps> = ({
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const customInputRef = useRef<HTMLInputElement | null>(null);
 
-  const profile = UserProfileService.getProfile();
-  const rawFirstName = (profile.fullName || '').trim().split(/\s+/)[0] || '';
-  const studentFirstName =
-    rawFirstName && rawFirstName.toLowerCase() !== 'nuevo' && rawFirstName.toLowerCase() !== 'estudiante'
-      ? rawFirstName
-      : '';
+  const studentFirstName = resolveActiveFirstName(studentNameOverride);
 
   useEffect(() => {
     let active = true;
@@ -223,16 +265,20 @@ export const PredefinedTutorPanel: React.FC<PredefinedTutorPanelProps> = ({
       return;
     }
 
-    // Sin coincidencia local: guardar en Buzón Docente y dar mensaje amigable genérico
+    // Sin coincidencia local: guardar en Buzón Docente (salvo en modo vista previa del revisor)
     setIsTyping(true);
-    await SocraticFaqTutorService.submitDoubtToInbox({
-      questionText: clean,
-      challenge,
-      question
-    });
+    if (!previewMode) {
+      await SocraticFaqTutorService.submitDoubtToInbox({
+        questionText: clean,
+        challenge,
+        question
+      });
+    }
 
     const nameTag = studentFirstName ? `, **${studentFirstName}**` : '';
-    const fallbackReply = `¡Gracias por escribir${nameTag}! 😊 **Revisaremos tu pregunta** con el equipo docente para darte la mejor explicación pronto. Mientras tanto, puedes revisar las sugerencias rápidas de abajo.`;
+    const fallbackReply = previewMode
+      ? `¡Gracias por escribir${nameTag}! 😊 *(Vista previa del Revisor: esta consulta no coincidió con ninguna FAQ local, así que en producción se enviaría al **Buzón de Dudas de Azriel** para que el docente la publique una sola vez).*`
+      : `¡Gracias por escribir${nameTag}! 😊 **Revisaremos tu pregunta** con el equipo docente para darte la mejor explicación pronto. Mientras tanto, puedes revisar las sugerencias rápidas de abajo.`;
 
     setTimeout(() => {
       setBubbles(prev => [

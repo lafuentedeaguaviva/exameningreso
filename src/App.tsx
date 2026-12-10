@@ -4,6 +4,7 @@ import { UserProfileModal } from './components/profile/UserProfileModal';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { SettingsService } from './domain/services/settingsService';
 import { UserProfileService } from './domain/services/userProfileService';
+import { setActiveScopeUserName } from './domain/services/userSessionScope';
 import { UserProfile } from './types/user';
 import { SelectedCareerTarget } from './types/admissions';
 import { AcademicSearchService } from './domain/services/academicSearchService';
@@ -192,10 +193,13 @@ export function App() {
   }, []);
 
   // Hidratar automáticamente desde Supabase las 89 carreras y luego las carreras exclusivas del usuario actual
-  const activeSessionUserId = (impersonatedUser || authUser)?.id || null;
+  const activeSessionUser = impersonatedUser || authUser;
+  const activeSessionUserId = activeSessionUser?.id || null;
+  const activeSessionUserName = activeSessionUser?.fullName || null;
   useEffect(() => {
     let mounted = true;
     AcademicSearchService.setCurrentUserId(activeSessionUserId);
+    setActiveScopeUserName(activeSessionUserName);
 
     // Mostrar al instante el estado limpio/aislado de este usuario antes de esperar la red
     setUserProfile(UserProfileService.getProfile());
@@ -217,7 +221,7 @@ export function App() {
     return () => {
       mounted = false;
     };
-  }, [activeSessionUserId]);
+  }, [activeSessionUserId, activeSessionUserName]);
 
   const handleSwitchActiveCareer = (careerId: string) => {
     AcademicSearchService.setActiveCareerId(careerId);

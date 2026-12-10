@@ -4,9 +4,16 @@ import {
   NICKNAME_MIN_LENGTH,
   NICKNAME_MAX_LENGTH
 } from '../../types/user';
-import { scopedUserKey } from './userSessionScope';
+import { getActiveScopeUserName, scopedUserKey } from './userSessionScope';
 
 const USER_STORAGE_KEY = 'SELAH_USER_PROFILE_V1';
+
+function buildInitialsFromName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'ES';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
 
 /** Identidad pública que se muestra en rankings (nunca nombre real ni celular). */
 export interface CompetitivePublicIdentity {
@@ -31,12 +38,33 @@ const DEPARTMENT_LABELS: Record<string, string> = {
 
 export class UserProfileService {
   public static getProfile(): UserProfile {
+    const authName = getActiveScopeUserName();
     try {
       const saved = localStorage.getItem(scopedUserKey(USER_STORAGE_KEY));
-      if (!saved) return DEFAULT_USER_PROFILE;
-      // Fusionar con valores por defecto para perfiles antiguos sin nick/avatar/ciudad
-      return { ...DEFAULT_USER_PROFILE, ...JSON.parse(saved) };
+      const base: UserProfile = saved
+        ? { ...DEFAULT_USER_PROFILE, ...JSON.parse(saved) }
+        : DEFAULT_USER_PROFILE;
+
+      const isDefaultPlaceholder =
+        !base.fullName?.trim() ||
+        base.fullName.trim().toLowerCase() === DEFAULT_USER_PROFILE.fullName.toLowerCase();
+
+      if (authName && (!saved || isDefaultPlaceholder)) {
+        return {
+          ...base,
+          fullName: authName,
+          avatarInitials: buildInitialsFromName(authName)
+        };
+      }
+      return base;
     } catch {
+      if (authName) {
+        return {
+          ...DEFAULT_USER_PROFILE,
+          fullName: authName,
+          avatarInitials: buildInitialsFromName(authName)
+        };
+      }
       return DEFAULT_USER_PROFILE;
     }
   }

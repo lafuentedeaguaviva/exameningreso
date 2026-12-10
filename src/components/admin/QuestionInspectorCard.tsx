@@ -17,6 +17,7 @@ import {
   Lightbulb,
   LifeBuoy,
   Loader2,
+  MessageCircle,
   MessageSquareWarning,
   RotateCcw,
   Scale,
@@ -34,6 +35,8 @@ import {
 import { MathRenderer } from '../socratic/MathRenderer';
 import { ReadingMarkdownContent } from '../exam/ReadingPassageBox';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { PredefinedTutorPanel } from '../challenges/PredefinedTutorPanel';
+import { StudyChallenge } from '../../types/challenges';
 import { AdaptiveQuestionEngineService } from '../../domain/services/adaptiveQuestionEngineService';
 import { LogicReasoningHelperService } from '../../domain/services/logicReasoningHelperService';
 
@@ -99,6 +102,8 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
   const [isBlindStudentMode, setIsBlindStudentMode] = useState<boolean>(false);
   const [simulatedPickId, setSimulatedPickId] = useState<string | null>(null);
   const [showMashalDetails, setShowMashalDetails] = useState<boolean>(true);
+  const [showAzrielPreview, setShowAzrielPreview] = useState<boolean>(false);
+  const [azrielPreviewOptionId, setAzrielPreviewOptionId] = useState<string | null>(null);
 
   const currentStatus: QuestionReviewStatus = question.status || 'BORRADOR';
   const statusMeta = STATUS_BADGE_MAP[currentStatus] || STATUS_BADGE_MAP.BORRADOR;
@@ -138,6 +143,29 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
   };
 
   const revealAnswers = !isBlindStudentMode || simulatedPickId !== null;
+
+  const activeAzrielOptionId = azrielPreviewOptionId || simulatedPickId || (correctOpt?.id ?? null);
+  const activeAzrielOption =
+    question.options?.find(o => o.id === activeAzrielOptionId) || correctOpt || null;
+
+  const azrielPreviewChallenge: StudyChallenge = {
+    id: `preview-${question.id}`,
+    weekNumber: 1,
+    orderIndex: 1,
+    title: question.subtopic || question.topic || question.subjectName,
+    subjectCode: question.subjectCode,
+    subjectName: question.subjectName,
+    potentialPointsToRecover: 10,
+    status: 'EN_PROGRESO',
+    estimatedMinutes: Math.max(1, Math.round((question.estimatedSeconds || 60) / 60)),
+    microLessonSummaryLatex: question.stepByStepSolution || question.goldenRule || '',
+    keyTakeaway: question.goldenRule || question.examTip || '',
+    priorityLevel: 'INTERMEDIA',
+    mashalAnalogia: question.mashalAnalogy,
+    trucoExamen: question.examTip,
+    familyConceptId: question.conceptFamilyId,
+    questions: [question]
+  };
 
   return (
     <article
@@ -818,6 +846,66 @@ export const QuestionInspectorCard: React.FC<QuestionInspectorCardProps> = ({
                       </div>
                     </>
                   )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 2.5. VISTA PREVIA EN VIVO DE CONVERSACIÓN CON AZRIEL (PARA QUE EL REVISOR VERIFIQUE EL AYUDANTE) */}
+          {revealAnswers && (
+            <div className="rounded-2xl bg-slate-950/75 border border-cyan-500/25 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowAzrielPreview(prev => !prev)}
+                className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-900/60 transition-colors"
+              >
+                <span className="text-[11px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                  <MessageCircle className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Conversación con Azriel (Probar Ayudante del Estudiante)</span>
+                </span>
+                <div className="flex items-center gap-2 text-[10px] text-slate-400">
+                  <span className="hidden sm:inline font-bold text-cyan-400/90">
+                    {showAzrielPreview ? 'Ocultar chat' : 'Ver cómo responde Azriel'}
+                  </span>
+                  {showAzrielPreview ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </div>
+              </button>
+
+              {showAzrielPreview && (
+                <div className="px-4 pb-4 pt-2.5 border-t border-slate-800/80 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                    <span className="text-slate-300 font-bold">
+                      Simular respuesta marcada por el estudiante:
+                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {question.options.map(opt => {
+                        const isPicked = activeAzrielOption?.id === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setAzrielPreviewOptionId(opt.id)}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-black transition-colors ${
+                              isPicked
+                                ? opt.isCorrect
+                                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                                  : 'bg-rose-500/20 border-rose-400 text-rose-200'
+                                : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                            }`}
+                          >
+                            {opt.label} {opt.isCorrect ? '✓' : '✗'}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <PredefinedTutorPanel
+                    challenge={azrielPreviewChallenge}
+                    question={question}
+                    selectedOption={activeAzrielOption}
+                    previewMode
+                  />
                 </div>
               )}
             </div>

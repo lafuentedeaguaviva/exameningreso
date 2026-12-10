@@ -5,6 +5,7 @@
  */
 
 let activeScopeUserId: string | null = null;
+let activeScopeUserName: string | null = null;
 
 export function setActiveScopeUserId(userId: string | null): void {
   activeScopeUserId = userId ? userId.trim() : null;
@@ -12,6 +13,15 @@ export function setActiveScopeUserId(userId: string | null): void {
 
 export function getActiveScopeUserId(): string | null {
   return activeScopeUserId;
+}
+
+export function setActiveScopeUserName(fullName: string | null): void {
+  const clean = (fullName || '').trim();
+  activeScopeUserName = clean.length > 0 ? clean : null;
+}
+
+export function getActiveScopeUserName(): string | null {
+  return activeScopeUserName;
 }
 
 export function getActiveCloudUserId(): string | null {
