@@ -4,6 +4,26 @@ Todos los cambios relevantes de la plataforma siguen **Versionado Semántico (`M
 
 ---
 
+## [v1.8.0] — Comprensión Lectora Pedagógica, Azriel Personalizado en Revisor, Paginación Global >1000 Filas, Exportación SQL en Partes y Gráficas SVG
+### Agregado
+- **Rúbrica pedagógica dedicada a Comprensión Lectora (Ingesta IA + Revisor):**
+  - Prompt especializado con extracto real de la lectura base: exige solución basada en evidencia textual (sin álgebra innecesaria), tip de examen `< 60s` único por pregunta, regla de oro lectora transferible y analogía lectora coherente.
+  - Prioridad estricta al `tip_examen` único en SQL, Supabase y Retos Mashal (el tip universal queda solo como respaldo).
+  - Renderizado limpio de lecturas Markdown (`ReadingMarkdownContent`) en la tarjeta del Revisor (`QuestionInspectorCard`) y botón 1-clic **`Corregir Guía Lectora IA`** para actualizar preguntas ya cargadas en Supabase.
+- **Azriel con nombre real del usuario y vista previa en el Revisor:**
+  - Sincronización automática del nombre real del usuario autenticado o simulado en `userSessionScope.ts` y `UserProfileService` (evitando el nombre demo por defecto).
+  - Panel desplegable **`Conversación con Azriel (Probar Ayudante del Estudiante)`** en cada tarjeta del Revisor con selector de inciso simulado (`A–D`) y modo `previewMode` sin ensuciar el Buzón de Dudas real.
+- **Exportación SQL dividida automáticamente en múltiples partes completas (`.zip`):**
+  - Paquete numerado en orden de llaves foráneas (`00_ORDEN_DE_EJECUCION.txt`, `01_ESTRUCTURA_Y_LIBROS.sql`, `02_LECTURAS_1_a_3.sql` solo cuando hay lecturas de Comprensión Lectora, bloques de 35 preguntas + opciones, retos/FAQs en bloques de 60 y **`99_ROLLBACK_BORRAR_TODO_<materia>.sql`**).
+- **Auto-asignación de Gráficas SVG (`$0 tokens`) en el Revisor:**
+  - Botón **`Auto-asignar Gráficas SVG`** para todas las materias no lectoras (Matemática, Física, Química, Biología/Medicina, Razonamiento Lógico) y conteo verificado de gráficas en `00_ORDEN_DE_EJECUCION.txt`.
+
+### Corregido
+- **Paginación global contra el límite silencioso de 1,000 filas de Supabase (`supabasePagination.ts`):** aplicada en el Revisor (`AdminDashboardView`), Inspector de Familias, Modo Delta (`bookDeduplicationService`), Reparador de Lógica y Exportador SQL de 9 capas.
+- **Blindaje anti-recorte de enunciados en Ingesta IA:** impide que DeepSeek sobrescriba enunciados de Comprensión Lectora o recorte enunciados originales por debajo del 65% de su longitud.
+
+---
+
 ## [v1.7.0] — Blindaje de Producción, Aislamiento Usuario+Carrera, Herramientas de Bolsillo por Materia, Medicina SVG y Curaduría Avanzada
 ### Agregado
 - **Menú Contextual de Herramientas de Bolsillo (`StudyToolkitHubModal` + `SubjectPocketToolModal`):**
