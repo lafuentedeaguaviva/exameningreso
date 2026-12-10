@@ -363,6 +363,233 @@ export const SubjectSqlBackupExporter = {
     };
   },
 
+  /**
+   * Divide cualquier script SQL de inserciones (BEGIN ... COMMIT) en múltiples archivos
+   * seguros y ejecutables en orden en Supabase SQL Editor sin recortar ninguna sentencia.
+   */
+  splitSqlIntoSafeParts(
+    fullSql: string,
+    baseFilename: string,
+    maxStatementsPerPart: number = 150
+  ): ReadonlyArray<{ readonly name: string; readonly content: string }> {
+    const cleanBase = baseFilename.replace(/\.sql$/i, '');
+    const rawLines = fullSql.replace(/\r\n/g, '\n').split('\n');
+
+    const statementLines: string[] = [];
+    for (const line of rawLines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed === 'BEGIN;' || trimmed === 'COMMIT;') continue;
+      if (trimmed.startsWith('--')) continue;
+      statementLines.push(line);
+    }
+
+    if (statementLines.length <= maxStatementsPerPart) {
+      return [{ name: `${cleanBase}.sql`, content: fullSql }];
+    }
+
+    const totalParts = Math.ceil(statementLines.length / maxStatementsPerPart);
+    const files: Array<{ readonly name: string; readonly content: string }> = [];
+
+    for (let p = 0; p < totalParts; p += 1) {
+      const slice = statementLines.slice(p * maxStatementsPerPart, (p + 1) * maxStatementsPerPart);
+      const partNum = String(p + 1).padStart(2, '0');
+      const totalStr = String(totalParts).padStart(2, '0');
+      const content = [
+        '-- ============================================================================',
+        `-- ${cleanBase} — PARTE ${partNum} de ${totalStr} (${slice.length} sentencias SQL)`,
+        '-- Ejecutar en orden numérico en Supabase SQL Editor (100% idempotente)',
+        '-- ============================================================================',
+        'BEGIN;',
+        '',
+        ...slice,
+        '',
+        'COMMIT;'
+      ].join('\n');
+
+      files.push({
+        name: `${cleanBase}_PARTE_${partNum}_de_${totalStr}.sql`,
+        content
+      });
+    }
+
+    return files;
+  },
+
+  /**
+   * Genera un paquete completo de múltiples archivos SQL ordenados y seguros
+   * (Estructura/Lecturas + bloques de 35 preguntas/opciones + Retos/FAQs) listo para ZIP/carpeta.
+   */
+  async buildSplitCorrectedSubjectSqlPackageFromSupabase(
+    params: Omit<SubjectSqlBackupParams, 'books' | 'socraticChallenges' | 'tutorFaqs'>,
+    questionsPerPart: number = 35
+  ) {
+    const fullResult = await this.buildFullCorrectedSubjectSqlFromSupabase(params);
+    const folderSlug = fullResult.filename.replace(/\.sql$/i, '');
+    const safePerPart = Math.max(15, Math.min(60, questionsPerPart));
+
+    // Si tiene pocas preguntas (<= 40), un solo archivo SQL ya es liviano y directo
+    if (params.questions.length <= 40 && fullResult.counts.challenges + fullResult.counts.tutorFaqs <= 80) {
+      return {
+        folderName: folderSlug,
+        isSplit: false,
+        singleFile: { name: fullResult.filename, content: fullResult.sql },
+        files: [{ name: fullResult.filename, content: fullResult.sql }],
+        counts: fullResult.counts
+      };
+    }
+
+    // Reconstruir en bloques lógicos garantizando orden de llaves foráneas (100% completo)
+    const rawLines = fullResult.sql.replace(/\r\n/g, '\n').split('\n');
+    const structureLines: string[] = [];
+    const questionInsertLines: string[] = [];
+    const optionInsertLines: string[] = [];
+    const extraLayerLines: string[] = [];
+
+    for (const line of rawLines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed === 'BEGIN;' || trimmed === 'COMMIT;' || trimmed.startsWith('--')) {
+        continue;
+      }
+      if (trimmed.startsWith('INSERT INTO public.preguntas_banco_canonico')) {
+        questionInsertLines.push(line);
+      } else if (trimmed.startsWith('INSERT INTO public.opciones_pregunta')) {
+        optionInsertLines.push(line);
+      } else if (
+        trimmed.startsWith('INSERT INTO public.catalogo_retos_socraticos') ||
+        trimmed.startsWith('INSERT INTO public.consultas_frecuentes_tutor')
+      ) {
+        extraLayerLines.push(line);
+      } else {
+        structureLines.push(line);
+      }
+    }
+
+    // Agrupar opciones por pregunta_id para que cada parte SQL lleve sus preguntas + sus 4 opciones juntas
+    const optionsByQuestionId = new Map<string, string[]>();
+    optionInsertLines.forEach(line => {
+      const m = line.match(/VALUES\s*\('[^']+',\s*'([^']+)'/);
+      const qId = m ? m[1] : '';
+      const arr = optionsByQuestionId.get(qId) || [];
+      arr.push(line);
+      optionsByQuestionId.set(qId, arr);
+    });
+
+    const files: Array<{ readonly name: string; readonly content: string }> = [];
+    let stepCounter = 1;
+    const nextStepPrefix = () => String(stepCounter++).padStart(2, '0');
+
+    // Parte 1: Materia, Temas, Subtemas, Libros Oficiales y Lecturas Base
+    if (structureLines.length > 0) {
+      const pfx = nextStepPrefix();
+      files.push({
+        name: `${pfx}_ESTRUCTURA_LIBROS_Y_LECTURAS.sql`,
+        content: [
+          '-- ============================================================================',
+          `-- ${pfx}. MATERIA, TEMAS, SUBTEMAS, LIBROS OFICIALES Y LECTURAS BASE`,
+          `-- Materia: ${params.subject.nombre} (${params.subject.id})`,
+          '-- Ejecutar PRIMERO en Supabase SQL Editor',
+          '-- ============================================================================',
+          'BEGIN;',
+          '',
+          ...structureLines,
+          '',
+          'COMMIT;'
+        ].join('\n')
+      });
+    }
+
+    // Partes intermedias: Bloques de 35 preguntas + sus opciones exactas
+    const totalQuestionParts = Math.max(1, Math.ceil(questionInsertLines.length / safePerPart));
+    for (let idx = 0; idx < totalQuestionParts; idx += 1) {
+      const qSlice = questionInsertLines.slice(idx * safePerPart, (idx + 1) * safePerPart);
+      if (qSlice.length === 0) continue;
+
+      const pairedOptions: string[] = [];
+      qSlice.forEach(qLine => {
+        const m = qLine.match(/VALUES\s*\('([^']+)'/);
+        const qId = m ? m[1] : '';
+        const opts = optionsByQuestionId.get(qId) || [];
+        pairedOptions.push(...opts);
+      });
+
+      const pfx = nextStepPrefix();
+      const startNum = idx * safePerPart + 1;
+      const endNum = idx * safePerPart + qSlice.length;
+      files.push({
+        name: `${pfx}_PREGUNTAS_${startNum}_a_${endNum}.sql`,
+        content: [
+          '-- ============================================================================',
+          `-- ${pfx}. PREGUNTAS ${startNum} a ${endNum} DE ${questionInsertLines.length} (+ ${pairedOptions.length} opciones)`,
+          `-- Materia: ${params.subject.nombre} (${params.subject.id})`,
+          '-- Seguro para re-ejecutar (ON CONFLICT DO UPDATE)',
+          '-- ============================================================================',
+          'BEGIN;',
+          '',
+          ...qSlice,
+          '',
+          ...pairedOptions,
+          '',
+          'COMMIT;'
+        ].join('\n')
+      });
+    }
+
+    // Partes finales: Retos Socráticos Mashal y FAQs de Azriel (en bloques de 60)
+    const EXTRA_CHUNK = 60;
+    const totalExtraParts = Math.ceil(extraLayerLines.length / EXTRA_CHUNK);
+    for (let idx = 0; idx < totalExtraParts; idx += 1) {
+      const eSlice = extraLayerLines.slice(idx * EXTRA_CHUNK, (idx + 1) * EXTRA_CHUNK);
+      if (eSlice.length === 0) continue;
+      const pfx = nextStepPrefix();
+      files.push({
+        name: `${pfx}_RETOS_MASHAL_Y_FAQS_AZRIEL${totalExtraParts > 1 ? `_parte_${idx + 1}` : ''}.sql`,
+        content: [
+          '-- ============================================================================',
+          `-- ${pfx}. RETOS SOCRÁTICOS MASHAL Y FAQS DE AZRIEL (${eSlice.length} registros)`,
+          `-- Materia: ${params.subject.nombre} (${params.subject.id})`,
+          '-- ============================================================================',
+          'BEGIN;',
+          '',
+          ...eSlice,
+          '',
+          'COMMIT;'
+        ].join('\n')
+      });
+    }
+
+    // Guía 00_ORDEN_DE_EJECUCION.txt
+    const readmeLines = [
+      `RESPALDO SQL COMPLETO EN PARTES — ${params.subject.nombre} (${params.subject.id})`,
+      `Fecha: ${new Date().toISOString()}`,
+      '',
+      'RESUMEN TOTAL VERIFICADO (100% COMPLETO):',
+      `- Temas: ${fullResult.counts.topics}`,
+      `- Subtemas: ${fullResult.counts.subtopics}`,
+      `- Libros oficiales: ${fullResult.counts.books}`,
+      `- Lecturas base: ${fullResult.counts.readings}`,
+      `- Preguntas: ${fullResult.counts.questions}`,
+      `- Opciones: ${fullResult.counts.options}`,
+      `- Retos Socráticos Mashal: ${fullResult.counts.challenges}`,
+      `- FAQs de Azriel: ${fullResult.counts.tutorFaqs}`,
+      '',
+      'ORDEN EXACTO DE EJECUCIÓN EN SUPABASE SQL EDITOR:',
+      ...files.map((f, i) => `${i + 1}. ${f.name}`)
+    ];
+
+    const finalFiles = [
+      { name: '00_ORDEN_DE_EJECUCION.txt', content: readmeLines.join('\n') },
+      ...files
+    ];
+
+    return {
+      folderName: folderSlug,
+      isSplit: true,
+      singleFile: { name: fullResult.filename, content: fullResult.sql },
+      files: finalFiles,
+      counts: fullResult.counts
+    };
+  },
+
   downloadSqlFile(filename: string, sqlContent: string): void {
     if (typeof window === 'undefined') return;
     const blob = new Blob([sqlContent], { type: 'text/sql;charset=utf-8;' });

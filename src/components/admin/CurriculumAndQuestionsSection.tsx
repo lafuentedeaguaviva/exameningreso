@@ -44,6 +44,7 @@ import { resolveRootInstitutionId } from './HierarchyInstitutionPicker';
 import { QuestionInspectorCard } from './QuestionInspectorCard';
 import { QuestionEditorModal } from './QuestionEditorModal';
 import { SubjectSqlBackupExporter } from '../../domain/services/subjectSqlBackupExporter';
+import { FolderPackageExporter } from '../../domain/services/folderPackageExporter';
 import { DeepSeekIngestionService } from '../../domain/services/deepseekIngestionService';
 import { ReadingComprehensionHelperService } from '../../domain/services/readingComprehensionHelperService';
 
@@ -627,19 +628,35 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
                   onClick={async () => {
                     setIsExportingSubjectSql(true);
                     try {
-                      const result = await SubjectSqlBackupExporter.buildFullCorrectedSubjectSqlFromSupabase({
-                        subject: selectedSubject,
-                        topics,
-                        subtopics,
-                        readings,
-                        questions: subjectQuestions,
-                        reviewerName
-                      });
-                      SubjectSqlBackupExporter.downloadSqlFile(result.filename, result.sql);
-                      onNotify?.(
-                        `SQL completo (9 capas) descargado: ${result.filename} (${result.counts.questions} preg., ${result.counts.readings} lecturas, ${result.counts.books} libros, ${result.counts.challenges} retos, ${result.counts.tutorFaqs} FAQs Isa).`,
-                        'success'
+                      const pkg = await SubjectSqlBackupExporter.buildSplitCorrectedSubjectSqlPackageFromSupabase(
+                        {
+                          subject: selectedSubject,
+                          topics,
+                          subtopics,
+                          readings,
+                          questions: subjectQuestions,
+                          reviewerName
+                        },
+                        35
                       );
+                      if (pkg.isSplit) {
+                        await FolderPackageExporter.exportToRealFolderOrZip({
+                          folderName: pkg.folderName,
+                          preferZipOnly: true,
+                          files: pkg.files
+                        });
+                        const sqlPartsCount = pkg.files.filter(f => f.name.endsWith('.sql')).length;
+                        onNotify?.(
+                          `Respaldo SQL completo en ${sqlPartsCount} partes (.zip): ${pkg.folderName}.zip (${pkg.counts.questions} preg., ${pkg.counts.options} opc., ${pkg.counts.readings} lecturas, ${pkg.counts.challenges} retos, ${pkg.counts.tutorFaqs} FAQs).`,
+                          'success'
+                        );
+                      } else {
+                        SubjectSqlBackupExporter.downloadSqlFile(pkg.singleFile.name, pkg.singleFile.content);
+                        onNotify?.(
+                          `SQL completo (9 capas) descargado: ${pkg.singleFile.name} (${pkg.counts.questions} preg., ${pkg.counts.readings} lecturas, ${pkg.counts.books} libros, ${pkg.counts.challenges} retos, ${pkg.counts.tutorFaqs} FAQs Isa).`,
+                          'success'
+                        );
+                      }
                     } finally {
                       setIsExportingSubjectSql(false);
                     }

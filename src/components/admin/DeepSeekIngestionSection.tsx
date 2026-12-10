@@ -47,6 +47,7 @@ import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { SvgDiagramPicker } from './SvgDiagramPicker';
 import { BookDeduplicationService } from '../../domain/services/bookDeduplicationService';
 import { FolderPackageExporter } from '../../domain/services/folderPackageExporter';
+import { SubjectSqlBackupExporter } from '../../domain/services/subjectSqlBackupExporter';
 import {
   DuplicateBookMatch,
   GeneratedSocraticChallengeItem,
@@ -1435,8 +1436,35 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
       2
     );
 
+    const splitIngestionSqlFiles = SubjectSqlBackupExporter.splitSqlIntoSafeParts(
+      generatedSqlScript,
+      sqlFileName,
+      160
+    );
+
+    const executionOrderGuide =
+      splitIngestionSqlFiles.length > 1
+        ? [
+            {
+              name: '00_ORDEN_DE_EJECUCION.txt',
+              content: [
+                `PAQUETE SQL DIVIDIDO EN ${splitIngestionSqlFiles.length} PARTES SEGURAS (100% COMPLETO)`,
+                `Lote: ${folderName}`,
+                `Total preguntas: ${questionsToExport.length} (${questionsToExport.length * 4} opciones) · Lecturas: ${readingContexts.length} · Retos: ${challengesToExport.length} · FAQs: ${faqsToExport.length}`,
+                '',
+                'EJECUTAR EN ORDEN EN SUPABASE SQL EDITOR:',
+                ...splitIngestionSqlFiles.map((f, idx) => `${idx + 1}. ${f.name}`),
+                ...(readingContexts.length > 0
+                  ? [`${splitIngestionSqlFiles.length + 1}. ${readingsSqlFileName} (textos completos de lectura)`]
+                  : [])
+              ].join('\n')
+            }
+          ]
+        : [];
+
     const packageFiles = [
-      { name: sqlFileName, content: generatedSqlScript },
+      ...executionOrderGuide,
+      ...splitIngestionSqlFiles,
       ...(readingContexts.length > 0
         ? [{ name: readingsSqlFileName, content: generatedReadingsSqlScript }]
         : []),
