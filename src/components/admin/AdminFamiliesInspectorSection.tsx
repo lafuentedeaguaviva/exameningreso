@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { fetchAllSupabaseRows } from '../../infrastructure/supabase/supabasePagination';
 import { SubjectRecord } from '../../types/adminSchema';
 import { ADMIN_TOKENS } from './adminTokens';
 import { MathRenderer } from '../socratic/MathRenderer';
@@ -125,21 +126,33 @@ export const AdminFamiliesInspectorSection: React.FC<AdminFamiliesInspectorSecti
     setIsLoading(true);
     try {
       const [qRes, rRes, fRes] = await Promise.all([
-        client
-          .from('preguntas_banco_canonico')
-          .select('id, materia_id, familia_concepto_id, es_pregunta_principal, variante_num, lectura_id, pregunta_latex, imagen_url, estado, analisis_trampa, solucion_paso_a_paso, tip_examen, regla_de_oro, analogia_mashal')
-          .eq('activo', true)
-          .limit(1000),
-        client
-          .from('catalogo_retos_socraticos')
-          .select('id, materia_id, familia_concepto_id, titulo, enunciado_problema, opciones, opcion_correcta, trampa_tipica, solucion_paso_a_paso, dificultad, orden_en_familia, tip_examen, regla_de_oro, analogia_mashal')
-          .eq('activo', true)
-          .limit(1000),
-        client
-          .from('consultas_frecuentes_tutor')
-          .select('id, materia_id, familia_concepto_id, pregunta_frecuente, pista_socratica_sin_spoiler, respuesta_isa_markdown, categoria')
-          .eq('activo', true)
-          .limit(1000)
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('preguntas_banco_canonico')
+              .select('id, materia_id, familia_concepto_id, es_pregunta_principal, variante_num, lectura_id, pregunta_latex, imagen_url, estado, analisis_trampa, solucion_paso_a_paso, tip_examen, regla_de_oro, analogia_mashal')
+              .eq('activo', true)
+              .range(from, to),
+          { maxRows: 10000 }
+        ),
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('catalogo_retos_socraticos')
+              .select('id, materia_id, familia_concepto_id, titulo, enunciado_problema, opciones, opcion_correcta, trampa_tipica, solucion_paso_a_paso, dificultad, orden_en_familia, tip_examen, regla_de_oro, analogia_mashal')
+              .eq('activo', true)
+              .range(from, to),
+          { maxRows: 10000 }
+        ),
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('consultas_frecuentes_tutor')
+              .select('id, materia_id, familia_concepto_id, pregunta_frecuente, pista_socratica_sin_spoiler, respuesta_isa_markdown, categoria')
+              .eq('activo', true)
+              .range(from, to),
+          { maxRows: 15000 }
+        )
       ]);
 
       const map = new Map<

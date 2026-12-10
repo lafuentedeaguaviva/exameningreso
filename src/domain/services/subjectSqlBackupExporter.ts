@@ -2,6 +2,7 @@ import { SubjectRecord, SubtopicRecord, TopicRecord } from '../../types/adminSch
 import { QuestionCanonical } from '../../types/questions';
 import { ReadingBaseRecord } from './questionReviewService';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { fetchAllSupabaseRows } from '../../infrastructure/supabase/supabasePagination';
 
 function sqlJsonb(value: unknown, fallbackJson: string = '[]'): string {
   try {
@@ -65,21 +66,33 @@ export const SubjectSqlBackupExporter = {
     const client = supabaseWrapper.getClient();
     if (client && supabaseWrapper.hasActiveConnection()) {
       const [booksRes, retosRes, faqsRes] = await Promise.all([
-        client
-          .from('libros_bibliografia_oficial')
-          .select('*')
-          .eq('materia_id', params.subject.id)
-          .limit(200),
-        client
-          .from('catalogo_retos_socraticos')
-          .select('*')
-          .eq('materia_id', params.subject.id)
-          .limit(2000),
-        client
-          .from('consultas_frecuentes_tutor')
-          .select('*')
-          .eq('materia_id', params.subject.id)
-          .limit(3000)
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('libros_bibliografia_oficial')
+              .select('*')
+              .eq('materia_id', params.subject.id)
+              .range(from, to),
+          { maxRows: 2000 }
+        ),
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('catalogo_retos_socraticos')
+              .select('*')
+              .eq('materia_id', params.subject.id)
+              .range(from, to),
+          { maxRows: 10000 }
+        ),
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('consultas_frecuentes_tutor')
+              .select('*')
+              .eq('materia_id', params.subject.id)
+              .range(from, to),
+          { maxRows: 15000 }
+        )
       ]);
 
       if (!booksRes.error && Array.isArray(booksRes.data)) books = booksRes.data;

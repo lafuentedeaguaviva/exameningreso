@@ -810,12 +810,19 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
         };
       });
 
-      const normalizedQuestionLatex =
-        typeof ai.enunciadoLatex === 'string' && ai.enunciadoLatex.trim().length > 0
-          ? ai.enunciadoLatex.trim()
-          : q.questionLatex;
-
       const readingQuestion = isQuestionReading(q);
+      const candidateLatex =
+        typeof ai.enunciadoLatex === 'string' ? ai.enunciadoLatex.trim() : '';
+      // Blindaje: nunca permitir que DeepSeek recorte o reemplace un enunciado completo por solo una fórmula (ej. CL-DEF-012)
+      const isSafeQuestionRewrite =
+        !readingQuestion &&
+        candidateLatex.length > 0 &&
+        candidateLatex.length >= Math.floor(q.questionLatex.trim().length * 0.65);
+
+      const normalizedQuestionLatex = isSafeQuestionRewrite
+        ? candidateLatex
+        : q.questionLatex;
+
       return {
         ...q,
         questionLatex: normalizedQuestionLatex,

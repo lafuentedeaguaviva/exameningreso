@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { fetchAllSupabaseRows } from '../../infrastructure/supabase/supabasePagination';
 import type {
   IngestedOption,
   IngestedQuestionItem,
@@ -150,16 +151,24 @@ export class BookDeduplicationService {
       const instId = matchedBook.institucion_id || params.institutionId;
 
       const [pregByBookResp, lectByBookResp] = await Promise.all([
-        client
-          .from('preguntas_banco_canonico')
-          .select('id, familia_concepto_id, analogia_mashal, analisis_trampa, libro_id, fuente_bibliografica')
-          .or(`libro_id.eq.${bookId},fuente_bibliografica.ilike.%${bookTitle.slice(0, 40)}%`)
-          .limit(1000),
-        client
-          .from('lecturas_base')
-          .select('id')
-          .eq('libro_id', bookId)
-          .limit(1000)
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('preguntas_banco_canonico')
+              .select('id, familia_concepto_id, analogia_mashal, analisis_trampa, libro_id, fuente_bibliografica')
+              .or(`libro_id.eq.${bookId},fuente_bibliografica.ilike.%${bookTitle.slice(0, 40)}%`)
+              .range(from, to),
+          { maxRows: 10000 }
+        ),
+        fetchAllSupabaseRows(
+          (from, to) =>
+            client
+              .from('lecturas_base')
+              .select('id')
+              .eq('libro_id', bookId)
+              .range(from, to),
+          { maxRows: 4000 }
+        )
       ]);
 
       const matchedQuestions = (pregByBookResp.data || []) as any[];
@@ -452,18 +461,22 @@ export class BookDeduplicationService {
 
     try {
       const subjectIds = Array.from(new Set(questions.map(q => q.subjectId).filter(Boolean)));
-      let query = client
-        .from('preguntas_banco_canonico')
-        .select('id, pregunta_latex, analogia_mashal, analisis_trampa, solucion_paso_a_paso, tip_examen, regla_de_oro, pista_salvavidas')
-        .limit(2000);
+      const { data: remoteRows, error } = await fetchAllSupabaseRows(
+        (from, to) => {
+          let query = client
+            .from('preguntas_banco_canonico')
+            .select('id, pregunta_latex, analogia_mashal, analisis_trampa, solucion_paso_a_paso, tip_examen, regla_de_oro, pista_salvavidas');
 
-      if (subjectIds.length > 0 && subjectIds.length <= 12) {
-        query = query.in('materia_id', subjectIds);
-      } else if (institutionId) {
-        query = query.eq('institucion_origen_id', institutionId);
-      }
+          if (subjectIds.length > 0 && subjectIds.length <= 12) {
+            query = query.in('materia_id', subjectIds);
+          } else if (institutionId) {
+            query = query.eq('institucion_origen_id', institutionId);
+          }
 
-      const { data: remoteRows, error } = await query;
+          return query.range(from, to);
+        },
+        { maxRows: 10000 }
+      );
       if (error || !Array.isArray(remoteRows) || remoteRows.length === 0) {
         return {
           questions: [...questions],

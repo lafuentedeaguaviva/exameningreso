@@ -50,6 +50,7 @@ import {
 } from '../../types/adminSchema';
 import { AdminCatalogService } from '../../domain/services/adminCatalogService';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { fetchAllSupabaseRows } from '../../infrastructure/supabase/supabasePagination';
 import { QuestionCanonical } from '../../types/questions';
 import { ADMIN_TOKENS } from './adminTokens';
 import { AdminSelect } from './AdminSelect';
@@ -254,25 +255,41 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
           const [counts, qResInitial, optRes, lectRes] = await Promise.all([
             AdminCatalogService.fetchLiveTableCounts(),
-            client
-              .from('preguntas_banco_canonico')
-              .select(`${baseQuestionCols}, uso_pedagogico, examen_admision_id`)
-              .limit(2000),
-            client
-              .from('opciones_pregunta')
-              .select('id, pregunta_id, letra, texto_latex, es_correcta, tipo_trampa_cognitiva, explicacion_latex')
-              .limit(8000),
-            client
-              .from('lecturas_base')
-              .select('id, materia_id, institucion_id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia, tiempo_lectura_segundos')
-              .limit(1000)
+            fetchAllSupabaseRows(
+              (from, to) =>
+                client
+                  .from('preguntas_banco_canonico')
+                  .select(`${baseQuestionCols}, uso_pedagogico, examen_admision_id`)
+                  .range(from, to),
+              { maxRows: 10000 }
+            ),
+            fetchAllSupabaseRows(
+              (from, to) =>
+                client
+                  .from('opciones_pregunta')
+                  .select('id, pregunta_id, letra, texto_latex, es_correcta, tipo_trampa_cognitiva, explicacion_latex')
+                  .range(from, to),
+              { maxRows: 40000 }
+            ),
+            fetchAllSupabaseRows(
+              (from, to) =>
+                client
+                  .from('lecturas_base')
+                  .select('id, materia_id, institucion_id, titulo, contenido_markdown, autor_o_fuente, pagina_referencia, tiempo_lectura_segundos')
+                  .range(from, to),
+              { maxRows: 4000 }
+            )
           ]);
           let qRes: { data: any[] | null; error: any } = qResInitial;
           if (qRes.error && String(qRes.error.code) === '42703') {
-            qRes = await client
-              .from('preguntas_banco_canonico')
-              .select(baseQuestionCols)
-              .limit(2000);
+            qRes = await fetchAllSupabaseRows(
+              (from, to) =>
+                client
+                  .from('preguntas_banco_canonico')
+                  .select(baseQuestionCols)
+                  .range(from, to),
+              { maxRows: 10000 }
+            );
           }
           setTableCounts(counts);
           if (lectRes.data) {

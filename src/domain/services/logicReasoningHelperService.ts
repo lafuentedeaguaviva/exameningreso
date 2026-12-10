@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { fetchAllSupabaseRows } from '../../infrastructure/supabase/supabasePagination';
 import { DeepSeekIngestionService } from './deepseekIngestionService';
 
 export type LogicSkillId =
@@ -201,10 +202,14 @@ export const LogicReasoningHelperService = {
 
     const [{ data: materiasData }, { data, error }] = await Promise.all([
       client.from('materias').select('id, nombre').limit(500),
-      client
-        .from('preguntas_banco_canonico')
-        .select('id, materia_id, lectura_id, pregunta_latex, tip_examen')
-        .limit(2500)
+      fetchAllSupabaseRows(
+        (from, to) =>
+          client
+            .from('preguntas_banco_canonico')
+            .select('id, materia_id, lectura_id, pregunta_latex, tip_examen')
+            .range(from, to),
+        { maxRows: 10000 }
+      )
     ]);
 
     if (error || !data) {
@@ -342,10 +347,14 @@ export const LogicReasoningHelperService = {
 
     const [{ data: materiasData }, { data, error }] = await Promise.all([
       client.from('materias').select('id, nombre').limit(500),
-      client
-        .from('preguntas_banco_canonico')
-        .select('id, materia_id, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, tip_examen')
-        .limit(2500)
+      fetchAllSupabaseRows(
+        (from, to) =>
+          client
+            .from('preguntas_banco_canonico')
+            .select('id, materia_id, pregunta_latex, solucion_paso_a_paso, analisis_trampa, regla_de_oro, tip_examen')
+            .range(from, to),
+        { maxRows: 10000 }
+      )
     ]);
 
     if (error || !data) {
