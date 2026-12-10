@@ -416,24 +416,91 @@ export const SubjectSqlBackupExporter = {
   },
 
   /**
+   * Genera el script SQL de borrado total (ROLLBACK) para eliminar limpiamente
+   * todas las capas de una materia en orden inverso de llaves foráneas.
+   */
+  buildSubjectRollbackSql(subject: SubjectRecord, reviewerName?: string): {
+    readonly name: string;
+    readonly content: string;
+  } {
+    const slug = sanitizeFileSlug(subject.nombre || subject.id);
+    const subjIdEsc = escapeSql(subject.id);
+    const name = `99_ROLLBACK_BORRAR_TODO_${slug}.sql`;
+    const content = [
+      '-- ============================================================================',
+      `-- ROLLBACK / BORRADO TOTAL DE MATERIA — proyectoedu.cloud`,
+      `-- Materia: ${subject.nombre} (${subject.id})`,
+      `-- Generado: ${new Date().toISOString()} · Revisor: ${reviewerName || 'Administrador'}`,
+      '-- ADVERTENCIA: Elimina TODAS las preguntas, opciones, lecturas, libros,',
+      '-- subtemas, temas, retos Mashal y FAQs de Azriel de ESTA materia.',
+      '-- Útil si deseas limpiar por completo antes de recargar las partes SQL.',
+      '-- ============================================================================',
+      'BEGIN;',
+      '',
+      '-- 1. Consultas frecuentes del Tutor IA Azriel (consultas_frecuentes_tutor)',
+      `DELETE FROM public.consultas_frecuentes_tutor WHERE materia_id = '${subjIdEsc}';`,
+      '',
+      '-- 2. Retos Socráticos Mashal (primero gemelos hijos por FK reto_padre_id, luego principales)',
+      `DELETE FROM public.catalogo_retos_socraticos WHERE materia_id = '${subjIdEsc}' AND reto_padre_id IS NOT NULL;`,
+      `DELETE FROM public.catalogo_retos_socraticos WHERE materia_id = '${subjIdEsc}';`,
+      '',
+      '-- 3. Opciones de respuesta (opciones_pregunta)',
+      `DELETE FROM public.opciones_pregunta WHERE pregunta_id IN (SELECT id FROM public.preguntas_banco_canonico WHERE materia_id = '${subjIdEsc}');`,
+      '',
+      '-- 4. Preguntas del Banco Canónico (preguntas_banco_canonico)',
+      `DELETE FROM public.preguntas_banco_canonico WHERE materia_id = '${subjIdEsc}';`,
+      '',
+      '-- 5. Lecturas Base (lecturas_base)',
+      `DELETE FROM public.lecturas_base WHERE materia_id = '${subjIdEsc}';`,
+      '',
+      '-- 6. Libros / Bibliografía Oficial (libros_bibliografia_oficial)',
+      `DELETE FROM public.libros_bibliografia_oficial WHERE materia_id = '${subjIdEsc}';`,
+      '',
+      '-- 7. Subtemas y Temas de la materia',
+      `DELETE FROM public.subtemas_materia WHERE tema_id IN (SELECT id FROM public.temas_materia WHERE materia_id = '${subjIdEsc}');`,
+      `DELETE FROM public.temas_materia WHERE materia_id = '${subjIdEsc}';`,
+      '',
+      '-- 8. (Opcional) Descomenta la línea siguiente solo si también deseas borrar la materia del catálogo:',
+      `-- DELETE FROM public.materias WHERE id = '${subjIdEsc}';`,
+      '',
+      'COMMIT;'
+    ].join('\n');
+
+    return { name, content };
+  },
+
+  /**
    * Genera un paquete completo de múltiples archivos SQL ordenados y seguros
-   * (Estructura/Lecturas + bloques de 35 preguntas/opciones + Retos/FAQs) listo para ZIP/carpeta.
+   * (Estructura/Lecturas + bloques de 35 preguntas/opciones + Retos/FAQs + Rollback total) listo para ZIP/carpeta.
    */
   async buildSplitCorrectedSubjectSqlPackageFromSupabase(
     params: Omit<SubjectSqlBackupParams, 'books' | 'socraticChallenges' | 'tutorFaqs'>,
     questionsPerPart: number = 35
   ) {
     const fullResult = await this.buildFullCorrectedSubjectSqlFromSupabase(params);
+    const rollbackFile = this.buildSubjectRollbackSql(params.subject, params.reviewerName);
     const folderSlug = fullResult.filename.replace(/\.sql$/i, '');
     const safePerPart = Math.max(15, Math.min(60, questionsPerPart));
 
-    // Si tiene pocas preguntas (<= 40), un solo archivo SQL ya es liviano y directo
+    // Si tiene pocas preguntas (<= 40), un solo archivo SQL + archivo de borrado total + guía
     if (params.questions.length <= 40 && fullResult.counts.challenges + fullResult.counts.tutorFaqs <= 80) {
+      const readmeLines = [
+        `RESPALDO SQL COMPLETO — ${params.subject.nombre} (${params.subject.id})`,
+        `Fecha: ${new Date().toISOString()}`,
+        '',
+        'ARCHIVOS INCLUIDOS:',
+        `1. ${fullResult.filename} (cargar/actualizar todas las 9 capas)`,
+        `2. ${rollbackFile.name} (solo si deseas BORRAR TODO de esta materia antes de recargar)`
+      ];
       return {
         folderName: folderSlug,
-        isSplit: false,
+        isSplit: true,
         singleFile: { name: fullResult.filename, content: fullResult.sql },
-        files: [{ name: fullResult.filename, content: fullResult.sql }],
+        files: [
+          { name: '00_ORDEN_DE_EJECUCION.txt', content: readmeLines.join('\n') },
+          { name: fullResult.filename, content: fullResult.sql },
+          rollbackFile
+        ],
         counts: fullResult.counts
       };
     }
@@ -573,12 +640,16 @@ export const SubjectSqlBackupExporter = {
       `- FAQs de Azriel: ${fullResult.counts.tutorFaqs}`,
       '',
       'ORDEN EXACTO DE EJECUCIÓN EN SUPABASE SQL EDITOR:',
-      ...files.map((f, i) => `${i + 1}. ${f.name}`)
+      ...files.map((f, i) => `${i + 1}. ${f.name}`),
+      '',
+      'BORRADO TOTAL (OPCIONAL — SOLO SI QUIERES LIMPIAR TODA LA MATERIA ANTES DE CARGAR):',
+      `- ${rollbackFile.name}`
     ];
 
     const finalFiles = [
       { name: '00_ORDEN_DE_EJECUCION.txt', content: readmeLines.join('\n') },
-      ...files
+      ...files,
+      rollbackFile
     ];
 
     return {
