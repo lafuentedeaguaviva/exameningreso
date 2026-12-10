@@ -294,6 +294,8 @@ export class ReadingComprehensionHelperService {
     readonly subjectName?: string;
     readonly questionLatex: string;
     readonly hasReadingContext?: boolean;
+    readonly readingContextId?: string;
+    readonly readingContextTitle?: string;
   }): { readonly familyId: string; readonly skillTip: ReadingSkillTip } | null {
     if (!this.isReadingSubjectOrContext(params)) {
       return null;
@@ -311,9 +313,21 @@ export class ReadingComprehensionHelperService {
       skillId = 'INFERENCIA_LOGICA';
     }
 
-    const familySlug = skillId.toLowerCase().replace(/_/g, '-');
+    const skillSlug = skillId.toLowerCase().replace(/_/g, '-');
+    const rawReadingSeed = (params.readingContextId || params.readingContextTitle || '').trim();
+    const readingSlug = rawReadingSeed
+      ? normalizeText(rawReadingSeed.replace(/^lectura-/i, ''))
+          .replace(/\s+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 18)
+      : '';
+
+    const familyId = readingSlug
+      ? `fam-lec-${readingSlug}-${skillSlug}`
+      : `fam-lectura-${skillSlug}`;
+
     return {
-      familyId: `fam-lectura-${familySlug}`,
+      familyId,
       skillTip: READING_SKILL_TIPS[skillId]
     };
   }

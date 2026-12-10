@@ -114,7 +114,9 @@ export class PedagogicalBatchGeneratorService {
         subjectId: q.subjectId,
         subjectName: q.subjectName,
         questionLatex: q.questionLatex,
-        hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
+        hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle),
+        readingContextId: q.readingContextId,
+        readingContextTitle: q.readingContextTitle
       });
 
       const famId =
@@ -374,10 +376,15 @@ export class PedagogicalBatchGeneratorService {
       subjectId: q.subjectId,
       subjectName: q.subjectName,
       questionLatex: q.questionLatex,
-      hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
+      hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle),
+      readingContextId: q.readingContextId,
+      readingContextTitle: q.readingContextTitle
     });
+    const readingShortTitle = q.readingContextTitle
+      ? `${q.readingContextTitle.split(':')[0].trim().slice(0, 34)} · `
+      : '';
     const displayLabel = readingMatch
-      ? `📖 ${readingMatch.skillTip.name}`
+      ? `📖 ${readingShortTitle}${readingMatch.skillTip.name}`
       : q.subtopicName || q.topicName;
 
     return {
@@ -464,25 +471,51 @@ export class PedagogicalBatchGeneratorService {
         tokensSavedEstimate += 520; // ~520 tokens ahorrados al reutilizar pregunta principal ya enriquecida
       }
 
-      // Reutilizar variantes ya existentes en el banco si hay
+      // Reutilizar TODAS las variantes reales ya existentes en el banco (sin corte artificial en 5)
       group.existingVariants.forEach((variantQ, idx) => {
         const order = idx + 2;
-        if (order <= 5) {
-          const vKey = `${group.familyId}::${order}`;
-          if (!byKey.has(vKey)) {
-            byKey.set(vKey, this.buildChallengeFromQuestion(variantQ, group.familyId, order, primary.id));
-            tokensSavedEstimate += 500;
-          }
+        const vKey = `${group.familyId}::${order}`;
+        if (!byKey.has(vKey)) {
+          byKey.set(vKey, this.buildChallengeFromQuestion(variantQ, group.familyId, order, primary.id));
+          tokensSavedEstimate += 500;
         }
       });
 
+      const isNonProceduralSubject = (q: IngestedQuestionItem): boolean => {
+        if (
+          ReadingComprehensionHelperService.isReadingSubjectOrContext({
+            subjectId: q.subjectId,
+            subjectName: q.subjectName,
+            hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
+          })
+        ) {
+          return true;
+        }
+        const norm = `${q.subjectId} ${q.subjectName}`
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        return (
+          norm.includes('conocimientos generales') ||
+          norm.includes('socioemocional') ||
+          norm.includes('juicio situacional') ||
+          norm.includes('historia') ||
+          norm.includes('geografia') ||
+          norm.includes('ley 070') ||
+          norm.includes('civica')
+        );
+      };
+
       const neededOrders: number[] = [];
       if (maxTwinsCap > 0) {
-        // En modo Automático, si la familia ya tiene 2+ variantes reales en el banco, no gastar tokens extra
         const existingInFamily = Array.from(byKey.keys()).filter(k => k.startsWith(`${group.familyId}::`)).length;
-        const alreadyEnoughInAuto = isAutoMode && existingInFamily >= 3;
-        if (!alreadyEnoughInAuto) {
-          for (let ord = 2; ord <= totalPerFamily; ord++) {
+        // En modo Automático: NUNCA forzar gemelos IA en Comprensión Lectora ni materias teóricas;
+        // y en Ciencias/Lógica solo completar si la familia tiene apenas 1 pregunta real.
+        const skipInAuto =
+          isAutoMode && (isNonProceduralSubject(group.primaryQuestion) || existingInFamily >= 2);
+        if (!skipInAuto) {
+          const targetTotal = isAutoMode ? Math.min(3, totalPerFamily) : totalPerFamily;
+          for (let ord = 2; ord <= targetTotal; ord++) {
             if (!byKey.has(`${group.familyId}::${ord}`)) {
               neededOrders.push(ord);
             }

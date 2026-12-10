@@ -2824,7 +2824,9 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         subjectId: q.subjectId,
         subjectName: q.subjectName,
         questionLatex: q.questionLatex,
-        hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
+        hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle),
+        readingContextId: q.readingContextId,
+        readingContextTitle: q.readingContextTitle
       });
       if (readingMatch) {
         return {
@@ -3420,7 +3422,9 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
           subjectId: q.subjectId,
           subjectName: q.subjectName,
           questionLatex: q.questionLatex,
-          hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
+          hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle),
+          readingContextId: q.readingContextId,
+          readingContextTitle: q.readingContextTitle
         });
         if (readingMatch) {
           return {

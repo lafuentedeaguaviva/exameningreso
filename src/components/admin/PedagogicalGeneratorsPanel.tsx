@@ -232,14 +232,14 @@ export const PedagogicalGeneratorsPanel: React.FC<PedagogicalGeneratorsPanelProp
               disabled={isRunning}
               onChange={e => onChangeTwinsPerFamily(Number(e.target.value))}
               className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200"
-              title="Cantidad de ejercicios gemelos por familia (no obligatorios)"
+              title="Controla si se usan solo preguntas reales del banco ($0 tokens) o si se completan gemelos con IA"
             >
-              <option value={-1}>Automático (solo los necesarios, 0–3)</option>
-              <option value={0}>0 gemelos (solo banco actual)</option>
-              <option value={1}>Hasta 1 gemelo/familia</option>
-              <option value={2}>Hasta 2 gemelos/familia</option>
-              <option value={3}>Hasta 3 gemelos/familia</option>
-              <option value={4}>Hasta 4 gemelos (5/5)</option>
+              <option value={0}>Solo banco real ($0 — No inventar gemelos)</option>
+              <option value={-1}>Inteligente (AUTO — No fuerza en Lectura/Teoría)</option>
+              <option value={1}>Completar hasta +1 gemelo IA/familia</option>
+              <option value={2}>Completar hasta +2 gemelos IA/familia</option>
+              <option value={3}>Completar hasta +3 gemelos IA/familia</option>
+              <option value={4}>Completar hasta +4 gemelos IA (5/5)</option>
             </select>
 
             {isStepBDone ? (

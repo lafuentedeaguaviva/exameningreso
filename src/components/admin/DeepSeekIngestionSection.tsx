@@ -200,7 +200,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
   // Pipeline Unificado A -> B -> C (Explicar preguntas -> Retos Mashal -> Dudas Isa)
   const [socraticChallenges, setSocraticChallenges] = useState<GeneratedSocraticChallengeItem[]>([]);
   const [tutorFaqs, setTutorFaqs] = useState<GeneratedTutorFaqItem[]>([]);
-  const [twinsPerFamily, setTwinsPerFamily] = useState<number>(-1);
+  const [twinsPerFamily, setTwinsPerFamily] = useState<number>(0);
   const [pipelineSelection, setPipelineSelection] = useState<UnifiedPipelineSelection>({
     runExplainQuestions: true,
     runSocraticTwins: true,
