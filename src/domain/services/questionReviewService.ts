@@ -1,4 +1,5 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { inferDiagramRecipeFromQuestionText } from './svgDiagramResolver';
 import { QuestionCanonical, QuestionOption } from '../../types/questions';
 import { AuthenticatedUser } from '../../types/auth';
 
@@ -330,6 +331,54 @@ export class QuestionReviewService {
     }
 
     return { success: true, reading };
+  }
+
+  /**
+   * Asigna automáticamente gráficas vectoriales `svg://...` ($0 tokens) a las preguntas
+   * sin `imagen_url` cuyo enunciado coincide con una receta geométrica, física, química o biológica,
+   * y guarda el resultado directamente en Supabase.
+   */
+  public static async autoAssignSvgDiagramsInSupabase(
+    questions: ReadonlyArray<QuestionCanonical>
+  ): Promise<{
+    readonly updated: ReadonlyArray<{ readonly id: string; readonly imageUrl: string }>;
+    readonly scannedWithoutDiagram: number;
+    readonly error?: string;
+  }> {
+    const client = supabaseWrapper.getClient();
+    if (!client || !supabaseWrapper.hasActiveConnection()) {
+      return {
+        updated: [],
+        scannedWithoutDiagram: 0,
+        error: 'No hay conexión activa con Supabase.'
+      };
+    }
+
+    const candidates = questions.filter(q => !q.diagramImageUrl || !q.diagramImageUrl.trim());
+    const toUpdate: Array<{ readonly id: string; readonly imageUrl: string }> = [];
+
+    for (const q of candidates) {
+      const inferred = inferDiagramRecipeFromQuestionText(q.questionLatex, q.subjectName);
+      if (inferred) {
+        toUpdate.push({ id: q.id, imageUrl: inferred });
+      }
+    }
+
+    const updated: Array<{ readonly id: string; readonly imageUrl: string }> = [];
+    for (const item of toUpdate) {
+      const { error } = await client
+        .from('preguntas_banco_canonico')
+        .update({ imagen_url: item.imageUrl })
+        .eq('id', item.id);
+      if (!error) {
+        updated.push(item);
+      }
+    }
+
+    return {
+      updated,
+      scannedWithoutDiagram: candidates.length
+    };
   }
 
   /**

@@ -176,6 +176,7 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
 
   // Paneles colapsables superiores (0 columnas verticales quitando espacio)
   const [isExportingSubjectSql, setIsExportingSubjectSql] = useState<boolean>(false);
+  const [isAutoAssigningDiagrams, setIsAutoAssigningDiagrams] = useState<boolean>(false);
   const [isReEnrichingReading, setIsReEnrichingReading] = useState<boolean>(false);
   const [reEnrichReadingProgress, setReEnrichReadingProgress] = useState<{ done: number; total: number } | null>(null);
   const [showExamUsageDrawer, setShowExamUsageDrawer] = useState<boolean>(false);
@@ -618,6 +619,57 @@ export const CurriculumAndQuestionsSection: React.FC<CurriculumAndQuestionsSecti
                         {isReEnrichingReading && reEnrichReadingProgress
                           ? `Corrigiendo (${reEnrichReadingProgress.done}/${reEnrichReadingProgress.total})...`
                           : `Corregir Guía Lectora IA (${visibleQuestions.length || subjectQuestions.length})`}
+                      </span>
+                    </button>
+                  )}
+
+                {!ReadingComprehensionHelperService.isReadingSubjectOrContext({
+                  subjectId: selectedSubject.id,
+                  subjectName: selectedSubject.nombre
+                }) &&
+                  subjectQuestions.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={isAutoAssigningDiagrams}
+                      onClick={async () => {
+                        const targetQuestions =
+                          visibleQuestions.length > 0 ? visibleQuestions : subjectQuestions;
+                        setIsAutoAssigningDiagrams(true);
+                        try {
+                          const byId = new Map(targetQuestions.map(q => [q.id, q]));
+                          const res = await QuestionReviewService.autoAssignSvgDiagramsInSupabase(
+                            targetQuestions
+                          );
+                          if (res.error) {
+                            onNotify?.(res.error, 'error');
+                            return;
+                          }
+                          res.updated.forEach(item => {
+                            const orig = byId.get(item.id);
+                            if (orig && onQuestionUpdated) {
+                              onQuestionUpdated({ ...orig, diagramImageUrl: item.imageUrl });
+                            }
+                          });
+                          onNotify?.(
+                            res.updated.length > 0
+                              ? `Gráficas SVG asignadas y guardadas en Supabase: ${res.updated.length} nuevas gráficas (de ${res.scannedWithoutDiagram} preguntas sin imagen, $0 tokens).`
+                              : `Escaneo completado ($0 tokens): las ${res.scannedWithoutDiagram} preguntas sin imagen no requerían diagrama automático o ya estaban completas.`,
+                            'success'
+                          );
+                        } finally {
+                          setIsAutoAssigningDiagrams(false);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 disabled:opacity-50 border border-cyan-500/40 text-xs font-black text-cyan-200 flex items-center gap-1.5 shrink-0 transition-colors"
+                      title="Detecta y guarda automáticamente gráficas vectoriales svg:// ($0 tokens) para las preguntas visibles sin imagen de esta materia"
+                    >
+                      {isAutoAssigningDiagrams ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Zap className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {isAutoAssigningDiagrams ? 'Asignando SVG...' : 'Auto-asignar Gráficas SVG'}
                       </span>
                     </button>
                   )}

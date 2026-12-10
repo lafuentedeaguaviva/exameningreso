@@ -122,6 +122,7 @@ export const SubjectSqlBackupExporter = {
       readonly books: number;
       readonly readings: number;
       readonly questions: number;
+      readonly questionsWithDiagram: number;
       readonly options: number;
       readonly challenges: number;
       readonly tutorFaqs: number;
@@ -347,6 +348,10 @@ export const SubjectSqlBackupExporter = {
 
     lines.push('COMMIT;');
 
+    const questionsWithDiagram = questions.filter(
+      q => Boolean(q.diagramImageUrl && q.diagramImageUrl.trim())
+    ).length;
+
     return {
       filename,
       sql: lines.join('\n'),
@@ -356,6 +361,7 @@ export const SubjectSqlBackupExporter = {
         books: books.length,
         readings: subjectReadings.length,
         questions: questions.length,
+        questionsWithDiagram,
         options: totalOptions,
         challenges: socraticChallenges.length,
         tutorFaqs: tutorFaqs.length
@@ -669,7 +675,7 @@ export const SubjectSqlBackupExporter = {
       `- Subtemas: ${fullResult.counts.subtopics}`,
       `- Libros oficiales: ${fullResult.counts.books}`,
       `- Lecturas base: ${fullResult.counts.readings}`,
-      `- Preguntas: ${fullResult.counts.questions}`,
+      `- Preguntas: ${fullResult.counts.questions} (con gráfica SVG/imagen: ${fullResult.counts.questionsWithDiagram})`,
       `- Opciones: ${fullResult.counts.options}`,
       `- Retos Socráticos Mashal: ${fullResult.counts.challenges}`,
       `- FAQs de Azriel: ${fullResult.counts.tutorFaqs}`,
