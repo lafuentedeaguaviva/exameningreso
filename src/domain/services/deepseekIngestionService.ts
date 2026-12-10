@@ -1230,25 +1230,39 @@ ${
   public static async detectSubjectsFromText(
     rawText: string,
     sourceName: string,
-    config: DeepSeekConfig
+    config: DeepSeekConfig,
+    institutionId?: string
   ): Promise<DetectedSubjectItem[]> {
     if (!rawText.trim()) return [];
+
+    const isEsfmContext = /(esfm|esfp|normal|maestr)/i.test(`${institutionId || ''} ${sourceName}`);
 
     // Fallback heurístico si no hay API Key o texto breve
     const sample = rawText.slice(0, 12000);
     if (!config.apiKey.trim()) {
-      return this.heuristicSubjectDetection(sample, sourceName);
+      return this.heuristicSubjectDetection(sample, sourceName, institutionId);
     }
 
     try {
       const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+      const esfmGuidance = isEsfmContext
+        ? `
+IMPORTANTE (ESFM / NORMALES DE BOLIVIA):
+Este material pertenece al examen de admisión de las Normales (ESFM/ESFP), que tiene EXCLUSIVAMENTE 4 componentes oficiales:
+1. "Comprensión Lectora"
+2. "Razonamiento Lógico"
+3. "Conocimientos Generales"
+4. "Habilidades Socioemocionales"
+Devuelve SOLO los componentes presentes entre esos 4 (máximo 4 elementos). PROHIBIDO separar o inventar materias como "Física Preuniversitaria", "Química General y Orgánica", "Biología", "Historia" o "Geografía" solo porque esas palabras aparezcan dentro de una lectura o pregunta de Conocimientos Generales.`
+        : '';
+
       const prompt = `Analiza el siguiente texto extraído de un material oficial de admisión ("${sourceName}").
-Tu tarea es identificar las MATERIAS o ÁREAS DE CONOCIMIENTO presentes en el documento.
+Tu tarea es identificar las MATERIAS o ÁREAS DE CONOCIMIENTO presentes en el documento.${esfmGuidance}
 Devuelve ÚNICAMENTE un array JSON válido con la siguiente estructura:
 [
   {
     "id": "slug-materia",
-    "rawName": "Nombre original en el texto (ej. Razonamiento Matemático)",
+    "rawName": "Nombre original en el texto (ej. Razonamiento Lógico)",
     "sourceReference": "${sourceName}",
     "estimatedQuestionsCount": 20,
     "sampleTopics": ["Tema 1", "Tema 2", "Tema 3"]
@@ -1277,7 +1291,7 @@ ${sample}
       });
 
       if (!resp.ok) {
-        return this.heuristicSubjectDetection(sample, sourceName);
+        return this.heuristicSubjectDetection(sample, sourceName, institutionId);
       }
 
       const data = await resp.json();
@@ -1297,14 +1311,77 @@ ${sample}
       console.warn('Fallo en detección DeepSeek, usando analizador heurístico:', err);
     }
 
-    return this.heuristicSubjectDetection(sample, sourceName);
+    return this.heuristicSubjectDetection(sample, sourceName, institutionId);
   }
 
-  private static heuristicSubjectDetection(sampleText: string, sourceName: string): DetectedSubjectItem[] {
+  private static heuristicSubjectDetection(
+    sampleText: string,
+    sourceName: string,
+    institutionId?: string
+  ): DetectedSubjectItem[] {
     const textLower = sampleText.toLowerCase();
+    const isEsfmContext = /(esfm|esfp|normal|maestr)/i.test(`${institutionId || ''} ${sourceName}`);
+
+    if (isEsfmContext) {
+      const esfmCandidates = [
+        {
+          id: 'det-comprension-lectora',
+          patterns: ['comprensión lectora', 'comprension lectora', 'lectura comprensiva', 'texto de lectura'],
+          name: 'Comprensión Lectora',
+          topics: ['Idea Principal', 'Inferencia Textual', 'Análisis Crítico']
+        },
+        {
+          id: 'det-razonamiento-logico',
+          patterns: ['razonamiento lógico', 'razonamiento logico', 'lógico matemático', 'logico matematico', 'series numéricas'],
+          name: 'Razonamiento Lógico',
+          topics: ['Patrones y Series', 'Deducción Lógica', 'Resolución de Problemas']
+        },
+        {
+          id: 'det-conocimientos-generales',
+          patterns: ['conocimientos generales', 'realidad nacional', 'ley 070', 'avelino siñani', 'constitución política'],
+          name: 'Conocimientos Generales',
+          topics: ['Ley 070 MESCP', 'Constitución Política', 'Realidad Nacional']
+        },
+        {
+          id: 'det-habilidades-socioemocionales',
+          patterns: ['habilidades socioemocionales', 'socioemocional', 'juicio situacional', 'convivencia escolar', 'educación inclusiva'],
+          name: 'Habilidades Socioemocionales',
+          topics: ['Convivencia Escolar', 'Ética Docente', 'Resolución Pacífica']
+        }
+      ];
+
+      const detectedEsfm: DetectedSubjectItem[] = [];
+      esfmCandidates.forEach(cand => {
+        if (cand.patterns.some(p => textLower.includes(p))) {
+          detectedEsfm.push({
+            id: cand.id,
+            rawName: cand.name,
+            sourceReference: sourceName,
+            estimatedQuestionsCount: 25,
+            sampleTopics: cand.topics
+          });
+        }
+      });
+
+      if (detectedEsfm.length > 0) {
+        return detectedEsfm;
+      }
+
+      // Si el archivo ESFM no tenía encabezados explícitos en el extracto, devolver los 4 componentes oficiales
+      return esfmCandidates.map(cand => ({
+        id: cand.id,
+        rawName: cand.name,
+        sourceReference: sourceName,
+        estimatedQuestionsCount: 25,
+        sampleTopics: cand.topics
+      }));
+    }
+
+    const sanitizedText = textLower
+      .replace(/educaci[oó]n f[ií]sica|actividad f[ií]sica|condici[oó]n f[ií]sica/g, ' ');
+
     const candidateKeywords = [
       { key: 'comprensión lectora', name: 'Comprensión Lectora y Razonamiento Verbal', topics: ['Idea Principal', 'Inferencia', 'Sinónimos y Antónimos'] },
-      { key: 'lectura', name: 'Comprensión de Lectura Crítica', topics: ['Tesis y Argumentos', 'Estructura Textual'] },
       { key: 'matemática', name: 'Matemática y Razonamiento Numérico', topics: ['Aritmética', 'Álgebra', 'Ecuaciones'] },
       { key: 'razonamiento lógico', name: 'Razonamiento Lógico', topics: ['Patrones', 'Series', 'Deducción'] },
       { key: 'física', name: 'Física Preuniversitaria', topics: ['Cinemática', 'Dinámica', 'Vectores'] },
@@ -1318,7 +1395,7 @@ ${sample}
 
     const detected: DetectedSubjectItem[] = [];
     candidateKeywords.forEach((cand) => {
-      if (textLower.includes(cand.key)) {
+      if (sanitizedText.includes(cand.key)) {
         detected.push({
           id: `det-${cand.key.replace(/\s+/g, '-')}`,
           rawName: cand.name,

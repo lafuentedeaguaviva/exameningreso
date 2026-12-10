@@ -473,7 +473,8 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
       const detected = await DeepSeekIngestionService.detectSubjectsFromText(
         textToAnalyze,
         sourceDocumentTitle,
-        config
+        config,
+        selectedInstitutionId
       );
       setDetectedSubjects(detected);
 
@@ -2021,29 +2022,44 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 p-1 bg-slate-200/60 dark:bg-slate-900 rounded-xl border border-slate-300/60 dark:border-slate-800 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleUpdateMapping(idx, { targetMode: 'EXISTING' })}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-                          m.targetMode === 'EXISTING'
-                            ? 'bg-cyan-500 text-slate-950 shadow-xs'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                        }`}
-                      >
-                        🔗 Anexar a Existente
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleUpdateMapping(idx, { targetMode: 'NEW' })}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-                          m.targetMode === 'NEW'
-                            ? 'bg-amber-400 text-slate-950 shadow-xs'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                        }`}
-                      >
-                        ✨ + Crear Nueva Materia
-                      </button>
+                    <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                      <div className="flex items-center gap-1.5 p-1 bg-slate-200/60 dark:bg-slate-900 rounded-xl border border-slate-300/60 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateMapping(idx, { targetMode: 'EXISTING' })}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                            m.targetMode === 'EXISTING'
+                              ? 'bg-cyan-500 text-slate-950 shadow-xs'
+                              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          🔗 Anexar a Existente
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateMapping(idx, { targetMode: 'NEW' })}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                            m.targetMode === 'NEW'
+                              ? 'bg-amber-400 text-slate-950 shadow-xs'
+                              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          ✨ + Crear Nueva Materia
+                        </button>
+                      </div>
+                      {mappings.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMappings(prev => prev.filter((_, i) => i !== idx));
+                            setDetectedSubjects(prev => prev.filter((_, i) => i !== idx));
+                          }}
+                          className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 transition-colors"
+                          title="Quitar esta materia detectada"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
 
