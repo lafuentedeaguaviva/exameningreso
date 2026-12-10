@@ -663,7 +663,8 @@ export class DeepSeekIngestionService {
   public static async enrichBatchWithDeepSeek(
     questionsBatch: IngestedQuestionItem[],
     config: DeepSeekConfig,
-    readingContexts?: ReadonlyArray<ReadingContextItem>
+    readingContexts?: ReadonlyArray<ReadingContextItem>,
+    allowSingleRetry: boolean = true
   ): Promise<{
     enriched: IngestedQuestionItem[];
     tokensUsed: number;
@@ -687,31 +688,53 @@ export class DeepSeekIngestionService {
         hasReadingContext: Boolean(q.readingContextId || q.readingContextTitle)
       });
 
+    const isOptionPlaceholder = (txt: string) => {
+      const clean = (txt || '').trim();
+      return !clean || /^Opci[oó]n\s+[A-D]$/i.test(clean) || /^Pendiente/i.test(clean);
+    };
+
     const hasReadingQuestions = questionsBatch.some(isQuestionReading);
     const allReadingQuestions = questionsBatch.every(isQuestionReading);
+    const hasQuestionsNeedingOptions = questionsBatch.some(q =>
+      q.options.some(o => isOptionPlaceholder(o.textLatex))
+    );
 
-    const promptPayload = questionsBatch.map(q => {
+    // Deduplicar lecturas en el lote: enviar cada lectura 1 sola vez (ahorra ~65% de tokens y evita cortes)
+    const uniqueReadingsInBatch: Record<string, string> = {};
+    const preguntasPayload = questionsBatch.map(q => {
       const readingObj =
         (q.readingContextId ? readingById.get(q.readingContextId) : undefined) ||
         (q.readingContextTitle ? readingByTitle.get(q.readingContextTitle.trim().toLowerCase()) : undefined);
-      const readingExcerpt = readingObj?.contenidoMarkdown
-        ? readingObj.contenidoMarkdown.slice(0, 2200)
-        : undefined;
+      const readingKey = q.readingContextTitle || readingObj?.titulo;
+      if (readingKey && readingObj?.contenidoMarkdown && !uniqueReadingsInBatch[readingKey]) {
+        uniqueReadingsInBatch[readingKey] = readingObj.contenidoMarkdown.slice(0, 2600);
+      }
+      const needsOptions = q.options.some(o => isOptionPlaceholder(o.textLatex));
 
       return {
         id: q.id,
         materia: q.subjectName,
         tema: q.topicName,
         esComprensionLectora: isQuestionReading(q),
-        ...(q.readingContextTitle || readingObj?.titulo
-          ? { tituloLectura: q.readingContextTitle || readingObj?.titulo }
-          : {}),
-        ...(readingExcerpt ? { extractoLectura: readingExcerpt } : {}),
+        ...(readingKey ? { tituloLectura: readingKey } : {}),
+        ...(needsOptions ? { requiereRedactarOpciones: true } : {}),
         enunciado: q.questionLatex,
         opciones: q.options.map(o => ({ letra: o.label, texto: o.textLatex, esCorrecta: o.isCorrect })),
         sustentoOriginal: q.stepByStepSolution
       };
     });
+
+    const userContentPayload =
+      Object.keys(uniqueReadingsInBatch).length > 0
+        ? { lecturasReferencia: uniqueReadingsInBatch, preguntas: preguntasPayload }
+        : preguntasPayload;
+
+    const optionsGenerationGuide = hasQuestionsNeedingOptions
+      ? `
+REGLA PARA PREGUNTAS CON "requiereRedactarOpciones": true (preguntas abiertas del PDF oficial con Sustento):
+- Redacta los 4 incisos (A, B, C, D) en "textoLatex" de forma rigurosa y plausible para examen oficial de admisión.
+- Respeta OBLIGATORIAMENTE cuál letra ya viene marcada con "esCorrecta": true: ese inciso debe expresar con exactitud la idea del "sustentoOriginal", y los otros 3 deben ser distractores realistas (inversión de datos, extrapolación, concepto cruzado o absoluto extremo).`
+      : '';
 
     const systemPrompt = `Actúa como Psicómetra y Docente Experto en Exámenes de Admisión de Bolivia para la plataforma educativa Selah.
 Recibirás un lote de preguntas de opción múltiple escaneadas de un examen con su respuesta correcta ya identificada.
@@ -729,12 +752,13 @@ Para CADA pregunta, debes generar un objeto JSON con la siguiente estructura est
   "opciones": [
     {
       "letra": "A",
-      "textoLatex": "Opcional: si el inciso tiene fórmulas matemáticas/físicas/químicas en texto plano, devuélvelo formateado con $...$ o $\\ce{...}$; si no, deja \"\"",
+      "textoLatex": "Obligatorio si requiereRedactarOpciones es true; de lo contrario opcional solo si tiene fórmulas matemáticas/físicas/químicas en texto plano para formatear con $...$ o $\\ce{...}$",
       "tipoTrampaCognitiva": "Uno de: LECTURA_APRESURADA | CONCEPTO_CRUZADO | ERROR_CALCULO | ERROR_SIGNO | CONVERSION_UNIDADES | EXTRAPOLACION | REACCION_PUNITIVA_O_EVASIVA | DEFINICION_INCOMPLETA | RESPUESTA_CORRECTA",
       "explicacion": "Frase clara y concisa de por qué es falso o por qué es verdadero"
     }
   ]
 }
+${optionsGenerationGuide}
 ${hasReadingQuestions ? READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE : ''}
 ${
   allReadingQuestions
@@ -747,49 +771,91 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`
 Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio ni markdown adicional.`;
 
     const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey.trim()}`
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: JSON.stringify(promptPayload) }
-        ],
-        temperature: 0.2,
-        max_tokens: 4000
-      })
-    });
+    let tokens = 0;
+    let cost = 0;
+    let parsedList: any[] = [];
 
-    if (!response.ok) {
-      throw new Error(`DeepSeek API error: ${response.status} ${await response.text()}`);
-    }
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: config.model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: JSON.stringify(userContentPayload) }
+          ],
+          temperature: 0.2,
+          max_tokens: 6000
+        })
+      });
 
-    const data = await response.json();
-    const rawContent = data.choices?.[0]?.message?.content || '[]';
-    const tokens = Number(data.usage?.total_tokens || 1000);
-    // DeepSeek pricing: ~$0.14 por 1M tokens prompt + $0.28 1M completion (~$0.20 promedio)
-    const cost = (tokens / 1_000_000) * 0.20;
+      if (!response.ok) {
+        throw new Error(`DeepSeek API error: ${response.status} ${await response.text()}`);
+      }
 
-    const parsedList = this.extractJsonFromLlmResponse(rawContent);
-    if (!Array.isArray(parsedList) || parsedList.length === 0) {
-      // Si el LLM devolvió algo que no se pudo parsear, conservar datos previos
-      return { enriched: questionsBatch, tokensUsed: tokens, costUsd: cost };
+      const data = await response.json();
+      const rawContent = data.choices?.[0]?.message?.content || '[]';
+      tokens = Number(data.usage?.total_tokens || 1000);
+      cost = (tokens / 1_000_000) * 0.20;
+      parsedList = this.extractJsonFromLlmResponse(rawContent);
+    } catch (batchErr) {
+      // Rescate automático 1 por 1 si falló el lote completo de múltiples preguntas
+      if (allowSingleRetry && questionsBatch.length > 1) {
+        const rescued: IngestedQuestionItem[] = [];
+        let totalTokens = tokens;
+        let totalCost = cost;
+        for (const singleQ of questionsBatch) {
+          try {
+            const singleRes = await this.enrichBatchWithDeepSeek([singleQ], config, readingContexts, false);
+            rescued.push(...singleRes.enriched);
+            totalTokens += singleRes.tokensUsed;
+            totalCost += singleRes.costUsd;
+          } catch {
+            rescued.push(singleQ);
+          }
+        }
+        return { enriched: rescued, tokensUsed: totalTokens, costUsd: totalCost };
+      }
+      throw batchErr;
     }
 
     const resultMap = new Map<string, any>();
     if (Array.isArray(parsedList)) {
       parsedList.forEach(item => {
-        if (item.id) resultMap.set(item.id, item);
+        if (item?.id) resultMap.set(item.id, item);
       });
+    }
+
+    // Si alguna pregunta del lote no volvió en el JSON (por corte o respuesta parcial), rescatarla 1 por 1
+    if (allowSingleRetry && questionsBatch.length > 1 && resultMap.size < questionsBatch.length) {
+      const missingItems = questionsBatch.filter(q => !resultMap.has(q.id));
+      for (const missingQ of missingItems) {
+        try {
+          const singleRes = await this.enrichBatchWithDeepSeek([missingQ], config, readingContexts, false);
+          tokens += singleRes.tokensUsed;
+          cost += singleRes.costUsd;
+          const rescuedItem = singleRes.enriched[0];
+          if (rescuedItem && rescuedItem.isAiEnriched) {
+            resultMap.set(missingQ.id, { __alreadyEnriched: rescuedItem });
+          }
+        } catch {
+          // conservar item original si falla incluso en individual
+        }
+      }
+    }
+
+    if (resultMap.size === 0) {
+      return { enriched: questionsBatch, tokensUsed: tokens, costUsd: cost };
     }
 
     const enriched = questionsBatch.map(q => {
       const ai = resultMap.get(q.id);
       if (!ai) return q;
+      if (ai.__alreadyEnriched) return ai.__alreadyEnriched as IngestedQuestionItem;
 
       const aiOptionsMap = new Map<string, any>();
       if (Array.isArray(ai.opciones)) {
