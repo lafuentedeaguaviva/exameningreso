@@ -37,6 +37,8 @@ interface PedagogicalGeneratorsPanelProps {
   readonly generatedFaqsCount: number;
   readonly twinsPerFamily: number;
   readonly onChangeTwinsPerFamily: (val: number) => void;
+  readonly forceReprocessAll?: boolean;
+  readonly onToggleForceReprocessAll?: (val: boolean) => void;
   readonly selection: UnifiedPipelineSelection;
   readonly onChangeSelection: (next: UnifiedPipelineSelection) => void;
   readonly isRunning: boolean;
@@ -58,6 +60,8 @@ export const PedagogicalGeneratorsPanel: React.FC<PedagogicalGeneratorsPanelProp
   generatedFaqsCount,
   twinsPerFamily,
   onChangeTwinsPerFamily,
+  forceReprocessAll = false,
+  onToggleForceReprocessAll,
   selection,
   onChangeSelection,
   isRunning,
@@ -69,7 +73,9 @@ export const PedagogicalGeneratorsPanel: React.FC<PedagogicalGeneratorsPanelProp
   onClearGeneratedPedagogy,
   onOpenPreviewTab
 }) => {
-  const pendingExplainCount = Math.max(0, totalQuestionsInScope - explainedQuestionsCount);
+  const pendingExplainCount = forceReprocessAll
+    ? totalQuestionsInScope
+    : Math.max(0, totalQuestionsInScope - explainedQuestionsCount);
   const expectedChallengesTarget =
     twinsPerFamily <= 0 ? familiesCount : familiesCount * (1 + twinsPerFamily);
   const isStepADone = totalQuestionsInScope > 0 && pendingExplainCount === 0;
@@ -175,7 +181,27 @@ export const PedagogicalGeneratorsPanel: React.FC<PedagogicalGeneratorsPanelProp
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+          <div className="flex items-center gap-2 flex-wrap shrink-0 self-end sm:self-center">
+            {onToggleForceReprocessAll && explainedQuestionsCount > 0 && (
+              <label
+                onClick={e => e.stopPropagation()}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-bold cursor-pointer transition-colors ${
+                  forceReprocessAll
+                    ? 'bg-amber-500/20 border-amber-400 text-amber-900 dark:text-amber-200'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-400/60'
+                }`}
+                title="Actívalo solo si deseas volver a generar con IA incluso las preguntas que ya existen en Supabase"
+              >
+                <input
+                  type="checkbox"
+                  disabled={isRunning}
+                  checked={forceReprocessAll}
+                  onChange={e => onToggleForceReprocessAll(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer"
+                />
+                <span>Re-procesar todas ({totalQuestionsInScope})</span>
+              </label>
+            )}
             {isStepADone ? (
               <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-black flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />

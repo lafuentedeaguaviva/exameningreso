@@ -201,6 +201,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
   const [socraticChallenges, setSocraticChallenges] = useState<GeneratedSocraticChallengeItem[]>([]);
   const [tutorFaqs, setTutorFaqs] = useState<GeneratedTutorFaqItem[]>([]);
   const [twinsPerFamily, setTwinsPerFamily] = useState<number>(0);
+  const [forceReprocessAll, setForceReprocessAll] = useState<boolean>(false);
   const [pipelineSelection, setPipelineSelection] = useState<UnifiedPipelineSelection>({
     runExplainQuestions: true,
     runSocraticTwins: true,
@@ -818,7 +819,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
 
     const needsApiKeyForStepA =
       pipelineSelection.runExplainQuestions &&
-      activeScopeQuestions.some(q => !q.isAiEnriched);
+      (forceReprocessAll || activeScopeQuestions.some(q => !q.isAiEnriched));
 
     if (needsApiKeyForStepA && !config.apiKey.trim()) {
       alert('Por favor introduce tu clave de API de DeepSeek en la parte superior.');
@@ -844,17 +845,27 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
     try {
       // -----------------------------------------------------------------------
       // MODO DELTA AUTOMÁTICO: marcar preguntas ya existentes en Supabase (0 tokens)
+      // (Se omite si el administrador marcó "Re-procesar todas" para regenerar desde cero)
       // -----------------------------------------------------------------------
-      const deltaCheck = await BookDeduplicationService.markExistingQuestionsDelta(
-        allQuestionsWorking,
-        selectedInstitutionId
-      );
-      if (deltaCheck.existingCount > 0) {
-        allQuestionsWorking = deltaCheck.questions;
+      if (forceReprocessAll) {
+        const scopedIds = new Set(getScopedWorkingQuestions().map(q => q.id));
+        allQuestionsWorking = allQuestionsWorking.map(q =>
+          scopedIds.has(q.id) ? { ...q, isAiEnriched: false } : q
+        );
         setQuestions([...allQuestionsWorking]);
         setProcessedCount(allQuestionsWorking.filter(q => q.isAiEnriched).length);
-        setDeltaSummary({ existingCount: deltaCheck.existingCount, newCount: deltaCheck.newCount });
-        tokensSavedRun += deltaCheck.existingCount * 450;
+      } else {
+        const deltaCheck = await BookDeduplicationService.markExistingQuestionsDelta(
+          allQuestionsWorking,
+          selectedInstitutionId
+        );
+        if (deltaCheck.existingCount > 0) {
+          allQuestionsWorking = deltaCheck.questions;
+          setQuestions([...allQuestionsWorking]);
+          setProcessedCount(allQuestionsWorking.filter(q => q.isAiEnriched).length);
+          setDeltaSummary({ existingCount: deltaCheck.existingCount, newCount: deltaCheck.newCount });
+          tokensSavedRun += deltaCheck.existingCount * 450;
+        }
       }
 
       // -----------------------------------------------------------------------
@@ -1001,6 +1012,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
       }));
     } finally {
       setIsProcessingAi(false);
+      setForceReprocessAll(false);
     }
   };
 
@@ -2603,6 +2615,8 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
               generatedFaqsCount={activeScopeFaqs.length}
               twinsPerFamily={twinsPerFamily}
               onChangeTwinsPerFamily={setTwinsPerFamily}
+              forceReprocessAll={forceReprocessAll}
+              onToggleForceReprocessAll={setForceReprocessAll}
               selection={pipelineSelection}
               onChangeSelection={setPipelineSelection}
               isRunning={isProcessingAi}
