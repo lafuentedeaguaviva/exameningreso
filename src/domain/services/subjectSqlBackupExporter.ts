@@ -39,6 +39,66 @@ function sanitizeFileSlug(raw: string): string {
     .slice(0, 42);
 }
 
+/**
+ * Extrae sentencias SQL completas respetando cadenas entre comillas simples ('...')
+ * que contengan saltos de línea literales y comillas escapadas ('').
+ * Nunca corta una sentencia a la mitad de un texto multilínea.
+ */
+function extractCompleteSqlStatements(fullSql: string): string[] {
+  const normalized = fullSql.replace(/\r\n/g, '\n');
+  const statements: string[] = [];
+  let current = '';
+  let inSingleQuote = false;
+  let inLineComment = false;
+
+  for (let i = 0; i < normalized.length; i += 1) {
+    const ch = normalized[i];
+    const next = normalized[i + 1];
+
+    if (inLineComment) {
+      if (ch === '\n') {
+        inLineComment = false;
+      }
+      continue;
+    }
+
+    if (!inSingleQuote && ch === '-' && next === '-') {
+      inLineComment = true;
+      i += 1;
+      continue;
+    }
+
+    if (ch === "'") {
+      current += ch;
+      if (inSingleQuote && next === "'") {
+        current += next;
+        i += 1;
+      } else {
+        inSingleQuote = !inSingleQuote;
+      }
+      continue;
+    }
+
+    if (!inSingleQuote && ch === ';') {
+      const stmt = `${current};`.trim();
+      current = '';
+      if (stmt && stmt !== 'BEGIN;' && stmt !== 'COMMIT;' && stmt !== ';') {
+        statements.push(stmt);
+      }
+      continue;
+    }
+
+    current += ch;
+  }
+
+  const tail = current.trim();
+  if (tail && tail !== 'BEGIN' && tail !== 'COMMIT') {
+    statements.push(tail.endsWith(';') ? tail : `${tail};`);
+  }
+
+  return statements;
+}
+
 export interface SubjectSqlBackupParams {
   readonly subject: SubjectRecord;
   readonly topics: ReadonlyArray<TopicRecord>;
@@ -379,15 +439,7 @@ export const SubjectSqlBackupExporter = {
     maxStatementsPerPart: number = 150
   ): ReadonlyArray<{ readonly name: string; readonly content: string }> {
     const cleanBase = baseFilename.replace(/\.sql$/i, '');
-    const rawLines = fullSql.replace(/\r\n/g, '\n').split('\n');
-
-    const statementLines: string[] = [];
-    for (const line of rawLines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed === 'BEGIN;' || trimmed === 'COMMIT;') continue;
-      if (trimmed.startsWith('--')) continue;
-      statementLines.push(line);
-    }
+    const statementLines = extractCompleteSqlStatements(fullSql);
 
     if (statementLines.length <= maxStatementsPerPart) {
       return [{ name: `${cleanBase}.sql`, content: fullSql }];
@@ -515,32 +567,29 @@ export const SubjectSqlBackupExporter = {
       };
     }
 
-    // Reconstruir en bloques lógicos garantizando orden de llaves foráneas (100% completo)
-    const rawLines = fullResult.sql.replace(/\r\n/g, '\n').split('\n');
+    // Reconstruir en bloques lógicos garantizando orden de llaves foráneas y sentencias multilínea íntegras
+    const allStatements = extractCompleteSqlStatements(fullResult.sql);
     const structureLines: string[] = [];
     const readingInsertLines: string[] = [];
     const questionInsertLines: string[] = [];
     const optionInsertLines: string[] = [];
     const extraLayerLines: string[] = [];
 
-    for (const line of rawLines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed === 'BEGIN;' || trimmed === 'COMMIT;' || trimmed.startsWith('--')) {
-        continue;
-      }
+    for (const stmt of allStatements) {
+      const trimmed = stmt.trim();
       if (trimmed.startsWith('INSERT INTO public.lecturas_base')) {
-        readingInsertLines.push(line);
+        readingInsertLines.push(stmt);
       } else if (trimmed.startsWith('INSERT INTO public.preguntas_banco_canonico')) {
-        questionInsertLines.push(line);
+        questionInsertLines.push(stmt);
       } else if (trimmed.startsWith('INSERT INTO public.opciones_pregunta')) {
-        optionInsertLines.push(line);
+        optionInsertLines.push(stmt);
       } else if (
         trimmed.startsWith('INSERT INTO public.catalogo_retos_socraticos') ||
         trimmed.startsWith('INSERT INTO public.consultas_frecuentes_tutor')
       ) {
-        extraLayerLines.push(line);
+        extraLayerLines.push(stmt);
       } else {
-        structureLines.push(line);
+        structureLines.push(stmt);
       }
     }
 
