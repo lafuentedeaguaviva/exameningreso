@@ -10,15 +10,27 @@ import {
   Download,
   CalendarClock,
   ShieldCheck,
-  X
+  X,
+  Gift,
+  Users,
+  GraduationCap,
+  Tent
 } from 'lucide-react';
 import { AuthenticatedUser, PlanCode } from '../../types/auth';
-import { PlanCatalogService, SubscriptionPlanDefinition } from '../../domain/services/planCatalogService';
+import {
+  PlanCatalogService,
+  PlanCategory,
+  SubscriptionPlanDefinition
+} from '../../domain/services/planCatalogService';
 import {
   QrPaymentConfig,
   QrPaymentOrder,
   QrPaymentVerificationService
 } from '../../domain/services/qrPaymentVerificationService';
+import {
+  SiblingCouponRecord,
+  SiblingCouponService
+} from '../../domain/services/siblingCouponService';
 import { DesignTokens } from '../../styles/designTokens';
 
 interface PlansAndQrCheckoutViewProps {
@@ -32,7 +44,13 @@ export const PlansAndQrCheckoutView: React.FC<PlansAndQrCheckoutViewProps> = ({
   initialPlanToCheckout = null,
   onPlanActivated
 }) => {
-  const plans = PlanCatalogService.getAllPlans();
+  const [selectedCategory, setSelectedCategory] = useState<PlanCategory>(() =>
+    initialPlanToCheckout &&
+    PlanCatalogService.getPlanByCode(initialPlanToCheckout).category === 'CAMPAMENTOS'
+      ? 'CAMPAMENTOS'
+      : 'CAMPAMENTOS'
+  );
+  const plans = PlanCatalogService.getPlansByCategory(selectedCategory);
   const daysLeft = PlanCatalogService.getDaysRemainingUntilFebruaryEnd();
 
   const [qrConfig, setQrConfig] = useState<QrPaymentConfig | null>(null);
@@ -42,9 +60,19 @@ export const PlansAndQrCheckoutView: React.FC<PlansAndQrCheckoutViewProps> = ({
   const [manualSent, setManualSent] = useState<boolean>(false);
   const [paidSuccessMessage, setPaidSuccessMessage] = useState<string | null>(null);
 
+  // Plan Hermanos: cupones emitidos por el comprador + canje por Hermano 2
+  const [issuedCoupons, setIssuedCoupons] = useState<ReadonlyArray<SiblingCouponRecord>>([]);
+  const [couponInput, setCouponInput] = useState<string>('');
+  const [isRedeemingCoupon, setIsRedeemingCoupon] = useState<boolean>(false);
+  const [couponFeedback, setCouponFeedback] = useState<{
+    readonly ok: boolean;
+    readonly text: string;
+  } | null>(null);
+
   useEffect(() => {
     QrPaymentVerificationService.getConfig().then(setQrConfig);
-  }, []);
+    SiblingCouponService.getCouponsIssuedByUser(currentUser).then(setIssuedCoupons);
+  }, [currentUser]);
 
   useEffect(() => {
     if (
@@ -68,9 +96,18 @@ export const PlansAndQrCheckoutView: React.FC<PlansAndQrCheckoutViewProps> = ({
       const latest = await QrPaymentVerificationService.getOrderStatus(activeOrder.id);
       if (latest && latest.status === 'PAGADO') {
         const planDef = PlanCatalogService.getPlanByCode(latest.planCode);
+        const expiresAt = PlanCatalogService.computeExpiresAtIso(latest.planCode);
         setActiveOrder(latest);
-        setPaidSuccessMessage(`¡Pago confirmado automáticamente! Tu ${planDef.name} ya está activo.`);
-        onPlanActivated(latest.planCode, planDef.fixedExpiresAt);
+        if (planDef.grantsSiblingCoupon) {
+          const coupon = await SiblingCouponService.issueCouponForBuyer(currentUser, latest.id);
+          setIssuedCoupons(prev => [coupon, ...prev.filter(c => c.code !== coupon.code)]);
+          setPaidSuccessMessage(
+            `¡Plan Hermanos confirmado! Tu cuenta ya está activa y generamos el cupón ${coupon.code} para la cuenta independiente de tu hermano/a.`
+          );
+        } else {
+          setPaidSuccessMessage(`¡Pago confirmado automáticamente! Tu ${planDef.name} ya está activo.`);
+        }
+        onPlanActivated(latest.planCode, expiresAt);
       }
     }, 5000);
 
@@ -113,6 +150,20 @@ export const PlansAndQrCheckoutView: React.FC<PlansAndQrCheckoutViewProps> = ({
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const handleRedeemSiblingCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim() || isRedeemingCoupon) return;
+    setIsRedeemingCoupon(true);
+    setCouponFeedback(null);
+    const res = await SiblingCouponService.redeemCoupon(couponInput, currentUser);
+    setCouponFeedback({ ok: res.ok, text: res.message });
+    setIsRedeemingCoupon(false);
+    if (res.ok) {
+      setCouponInput('');
+      onPlanActivated('CAMPAMENTO_VERANO_69', res.expiresAtIso || null);
+    }
+  };
+
   const currentPlanDef = PlanCatalogService.getPlanByCode(currentUser.planCode);
 
   return (
@@ -153,8 +204,99 @@ export const PlansAndQrCheckoutView: React.FC<PlansAndQrCheckoutViewProps> = ({
         </div>
       )}
 
+      {/* Switcher de Módulo: Campamentos & Hermanos vs. Ingreso Universitario */}
+      <div className="p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-1.5 max-w-xl">
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('CAMPAMENTOS')}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all ${
+            selectedCategory === 'CAMPAMENTOS'
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Tent className="w-4 h-4" />
+          <span>Campamentos y Hermanos</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('INGRESO')}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all ${
+            selectedCategory === 'INGRESO'
+              ? 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <GraduationCap className="w-4 h-4" />
+          <span>Ingreso Universitario</span>
+        </button>
+      </div>
+
+      {/* Cupones de Plan Hermanos emitidos por el comprador (para enviar al Hermano 2) */}
+      {issuedCoupons.length > 0 && (
+        <div className="p-4 sm:p-5 rounded-3xl bg-emerald-50 dark:bg-emerald-950/35 border-2 border-emerald-400/70 space-y-3">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div>
+              <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                Tus Cupones de Plan Hermanos (Cuenta Independiente)
+              </h3>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                Envía este código a tu hermano/a para que lo canjee en su PROPIA cuenta sin mezclar avances.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {issuedCoupons.map(c => (
+              <div
+                key={c.code}
+                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-black text-emerald-700 dark:text-emerald-300">
+                      {c.code}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        c.status === 'DISPONIBLE'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                      }`}
+                    >
+                      {c.status === 'DISPONIBLE' ? 'Disponible (1 uso)' : `Canjeado${c.redeemedByEmail ? ` por ${c.redeemedByEmail}` : ''}`}
+                    </span>
+                  </div>
+                </div>
+                {c.status === 'DISPONIBLE' && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(`coupon-${c.code}`, c.code)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-200 inline-flex items-center gap-1"
+                    >
+                      {copiedField === `coupon-${c.code}` ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedField === `coupon-${c.code}` ? 'Copiado' : 'Copiar'}</span>
+                    </button>
+                    <a
+                      href={SiblingCouponService.buildWhatsAppShareUrl(c.code, currentUser.fullName)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black inline-flex items-center gap-1"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Enviar por WhatsApp</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Grid de Planes */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+      <div className={`grid grid-cols-1 ${plans.length >= 4 ? 'md:grid-cols-2' : 'lg:grid-cols-3'} gap-5 items-stretch`}>
         {plans.map((plan: SubscriptionPlanDefinition) => {
           const isCurrent = currentUser.planCode === plan.code;
           return (
@@ -230,6 +372,52 @@ export const PlansAndQrCheckoutView: React.FC<PlansAndQrCheckoutViewProps> = ({
             </div>
           );
         })}
+      </div>
+
+      {/* Tarjeta de Canje de Cupón Plan Hermanos (para la cuenta propia del Hermano 2) */}
+      <div className={`${DesignTokens.surface.card} rounded-3xl p-5 sm:p-6 space-y-3`}>
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <Gift className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+              ¿Tienes un Cupón de Plan Hermanos?
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Si tu papá/mamá o hermano compró el Plan Hermanos, pega aquí tu código único para activar <strong>tu propia cuenta separada</strong> (90 días de Campamentos).
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleRedeemSiblingCoupon} className="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            value={couponInput}
+            onChange={e => setCouponInput(e.target.value.toUpperCase())}
+            placeholder="Ej: SELAH-H2-7X9K2M"
+            className="flex-1 min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono font-bold text-slate-900 dark:text-white uppercase"
+          />
+          <button
+            type="submit"
+            disabled={isRedeemingCoupon || !couponInput.trim()}
+            className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-xs sm:text-sm disabled:opacity-50 shrink-0"
+          >
+            {isRedeemingCoupon ? 'Validando...' : 'Canjear en mi cuenta'}
+          </button>
+        </form>
+
+        {couponFeedback && (
+          <div
+            className={`p-3 rounded-2xl text-xs font-bold border ${
+              couponFeedback.ok
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
+            }`}
+          >
+            {couponFeedback.text}
+          </div>
+        )}
       </div>
 
       {/* Modal / Hoja Móvil de Pago QR con Centavos Únicos */}

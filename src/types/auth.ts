@@ -8,6 +8,7 @@ export type PlanCode =
   | 'PASE_FEBRERO_79'
   | 'CAMPAMENTO_4_SEMANAS_49'
   | 'CAMPAMENTO_VERANO_69'
+  | 'CAMPAMENTO_HERMANOS_89'
   | 'COMBO_TOTAL_119';
 
 export type PlanStatus = 'ACTIVA' | 'PENDIENTE_PAGO' | 'VENCIDA';

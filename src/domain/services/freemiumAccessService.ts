@@ -90,7 +90,8 @@ export const FreemiumAccessService = {
         moduleSet.add('CAMPAMENTOS');
       } else if (
         user.planCode === 'CAMPAMENTO_4_SEMANAS_49' ||
-        user.planCode === 'CAMPAMENTO_VERANO_69'
+        user.planCode === 'CAMPAMENTO_VERANO_69' ||
+        user.planCode === 'CAMPAMENTO_HERMANOS_89'
       ) {
         moduleSet.add('CAMPAMENTOS');
       } else {
