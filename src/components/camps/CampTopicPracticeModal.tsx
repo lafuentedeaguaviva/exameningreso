@@ -122,6 +122,53 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
           </button>
         </div>
 
+        {/* Indicador visual simple de 3 pasos: 1. Aprende -> 2. Practica -> 3. ¡Listo! */}
+        <div className="px-4 py-2 bg-slate-50/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] font-black shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <span
+              className={`px-2 py-0.5 rounded-full ${
+                phase === 'MICRO_LESSON'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              1. Aprende
+            </span>
+            <span className="text-slate-400">→</span>
+            <span
+              className={`px-2 py-0.5 rounded-full ${
+                phase === 'PRACTICE'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : phase === 'SUMMARY'
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+              }`}
+            >
+              2. Practica (5 ej.)
+            </span>
+            <span className="text-slate-400">→</span>
+            <span
+              className={`px-2 py-0.5 rounded-full ${
+                phase === 'SUMMARY'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+              }`}
+            >
+              3. ¡Listo!
+            </span>
+          </div>
+          {phase === 'MICRO_LESSON' && (
+            <button
+              type="button"
+              onClick={() => setPhase('PRACTICE')}
+              className="text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              <Zap className="w-3 h-3" />
+              <span>Ya sé, practicar</span>
+            </button>
+          )}
+        </div>
+
         {/* Cuerpo scrollable */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {phase === 'MICRO_LESSON' && (

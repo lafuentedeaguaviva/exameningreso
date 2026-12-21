@@ -141,7 +141,7 @@ export function App() {
 
   const [activeView, setActiveView] = useState<ActiveNavView>('journey');
   const [activeModule, setActiveModule] = useState<AppModuleId>('INGRESO_UNIVERSITARIO');
-  const [campsSubView, setCampsSubView] = useState<'CAMINO' | 'ESCUELAS'>('CAMINO');
+  const [campsSubView, setCampsSubView] = useState<'CAMINO' | 'HORARIO' | 'ESCUELAS'>('CAMINO');
   const [cloudEntitlements, setCloudEntitlements] = useState<ReadonlyArray<ModuleEntitlement>>([]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);

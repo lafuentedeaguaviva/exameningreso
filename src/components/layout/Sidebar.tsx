@@ -59,8 +59,8 @@ interface SidebarProps {
   readonly activeModule?: AppModuleId;
   readonly enabledModules?: ReadonlyArray<AppModuleId>;
   readonly onSelectModule?: (mod: AppModuleId) => void;
-  readonly campsSubView?: 'CAMINO' | 'ESCUELAS';
-  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'ESCUELAS') => void;
+  readonly campsSubView?: 'CAMINO' | 'HORARIO' | 'ESCUELAS';
+  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'HORARIO' | 'ESCUELAS') => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({

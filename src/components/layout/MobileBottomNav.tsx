@@ -7,8 +7,8 @@ interface MobileBottomNavProps {
   readonly activeView: ActiveNavView;
   readonly onSelectView: (view: ActiveNavView) => void;
   readonly activeModule?: AppModuleId;
-  readonly campsSubView?: 'CAMINO' | 'ESCUELAS';
-  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'ESCUELAS') => void;
+  readonly campsSubView?: 'CAMINO' | 'HORARIO' | 'ESCUELAS';
+  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'HORARIO' | 'ESCUELAS') => void;
   readonly onOpenStudyTools?: () => void;
 }
 
@@ -24,11 +24,21 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     const campItems = [
       {
         id: 'camino',
-        label: 'Mi Camino',
+        label: 'Hoy',
         isActive: activeView === 'campamentos' && campsSubView === 'CAMINO',
         icon: <Compass className="w-4 h-4" />,
         onClick: () => {
           onSelectCampsSubView?.('CAMINO');
+          onSelectView('campamentos');
+        }
+      },
+      {
+        id: 'horario',
+        label: 'Horario',
+        isActive: activeView === 'campamentos' && campsSubView === 'HORARIO',
+        icon: <Calendar className="w-4 h-4" />,
+        onClick: () => {
+          onSelectCampsSubView?.('HORARIO');
           onSelectView('campamentos');
         }
       },
