@@ -3,8 +3,17 @@ import {
   CampsCurriculumService,
   ResolvedCampTopicNode
 } from '../../domain/services/campsCurriculumService';
+import { CampDiplomaPdfService } from '../../domain/services/campDiplomaPdfService';
+import {
+  CampScheduleService,
+  GRADE_BAND_LABELS,
+  StudentCampScheduleConfig,
+  WeekdayIndex
+} from '../../domain/services/campScheduleService';
+import { StudyToolId } from '../../domain/services/studyToolsRegistryService';
 import { CampSchoolId } from '../../types/camps';
 import { CampTopicPracticeModal } from './CampTopicPracticeModal';
+import { CampPlacementQuizModal } from './CampPlacementQuizModal';
 import {
   CheckCircle2,
   Lock,
@@ -15,7 +24,10 @@ import {
   Award,
   ChevronRight,
   Layers,
-  Share2
+  Share2,
+  Calendar,
+  Download,
+  Gamepad2
 } from 'lucide-react';
 
 export type CampsSubView = 'CAMINO' | 'ESCUELAS';
@@ -23,11 +35,15 @@ export type CampsSubView = 'CAMINO' | 'ESCUELAS';
 interface CampsWorkspaceViewProps {
   readonly initialSubView?: CampsSubView;
   readonly onSubViewChange?: (sub: CampsSubView) => void;
+  readonly studentName?: string;
+  readonly onOpenStudyTool?: (toolId: StudyToolId) => void;
 }
 
 export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
   initialSubView = 'CAMINO',
-  onSubViewChange
+  onSubViewChange,
+  studentName = 'Estudiante Selah',
+  onOpenStudyTool
 }) => {
   const [subView, setSubView] = useState<CampsSubView>(initialSubView);
   const [activeCampId, setActiveCampId] = useState<string>(() =>
@@ -36,6 +52,14 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
   const [selectedSchoolId, setSelectedSchoolId] = useState<CampSchoolId>('ESC_MATEMATICAS');
   const [gradeFilter, setGradeFilter] = useState<'TODOS' | 'BASICA' | 'MEDIA' | 'SUPERIOR'>('TODOS');
   const [refreshNonce, setRefreshNonce] = useState<number>(0);
+  const [scheduleConfig, setScheduleConfig] = useState<StudentCampScheduleConfig>(() =>
+    CampScheduleService.getConfig()
+  );
+  const [selectedDayIdx, setSelectedDayIdx] = useState<WeekdayIndex>(
+    () => new Date().getDay() as WeekdayIndex
+  );
+  const [isPlacementOpen, setIsPlacementOpen] = useState<boolean>(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
   const [practiceModal, setPracticeModal] = useState<{
     readonly topic: ResolvedCampTopicNode;
     readonly isSufficiencyBypass: boolean;
@@ -98,6 +122,42 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     });
   }, [selectedSchoolId, gradeFilter]);
 
+  const weeklySlots = useMemo(
+    () => CampScheduleService.buildWeeklySlots(scheduleConfig),
+    [scheduleConfig]
+  );
+
+  const selectedSlot = useMemo(
+    () => weeklySlots.find(s => s.dayIndex === selectedDayIdx) || weeklySlots[0],
+    [weeklySlots, selectedDayIdx]
+  );
+
+  const averageMasteryPct = useMemo(() => {
+    const scores = sequentialNodes.map(n => n.bestScorePct).filter(s => s > 0);
+    if (scores.length === 0) return 0;
+    return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  }, [sequentialNodes]);
+
+  const handleDownloadDiploma = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      const campSchool = schools.find(s => s.id === activeCamp.schoolId);
+      await CampDiplomaPdfService.downloadCampDiplomaPdf({
+        studentName,
+        campName: activeCamp.name,
+        schoolName: campSchool?.name || 'Escuela SELAH',
+        suggestedGrade: activeCamp.suggestedGrade,
+        masteredCount: completion.masteredCount,
+        totalCount: completion.totalCount,
+        averageScorePct: averageMasteryPct || 100,
+        campId: activeCamp.id
+      });
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
   const handleShareWhatsAppParents = () => {
     const text = `⛺ *Reporte de Avance — ${activeCamp.name}*\n✅ Temas dominados: ${completion.masteredCount} de ${completion.totalCount} (${completion.percent}%)\n🎯 Próximo tema: ${nextActiveNode?.title || '¡Ruta completada!'}\n📱 Plataforma: proyectoedu.cloud`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -146,6 +206,107 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
       {/* =================================================================== */}
       {subView === 'CAMINO' && (
         <div className="space-y-5">
+          {/* Horario Semanal Liviano (1 micro-misión de 15 min al día + Herramienta lúdica) */}
+          <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Calendar className="w-4 h-4 text-emerald-500 shrink-0" />
+                <div className="min-w-0">
+                  <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                    Horario Semanal Liviano (15 min/día)
+                  </h2>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block truncate">
+                    {GRADE_BAND_LABELS[scheduleConfig.gradeBand]} • 1 sola materia al día, cero atrasos
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPlacementOpen(true)}
+                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[11px] font-black inline-flex items-center gap-1.5 shrink-0"
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>Radiografía (2 min)</span>
+              </button>
+            </div>
+
+            {/* Tira táctil de 7 días (L M X J V S D) */}
+            <div className="grid grid-cols-7 gap-1.5">
+              {weeklySlots.map(slot => {
+                const isSelected = slot.dayIndex === selectedDayIdx;
+                const isToday = slot.dayIndex === (new Date().getDay() as WeekdayIndex);
+                return (
+                  <button
+                    key={slot.dayIndex}
+                    type="button"
+                    onClick={() => setSelectedDayIdx(slot.dayIndex)}
+                    className={`py-2 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
+                      isSelected
+                        ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-black shadow-sm'
+                        : isToday
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 font-black'
+                          : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 font-bold'
+                    }`}
+                  >
+                    <span className="text-xs">{slot.dayShort}</span>
+                    <span className="text-[9px] opacity-80">
+                      {slot.mode === 'CAMP_TOPIC' ? '15m' : slot.mode === 'TOOL_PLAY' ? '🎮' : '🌿'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Detalle liviano del día seleccionado */}
+            {selectedSlot && (
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block">
+                    {selectedSlot.dayName} •{' '}
+                    {selectedSlot.mode === 'CAMP_TOPIC'
+                      ? 'Misión liviana (1 tema • 15 min)'
+                      : selectedSlot.mode === 'TOOL_PLAY'
+                        ? 'Día lúdico con Herramientas (5 min)'
+                        : 'Descanso libre (cero estrés)'}
+                  </span>
+                  <p className="text-xs font-black text-slate-900 dark:text-white truncate">
+                    {selectedSlot.campId
+                      ? CampsCurriculumService.getCampById(selectedSlot.campId).name
+                      : selectedSlot.toolPlayPrompt}
+                  </p>
+                  {selectedSlot.campId && (
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
+                      🎮 Extra opcional: {selectedSlot.toolPlayPrompt}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  {selectedSlot.campId && selectedSlot.campId !== activeCampId && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCamp(selectedSlot.campId!)}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-black inline-flex items-center gap-1"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>Ir a este tema</span>
+                    </button>
+                  )}
+                  {selectedSlot.suggestedToolId && onOpenStudyTool && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenStudyTool(selectedSlot.suggestedToolId!)}
+                      className="px-3 py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-700 dark:text-blue-300 text-[11px] font-black inline-flex items-center gap-1.5"
+                    >
+                      <Gamepad2 className="w-3.5 h-3.5" />
+                      <span>Jugar con Herramienta</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Tarjeta del Campamento Activo */}
           <div className="relative overflow-hidden p-5 rounded-3xl selah-card space-y-4">
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400" />
@@ -199,26 +360,49 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
               </div>
             </div>
 
-            {/* CTA principal 1-toque */}
-            {nextActiveNode && (
-              <button
-                type="button"
-                onClick={() =>
-                  setPracticeModal({
-                    topic: nextActiveNode,
-                    isSufficiencyBypass: false
-                  })
-                }
-                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-105 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-all"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>
-                  {completion.percent === 100
-                    ? `Repasar: ${nextActiveNode.title}`
-                    : `Continuar Paso ${nextActiveNode.order}: ${nextActiveNode.title}`}
-                </span>
-              </button>
-            )}
+            {/* CTA principal 1-toque + Diploma PDF Verificable al 100% */}
+            <div className="space-y-2.5">
+              {completion.percent === 100 ? (
+                <button
+                  type="button"
+                  disabled={isDownloadingPdf}
+                  onClick={handleDownloadDiploma}
+                  className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition-all disabled:opacity-60"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>
+                    {isDownloadingPdf
+                      ? 'Generando Diploma PDF...'
+                      : '🏅 Descargar Diploma PDF Verificable (100% Completado)'}
+                  </span>
+                </button>
+              ) : (
+                <div className="px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2">
+                  <span>🏅 Al llegar al 100% desbloqueas tu Diploma PDF Verificable</span>
+                  <span className="font-black shrink-0">{completion.percent}%</span>
+                </div>
+              )}
+
+              {nextActiveNode && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPracticeModal({
+                      topic: nextActiveNode,
+                      isSufficiencyBypass: false
+                    })
+                  }
+                  className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-105 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-all"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>
+                    {completion.percent === 100
+                      ? `Repasar: ${nextActiveNode.title}`
+                      : `Continuar Paso ${nextActiveNode.order}: ${nextActiveNode.title}`}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Camino Vertical de Nodos Secuenciales (Diseñado para 1 pulgar en celular) */}
@@ -502,6 +686,21 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Modal de Radiografía Rápida (2 min) */}
+      <CampPlacementQuizModal
+        isOpen={isPlacementOpen}
+        onClose={() => setIsPlacementOpen(false)}
+        onApplyRecommendation={({ gradeBand, presetId, recommendedCampId, selectedCampIds }) => {
+          const saved = CampScheduleService.saveConfig({
+            gradeBand,
+            presetId,
+            selectedCampIds
+          });
+          setScheduleConfig(saved);
+          handleSelectCamp(recommendedCampId);
+        }}
+      />
 
       {/* Modal de Práctica Secuencial y Prueba Rápida de Suficiencia */}
       <CampTopicPracticeModal

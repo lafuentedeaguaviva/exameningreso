@@ -730,6 +730,8 @@ export function App() {
             <CampsWorkspaceView
               initialSubView={campsSubView}
               onSubViewChange={setCampsSubView}
+              studentName={effectiveUser?.fullName || userProfile.fullName}
+              onOpenStudyTool={handleOpenStudyTool}
             />
           )}
 
