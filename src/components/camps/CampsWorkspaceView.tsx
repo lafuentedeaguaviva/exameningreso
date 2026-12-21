@@ -350,8 +350,8 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
       {/* =================================================================== */}
       {subView === 'ESCUELAS' && (
         <div className="space-y-5">
-          {/* Selector de Escuelas */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {/* Selector de Escuelas (6 Escuelas Estilo Platzi) */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
             {schools.map(school => {
               const isSelected = selectedSchoolId === school.id;
               return (

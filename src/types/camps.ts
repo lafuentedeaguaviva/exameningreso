@@ -1,6 +1,12 @@
 export type SchoolLevel = 'SECUNDARIA_BASICA' | 'SECUNDARIA_MEDIA' | 'PREUNIVERSITARIO';
 
-export type CampSchoolId = 'ESC_MATEMATICAS' | 'ESC_FISICA' | 'ESC_QUIMICA' | 'ESC_LECTURA_VIDA';
+export type CampSchoolId =
+  | 'ESC_MATEMATICAS'
+  | 'ESC_FISICA'
+  | 'ESC_QUIMICA'
+  | 'ESC_LECTURA_VIDA'
+  | 'ESC_LENGUAJE'
+  | 'ESC_IDIOMAS';
 
 export interface SubjectHierarchyNode {
   readonly id: string;

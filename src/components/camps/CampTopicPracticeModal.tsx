@@ -7,6 +7,7 @@ import {
 } from '../../domain/services/campsCurriculumService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import {
   X,
   CheckCircle2,
@@ -16,7 +17,9 @@ import {
   Sparkles,
   RotateCcw,
   Award,
-  Zap
+  Zap,
+  Volume2,
+  ShieldAlert
 } from 'lucide-react';
 
 interface CampTopicPracticeModalProps {
@@ -147,6 +150,33 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                   {topic.mashalAnalogy}
                 </p>
               </div>
+
+              {/* Ejemplo Resuelto Paso a Paso (Micro-Lección v2.0) */}
+              {(topic.workedExample || questions[0]?.stepByStepSolution) && (
+                <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50 space-y-1.5">
+                  <span className="text-[10px] font-black uppercase text-indigo-800 dark:text-indigo-300 block">
+                    🧩 Ejemplo Resuelto Paso a Paso
+                  </span>
+                  <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed overflow-x-auto whitespace-pre-line">
+                    <MathRenderer text={topic.workedExample || questions[0].stepByStepSolution} />
+                  </div>
+                </div>
+              )}
+
+              {/* Alerta de Trampa #1 */}
+              {topic.topTrapWarning && (
+                <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 flex items-start gap-2.5">
+                  <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5 text-xs">
+                    <strong className="text-rose-800 dark:text-rose-300 block font-black uppercase text-[10px]">
+                      🚨 La Trampa #1 que debes evitar
+                    </strong>
+                    <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                      {topic.topTrapWarning}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -168,11 +198,35 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 />
               </div>
 
-              {/* Enunciado KaTeX + SVG responsivo */}
+              {/* Enunciado KaTeX + Audio Inglés + SVG responsivo */}
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed overflow-x-auto">
                   <MathRenderer text={currentQ.questionLatex} />
                 </div>
+                {currentQ.audioTextEn && speechSynthesisWrapper.isSupported() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speechSynthesisWrapper.toggleSpeakEnglish(`camp-en-${currentQ.id}`, currentQ.audioTextEn!)
+                    }
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-800 dark:text-sky-300 text-xs font-black transition-all active:scale-95"
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    <span>🔊 Escuchar pronunciación en Inglés</span>
+                  </button>
+                )}
+                {currentQ.audioTextHe && speechSynthesisWrapper.isSupported() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speechSynthesisWrapper.toggleSpeakHebrew(`camp-he-${currentQ.id}`, currentQ.audioTextHe!)
+                    }
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-800 dark:text-indigo-300 text-xs font-black transition-all active:scale-95"
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    <span>🔊 Escuchar pronunciación en Hebreo</span>
+                  </button>
+                )}
                 {currentQ.diagramImageUrl && (
                   <div className="max-w-[320px] mx-auto">
                     <QuestionDiagramImage

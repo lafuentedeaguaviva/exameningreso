@@ -117,6 +117,94 @@ class SpeechSynthesisWrapper {
     return voices.find(v => v.lang.toLowerCase().startsWith('es'));
   }
 
+  private selectBestEnglishVoice(): SpeechSynthesisVoice | undefined {
+    if (!this.isSupported()) return undefined;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) return undefined;
+    for (const locale of ['en-US', 'en-GB', 'en-AU']) {
+      const exact = voices.find(v => v.lang.toLowerCase() === locale.toLowerCase());
+      if (exact) return exact;
+    }
+    return voices.find(v => v.lang.toLowerCase().startsWith('en'));
+  }
+
+  public toggleSpeakEnglish(key: string, englishText: string): void {
+    if (!this.isSupported()) return;
+    if (this.activeKey === key) {
+      this.stop();
+      return;
+    }
+    this.stop();
+    const clean = (englishText || '').trim();
+    if (!clean) return;
+    const voice = this.selectBestEnglishVoice();
+    this.isCancelled = false;
+    this.activeKey = key;
+    this.notifyListeners();
+
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = voice?.lang || 'en-US';
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.92; // Ritmo claro para estudiantes A1-B1
+    utterance.pitch = 1.0;
+    utterance.onend = () => {
+      if (this.activeKey === key) {
+        this.activeKey = null;
+        this.notifyListeners();
+      }
+    };
+    utterance.onerror = () => {
+      if (this.activeKey === key) {
+        this.activeKey = null;
+        this.notifyListeners();
+      }
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  private selectBestHebrewVoice(): SpeechSynthesisVoice | undefined {
+    if (!this.isSupported()) return undefined;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) return undefined;
+    const exact = voices.find(v => v.lang.toLowerCase() === 'he-il' || v.lang.toLowerCase() === 'iw-il');
+    if (exact) return exact;
+    return voices.find(v => v.lang.toLowerCase().startsWith('he') || v.lang.toLowerCase().startsWith('iw'));
+  }
+
+  public toggleSpeakHebrew(key: string, hebrewText: string): void {
+    if (!this.isSupported()) return;
+    if (this.activeKey === key) {
+      this.stop();
+      return;
+    }
+    this.stop();
+    const clean = (hebrewText || '').trim();
+    if (!clean) return;
+    const voice = this.selectBestHebrewVoice();
+    this.isCancelled = false;
+    this.activeKey = key;
+    this.notifyListeners();
+
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = voice?.lang || 'he-IL';
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.85; // Ritmo pausado ideal para pronunciación hebrea
+    utterance.pitch = 1.0;
+    utterance.onend = () => {
+      if (this.activeKey === key) {
+        this.activeKey = null;
+        this.notifyListeners();
+      }
+    };
+    utterance.onerror = () => {
+      if (this.activeKey === key) {
+        this.activeKey = null;
+        this.notifyListeners();
+      }
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
   public stop(): void {
     if (!this.isSupported()) return;
     this.isCancelled = true;

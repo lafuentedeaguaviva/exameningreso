@@ -22,6 +22,18 @@ import {
   BiologyLevelingGeneratorService,
   BiologyLevelingTemplateId
 } from './biologyLevelingGeneratorService';
+import {
+  LanguageLevelingGeneratorService,
+  LanguageLevelingTemplateId
+} from './languageLevelingGeneratorService';
+import {
+  EnglishLevelingGeneratorService,
+  EnglishLevelingTemplateId
+} from './englishLevelingGeneratorService';
+import {
+  HebrewLevelingGeneratorService,
+  HebrewLevelingTemplateId
+} from './hebrewLevelingGeneratorService';
 
 export interface CampSchoolInfo {
   readonly id: CampSchoolId;
@@ -59,6 +71,20 @@ export const CAMP_SCHOOLS: ReadonlyArray<CampSchoolInfo> = [
     tagline: 'Ecología, Célula, Genética y Anatomía Humana',
     emoji: '🧬',
     accentClass: 'from-emerald-500 to-teal-500'
+  },
+  {
+    id: 'ESC_LENGUAJE',
+    name: 'Escuela de Lenguaje y Ortografía',
+    tagline: 'Tildación, Homófonos, Conectores y Razonamiento Verbal',
+    emoji: '✍️',
+    accentClass: 'from-blue-500 to-indigo-500'
+  },
+  {
+    id: 'ESC_IDIOMAS',
+    name: 'Escuela de Idiomas (Inglés & Hebreo 🔊)',
+    tagline: 'Inglés CEFR A1–B1 y Hebreo (Bíblico y Moderno) con audio nativo',
+    emoji: '🌎',
+    accentClass: 'from-sky-500 to-cyan-500'
   }
 ];
 
@@ -223,6 +249,116 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     icon: 'Dna',
     colorHex: '#059669',
     visualOrder: 20
+  },
+
+  // ---- ESCUELA DE LENGUAJE Y ORTOGRAFÍA (2 Campamentos detallados) ----
+  {
+    id: 'camp-leng-ortografia',
+    schoolId: 'ESC_LENGUAJE',
+    subjectId: 'leng_ortografia',
+    name: 'Ortografía y Tildación sin Errores',
+    description: 'Agudas, graves, esdrújulas, tilde diacrítica, homófonos trampa (hay/ahí/ay) y reglas B/V/C/S/Z/G/J.',
+    suggestedGrade: '1° a 4° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'PenTool',
+    colorHex: '#3B82F6',
+    visualOrder: 10
+  },
+  {
+    id: 'camp-leng-conectores',
+    schoolId: 'ESC_LENGUAJE',
+    subjectId: 'leng_razonamiento_verbal',
+    name: 'Redacción, Conectores y Razonamiento Verbal',
+    description: 'Conectores lógicos de causa/contraste/consecuencia, sinónimos de precisión y analogías verbales.',
+    suggestedGrade: '3° a 6° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'MessageSquare',
+    colorHex: '#2563EB',
+    visualOrder: 20
+  },
+
+  // ---- ESCUELA DE IDIOMAS: INGLÉS A1-B1 CON AUDIO 🔊 (3 Campamentos) ----
+  {
+    id: 'camp-eng-a1',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'eng_a1',
+    name: 'Inglés A1: Desde Cero (con Audio 🔊)',
+    description: 'Verb To Be, pronombres, rutinas en Present Simple (do/does) y vocabulario esencial con audio.',
+    suggestedGrade: '1° a 3° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Volume2',
+    colorHex: '#0EA5E9',
+    visualOrder: 10
+  },
+  {
+    id: 'camp-eng-a2',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'eng_a2',
+    name: 'Inglés A2: Pasado y Preposiciones (Audio 🔊)',
+    description: 'Verbos irregulares en Past Simple, negaciones con didn\'t y la pirámide de preposiciones in/on/at.',
+    suggestedGrade: '3° a 5° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'MessageCircle',
+    colorHex: '#0284C7',
+    visualOrder: 20
+  },
+  {
+    id: 'camp-eng-b1',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'eng_b1',
+    name: 'Inglés B1: Modales y Listening (Audio 🔊)',
+    description: 'Verbos modales (should, must, can), falsos amigos (library vs. bookstore) y escucha activa.',
+    suggestedGrade: '5° a 6° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Globe',
+    colorHex: '#0369A1',
+    visualOrder: 30
+  },
+
+  // ---- ESCUELA DE IDIOMAS: HEBREO BÍBLICO Y MODERNO CON AUDIO 🔊 (3 Campamentos) ----
+  {
+    id: 'camp-heb-alefbet',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'heb_alefbet',
+    name: 'Hebreo 1: Alef-Bet y Letras Sofit (Audio 🔊)',
+    description: 'Las 22 letras de derecha a izquierda, las 5 letras finales (Sofit) y trampas visuales (ב/כ, ה/ח).',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Sparkles',
+    colorHex: '#6366F1',
+    visualOrder: 40
+  },
+  {
+    id: 'camp-heb-niqqud',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'heb_niqqud',
+    name: 'Hebreo 2: Niqqud y Lectura Real (Audio 🔊)',
+    description: 'Vocales (Niqqud), Dagesh y lectura de palabras reales: Shalom (שָׁלוֹם), Selah (סֶלָה) y Emet (אֱמֶת).',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'BookOpen',
+    colorHex: '#4F46E5',
+    visualOrder: 50
+  },
+  {
+    id: 'camp-heb-vocab',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'heb_vocab',
+    name: 'Hebreo 3: Bíblico, Moderno y Prefijos (Audio 🔊)',
+    description: 'Saludos modernos (Boker Tov, Todá Rabá), palabras bíblicas (Bereshit, Ruaj) y prefijos הַ/וְ/בְּ/לְ.',
+    suggestedGrade: '2° a 6° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Volume2',
+    colorHex: '#4338CA',
+    visualOrder: 60
   }
 ];
 
@@ -230,7 +366,10 @@ export type CampGeneratorEngine =
   | { readonly engine: 'MATH'; readonly templateId: MathLevelingTemplateId }
   | { readonly engine: 'PHYSICS'; readonly templateId: PhysicsLevelingTemplateId }
   | { readonly engine: 'CHEMISTRY'; readonly templateId: ChemistryLevelingTemplateId }
-  | { readonly engine: 'BIOLOGY'; readonly templateId: BiologyLevelingTemplateId };
+  | { readonly engine: 'BIOLOGY'; readonly templateId: BiologyLevelingTemplateId }
+  | { readonly engine: 'LANGUAGE'; readonly templateId: LanguageLevelingTemplateId }
+  | { readonly engine: 'ENGLISH'; readonly templateId: EnglishLevelingTemplateId }
+  | { readonly engine: 'HEBREW'; readonly templateId: HebrewLevelingTemplateId };
 
 export interface CampTopicDefinition {
   readonly id: string;
@@ -243,6 +382,8 @@ export interface CampTopicDefinition {
   readonly microLessonSummary: string;
   readonly goldenRule: string;
   readonly mashalAnalogy: string;
+  readonly workedExample?: string;
+  readonly topTrapWarning?: string;
   readonly generator: CampGeneratorEngine;
 }
 
@@ -265,6 +406,8 @@ export interface CampPracticeQuestion {
   readonly id: string;
   readonly questionLatex: string;
   readonly diagramImageUrl?: string;
+  readonly audioTextEn?: string;
+  readonly audioTextHe?: string;
   readonly options: ReadonlyArray<CampPracticeOption>;
   readonly stepByStepSolution: string;
   readonly goldenRule: string;
@@ -866,6 +1009,292 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     goldenRule: 'Corazón = bombeo; Alvéolos = intercambio gaseoso; Nefrona = filtración renal.',
     mashalAnalogy: 'Tu cuerpo es una red de sistemas coordinados que trabajan 24/7 sin pausa.',
     generator: { engine: 'BIOLOGY', templateId: 'BIOLOGIA_ANATOMIA_FISIOLOGIA' }
+  },
+
+  // ---- LENGUAJE CAMPAMENTO 1: ORTOGRAFÍA Y TILDACIÓN ----
+  {
+    id: 'tema-leng-acentuacion',
+    campId: 'camp-leng-ortografia',
+    order: 1,
+    title: 'Agudas, Graves, Esdrújulas e Hiato',
+    subtitle: 'Reglas maestras de acentuación en español',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Identifica primero la sílaba con mayor fuerza (tónica) de derecha a izquierda: última = aguda, penúltima = grave, antepenúltima = esdrújula.',
+    goldenRule: 'Agudas: tilde en n/s/vocal. Graves: tilde si NO terminan en n/s/vocal. Esdrújulas: SIEMPRE.',
+    mashalAnalogy: 'Las reglas de agudas y graves son exactamente espejos opuestos: lo que activa una, apaga la otra.',
+    workedExample: 'Palabra "examen": se divide e-xa-men (grave) y termina en "n" → NO lleva tilde. Plural "exámenes" (esdrújula) → SÍ lleva tilde.',
+    topTrapWarning: 'Nunca pongas tilde a "examen", "joven" ni a monosílabos como "fue", "fui", "dio", "vio".',
+    generator: { engine: 'LANGUAGE', templateId: 'LENG_ACENTUACION_REGLAS' }
+  },
+  {
+    id: 'tema-leng-diacritica',
+    campId: 'camp-leng-ortografia',
+    order: 2,
+    title: 'Tilde Diacrítica (tú/tu, él/el, sí/si)',
+    subtitle: 'Diferenciar monosílabos idénticos por función',
+    prerequisiteTopicId: 'tema-leng-acentuacion',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'La tilde diacrítica distingue palabras que se escriben igual pero cumplen funciones gramaticales distintas.',
+    goldenRule: 'Pronombres personales (tú, él, mí) y afirmación (sí) llevan tilde; posesivos/artículos (tu, el, mi) NO.',
+    mashalAnalogy: 'La tilde diacrítica es una credencial VIP para distinguir gemelos idénticos.',
+    workedExample: '"Tu libro es nuevo, pero tú no lo leíste" → 1° "Tu" acompaña a libro (posesivo, sin tilde); 2° "tú" es la persona (con tilde).',
+    topTrapWarning: 'Confundir "más" (cantidad) con "mas" (sin tilde = "pero").',
+    generator: { engine: 'LANGUAGE', templateId: 'LENG_TILDE_DIACRITICA' }
+  },
+  {
+    id: 'tema-leng-homofonos',
+    campId: 'camp-leng-ortografia',
+    order: 3,
+    title: 'Homófonos Trampa (hay/ahí/ay, a ver/haber)',
+    subtitle: 'Palabras que suenan igual pero significan distinto',
+    prerequisiteTopicId: 'tema-leng-diacritica',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Antes de escribir, reemplaza la palabra mentalmente por un sinónimo: "ahí" = allí, "hay" = existe, "a ver" = a mirar.',
+    goldenRule: 'Hay (haber) | Ahí (lugar) | ¡Ay! (dolor) · sino (contraste) | si no (condición).',
+    mashalAnalogy: 'Son palabras disfrazadas con el mismo sonido: solo el contexto revela quién es quién.',
+    workedExample: '"Voy a ver si hay sillas ahí" → a mirar (a ver) + existen (hay) + en ese lugar (ahí).',
+    topTrapWarning: 'Escribir "haber" cuando quieres decir "a ver" ("Voy a ver qué pasó").',
+    generator: { engine: 'LANGUAGE', templateId: 'LENG_HOMOFONOS_TRAMPA' }
+  },
+  {
+    id: 'tema-leng-grafemas',
+    campId: 'camp-leng-ortografia',
+    order: 4,
+    title: 'Reglas de B/V, C/S/Z y G/J',
+    subtitle: 'Ortografía segura en escritura académica',
+    prerequisiteTopicId: 'tema-leng-homofonos',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Las familias léxicas y terminaciones (-aba, -bilidad, -ger/-gir, -aje) te resuelven el 90% de dudas ortográficas sin memorizar diccionarios.',
+    goldenRule: '-aba / -bilidad → B | estuve/anduve/tuve → V | -ger/-gir → G | -aje/-eje → J.',
+    mashalAnalogy: 'Las terminaciones son moldes de fábrica: si conoces el molde, sabes la letra al instante.',
+    workedExample: '"decisivo" (C luego S) te confirma que se escribe "decisión" y jamás "desición".',
+    topTrapWarning: 'Escribir "estubimos" con B o invertir las letras en "decisión".',
+    generator: { engine: 'LANGUAGE', templateId: 'LENG_GRAFEMAS_BV_CSZ' }
+  },
+
+  // ---- LENGUAJE CAMPAMENTO 2: CONECTORES Y RAZONAMIENTO VERBAL ----
+  {
+    id: 'tema-leng-conectores',
+    campId: 'camp-leng-conectores',
+    order: 1,
+    title: 'Conectores Lógicos (Causa, Contraste, Efecto)',
+    subtitle: 'Cohesión y lógica en párrafos',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Lee las dos ideas por separado y pregúntate: ¿se oponen (sin embargo), una causa la otra (porque) o es consecuencia (por lo tanto)?',
+    goldenRule: 'Contraste: sin embargo / aunque | Consecuencia: por lo tanto | Causa: debido a que.',
+    mashalAnalogy: 'Los conectores son las bisagras que unen dos ideas y definen hacia dónde gira la puerta.',
+    workedExample: '"Estudió poco; sin embargo, aprobó" → hay oposición entre poco estudio y aprobar → conector de contraste.',
+    topTrapWarning: 'Usar "por lo tanto" (consecuencia) cuando las ideas se contradicen.',
+    generator: { engine: 'LANGUAGE', templateId: 'LENG_CONECTORES_LOGICOS' }
+  },
+  {
+    id: 'tema-leng-analogias',
+    campId: 'camp-leng-conectores',
+    order: 2,
+    title: 'Sinónimos y Analogías Verbales',
+    subtitle: 'Precisión léxica y relaciones lógicas',
+    prerequisiteTopicId: 'tema-leng-conectores',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En toda analogía formula una frase puente exacta con el primer par (ej. "El MÉDICO trabaja en el HOSPITAL") y aplícala al segundo par.',
+    goldenRule: 'Identifica la relación (Agente-Lugar, Parte-Todo, Sinónimo-Antónimo) antes de mirar las opciones.',
+    mashalAnalogy: 'Una analogía es una proporción matemática hecha con palabras.',
+    workedExample: 'EFÍMERO significa pasajero/breve. Descarta de inmediato "eterno" porque es el antónimo trampa.',
+    topTrapWarning: 'En sinónimos siempre ponen el antónimo entre las opciones para atrapar a quien lee rápido.',
+    generator: { engine: 'LANGUAGE', templateId: 'LENG_SINONIMOS_ANALOGIAS' }
+  },
+
+  // ---- IDIOMAS CAMPAMENTO 1: INGLÉS A1 DESDE CERO ----
+  {
+    id: 'tema-eng-a1-tobe',
+    campId: 'camp-eng-a1',
+    order: 1,
+    title: 'Verb To Be & Pronouns (🔊 Audio)',
+    subtitle: 'am / is / are, edad y presentaciones',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El verbo To Be significa "ser o estar", pero en inglés también se usa para expresar tu edad y cómo te sientes.',
+    goldenRule: 'I am | You / We / They are | He / She / It is.',
+    mashalAnalogy: 'To Be es el verbo comodín que sostiene casi todas las presentaciones en inglés.',
+    workedExample: '"I am 15 years old" (Tengo 15 años) · "My sister and I are from Bolivia" (We → are).',
+    topTrapWarning: 'Nunca digas "I have 15 years": en inglés la edad SIEMPRE va con To Be ("I am 15").',
+    generator: { engine: 'ENGLISH', templateId: 'ENG_A1_VERB_TO_BE' }
+  },
+  {
+    id: 'tema-eng-a1-present',
+    campId: 'camp-eng-a1',
+    order: 2,
+    title: 'Present Simple & Do / Does (🔊 Audio)',
+    subtitle: 'Rutinas diarias y tercera persona (-s/-ies)',
+    prerequisiteTopicId: 'tema-eng-a1-tobe',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Para rutinas con He/She/It agrega -s/-es/-ies al verbo en afirmativo, y usa "Does" para preguntar.',
+    goldenRule: 'Afirmativo He/She/It: verbo + s/ies | Pregunta: Do (I/you/we/they) · Does (he/she/it) + verbo base.',
+    mashalAnalogy: 'La "-s" en tercera persona es una etiqueta que solo usan He, She e It.',
+    workedExample: '"She studies every day" (study → studies) · "Does your brother like soccer?"',
+    topTrapWarning: 'Olvidar la "-s" con She/He, o poner "Is" en lugar de "Does" antes de un verbo de acción.',
+    generator: { engine: 'ENGLISH', templateId: 'ENG_A1_PRESENT_SIMPLE_DO_DOES' }
+  },
+  {
+    id: 'tema-eng-a1-vocab',
+    campId: 'camp-eng-a1',
+    order: 3,
+    title: 'Vocabulario Esencial & Listening A1 (🔊)',
+    subtitle: 'Escucha activa y falsos amigos frecuentes',
+    prerequisiteTopicId: 'tema-eng-a1-present',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Usa el botón 🔊 en cada ejercicio para entrenar tu oído con pronunciación real en inglés.',
+    goldenRule: 'Falsos amigos clave: Library = Biblioteca (NO librería) | Actually = En realidad.',
+    mashalAnalogy: 'Los falsos amigos se visten como palabras del español, pero significan otra cosa.',
+    workedExample: '"I study at the library" = Estudio en la biblioteca (librería es "bookstore").',
+    topTrapWarning: 'Traducir "library" como librería o "actually" como actualmente.',
+    generator: { engine: 'ENGLISH', templateId: 'ENG_VOCAB_LISTENING_A1_A2' }
+  },
+
+  // ---- IDIOMAS CAMPAMENTO 2: INGLÉS A2 ----
+  {
+    id: 'tema-eng-a2-past',
+    campId: 'camp-eng-a2',
+    order: 1,
+    title: 'Past Simple & Verbos Irregulares (🔊)',
+    subtitle: 'go→went, negación con didn\'t + verbo base',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Los verbos irregulares cambian su forma en pasado afirmativo (go → went), pero con "didn\'t" vuelven a su forma base.',
+    goldenRule: 'Afirmativo: went / ate / saw | Negativo: didn\'t + VERBO BASE (didn\'t know).',
+    mashalAnalogy: '"didn\'t" ya lleva el traje de pasado, así que el verbo principal va ligero en forma base.',
+    workedExample: '"Yesterday we went to the library" · "She didn\'t know the answer" (NO "didn\'t knew").',
+    topTrapWarning: 'Escribir "goed" o poner doble pasado como "didn\'t knew".',
+    generator: { engine: 'ENGLISH', templateId: 'ENG_A2_PAST_SIMPLE_IRREGULAR' }
+  },
+  {
+    id: 'tema-eng-a2-prep',
+    campId: 'camp-eng-a2',
+    order: 2,
+    title: 'Preposiciones IN / ON / AT (🔊)',
+    subtitle: 'La pirámide del tiempo y lugar sin confusiones',
+    prerequisiteTopicId: 'tema-eng-a2-past',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Visualiza una pirámide de lo más grande a lo más exacto: IN (años/meses) → ON (días/fechas) → AT (horas exactas).',
+    goldenRule: 'IN (in July, in 2026) | ON (on Monday, on July 15) | AT (at 8:00 AM).',
+    mashalAnalogy: 'IN es la base ancha, ON es el nivel medio y AT es la punta exacta del reloj.',
+    workedExample: '"The exam starts at 8:00 AM" (hora exacta → at) · "My birthday is in July" (mes → in).',
+    topTrapWarning: 'Traducir "a las 8" como "to 8:00" en vez de "at 8:00".',
+    generator: { engine: 'ENGLISH', templateId: 'ENG_A2_PREPOSITIONS_IN_ON_AT' }
+  },
+
+  // ---- IDIOMAS CAMPAMENTO 3: INGLÉS B1 ----
+  {
+    id: 'tema-eng-b1-modals',
+    campId: 'camp-eng-b1',
+    order: 1,
+    title: 'Modal Verbs: Should, Must, Can (🔊)',
+    subtitle: 'Consejos, obligaciones y habilidades',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Los verbos modales expresan intención (consejo, deber, permiso) y siempre van seguidos del verbo en forma base sin "to".',
+    goldenRule: 'Modal + verbo base (sin "to" y sin "-s"): You should sleep more.',
+    mashalAnalogy: 'Los modales son como imanes que repelen la palabra "to": jamás van pegados a "to".',
+    workedExample: '"You look tired. You should sleep more" (deberías dormir más).',
+    topTrapWarning: 'Escribir "should to sleep" o "must to study" (traducción literal del español).',
+    generator: { engine: 'ENGLISH', templateId: 'ENG_B1_MODAL_VERBS' }
+  },
+
+  // ---- HEBREO CAMPAMENTO 1: ALEF-BET Y LETRAS SOFIT ----
+  {
+    id: 'tema-heb-alefbet',
+    campId: 'camp-heb-alefbet',
+    order: 1,
+    title: 'El Alef-Bet: Leer de Derecha a Izquierda (🔊)',
+    subtitle: 'Letras esenciales: Alef (א), Shin (שׁ), Lamed (ל)',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El hebreo tiene 22 consonantes y se lee siempre de DERECHA a IZQUIERDA. Alef (א) y Ayin (ע) son silenciosas y adoptan la vocal que llevan.',
+    goldenRule: 'Lectura → de derecha a izquierda | שׁ (punto derecha = Sh) · שׂ (punto izquierda = S).',
+    mashalAnalogy: 'Leer hebreo es abrir el libro al revés: empiezas por la derecha igual que el punto de Shin (שׁ).',
+    workedExample: 'א (Alef = silenciosa) · שׁ (Shin = Sh) · ל (Lamed = L, la letra más alta del renglón).',
+    topTrapWarning: 'Confundir el punto de שׁ (derecha = Sh) con שׂ (izquierda = S).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_ALEFBET_LETRAS' }
+  },
+  {
+    id: 'tema-heb-sofit',
+    campId: 'camp-heb-alefbet',
+    order: 2,
+    title: 'Las 5 Letras Sofit y Trampas Visuales (🔊)',
+    subtitle: 'Formas finales (ך ם ן ף ץ) y pares parecidos (ב/כ, ה/ח)',
+    prerequisiteTopicId: 'tema-heb-alefbet',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Cinco letras cambian de forma cuando cierran una palabra (Sofit): כ→ך, מ→ם, נ→ן, פ→ף, צ→ץ.',
+    goldenRule: 'Talón derecho = Bet (ב) · Curva = Kaf (כ) | Abierta arriba = He (ה) · Cerrada = Jet (ח).',
+    mashalAnalogy: 'Las letras Sofit son como ponerse saco largo para despedir la palabra al final.',
+    workedExample: 'En שָׁלוֹם (Shalom), la última letra a la izquierda es ם (Mem Sofit, cuadrada), distinta de ס (Samej, redonda).',
+    topTrapWarning: 'Confundir ם (Mem Sofit = M, cuadrada) con ס (Samej = S, redonda) o ה (abierta) con ח (cerrada).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_SOFIT_Y_TRAMPAS' }
+  },
+
+  // ---- HEBREO CAMPAMENTO 2: NIQQUD Y LECTURA REAL ----
+  {
+    id: 'tema-heb-niqqud',
+    campId: 'camp-heb-niqqud',
+    order: 1,
+    title: 'Vocales (Niqqud) y Punto Dagesh (🔊)',
+    subtitle: 'A (ָ/ַ), E (ֵ/ֶ), I (ִ), O (ֹ) y sonidos fuertes (בּ/ב)',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Las vocales en hebreo son puntos y rayitas (Niqqud) colocados debajo o arriba de cada consonante. El punto adentro (Dagesh) endurece la letra.',
+    goldenRule: 'A = ָ / ַ | E = ֵ / ֶ | I = ִ | O = ֹ · Dagesh: בּ=B / ב=V, כּ=K / כ=J, פּ=P / פ=F.',
+    mashalAnalogy: 'Las consonantes son el esqueleto de la palabra y los puntos Niqqud son la música que les da voz.',
+    workedExample: 'בַּיִת (Bayit = casa) empieza con בּ (con punto = B) + rayita Pataj (A) = "Ba...".',
+    topTrapWarning: 'Confundir el Dagesh (punto adentro que endurece בּ = B) con Jolam (punto arriba que suena O).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_NIQQUD_VOCALES' }
+  },
+  {
+    id: 'tema-heb-lectura',
+    campId: 'camp-heb-niqqud',
+    order: 2,
+    title: 'Lectura de Palabras Reales (Shalom, Selah, Emet) (🔊)',
+    subtitle: 'Unir consonante + vocal de derecha a izquierda',
+    prerequisiteTopicId: 'tema-heb-niqqud',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Lee en parejas: consonante + su vocal, avanzando siempre de derecha a izquierda.',
+    goldenRule: 'שָׁ-לוֹ-ם = Sha-lo-m (Paz) · סֶ-לָ-ה = Se-la-h (Pausa reflexiva) · אֱ-מֶ-ת = E-me-t (Verdad).',
+    mashalAnalogy: 'Cada consonante con su vocal es una sílaba completa; al juntar 2 o 3 ya lees hebreo real.',
+    workedExample: 'סֶ (Se) + לָ (la) + ה (muda) = סֶלָה (Selah).',
+    topTrapWarning: 'Intentar leer de izquierda a derecha por costumbre del español.',
+    generator: { engine: 'HEBREW', templateId: 'HEB_LECTURA_PALABRAS' }
+  },
+
+  // ---- HEBREO CAMPAMENTO 3: VOCABULARIO BÍBLICO, MODERNO Y PREFIJOS ----
+  {
+    id: 'tema-heb-vocab',
+    campId: 'camp-heb-vocab',
+    order: 1,
+    title: 'Vocabulario Bíblico y Hebreo Moderno (🔊)',
+    subtitle: 'Boker Tov, Todá Rabá, Bereshit y Ruaj',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El Hebreo Moderno reutiliza las mismas raíces del Hebreo Bíblico: בֹּקֶר (mañana) + טוֹב (bueno) = "Buenos días".',
+    goldenRule: 'Boker Tov (Buenos días) · Todá Rabá (Muchas gracias) · Bereshit (En el principio) · Ruaj (Espíritu/Viento).',
+    mashalAnalogy: 'El Hebreo Moderno es un árbol vivo que florece desde las mismas raíces bíblicas de hace 3.000 años.',
+    workedExample: 'בֹּקֶר טוֹב (Boker Tov): en hebreo el adjetivo "bueno" (Tov) siempre va DESPUÉS del sustantivo.',
+    topTrapWarning: 'Invertir el orden de sustantivo + adjetivo o confundir Todá (gracias) con Bevakashá (por favor).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_VOCAB_MODERNO_BIBLICO' }
+  },
+  {
+    id: 'tema-heb-prefijos',
+    campId: 'camp-heb-vocab',
+    order: 2,
+    title: 'Los 4 Prefijos Inseparables (הַ / וְ / בְּ / לְ) (🔊)',
+    subtitle: 'Cómo decir "el/la", "y", "en" y "para" en 1 letra',
+    prerequisiteTopicId: 'tema-heb-vocab',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En hebreo (bíblico y moderno), palabras cortas como "el", "y", "en" y "a/para" se pegan directamente al inicio de la palabra.',
+    goldenRule: 'הַ־ (el/la) · וְ־ (y) · בְּ־ (en) · לְ־ (a/para).',
+    mashalAnalogy: 'Son vagones delanteros que se enganchan directo a cualquier sustantivo.',
+    workedExample: 'סֵפֶר (sefer = libro) → הַסֵּפֶר (hasefer = el libro) · בַּיִת (casa) → בְּבַיִת (en una casa).',
+    topTrapWarning: 'Buscar el artículo "el" como palabra separada cuando en hebreo siempre va pegado (הַ־).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_PREFIJOS_INSEPARABLES' }
   }
 ];
 
@@ -1132,6 +1561,68 @@ export class CampsCurriculumService {
         id: q.id,
         questionLatex: q.questionLatex,
         diagramImageUrl: q.diagramImageUrl,
+        options: q.options.map(o => ({
+          id: o.id,
+          label: o.label,
+          textLatex: o.textLatex,
+          isCorrect: o.isCorrect,
+          explanationLatex: o.explanationLatex
+        })),
+        stepByStepSolution: q.stepByStepSolution,
+        goldenRule: q.goldenRule,
+        lifelineHint: q.lifelineHint
+      }));
+    }
+    if (gen.engine === 'LANGUAGE') {
+      return LanguageLevelingGeneratorService.generateBatch({
+        subjectId: 'leng',
+        templateIds: [gen.templateId],
+        count
+      }).map(q => ({
+        id: q.id,
+        questionLatex: q.questionLatex,
+        options: q.options.map(o => ({
+          id: o.id,
+          label: o.label,
+          textLatex: o.textLatex,
+          isCorrect: o.isCorrect,
+          explanationLatex: o.explanationLatex
+        })),
+        stepByStepSolution: q.stepByStepSolution,
+        goldenRule: q.goldenRule,
+        lifelineHint: q.lifelineHint
+      }));
+    }
+    if (gen.engine === 'ENGLISH') {
+      return EnglishLevelingGeneratorService.generateBatch({
+        subjectId: 'eng',
+        templateIds: [gen.templateId],
+        count
+      }).map(q => ({
+        id: q.id,
+        questionLatex: q.questionLatex,
+        audioTextEn: q.audioTextEn,
+        options: q.options.map(o => ({
+          id: o.id,
+          label: o.label,
+          textLatex: o.textLatex,
+          isCorrect: o.isCorrect,
+          explanationLatex: o.explanationLatex
+        })),
+        stepByStepSolution: q.stepByStepSolution,
+        goldenRule: q.goldenRule,
+        lifelineHint: q.lifelineHint
+      }));
+    }
+    if (gen.engine === 'HEBREW') {
+      return HebrewLevelingGeneratorService.generateBatch({
+        subjectId: 'heb',
+        templateIds: [gen.templateId],
+        count
+      }).map(q => ({
+        id: q.id,
+        questionLatex: q.questionLatex,
+        audioTextHe: q.audioTextHe,
         options: q.options.map(o => ({
           id: o.id,
           label: o.label,
