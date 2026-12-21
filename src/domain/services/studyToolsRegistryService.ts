@@ -13,7 +13,9 @@ export type StudyToolId =
   | 'ANATOMY_ATLAS'
   | 'FRACTION_DECIMAL_PAINTER'
   | 'METRIC_STAIRS_INTERACTIVE'
-  | 'SCRATCHPAD_WHITEBOARD';
+  | 'SCRATCHPAD_WHITEBOARD'
+  | 'EQUATION_BALANCE_GAME'
+  | 'MATH_BLITZ_60_GAME';
 
 export interface StudyToolDefinition {
   readonly id: StudyToolId;
@@ -52,6 +54,24 @@ export const STUDY_TOOLS_CATALOG: ReadonlyArray<StudyToolDefinition> = [
     emoji: '🪜',
     accentClass: 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300',
     matchKeywords: ['matematic', 'fisic', 'quimic', 'ingenier', 'arquitect', 'medicin', 'agronom', 'exacta']
+  },
+  {
+    id: 'EQUATION_BALANCE_GAME',
+    title: 'Balanza Interactiva de Ecuaciones',
+    shortSubtitle: 'Juego visual de Álgebra: equilibra ambos platillos para despejar x sin memorizar',
+    areaBadge: 'Juego de Álgebra',
+    emoji: '⚖️',
+    accentClass: 'bg-orange-500/10 border-orange-500/30 text-orange-800 dark:text-orange-300',
+    matchKeywords: ['matematic', 'algebr', 'ingenier', 'econom', 'exacta']
+  },
+  {
+    id: 'MATH_BLITZ_60_GAME',
+    title: 'Reto Relámpago 60s (Combos)',
+    shortSubtitle: 'Juego rápido de Aritmética, Decimales y Regla de Tres con multiplicador x2/x3/x4',
+    areaBadge: 'Juego de Agilidad Mental',
+    emoji: '⚔️',
+    accentClass: 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300',
+    matchKeywords: ['matematic', 'aritmetic', 'logico', 'esfm', 'anapol', 'colmil', 'exacta']
   },
   {
     id: 'PERIODIC_TABLE',

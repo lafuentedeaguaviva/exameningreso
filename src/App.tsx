@@ -85,6 +85,16 @@ const MetricStairsInteractiveModal = lazy(() =>
     default: m.MetricStairsInteractiveModal
   }))
 );
+const EquationBalanceGameModal = lazy(() =>
+  import('./components/tools/EquationBalanceGameModal').then(m => ({
+    default: m.EquationBalanceGameModal
+  }))
+);
+const MathBlitz60GameModal = lazy(() =>
+  import('./components/tools/MathBlitz60GameModal').then(m => ({
+    default: m.MathBlitz60GameModal
+  }))
+);
 import {
   PocketStudyToolId,
   StudyToolId,
@@ -152,6 +162,8 @@ export function App() {
   const [isScratchpadOpen, setIsScratchpadOpen] = useState<boolean>(false);
   const [isFractionPainterOpen, setIsFractionPainterOpen] = useState<boolean>(false);
   const [isMetricStairsOpen, setIsMetricStairsOpen] = useState<boolean>(false);
+  const [isEquationBalanceOpen, setIsEquationBalanceOpen] = useState<boolean>(false);
+  const [isMathBlitzOpen, setIsMathBlitzOpen] = useState<boolean>(false);
   const [activePocketToolId, setActivePocketToolId] = useState<PocketStudyToolId | null>(null);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
@@ -343,6 +355,14 @@ export function App() {
     }
     if (toolId === 'METRIC_STAIRS_INTERACTIVE') {
       setIsMetricStairsOpen(true);
+      return;
+    }
+    if (toolId === 'EQUATION_BALANCE_GAME') {
+      setIsEquationBalanceOpen(true);
+      return;
+    }
+    if (toolId === 'MATH_BLITZ_60_GAME') {
+      setIsMathBlitzOpen(true);
       return;
     }
     setActivePocketToolId(toolId);
@@ -1068,6 +1088,32 @@ export function App() {
             onClose={() => setIsMetricStairsOpen(false)}
             onBackToHub={() => {
               setIsMetricStairsOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {isEquationBalanceOpen && (
+        <Suspense fallback={null}>
+          <EquationBalanceGameModal
+            isOpen={isEquationBalanceOpen}
+            onClose={() => setIsEquationBalanceOpen(false)}
+            onBackToHub={() => {
+              setIsEquationBalanceOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {isMathBlitzOpen && (
+        <Suspense fallback={null}>
+          <MathBlitz60GameModal
+            isOpen={isMathBlitzOpen}
+            onClose={() => setIsMathBlitzOpen(false)}
+            onBackToHub={() => {
+              setIsMathBlitzOpen(false);
               setIsToolkitHubOpen(true);
             }}
           />

@@ -104,7 +104,7 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
       prompt: 'Juega 5 min en el Pintador de Fracciones y Decimales (Modo Reto)'
     };
   }
-  if (campId === 'camp-mat-decimales' || campId === 'camp-mat-aritmetica') {
+  if (campId === 'camp-mat-decimales') {
     return {
       toolId: 'FRACTION_DECIMAL_PAINTER',
       prompt: 'Juega 3 min en el Pintador de Fracciones y Decimales'
@@ -114,6 +114,18 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
     return {
       toolId: 'METRIC_STAIRS_INTERACTIVE',
       prompt: 'Prueba 3 conversiones en la Escalera Métrica Interactiva'
+    };
+  }
+  if (campId === 'camp-mat-algebra') {
+    return {
+      toolId: 'EQUATION_BALANCE_GAME',
+      prompt: 'Resuelve 2 niveles en la Balanza Interactiva de Ecuaciones'
+    };
+  }
+  if (campId === 'camp-mat-aritmetica' || campId === 'camp-mat-regla-tres') {
+    return {
+      toolId: 'MATH_BLITZ_60_GAME',
+      prompt: 'Juega 1 ronda de 60s en el Reto Relámpago de Combos'
     };
   }
   if (campId.startsWith('camp-mat-')) {
