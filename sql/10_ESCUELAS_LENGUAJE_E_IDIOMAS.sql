@@ -34,7 +34,7 @@ ALTER TABLE public.campamentos_rutas
 ALTER TABLE public.campamentos_rutas
   ADD CONSTRAINT campamentos_rutas_escuela_id_check
   CHECK (escuela_id IN (
-    'ESC_MATEMATICAS', 'ESC_FISICA', 'ESC_QUIMICA', 'ESC_LECTURA_VIDA', 'ESC_LENGUAJE', 'ESC_IDIOMAS'
+    'ESC_MATEMATICAS', 'ESC_FISICA', 'ESC_QUIMICA', 'ESC_LECTURA_VIDA', 'ESC_LENGUAJE', 'ESC_IDIOMAS', 'ESC_HEBREO'
   ));
 
 -- 3. Semillas de Campamentos: Lenguaje/Ortografía (2) + Idiomas Inglés (3) + Hebreo (3)
@@ -46,10 +46,10 @@ INSERT INTO public.campamentos_rutas (
   ('camp-eng-a1', 'ESC_IDIOMAS', 'eng_a1', 'Inglés A1: Desde Cero (con Audio 🔊)', 'Verbo To Be, rutinas en Present Simple (do/does) y vocabulario esencial con pronunciación.', '1° a 3° Sec.', 4, true, 'Volume2', '#0EA5E9', 10),
   ('camp-eng-a2', 'ESC_IDIOMAS', 'eng_a2', 'Inglés A2: Pasado y Preposiciones (Audio 🔊)', 'Verbos irregulares en Past Simple, preguntas/negaciones con did y pirámide in/on/at.', '3° a 5° Sec.', 4, true, 'MessageCircle', '#0284C7', 20),
   ('camp-eng-b1', 'ESC_IDIOMAS', 'eng_b1', 'Inglés B1: Modales y Listening (Audio 🔊)', 'Verbos modales (should, must, can), falsos amigos y comprensión auditiva.', '5° a 6° Sec.', 4, true, 'Globe', '#0369A1', 30),
-  ('camp-heb-alefbet', 'ESC_IDIOMAS', 'heb_alefbet', 'Hebreo 1: Alef-Bet y Letras Sofit (Audio 🔊)', 'Las 22 letras de derecha a izquierda, las 5 letras finales Sofit y trampas visuales (ב/כ, ה/ח).', '1° a 6° Sec.', 4, true, 'Sparkles', '#6366F1', 40),
-  ('camp-heb-niqqud', 'ESC_IDIOMAS', 'heb_niqqud', 'Hebreo 2: Niqqud y Lectura Real (Audio 🔊)', 'Vocales Niqqud, Dagesh y lectura de palabras reales (Shalom, Selah, Emet, Mashal).', '1° a 6° Sec.', 4, true, 'BookOpen', '#4F46E5', 50),
-  ('camp-heb-vocab', 'ESC_IDIOMAS', 'heb_vocab', 'Hebreo 3: Bíblico, Moderno y Prefijos (Audio 🔊)', 'Saludos cotidianos (Boker Tov, Todá Rabá), palabras bíblicas (Bereshit, Ruaj) y prefijos הַ/וְ/בְּ/לְ.', '2° a 6° Sec.', 4, true, 'Volume2', '#4338CA', 60),
-  ('camp-heb-parasha', 'ESC_IDIOMAS', 'heb_parasha', 'Parashá Bíblica: Torá y Términos Clave (Audio 🔊)', 'Los 5 libros de la Torá en hebreo, las 54 Parashot semanales, Bereshit/Shemot/Yitró y raíces esenciales.', '1° a 6° Sec.', 6, true, 'BookOpen', '#3730A3', 70)
+  ('camp-heb-alefbet', 'ESC_HEBREO', 'heb_alefbet', 'Hebreo 1: Alef-Bet y Letras Sofit (Audio 🔊)', 'Las 22 letras de derecha a izquierda, las 5 letras finales Sofit y trampas visuales (ב/כ, ה/ח).', '1° a 6° Sec.', 4, true, 'Sparkles', '#6366F1', 10),
+  ('camp-heb-niqqud', 'ESC_HEBREO', 'heb_niqqud', 'Hebreo 2: Niqqud y Lectura Real (Audio 🔊)', 'Vocales Niqqud, Dagesh y lectura de palabras reales (Shalom, Selah, Emet, Mashal).', '1° a 6° Sec.', 4, true, 'BookOpen', '#4F46E5', 20),
+  ('camp-heb-vocab', 'ESC_HEBREO', 'heb_vocab', 'Hebreo 3: Bíblico, Moderno y Prefijos (Audio 🔊)', 'Saludos cotidianos (Boker Tov, Todá Rabá), palabras bíblicas (Bereshit, Ruaj) y prefijos הַ/וְ/בְּ/לְ.', '2° a 6° Sec.', 4, true, 'Volume2', '#4338CA', 30),
+  ('camp-heb-parasha', 'ESC_HEBREO', 'heb_parasha', 'Parashá Bíblica: Torá y Términos Clave (Audio 🔊)', 'Los 5 libros de la Torá en hebreo, las 54 Parashot semanales, Bereshit/Shemot/Yitró y raíces esenciales.', '1° a 6° Sec.', 6, true, 'BookOpen', '#3730A3', 40)
 ON CONFLICT (id) DO UPDATE SET
   escuela_id = EXCLUDED.escuela_id,
   materia_id = EXCLUDED.materia_id,

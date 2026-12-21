@@ -81,10 +81,17 @@ export const CAMP_SCHOOLS: ReadonlyArray<CampSchoolInfo> = [
   },
   {
     id: 'ESC_IDIOMAS',
-    name: 'Escuela de Idiomas (Inglés & Hebreo 🔊)',
-    tagline: 'Inglés CEFR A1–B1 y Hebreo (Bíblico y Moderno) con audio nativo',
+    name: 'Escuela de Idiomas (Inglés 🔊)',
+    tagline: 'Inglés CEFR A1–B1 desde cero con pronunciación nativa',
     emoji: '🌎',
     accentClass: 'from-sky-500 to-cyan-500'
+  },
+  {
+    id: 'ESC_HEBREO',
+    name: 'Escuela de Hebreo y Parashá 🔊',
+    tagline: 'Alef-Bet, Niqqud, Hebreo Bíblico/Moderno y Parashá semanal',
+    emoji: '📜',
+    accentClass: 'from-indigo-500 to-violet-600'
   }
 ];
 
@@ -320,10 +327,10 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     visualOrder: 30
   },
 
-  // ---- ESCUELA DE IDIOMAS: HEBREO BÍBLICO Y MODERNO CON AUDIO 🔊 (3 Campamentos) ----
+  // ---- ESCUELA DE HEBREO Y PARASHÁ CON AUDIO 🔊 (4 Campamentos) ----
   {
     id: 'camp-heb-alefbet',
-    schoolId: 'ESC_IDIOMAS',
+    schoolId: 'ESC_HEBREO',
     subjectId: 'heb_alefbet',
     name: 'Hebreo 1: Alef-Bet y Letras Sofit (Audio 🔊)',
     description: 'Las 22 letras de derecha a izquierda, las 5 letras finales (Sofit) y trampas visuales (ב/כ, ה/ח).',
@@ -332,11 +339,11 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     isSequential: true,
     icon: 'Sparkles',
     colorHex: '#6366F1',
-    visualOrder: 40
+    visualOrder: 10
   },
   {
     id: 'camp-heb-niqqud',
-    schoolId: 'ESC_IDIOMAS',
+    schoolId: 'ESC_HEBREO',
     subjectId: 'heb_niqqud',
     name: 'Hebreo 2: Niqqud y Lectura Real (Audio 🔊)',
     description: 'Vocales (Niqqud), Dagesh y lectura de palabras reales: Shalom (שָׁלוֹם), Selah (סֶלָה) y Emet (אֱמֶת).',
@@ -345,11 +352,11 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     isSequential: true,
     icon: 'BookOpen',
     colorHex: '#4F46E5',
-    visualOrder: 50
+    visualOrder: 20
   },
   {
     id: 'camp-heb-vocab',
-    schoolId: 'ESC_IDIOMAS',
+    schoolId: 'ESC_HEBREO',
     subjectId: 'heb_vocab',
     name: 'Hebreo 3: Bíblico, Moderno y Prefijos (Audio 🔊)',
     description: 'Saludos modernos (Boker Tov, Todá Rabá), palabras bíblicas (Bereshit, Ruaj) y prefijos הַ/וְ/בְּ/לְ.',
@@ -358,11 +365,11 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     isSequential: true,
     icon: 'Volume2',
     colorHex: '#4338CA',
-    visualOrder: 60
+    visualOrder: 30
   },
   {
     id: 'camp-heb-parasha',
-    schoolId: 'ESC_IDIOMAS',
+    schoolId: 'ESC_HEBREO',
     subjectId: 'heb_parasha',
     name: 'Parashá Bíblica: Torá y Términos Clave (Audio 🔊)',
     description: 'Los 5 libros de la Torá en hebreo, las 54 Parashot semanales, Bereshit/Shemot/Yitró y raíces esenciales (Torá, Jesed, Tzedaká).',
@@ -371,7 +378,7 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     isSequential: true,
     icon: 'BookOpen',
     colorHex: '#3730A3',
-    visualOrder: 70
+    visualOrder: 40
   }
 ];
 
