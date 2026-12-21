@@ -11,6 +11,9 @@ import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 export const DEFAULT_SUBJECT_BRANCHES: ReadonlyArray<SubjectHierarchyNode> = [
   // Matemáticas ('mat')
   { id: 'mat_aritmetica', name: 'Aritmética', code: 'MAT-ARI', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#F59E0B', icon: 'Calculator', visualOrder: 10 },
+  { id: 'mat_decimales', name: 'Decimales, Fracciones y Porcentajes', code: 'MAT-DEC', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#F97316', icon: 'Percent', visualOrder: 12 },
+  { id: 'mat_unidades', name: 'Sistemas de Unidades y Conversiones', code: 'MAT-UNI', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#EAB308', icon: 'Ruler', visualOrder: 14 },
+  { id: 'mat_regla_tres', name: 'Regla de Tres y Proporcionalidad', code: 'MAT-R3', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#D97706', icon: 'Scale', visualOrder: 16 },
   { id: 'mat_algebra', name: 'Álgebra', code: 'MAT-ALG', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#EA580C', icon: 'Variable', visualOrder: 20 },
   { id: 'mat_geometria', name: 'Geometría', code: 'MAT-GEO', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#D97706', icon: 'Shapes', visualOrder: 30 },
   { id: 'mat_trigonometria', name: 'Trigonometría', code: 'MAT-TRI', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#B45309', icon: 'Triangle', visualOrder: 40 },

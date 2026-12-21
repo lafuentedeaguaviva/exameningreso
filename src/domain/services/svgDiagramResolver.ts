@@ -42,7 +42,10 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'bio-neuron',
   'bio-nephron',
   'bio-respiratory',
-  'bio-digestive'
+  'bio-digestive',
+  'decimal-grid',
+  'metric-stairs',
+  'rule-of-three'
 ]);
 
 /**
@@ -257,6 +260,39 @@ export function buildBioSkullRecipe(highlight: string = 'frontal', blind: boolea
   const params = new URLSearchParams({ highlight });
   if (blind) params.set('blind', '1');
   return `svg://bio-skull?${params.toString()}`;
+}
+
+export function buildDecimalGridRecipe(filled: number, label?: string): string {
+  const clamped = Math.max(0, Math.min(100, Math.round(filled)));
+  const params = new URLSearchParams({
+    filled: String(clamped),
+    ...(label ? { label } : {})
+  });
+  return `svg://decimal-grid?${params.toString()}`;
+}
+
+export function buildMetricStairsRecipe(
+  fromUnit: string,
+  toUnit: string,
+  family: 'length' | 'mass' | 'capacity' = 'length'
+): string {
+  const params = new URLSearchParams({
+    from: fromUnit,
+    to: toUnit,
+    family
+  });
+  return `svg://metric-stairs?${params.toString()}`;
+}
+
+export function buildRuleOfThreeRecipe(
+  a: string,
+  b: string,
+  c: string,
+  d: string,
+  mode: 'directa' | 'inversa'
+): string {
+  const params = new URLSearchParams({ a, b, c, d, mode });
+  return `svg://rule-of-three?${params.toString()}`;
 }
 
 export function buildBioSpineRecipe(highlight: string = 'cervicales', blind: boolean = false): string {
@@ -1599,6 +1635,142 @@ export function resolveDiagramImageSrc(rawUrlOrRecipe?: string | null): string |
   if (type === 'bio-digestive') {
     return renderBioDigestiveSvg(params.get('highlight') || 'estomago', blindMode);
   }
+  if (type === 'decimal-grid') {
+    return renderDecimalGridSvg(
+      Number(params.get('filled') || '35'),
+      params.get('label') || ''
+    );
+  }
+  if (type === 'metric-stairs') {
+    return renderMetricStairsSvg(
+      params.get('from') || 'km',
+      params.get('to') || 'm',
+      params.get('family') || 'length'
+    );
+  }
+  if (type === 'rule-of-three') {
+    return renderRuleOfThreeSvg(
+      params.get('a') || 'A',
+      params.get('b') || 'B',
+      params.get('c') || 'C',
+      params.get('d') || 'x',
+      params.get('mode') === 'inversa' ? 'inversa' : 'directa'
+    );
+  }
 
   return null;
+}
+
+function renderDecimalGridSvg(filledRaw: number, labelRaw: string): string {
+  const filled = Math.max(0, Math.min(100, Math.round(Number.isFinite(filledRaw) ? filledRaw : 35)));
+  const cellSize = 18;
+  const startX = 24;
+  const startY = 26;
+  const cells: string[] = [];
+
+  for (let i = 0; i < 100; i++) {
+    const col = i % 10;
+    const row = Math.floor(i / 10);
+    const x = startX + col * cellSize;
+    const y = startY + row * cellSize;
+    const isFilled = i < filled;
+    cells.push(
+      `<rect x="${x}" y="${y}" width="${cellSize - 2}" height="${cellSize - 2}" rx="3" fill="${
+        isFilled ? '#10b981' : '#f1f5f9'
+      }" stroke="${isFilled ? '#047857' : '#cbd5e1'}" stroke-width="1"/>`
+    );
+  }
+
+  const label = escapeXml(labelRaw || `${filled}/100`);
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225">
+  <rect width="360" height="225" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="24" y="18" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#475569">CUADRÍCULA DECIMAL (10 × 10 = 100 CENTÉSIMAS)</text>
+  ${cells.join('\n  ')}
+  <rect x="220" y="54" width="122" height="114" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="281" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#065f46">PINTADOS</text>
+  <text x="281" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" font-weight="900" fill="#047857">${filled} / 100</text>
+  <text x="281" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f766e">${label}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderMetricStairsSvg(fromRaw: string, toRaw: string, familyRaw: string): string {
+  const family = familyRaw === 'mass' ? 'mass' : familyRaw === 'capacity' ? 'capacity' : 'length';
+  const units =
+    family === 'mass'
+      ? ['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg']
+      : family === 'capacity'
+        ? ['kL', 'hL', 'daL', 'L', 'dL', 'cL', 'mL']
+        : ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'];
+
+  const fromIdx = Math.max(0, units.findIndex(u => u.toLowerCase() === fromRaw.toLowerCase()));
+  const toIdx = Math.max(0, units.findIndex(u => u.toLowerCase() === toRaw.toLowerCase()));
+  const isDown = toIdx >= fromIdx;
+  const steps = Math.abs(toIdx - fromIdx);
+  const badgeText = isDown ? `Bajar ${steps} → × 10^${steps}` : `Subir ${steps} → ÷ 10^${steps}`;
+
+  const stepNodes = units
+    .map((u, idx) => {
+      const x = 18 + idx * 46;
+      const y = 34 + idx * 24;
+      const isFrom = idx === fromIdx;
+      const isTo = idx === toIdx;
+      const fill = isFrom ? '#f59e0b' : isTo ? '#10b981' : '#e2e8f0';
+      const textFill = isFrom || isTo ? '#ffffff' : '#1e293b';
+      return `
+        <rect x="${x}" y="${y}" width="44" height="22" rx="6" fill="${fill}" stroke="#94a3b8" stroke-width="1"/>
+        <text x="${x + 22}" y="${y + 15}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="${textFill}">${escapeXml(u)}</text>
+      `;
+    })
+    .join('');
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220">
+  <rect width="360" height="220" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="18" y="20" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">ESCALERA MÉTRICA: ${escapeXml(fromRaw)} → ${escapeXml(toRaw)}</text>
+  ${stepNodes}
+  <rect x="194" y="34" width="148" height="44" rx="10" fill="${isDown ? '#fef3c7' : '#e0e7ff'}" stroke="${isDown ? '#f59e0b' : '#6366f1'}" stroke-width="1.5"/>
+  <text x="268" y="53" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="${isDown ? '#92400e' : '#3730a3'}">${isDown ? 'BAJAR ESCALONES' : 'SUBIR ESCALONES'}</text>
+  <text x="268" y="70" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="${isDown ? '#b45309' : '#4338ca'}">${escapeXml(badgeText)}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderRuleOfThreeSvg(
+  aRaw: string,
+  bRaw: string,
+  cRaw: string,
+  dRaw: string,
+  mode: 'directa' | 'inversa'
+): string {
+  const isDirect = mode === 'directa';
+  const a = escapeXml(aRaw);
+  const b = escapeXml(bRaw);
+  const c = escapeXml(cRaw);
+  const d = escapeXml(dRaw);
+
+  const arrows = isDirect
+    ? `<line x1="148" y1="68" x2="212" y2="146" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5,3"/>
+       <line x1="148" y1="146" x2="212" y2="68" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5,3"/>
+       <text x="180" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#047857">CRUZ (×)</text>`
+    : `<line x1="148" y1="68" x2="212" y2="68" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="5,3"/>
+       <line x1="148" y1="146" x2="212" y2="146" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="5,3"/>
+       <text x="180" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#4338ca">RECTO (=)</text>`;
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 198" width="360" height="198">
+  <rect width="360" height="198" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="${isDirect ? '#047857' : '#4338ca'}">REGLA DE TRES ${isDirect ? 'DIRECTA (+ → +)' : 'INVERSA (+ → −)'}</text>
+  <rect x="24" y="44" width="120" height="44" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="84" y="71" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">${a}</text>
+  <rect x="216" y="44" width="120" height="44" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="276" y="71" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">${b}</text>
+  <rect x="24" y="124" width="120" height="44" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="84" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">${c}</text>
+  <rect x="216" y="124" width="120" height="44" rx="10" fill="${isDirect ? '#ecfdf5' : '#eef2ff'}" stroke="${isDirect ? '#10b981' : '#6366f1'}" stroke-width="2"/>
+  <text x="276" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="900" fill="${isDirect ? '#047857' : '#4338ca'}">${d}</text>
+  ${arrows}
+</svg>`;
+  return encodeSvgDataUri(svg);
 }

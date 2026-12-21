@@ -11,6 +11,10 @@ import {
   MathLevelingTemplateId
 } from './mathLevelingGeneratorService';
 import {
+  MathAppliedCampGeneratorService,
+  MathAppliedTemplateId
+} from './mathAppliedCampGeneratorService';
+import {
   PhysicsLevelingGeneratorService,
   PhysicsLevelingTemplateId
 } from './physicsLevelingGeneratorService';
@@ -49,7 +53,7 @@ export const CAMP_SCHOOLS: ReadonlyArray<CampSchoolInfo> = [
   {
     id: 'ESC_MATEMATICAS',
     name: 'Escuela de Matemáticas',
-    tagline: 'Aritmética, Álgebra, Geometría y Trigonometría paso a paso',
+    tagline: 'Aritmética, Decimales, Unidades, Regla de Tres, Álgebra, Geometría y Trigonometría',
     emoji: '📐',
     accentClass: 'from-amber-500 to-orange-500'
   },
@@ -117,6 +121,45 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     icon: 'Calculator',
     colorHex: '#F59E0B',
     visualOrder: 10
+  },
+  {
+    id: 'camp-mat-decimales',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_decimales',
+    name: 'Decimales, Fracciones y Porcentajes',
+    description: 'Cuadrículas decimales 10×10, suma/resta alineando la coma, multiplicación, división y descuentos reales.',
+    suggestedGrade: '6° Prim. a 2° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Percent',
+    colorHex: '#F97316',
+    visualOrder: 12
+  },
+  {
+    id: 'camp-mat-unidades',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_unidades',
+    name: 'Sistemas de Unidades y Conversiones',
+    description: 'Escalera métrica (km a mm), masa, litros, tiempo, áreas/volúmenes y velocidad (km/h ↔ m/s).',
+    suggestedGrade: '1° a 4° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Ruler',
+    colorHex: '#EAB308',
+    visualOrder: 14
+  },
+  {
+    id: 'camp-mat-regla-tres',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_regla_tres',
+    name: 'Regla de Tres y Proporcionalidad',
+    description: 'Razones, regla de tres directa, inversa (obreros/días), compuesta, repartos proporcionales y escalas.',
+    suggestedGrade: '1° a 4° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Scale',
+    colorHex: '#D97706',
+    visualOrder: 16
   },
   {
     id: 'camp-mat-algebra',
@@ -447,6 +490,7 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
 
 export type CampGeneratorEngine =
   | { readonly engine: 'MATH'; readonly templateId: MathLevelingTemplateId }
+  | { readonly engine: 'MATH_APPLIED'; readonly templateId: MathAppliedTemplateId }
   | { readonly engine: 'PHYSICS'; readonly templateId: PhysicsLevelingTemplateId }
   | { readonly engine: 'CHEMISTRY'; readonly templateId: ChemistryLevelingTemplateId }
   | { readonly engine: 'BIOLOGY'; readonly templateId: BiologyLevelingTemplateId }
@@ -500,6 +544,237 @@ export interface CampPracticeQuestion {
 }
 
 const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
+  // ---- CAMPAMENTO DECIMALES, FRACCIONES Y PORCENTAJES ----
+  {
+    id: 'tema-mat-dec-valor',
+    campId: 'camp-mat-decimales',
+    order: 1,
+    title: 'Lectura y Valor Posicional Decimal',
+    subtitle: 'Décimas, centésimas y tablero visual 10×10',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Un número decimal divide la unidad en 10 partes (décimas), 100 partes (centésimas) o 1000 partes (milésimas). En un tablero de 100 cuadritos, cada cuadrito vale 0.01.',
+    goldenRule: '1 cifra tras la coma = décimas ($/10$); 2 cifras = centésimas ($/100$). Ej: $35/100 = 0.35$.',
+    mashalAnalogy: 'Piensa en 1 boliviano dividido en 100 centavos: 35 centavos son Bs. 0.35.',
+    workedExample: 'Si pintas 24 cuadritos de un tablero de 100 → $24 \\div 100 = 0.24$.',
+    topTrapWarning: 'No confundas $0.7$ (70 centésimas) con $0.07$ (7 centésimas). ¡El cero intermedio cambia todo!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'DEC_VALOR_POSICIONAL' }
+  },
+  {
+    id: 'tema-mat-dec-suma-resta',
+    campId: 'camp-mat-decimales',
+    order: 2,
+    title: 'Suma y Resta Alineando la Coma',
+    subtitle: 'Operaciones con dinero y medidas decimales',
+    prerequisiteTopicId: 'tema-mat-dec-valor',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Para sumar o restar decimales nunca alinees a la derecha como con enteros: alinea la coma en columna vertical y rellena los espacios vacíos con ceros.',
+    goldenRule: 'Coma debajo de coma; rellena con ceros a la derecha ($4.5 = 4.50$).',
+    mashalAnalogy: 'Es como sumar billetes con billetes y monedas con monedas: cada moneda va en su columna.',
+    workedExample: '$12.5 - 3.25 \\Rightarrow 12.50 - 3.25 = 9.25$.',
+    topTrapWarning: 'Restar $12.5 - 3.25$ escribiendo el 5 encima del 5 de .25 da un resultado totalmente errado.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'DEC_SUMA_RESTA' }
+  },
+  {
+    id: 'tema-mat-dec-mult-div',
+    campId: 'camp-mat-decimales',
+    order: 3,
+    title: 'Multiplicación y División de Decimales',
+    subtitle: 'Conteo de cifras decimales y divisor sin coma',
+    prerequisiteTopicId: 'tema-mat-dec-suma-resta',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Al multiplicar, ignora la coma, multiplica como enteros y al final cuenta el total de decimales. Al dividir, corre la coma en ambos números hasta que el divisor sea entero.',
+    goldenRule: 'Multiplicar: suma cifras decimales. Dividir: corre la coma igual en dividendo y divisor.',
+    mashalAnalogy: 'Al dividir entre $0.5$ (medio), preguntas "¿cuántas mitades caben?": siempre caben el DOBLE.',
+    workedExample: '$1.5 \\times 0.4$: $15 \\times 4 = 60$, con 2 decimales → $0.60 = 0.6$.',
+    topTrapWarning: 'Creer que dividir siempre hace el número más pequeño: $6 \\div 0.5 = 12$ (crece porque $0.5 < 1$).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'DEC_MULT_DIV' }
+  },
+  {
+    id: 'tema-mat-dec-frac-pct',
+    campId: 'camp-mat-decimales',
+    order: 4,
+    title: 'Fracción ↔ Decimal ↔ Porcentaje',
+    subtitle: 'Los 3 idiomas de una misma cantidad',
+    prerequisiteTopicId: 'tema-mat-dec-mult-div',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Fracciones, decimales y porcentajes son 3 formas de escribir lo mismo. Divide el numerador entre el denominador para obtener el decimal y multiplica por 100 para el porcentaje.',
+    goldenRule: '$\\frac{3}{4} = 0.75 = 75\\%$ · $\\frac{1}{5} = 0.20 = 20\\%$ · $\\frac{1}{2} = 0.50 = 50\\%$.',
+    mashalAnalogy: 'Decir "media salteña", "0.5 salteña" o "50% de la salteña" es exactamente la misma comida.',
+    workedExample: '$\\frac{2}{5} = 2 \\div 5 = 0.40 = 40\\%$.',
+    topTrapWarning: 'Escribir $\\frac{1}{4}$ como $14\\%$ o $0.14$. ¡Siempre divide $1 \\div 4 = 0.25 = 25\\%$!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'DEC_FRAC_PORCENTAJE' }
+  },
+  {
+    id: 'tema-mat-dec-descuentos',
+    campId: 'camp-mat-decimales',
+    order: 5,
+    title: 'Descuentos, Recargos e IVA (Vida Real)',
+    subtitle: 'Compras, ofertas y porcentajes aplicados',
+    prerequisiteTopicId: 'tema-mat-dec-frac-pct',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Para hallar un precio con descuento, calcula el monto del descuento y réstalo al precio original (o multiplica directamente por el porcentaje que SÍ pagas).',
+    goldenRule: '$\\text{Precio Final} = \\text{Precio} \\times \\left(1 - \\frac{\\%}{100}\\right)$.',
+    mashalAnalogy: 'Si una tienda te descuenta el 20%, significa que solo te toca pagar el 80% del precio.',
+    workedExample: 'Mochila de Bs. 200 con 25% de descuento: descuento = $200 \\times 0.25 = 50$ Bs → pagas $200 - 50 = 150$ Bs.',
+    topTrapWarning: 'Responder el monto del descuento (Bs. 50) cuando la pregunta pide cuánto pagarás al final (Bs. 150).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'DEC_DESCUENTOS_IVA' }
+  },
+
+  // ---- CAMPAMENTO SISTEMAS DE UNIDADES Y CONVERSIONES ----
+  {
+    id: 'tema-mat-uni-longitud',
+    campId: 'camp-mat-unidades',
+    order: 1,
+    title: 'Escalera Métrica de Longitud',
+    subtitle: 'Conversiones km, hm, dam, m, dm, cm y mm',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El Sistema Métrico funciona como una escalera de 7 escalones donde cada paso vale 10. Si bajas hacia unidades más pequeñas multiplicas; si subes hacia unidades más grandes divides.',
+    goldenRule: 'Bajar $n$ escalones = $\\times 10^n$ · Subir $n$ escalones = $\\div 10^n$.',
+    mashalAnalogy: 'Bajar escaleras da más velocidad (multiplicas ×10); subir escaleras cansa y frena (divides ÷10).',
+    workedExample: 'Convertir $2.5\\text{ km}$ a metros: de km a m bajas 3 escalones → $2.5 \\times 1000 = 2500\\text{ m}$.',
+    topTrapWarning: 'Dividir cuando vas de una unidad grande (km) a una pequeña (m). ¡En 1 km caben MUCHOS metros!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'UNI_LONGITUD' }
+  },
+  {
+    id: 'tema-mat-uni-masa-cap',
+    campId: 'camp-mat-unidades',
+    order: 2,
+    title: 'Masa y Capacidad (kg, g, L, mL)',
+    subtitle: 'Saltos rápidos de 1000 en cocina y laboratorio',
+    prerequisiteTopicId: 'tema-mat-uni-longitud',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'La misma escalera métrica sirve para gramos (masa) y litros (capacidad). En la vida diaria los saltos más usados son de 3 escalones (factor 1000).',
+    goldenRule: '$1\\text{ kg} = 1000\\text{ g}$ · $1\\text{ g} = 1000\\text{ mg}$ · $1\\text{ L} = 1000\\text{ mL}$.',
+    mashalAnalogy: 'Una botella de 1.5 litros llena exactamente 6 vasos de 250 mL porque $1.5 \\times 1000 = 1500\\text{ mL}$.',
+    workedExample: 'Convertir $750\\text{ mL}$ a litros: subes 3 escalones → $750 \\div 1000 = 0.75\\text{ L}$.',
+    topTrapWarning: 'Usar factor 100 en vez de 1000 entre gramos y kilogramos ("kilo" siempre significa MIL).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'UNI_MASA_CAPACIDAD' }
+  },
+  {
+    id: 'tema-mat-uni-tiempo',
+    campId: 'camp-mat-unidades',
+    order: 3,
+    title: 'Conversiones de Tiempo (Base 60)',
+    subtitle: 'Horas, minutos, segundos y decimales de hora',
+    prerequisiteTopicId: 'tema-mat-uni-masa-cap',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El tiempo NO usa base 10 sino base 60 (sistema sexagesimal). Por eso media hora ($0.5\\text{ h}$) son 30 minutos y 1 hora tiene 3600 segundos.',
+    goldenRule: '$1\\text{ día} = 24\\text{ h}$ · $1\\text{ h} = 60\\text{ min} = 3600\\text{ s}$.',
+    mashalAnalogy: 'El reloj tiene 60 rayitas: cuando la manecilla da media vuelta (0.5) marca 30, no 50.',
+    workedExample: 'Convertir $2.5\\text{ h}$ a minutos: $2.5 \\times 60 = 150\\text{ min}$.',
+    topTrapWarning: 'Creer que $1.5$ horas son 1 hora y 50 minutos. ¡Son 1 hora y 30 minutos ($0.5 \\times 60 = 30$)!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'UNI_TIEMPO' }
+  },
+  {
+    id: 'tema-mat-uni-area-vol',
+    campId: 'camp-mat-unidades',
+    order: 4,
+    title: 'Superficie (m²) y Volumen (m³ ↔ L)',
+    subtitle: 'Escalones al cuadrado (×100) y al cubo (×1000)',
+    prerequisiteTopicId: 'tema-mat-uni-tiempo',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En áreas ($\\text{m}^2$) cada escalón vale $10^2 = 100$. En volúmenes ($\\text{m}^3$) cada escalón vale $10^3 = 1000$. Y el puente mágico con litros es: $1\\text{ m}^3 = 1000\\text{ L}$.',
+    goldenRule: '$1\\text{ m}^2 = 10\\,000\\text{ cm}^2$ · $1\\text{ m}^3 = 1000\\text{ L}$ · $1\\text{ L} = 1000\\text{ cm}^3$.',
+    mashalAnalogy: 'Un cubo de 1 metro × 1 metro × 1 metro (tanque de agua) guarda exactamente 1000 botellas de 1 litro.',
+    workedExample: '$3.5\\text{ m}^3$ a litros: $3.5 \\times 1000 = 3500\\text{ L}$.',
+    topTrapWarning: 'Decir que $1\\text{ m}^2 = 100\\text{ cm}^2$. ¡Falso! Como es largo × ancho, es $100 \\times 100 = 10\\,000\\text{ cm}^2$.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'UNI_AREA_VOLUMEN' }
+  },
+  {
+    id: 'tema-mat-uni-velocidad',
+    campId: 'camp-mat-unidades',
+    order: 5,
+    title: 'Velocidad (km/h ↔ m/s) y Sistema Inglés',
+    subtitle: 'El factor mágico 3.6 y pulgadas a centímetros',
+    prerequisiteTopicId: 'tema-mat-uni-area-vol',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Para pasar de km/h a m/s divide entre 3.6 (y multiplica por 3.6 para volver). En el sistema inglés, recuerda que 1 pulgada equivale a 2.54 cm.',
+    goldenRule: '$\\text{km/h} \\xrightarrow{\\div 3.6} \\text{m/s}$ · $\\text{m/s} \\xrightarrow{\\times 3.6} \\text{km/h}$ · $1\\text{ pulg} = 2.54\\text{ cm}$.',
+    mashalAnalogy: 'El número 3.6 sale de simplificar 3600 segundos entre 1000 metros: te ahorra 3 pasos en Física.',
+    workedExample: '$72\\text{ km/h} \\div 3.6 = 20\\text{ m/s}$.',
+    topTrapWarning: 'Multiplicar km/h por 3.6 en lugar de dividir: el valor en m/s siempre es menor que en km/h.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'UNI_INGLES_VELOCIDAD' }
+  },
+
+  // ---- CAMPAMENTO REGLA DE TRES Y PROPORCIONALIDAD ----
+  {
+    id: 'tema-mat-r3-razones',
+    campId: 'camp-mat-regla-tres',
+    order: 1,
+    title: 'Razones y Proporciones',
+    subtitle: 'Igualdad de razones y producto cruzado',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Una razón compara dos cantidades mediante división ($a/b$). Dos razones iguales forman una proporción y siempre cumplen la regla del producto cruzado.',
+    goldenRule: '$\\frac{a}{b} = \\frac{c}{d} \\iff a \\cdot d = b \\cdot c$.',
+    mashalAnalogy: 'Si para 1 jarra de limonada usas 2 limones, para 3 jarras usas 6 limones: mantienen el mismo sabor.',
+    workedExample: '$\\frac{3}{5} = \\frac{12}{x} \\Rightarrow 3x = 60 \\Rightarrow x = 20$.',
+    topTrapWarning: 'Sumar el mismo número arriba y abajo en vez de multiplicar. ¡Las proporciones son multiplicativas!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'R3_RAZONES_PROPORCIONES' }
+  },
+  {
+    id: 'tema-mat-r3-directa',
+    campId: 'camp-mat-regla-tres',
+    order: 2,
+    title: 'Regla de Tres Simple Directa',
+    subtitle: 'Cuando ambas magnitudes suben o bajan juntas',
+    prerequisiteTopicId: 'tema-mat-r3-razones',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Dos magnitudes son directas si al doble de una le corresponde el doble de la otra (cuadernos y costo, gasolina y kilómetros). Se resuelve multiplicando en cruz.',
+    goldenRule: 'Directa (+ → +): multiplica en CRUZ y divide entre el término opuesto a $x$.',
+    mashalAnalogy: 'Si compras el triple de pasajes, pagas el triple de bolivianos.',
+    workedExample: '4 cuadernos → Bs. 48; 7 cuadernos → $x = \\frac{7 \\times 48}{4} = 84$ Bs.',
+    topTrapWarning: 'Mezclar unidades diferentes en la misma columna (por ejemplo, poner kg arriba y gramos abajo).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'R3_SIMPLE_DIRECTA' }
+  },
+  {
+    id: 'tema-mat-r3-inversa',
+    campId: 'camp-mat-regla-tres',
+    order: 3,
+    title: 'Regla de Tres Simple Inversa',
+    subtitle: 'Obreros vs. días y velocidad vs. tiempo',
+    prerequisiteTopicId: 'tema-mat-r3-directa',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Es inversa cuando al aumentar una magnitud la otra DISMINUYE (más obreros = menos días; más velocidad = menos tiempo). ¡NO multipliques en cruz: multiplica en línea recta!',
+    goldenRule: 'Inversa (+ → −): $A_1 \\cdot B_1 = A_2 \\cdot x \\Rightarrow x = \\frac{A_1 \\cdot B_1}{A_2}$.',
+    mashalAnalogy: 'Si el doble de personas limpian el curso, terminan en la MITAD del tiempo.',
+    workedExample: '4 obreros → 6 días; 8 obreros → $x = \\frac{4 \\times 6}{8} = 3$ días.',
+    topTrapWarning: 'Aplicar producto cruzado por costumbre y concluir que 8 obreros tardan 12 días (¡ilógico!).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'R3_SIMPLE_INVERSA' }
+  },
+  {
+    id: 'tema-mat-r3-compuesta',
+    campId: 'camp-mat-regla-tres',
+    order: 4,
+    title: 'Regla de Tres Compuesta',
+    subtitle: 'Problemas con 3 o más magnitudes combinadas',
+    prerequisiteTopicId: 'tema-mat-r3-inversa',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Cuando intervienen 3 o más variables (máquinas, horas y piezas), el método más rápido y seguro es reducir primero a la unidad: ¿cuánto hace 1 máquina en 1 hora?',
+    goldenRule: 'Calcula el rendimiento de 1 unidad en 1 hora/día y luego multiplica por el nuevo escenario.',
+    mashalAnalogy: 'En vez de adivinar toda la fábrica junta, mira cuánto produce un solo trabajador en una hora.',
+    workedExample: '4 máquinas en 5 horas = 200 piezas → 1 máquina en 1 hora = 10 piezas → 6 máquinas en 4 horas = $10 \\times 6 \\times 4 = 240$ piezas.',
+    topTrapWarning: 'No verificar si cada variable respecto a la incógnita es directa o inversa.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'R3_COMPUESTA' }
+  },
+  {
+    id: 'tema-mat-r3-reparto-escalas',
+    campId: 'camp-mat-regla-tres',
+    order: 5,
+    title: 'Reparto Proporcional y Escalas de Mapas',
+    subtitle: 'División justa por partes y lectura cartográfica',
+    prerequisiteTopicId: 'tema-mat-r3-compuesta',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Para repartir una cantidad proporcionalmente a partes (ej. 2 y 3), suma las partes, divide el total para hallar el valor de 1 parte ($k$) y multiplica. En mapas, $1\\text{ km} = 100\\,000\\text{ cm}$.',
+    goldenRule: 'Reparto: $k = \\frac{\\text{Total}}{\\text{Suma de partes}}$. Escala: tacha 5 ceros para pasar cm a km.',
+    mashalAnalogy: 'Si tú pusiste 2 fichas y tu amigo 3 fichas para comprar una pizza de 10 porciones, cada ficha vale 2 porciones.',
+    workedExample: 'Repartir Bs. 200 proporcional a 2 y 3: suma = 5, $k = 200 \\div 5 = 40$ → reciben Bs. 80 y Bs. 120.',
+    topTrapWarning: 'Entregar el valor de $k$ (una parte) como respuesta final sin multiplicar por la parte que pide el problema.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'R3_REPARTO_ESCALAS' }
+  },
+
   // ---- CAMPAMENTO ARITMÉTICA ----
   {
     id: 'tema-mat-ari-pemdas',
@@ -1637,6 +1912,26 @@ export class CampsCurriculumService {
         subjectId: 'mat',
         templateIds: [gen.templateId],
         difficultyMode: 'MIXTO',
+        count
+      }).map(q => ({
+        id: q.id,
+        questionLatex: q.questionLatex,
+        diagramImageUrl: q.diagramImageUrl,
+        options: q.options.map(o => ({
+          id: o.id,
+          label: o.label,
+          textLatex: o.textLatex,
+          isCorrect: o.isCorrect,
+          explanationLatex: o.explanationLatex
+        })),
+        stepByStepSolution: q.stepByStepSolution,
+        goldenRule: q.goldenRule,
+        lifelineHint: q.lifelineHint
+      }));
+    }
+    if (gen.engine === 'MATH_APPLIED') {
+      return MathAppliedCampGeneratorService.generateBatch({
+        templateIds: [gen.templateId],
         count
       }).map(q => ({
         id: q.id,
