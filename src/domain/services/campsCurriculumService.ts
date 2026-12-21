@@ -34,6 +34,8 @@ import {
   HebrewLevelingGeneratorService,
   HebrewLevelingTemplateId
 } from './hebrewLevelingGeneratorService';
+import { ParashaLevelingGeneratorService } from './parashaLevelingGeneratorService';
+import { ALL_54_PARASHOT, ParashaEntry, TorahBookId } from '../../data/parashaCycleData';
 
 export interface CampSchoolInfo {
   readonly id: CampSchoolId;
@@ -88,10 +90,17 @@ export const CAMP_SCHOOLS: ReadonlyArray<CampSchoolInfo> = [
   },
   {
     id: 'ESC_HEBREO',
-    name: 'Escuela de Hebreo y Parashá 🔊',
-    tagline: 'Alef-Bet, Niqqud, Hebreo Bíblico/Moderno y Parashá semanal',
-    emoji: '📜',
+    name: 'Escuela de Hebreo 🔊',
+    tagline: 'Alef-Bet, Niqqud, Lectura y Hebreo Bíblico/Moderno',
+    emoji: '✍️',
     accentClass: 'from-indigo-500 to-violet-600'
+  },
+  {
+    id: 'ESC_PARASHA',
+    name: 'Escuela de Parashá (54 Porciones)',
+    tagline: 'Torá (7 Aliyot), Haftará y Brit Hadashá de Bereshit a Devarim',
+    emoji: '📜',
+    accentClass: 'from-amber-600 to-yellow-500'
   }
 ];
 
@@ -367,18 +376,72 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     colorHex: '#4338CA',
     visualOrder: 30
   },
+
+  // ---- ESCUELA DE PARASHÁ (5 LIBROS DE LA TORÁ = 54 PARASHOT COMPLETAS) ----
   {
-    id: 'camp-heb-parasha',
-    schoolId: 'ESC_HEBREO',
-    subjectId: 'heb_parasha',
-    name: 'Parashá Bíblica: Torá y Términos Clave (Audio 🔊)',
-    description: 'Los 5 libros de la Torá en hebreo, las 54 Parashot semanales, Bereshit/Shemot/Yitró y raíces esenciales (Torá, Jesed, Tzedaká).',
+    id: 'camp-parasha-bereshit',
+    schoolId: 'ESC_PARASHA',
+    subjectId: 'parasha_bereshit',
+    name: 'Libro 1: Bereshit / Génesis (12 Parashot)',
+    description: 'De Bereshit a Vayejí: 7 Aliyot diarias, Haftará, Brit Hadashá y conexión mesiánica.',
     suggestedGrade: '1° a 6° Sec.',
-    durationWeeks: 6,
+    durationWeeks: 12,
     isSequential: true,
     icon: 'BookOpen',
-    colorHex: '#3730A3',
+    colorHex: '#D97706',
+    visualOrder: 10
+  },
+  {
+    id: 'camp-parasha-shemot',
+    schoolId: 'ESC_PARASHA',
+    subjectId: 'parasha_shemot',
+    name: 'Libro 2: Shemot / Éxodo (11 Parashot)',
+    description: 'De Shemot a Pekudei: liberación de Egipto, Pésaj, Sinaí, Tabernáculo, Aliyot, Haftará y Brit Hadashá.',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 11,
+    isSequential: true,
+    icon: 'BookOpen',
+    colorHex: '#B45309',
+    visualOrder: 20
+  },
+  {
+    id: 'camp-parasha-vayikra',
+    schoolId: 'ESC_PARASHA',
+    subjectId: 'parasha_vayikra',
+    name: 'Libro 3: Vayikrá / Levítico (10 Parashot)',
+    description: 'De Vayikrá a Bejukotai: santidad, Yom Kipur, las 7 Fiestas (Moadim), Aliyot, Haftará y Brit Hadashá.',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 10,
+    isSequential: true,
+    icon: 'BookOpen',
+    colorHex: '#92400E',
+    visualOrder: 30
+  },
+  {
+    id: 'camp-parasha-bamidbar',
+    schoolId: 'ESC_PARASHA',
+    subjectId: 'parasha_bamidbar',
+    name: 'Libro 4: Bamidbar / Números (10 Parashot)',
+    description: 'De Bamidbar a Masei: travesía por el desierto, Bendición Sacerdotal, Estrella de Jacob, Aliyot y Brit Hadashá.',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 10,
+    isSequential: true,
+    icon: 'BookOpen',
+    colorHex: '#78350F',
     visualOrder: 40
+  },
+  {
+    id: 'camp-parasha-devarim',
+    schoolId: 'ESC_PARASHA',
+    subjectId: 'parasha_devarim',
+    name: 'Libro 5: Devarim / Deuteronomio (11 Parashot)',
+    description: 'De Devarim a Vezot HaBerajá: el Shemá, Jazak veEmatz, Cántico de Moisés, Aliyot, Haftará y Brit Hadashá.',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 11,
+    isSequential: true,
+    icon: 'BookOpen',
+    colorHex: '#A16207',
+    visualOrder: 50
   }
 ];
 
@@ -389,7 +452,8 @@ export type CampGeneratorEngine =
   | { readonly engine: 'BIOLOGY'; readonly templateId: BiologyLevelingTemplateId }
   | { readonly engine: 'LANGUAGE'; readonly templateId: LanguageLevelingTemplateId }
   | { readonly engine: 'ENGLISH'; readonly templateId: EnglishLevelingTemplateId }
-  | { readonly engine: 'HEBREW'; readonly templateId: HebrewLevelingTemplateId };
+  | { readonly engine: 'HEBREW'; readonly templateId: HebrewLevelingTemplateId }
+  | { readonly engine: 'PARASHA'; readonly parashaId: string };
 
 export interface CampTopicDefinition {
   readonly id: string;
@@ -404,6 +468,7 @@ export interface CampTopicDefinition {
   readonly mashalAnalogy: string;
   readonly workedExample?: string;
   readonly topTrapWarning?: string;
+  readonly parashaMeta?: ParashaEntry;
   readonly generator: CampGeneratorEngine;
 }
 
@@ -1315,54 +1380,47 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     workedExample: 'סֵפֶר (sefer = libro) → הַסֵּפֶר (hasefer = el libro) · בַּיִת (casa) → בְּבַיִת (en una casa).',
     topTrapWarning: 'Buscar el artículo "el" como palabra separada cuando en hebreo siempre va pegado (הַ־).',
     generator: { engine: 'HEBREW', templateId: 'HEB_PREFIJOS_INSEPARABLES' }
-  },
-
-  // ---- CAMPAMENTO PARASHÁ BÍBLICA ----
-  {
-    id: 'tema-parasha-libros',
-    campId: 'camp-heb-parasha',
-    order: 1,
-    title: 'Los 5 Libros de la Torá y las 54 Parashot (🔊)',
-    subtitle: 'Bereshit, Shemot, Vayikrá, Bamidbar y Devarim',
-    prerequisiteTopicId: null,
-    unlockThresholdPct: 70,
-    microLessonSummary: 'Una Parashá (פָּרָשָׁה) es una porción semanal de lectura de la Torá. En hebreo cada libro recibe su nombre de una palabra inicial clave del texto.',
-    goldenRule: '1. Bereshit (Génesis) · 2. Shemot (Éxodo) · 3. Vayikrá (Levítico) · 4. Bamidbar (Números) · 5. Devarim (Deuteronomio).',
-    mashalAnalogy: 'Las 54 Parashot son como 54 capítulos semanales que recorren todo el año en comunidad.',
-    workedExample: 'בְּמִדְבַּר (Bamidbar) = בְּ־ ("en") + מִדְבַּר ("desierto") → 4° libro (Números).',
-    topTrapWarning: 'Confundir Shemot ("Nombres" = Éxodo) con Devarim ("Palabras" = Deuteronomio).',
-    generator: { engine: 'HEBREW', templateId: 'HEB_PARASHA_LIBROS_TORA' }
-  },
-  {
-    id: 'tema-parasha-claves',
-    campId: 'camp-heb-parasha',
-    order: 2,
-    title: 'Parashot Clave: Bereshit, Lej Lejá y Yitró (🔊)',
-    subtitle: 'Significado hebreo y eventos centrales de cada porción',
-    prerequisiteTopicId: 'tema-parasha-libros',
-    unlockThresholdPct: 70,
-    microLessonSummary: 'Conocer el nombre hebreo de cada Parashá resume al instante el mensaje espiritual e histórico de toda la porción semanal.',
-    goldenRule: 'Bereshit (Principio) · Noaj (Descanso) · Lej Lejá (Vete para ti) · Yitró (Sinaí y Diez Mandamientos).',
-    mashalAnalogy: 'El título hebreo de cada Parashá es la llave que abre el tema central de esa semana.',
-    workedExample: 'לֶךְ־לְךָ (Lej Lejá, Gn 12:1) = "Vete para ti", el llamado de Abraham a caminar en fe.',
-    topTrapWarning: 'Confundir Parashá Yitró (Éxodo, entrega en el Sinaí) con Vaetjanán (Deuteronomio, repetición).',
-    generator: { engine: 'HEBREW', templateId: 'HEB_PARASHA_BERESHIT_SHEMOT' }
-  },
-  {
-    id: 'tema-parasha-terminos',
-    campId: 'camp-heb-parasha',
-    order: 3,
-    title: 'Términos Esenciales: Torá, Jesed y Tzedaká (🔊)',
-    subtitle: 'Raíces hebreas clave para profundizar tu lectura semanal',
-    prerequisiteTopicId: 'tema-parasha-claves',
-    unlockThresholdPct: 70,
-    microLessonSummary: 'Entender las raíces hebreas detrás de palabras como Torá, Jesed y Tzedaká enriquece enormemente cada lectura de la Parashá.',
-    goldenRule: 'Torá (תּוֹרָה = Instrucción/Guía) · Jesed (חֶסֶד = Bondad amorosa) · Tzedaká (צְדָקָה = Justicia/Rectitud).',
-    mashalAnalogy: 'La raíz de Torá es apuntar una flecha hacia el blanco: no es una carga, sino la guía que te ayuda a acertar.',
-    workedExample: 'חֶסֶד וּצְדָקָה (Jesed uTzedaká) = Bondad amorosa y Justicia.',
-    topTrapWarning: 'Traducir "Torá" únicamente como ley fría en vez de su raíz hebrea "instrucción/guía".',
-    generator: { engine: 'HEBREW', templateId: 'HEB_PARASHA_TERMOS_Y_RAICES' }
   }
+];
+
+const BOOK_TO_CAMP_ID: Record<TorahBookId, string> = {
+  bereshit: 'camp-parasha-bereshit',
+  shemot: 'camp-parasha-shemot',
+  vayikra: 'camp-parasha-vayikra',
+  bamidbar: 'camp-parasha-bamidbar',
+  devarim: 'camp-parasha-devarim'
+};
+
+// Generar automáticamente los 54 nodos secuenciales de la Escuela de Parashá
+const PARASHA_54_TOPIC_NODES: ReadonlyArray<CampTopicDefinition> = (() => {
+  const nodes: CampTopicDefinition[] = [];
+  const books: ReadonlyArray<TorahBookId> = ['bereshit', 'shemot', 'vayikra', 'bamidbar', 'devarim'];
+  for (const book of books) {
+    const bookParashot = ALL_54_PARASHOT.filter(p => p.bookId === book);
+    bookParashot.forEach((p, idx) => {
+      const prev = idx > 0 ? bookParashot[idx - 1] : null;
+      nodes.push({
+        id: p.id,
+        campId: BOOK_TO_CAMP_ID[book],
+        order: idx + 1,
+        title: `Parashá #${p.number}: ${p.nameEs} (${p.nameHe})`,
+        subtitle: `"${p.meaningEs}" • ${p.torahRef}`,
+        prerequisiteTopicId: prev ? prev.id : null,
+        unlockThresholdPct: 70,
+        microLessonSummary: p.centralTheme,
+        goldenRule: `Torá: ${p.torahRef} · Haftará: ${p.haftaraRef} · Brit Hadashá: ${p.britHadashaRef}`,
+        mashalAnalogy: p.messianicConnection,
+        parashaMeta: p,
+        generator: { engine: 'PARASHA', parashaId: p.id }
+      });
+    });
+  }
+  return nodes;
+})();
+
+const ALL_CAMP_TOPICS: ReadonlyArray<CampTopicDefinition> = [
+  ...CAMP_TOPICS_CATALOG,
+  ...PARASHA_54_TOPIC_NODES
 ];
 
 const PROGRESS_STORAGE_KEY = 'selah_camps_topic_progress_v1';
@@ -1420,7 +1478,7 @@ export class CampsCurriculumService {
   }
 
   public static getSequentialNodesForCamp(campId: string): ReadonlyArray<ResolvedCampTopicNode> {
-    const defs = CAMP_TOPICS_CATALOG.filter(t => t.campId === campId).sort(
+    const defs = ALL_CAMP_TOPICS.filter(t => t.campId === campId).sort(
       (a, b) => a.order - b.order
     );
     const progressMap = this.getProgressMap();
@@ -1687,6 +1745,23 @@ export class CampsCurriculumService {
         templateIds: [gen.templateId],
         count
       }).map(q => ({
+        id: q.id,
+        questionLatex: q.questionLatex,
+        audioTextHe: q.audioTextHe,
+        options: q.options.map(o => ({
+          id: o.id,
+          label: o.label,
+          textLatex: o.textLatex,
+          isCorrect: o.isCorrect,
+          explanationLatex: o.explanationLatex
+        })),
+        stepByStepSolution: q.stepByStepSolution,
+        goldenRule: q.goldenRule,
+        lifelineHint: q.lifelineHint
+      }));
+    }
+    if (gen.engine === 'PARASHA') {
+      return ParashaLevelingGeneratorService.generateQuestionsForParasha(gen.parashaId, count).map(q => ({
         id: q.id,
         questionLatex: q.questionLatex,
         audioTextHe: q.audioTextHe,

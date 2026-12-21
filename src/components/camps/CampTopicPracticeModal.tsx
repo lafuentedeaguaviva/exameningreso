@@ -123,6 +123,98 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {phase === 'MICRO_LESSON' && (
             <div className="space-y-4">
+              {/* Guía Semanal de Parashá (Torá + 7 Aliyot + Haftará + Brit Hadashá) */}
+              {topic.parashaMeta && (
+                <div className="space-y-3">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50/70 dark:from-amber-950/40 dark:to-slate-900 border border-amber-300/80 dark:border-amber-700/60 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
+                          📜 Parashá #{topic.parashaMeta.number} • {topic.parashaMeta.bookName}
+                        </span>
+                        <h4 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                          <span>{topic.parashaMeta.nameEs}</span>
+                          <span dir="rtl" className="text-xl text-amber-700 dark:text-amber-300 font-bold">
+                            {topic.parashaMeta.nameHe}
+                          </span>
+                        </h4>
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Significado literal: <strong>"{topic.parashaMeta.meaningEs}"</strong>
+                        </span>
+                      </div>
+                      {speechSynthesisWrapper.isSupported() && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            speechSynthesisWrapper.toggleSpeakHebrew(
+                              `parasha-title-${topic.parashaMeta!.id}`,
+                              topic.parashaMeta!.nameHe
+                            )
+                          }
+                          className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-black inline-flex items-center gap-1.5"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                          <span>🔊 Escuchar</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* 3 Lecturas Oficiales: Torá, Haftará y Brit Hadashá */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                      <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-amber-200 dark:border-amber-800/50">
+                        <span className="text-[10px] font-black uppercase text-amber-700 dark:text-amber-400 block">
+                          📜 Torá
+                        </span>
+                        <strong className="text-xs text-slate-900 dark:text-white">
+                          {topic.parashaMeta.torahRef}
+                        </strong>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-indigo-200 dark:border-indigo-800/50">
+                        <span className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-400 block">
+                          📖 Haftará (Profetas)
+                        </span>
+                        <strong className="text-xs text-slate-900 dark:text-white">
+                          {topic.parashaMeta.haftaraRef}
+                        </strong>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-emerald-200 dark:border-emerald-800/50">
+                        <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block">
+                          ✨ Brit Hadashá
+                        </span>
+                        <strong className="text-xs text-slate-900 dark:text-white">
+                          {topic.parashaMeta.britHadashaRef}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Las 7 Aliyot Diarias (Domingo a Shabat) */}
+                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                      🗓️ Las 7 Aliyot (Lectura Diaria: Domingo a Shabat)
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                      {topic.parashaMeta.aliyot.map((aliyaRef, aIdx) => {
+                        const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Shabat'];
+                        return (
+                          <div
+                            key={aIdx}
+                            className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+                          >
+                            <span className="font-black text-amber-700 dark:text-amber-400">
+                              {aIdx + 1}ª Aliyá ({dayNames[aIdx]})
+                            </span>
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                              {aliyaRef}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />

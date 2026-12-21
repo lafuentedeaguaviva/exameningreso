@@ -7,7 +7,8 @@ export type CampSchoolId =
   | 'ESC_LECTURA_VIDA'
   | 'ESC_LENGUAJE'
   | 'ESC_IDIOMAS'
-  | 'ESC_HEBREO';
+  | 'ESC_HEBREO'
+  | 'ESC_PARASHA';
 
 export interface SubjectHierarchyNode {
   readonly id: string;
