@@ -10,7 +10,10 @@ export type HebrewLevelingTemplateId =
   | 'HEB_NIQQUD_VOCALES'
   | 'HEB_LECTURA_PALABRAS'
   | 'HEB_VOCAB_MODERNO_BIBLICO'
-  | 'HEB_PREFIJOS_INSEPARABLES';
+  | 'HEB_PREFIJOS_INSEPARABLES'
+  | 'HEB_PARASHA_LIBROS_TORA'
+  | 'HEB_PARASHA_BERESHIT_SHEMOT'
+  | 'HEB_PARASHA_TERMOS_Y_RAICES';
 
 export interface GeneratedHebrewOption {
   readonly id: string;
@@ -295,6 +298,103 @@ const HEB_BANKS: Record<HebrewLevelingTemplateId, ReadonlyArray<HebItem>> = {
       ],
       rule: 'בְּ־ = en (como en Be-reshit = En el principio) | לְ־ = a/para | מִ־ = desde | וְ־ = y.',
       hint: 'Recuerda la primera letra de Bereshit ("En el principio").'
+    }
+  ],
+  HEB_PARASHA_LIBROS_TORA: [
+    {
+      prompt: '¿Qué significa la palabra hebrea **פָּרָשָׁה** (*Parashá*) y en cuántas porciones semanales se divide la lectura anual de la Torá? 🔊',
+      audioTextHe: 'פָּרָשָׁה',
+      correct: 'Porción / Sección — 54 Parashot semanales',
+      why: 'Correcto: "Parashá" significa "porción" o "sección". Los 5 libros de la Torá se dividen en 54 porciones semanales que se leen a lo largo del año.',
+      wrongs: [
+        { text: 'Oración — 12 secciones mensuales', trap: 'CONCEPTO_CRUZADO', why: 'Oración es "Tefilá" (תְּפִלָּה), no Parashá.' },
+        { text: 'Salmo — 150 capítulos', trap: 'CONCEPTO_CRUZADO', why: 'Salmos es "Tehilim" (תְּהִלִּים).' },
+        { text: 'Profeta — 24 libros', trap: 'CONCEPTO_CRUZADO', why: 'Profetas es "Neviim" (נְבִיאִים).' }
+      ],
+      rule: 'Parashá (פָּרָשָׁה) = porción semanal (54 en total) + Haftará (lectura complementaria de los Profetas).',
+      hint: 'El ciclo anual de lectura de la Torá tiene poco más de 50 semanas.'
+    },
+    {
+      prompt: 'En hebreo, los 5 libros de la Torá toman su nombre de sus primeras palabras. ¿A qué libro corresponde **שְׁמוֹת** (*Shemot*)? 🔊',
+      audioTextHe: 'שְׁמוֹת',
+      correct: 'Éxodo (lit. "Nombres")',
+      why: 'Correcto: שְׁמוֹת (Shemot = "Nombres") es el segundo libro de la Torá, conocido en español como Éxodo.',
+      wrongs: [
+        { text: 'Génesis', trap: 'LIBRO_CONFUNDIDO', why: 'Génesis es בְּרֵאשִׁית (Bereshit = "En el principio").' },
+        { text: 'Números', trap: 'LIBRO_CONFUNDIDO', why: 'Números es בְּמִדְבַּר (Bamidbar = "En el desierto").' },
+        { text: 'Deuteronomio', trap: 'LIBRO_CONFUNDIDO', why: 'Deuteronomio es דְּבָרִים (Devarim = "Palabras").' }
+      ],
+      rule: 'Los 5 libros: 1. Bereshit (Génesis) · 2. Shemot (Éxodo) · 3. Vayikrá (Levítico) · 4. Bamidbar (Números) · 5. Devarim (Deuteronomio).',
+      hint: 'Es el segundo libro de la Torá.'
+    },
+    {
+      prompt: '¿Qué significa literalmente el nombre hebreo del cuarto libro de la Torá, **בְּמִדְבַּר** (*Bamidbar*, Números)? 🔊',
+      audioTextHe: 'בְּמִדְבַּר',
+      correct: 'En el desierto (בְּ־ "en" + מִדְבַּר "desierto")',
+      why: 'Correcto: בְּמִדְבַּר combina el prefijo inseparable בְּ־ ("en") con מִדְבַּר ("desierto"), escenario principal del libro.',
+      wrongs: [
+        { text: 'En el principio', trap: 'LIBRO_CONFUNDIDO', why: '"En el principio" es בְּרֵאשִׁית (Bereshit).' },
+        { text: 'Y llamó', trap: 'LIBRO_CONFUNDIDO', why: '"Y llamó" es וַיִּקְרָא (Vayikrá, Levítico).' },
+        { text: 'Las palabras', trap: 'LIBRO_CONFUNDIDO', why: '"Palabras" es דְּבָרִים (Devarim, Deuteronomio).' }
+      ],
+      rule: 'בְּ (en) + מִדְבַּר (desierto) = Bamidbar (4° libro de la Torá).',
+      hint: 'Empieza con el prefijo inseparable בְּ־ ("en") y describe el lugar de los 40 años de travesía.'
+    }
+  ],
+  HEB_PARASHA_BERESHIT_SHEMOT: [
+    {
+      prompt: 'La tercera Parashá de Génesis se llama **לֶךְ־לְךָ** (*Lej Lejá*, Gn 12:1), dirigida a Abraham. ¿Qué significa literalmente en hebreo? 🔊',
+      audioTextHe: 'לֶךְ לְךָ',
+      correct: '"Vete para ti" / "Camina hacia ti mismo"',
+      why: 'Correcto: לֶךְ (Lej = ve/camina) + לְךָ (Lejá = para ti) expresa el llamado a salir de la zona de confort hacia un propósito mayor.',
+      wrongs: [
+        { text: '"En el principio"', trap: 'PARASHA_CONFUNDIDA', why: '"En el principio" es la 1ra Parashá: Bereshit (בְּרֵאשִׁית).' },
+        { text: '"Descanso / Consuelo"', trap: 'PARASHA_CONFUNDIDA', why: '"Descanso" es el significado de Noaj (נֹחַ), la 2da Parashá.' },
+        { text: '"Y apareció"', trap: 'PARASHA_CONFUNDIDA', why: '"Y apareció" es Vayerá (וַיֵּרָא), la 4ta Parashá.' }
+      ],
+      rule: 'Primeras 4 Parashot: 1. Bereshit (Principio) · 2. Noaj (Descanso) · 3. Lej Lejá (Vete para ti) · 4. Vayerá (Y apareció).',
+      hint: 'Es el famoso llamado a Abraham en Génesis 12:1.'
+    },
+    {
+      prompt: '¿En qué Parashá del libro de Éxodo (*Shemot*) se relata la entrega de los **Diez Mandamientos** (*Aseret HaDibrot*) en el monte Sinaí? 🔊',
+      audioTextHe: 'יִתְרוֹ',
+      correct: 'Parashá Yitró (יִתְרוֹ — Jetro)',
+      why: 'Correcto: en Parashá Yitró (Éxodo 18–20) el pueblo llega al Sinaí y recibe las Diez Palabras / Mandamientos.',
+      wrongs: [
+        { text: 'Parashá Noaj (נֹחַ)', trap: 'PARASHA_CONFUNDIDA', why: 'Parashá Noaj está en Génesis (el arca y el diluvio).' },
+        { text: 'Parashá Bereshit (בְּרֵאשִׁית)', trap: 'PARASHA_CONFUNDIDA', why: 'Parashá Bereshit relata la Creación.' },
+        { text: 'Parashá Vaetjanán (sin Éxodo)', trap: 'LIBRO_CONFUNDIDO', why: 'Vaetjanán repite los Diez Mandamientos, pero está en Deuteronomio (Devarim), no en Éxodo.' }
+      ],
+      rule: 'Parashá Yitró (Éxodo 18–20) = revelación en el monte Sinaí y los Diez Mandamientos.',
+      hint: 'Lleva el nombre del suegro de Moisés.'
+    }
+  ],
+  HEB_PARASHA_TERMOS_Y_RAICES: [
+    {
+      prompt: 'En el estudio de la Parashá semanal, ¿qué significa exactamente la palabra **תּוֹרָה** (*Torá*) desde su raíz hebrea *yarah* (apuntar/enseñar)? 🔊',
+      audioTextHe: 'תּוֹרָה',
+      correct: 'Instrucción / Enseñanza / Guía (como una flecha que apunta al blanco)',
+      why: 'Correcto: aunque suele traducirse como "ley", su raíz hebrea significa literalmente "instrucción" o "guía para dar en el blanco".',
+      wrongs: [
+        { text: 'Castigo estricto', trap: 'TRADUCCION_ERRONEA', why: 'La raíz *yarah* expresa dirección y enseñanza paternal, no castigo.' },
+        { text: 'Cántico de guerra', trap: 'CONCEPTO_CRUZADO', why: 'Cántico es "Shirá" (שִׁירָה).' },
+        { text: 'Pausa musical', trap: 'CONCEPTO_CRUZADO', why: 'Pausa musical/reflexiva es "Selah" (סֶלָה).' }
+      ],
+      rule: 'Torá (תּוֹרָה) = Instrucción/Guía | Mitzvá (מִצְוָה) = Mandamiento | Berajá (בְּרָכָה) = Bendición.',
+      hint: 'Piensa en la idea de enseñanza y dirección hacia el blanco.'
+    },
+    {
+      prompt: '¿Qué significan los dos términos clave que aparecen constantemente en la Parashá: **חֶסֶד** (*Jesed*) y **צְדָקָה** (*Tzedaká*)? 🔊',
+      audioTextHe: 'חֶסֶד וּצְדָקָה',
+      correct: 'Bondad amorosa (misericordia) y Justicia (rectitud)',
+      why: 'Correcto: חֶסֶד (Jesed) es bondad leal/misericordia y צְדָקָה (Tzedaká, de la raíz Tzedek) significa justicia y rectitud aplicada.',
+      wrongs: [
+        { text: 'Guerra y Victoria', trap: 'VOCAB_CONFUNDIDO', why: 'Son valores éticos de compasión y justicia.' },
+        { text: 'Cielo y Tierra', trap: 'VOCAB_CONFUNDIDO', why: 'Cielo y tierra son Shamayim y Eretz.' },
+        { text: 'Silencio y Ayuno', trap: 'VOCAB_CONFUNDIDO', why: 'No corresponde al significado de Jesed y Tzedaká.' }
+      ],
+      rule: 'Jesed (חֶסֶד) = Bondad amorosa · Tzedaká (צְדָקָה) = Justicia/Rectitud · Emet (אֱמֶת) = Verdad.',
+      hint: 'Son dos de las virtudes éticas centrales de toda la Escritura.'
     }
   ]
 };

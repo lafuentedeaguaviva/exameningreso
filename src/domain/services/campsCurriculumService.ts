@@ -359,6 +359,19 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     icon: 'Volume2',
     colorHex: '#4338CA',
     visualOrder: 60
+  },
+  {
+    id: 'camp-heb-parasha',
+    schoolId: 'ESC_IDIOMAS',
+    subjectId: 'heb_parasha',
+    name: 'Parashá Bíblica: Torá y Términos Clave (Audio 🔊)',
+    description: 'Los 5 libros de la Torá en hebreo, las 54 Parashot semanales, Bereshit/Shemot/Yitró y raíces esenciales (Torá, Jesed, Tzedaká).',
+    suggestedGrade: '1° a 6° Sec.',
+    durationWeeks: 6,
+    isSequential: true,
+    icon: 'BookOpen',
+    colorHex: '#3730A3',
+    visualOrder: 70
   }
 ];
 
@@ -1295,6 +1308,53 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     workedExample: 'סֵפֶר (sefer = libro) → הַסֵּפֶר (hasefer = el libro) · בַּיִת (casa) → בְּבַיִת (en una casa).',
     topTrapWarning: 'Buscar el artículo "el" como palabra separada cuando en hebreo siempre va pegado (הַ־).',
     generator: { engine: 'HEBREW', templateId: 'HEB_PREFIJOS_INSEPARABLES' }
+  },
+
+  // ---- CAMPAMENTO PARASHÁ BÍBLICA ----
+  {
+    id: 'tema-parasha-libros',
+    campId: 'camp-heb-parasha',
+    order: 1,
+    title: 'Los 5 Libros de la Torá y las 54 Parashot (🔊)',
+    subtitle: 'Bereshit, Shemot, Vayikrá, Bamidbar y Devarim',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Una Parashá (פָּרָשָׁה) es una porción semanal de lectura de la Torá. En hebreo cada libro recibe su nombre de una palabra inicial clave del texto.',
+    goldenRule: '1. Bereshit (Génesis) · 2. Shemot (Éxodo) · 3. Vayikrá (Levítico) · 4. Bamidbar (Números) · 5. Devarim (Deuteronomio).',
+    mashalAnalogy: 'Las 54 Parashot son como 54 capítulos semanales que recorren todo el año en comunidad.',
+    workedExample: 'בְּמִדְבַּר (Bamidbar) = בְּ־ ("en") + מִדְבַּר ("desierto") → 4° libro (Números).',
+    topTrapWarning: 'Confundir Shemot ("Nombres" = Éxodo) con Devarim ("Palabras" = Deuteronomio).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_PARASHA_LIBROS_TORA' }
+  },
+  {
+    id: 'tema-parasha-claves',
+    campId: 'camp-heb-parasha',
+    order: 2,
+    title: 'Parashot Clave: Bereshit, Lej Lejá y Yitró (🔊)',
+    subtitle: 'Significado hebreo y eventos centrales de cada porción',
+    prerequisiteTopicId: 'tema-parasha-libros',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Conocer el nombre hebreo de cada Parashá resume al instante el mensaje espiritual e histórico de toda la porción semanal.',
+    goldenRule: 'Bereshit (Principio) · Noaj (Descanso) · Lej Lejá (Vete para ti) · Yitró (Sinaí y Diez Mandamientos).',
+    mashalAnalogy: 'El título hebreo de cada Parashá es la llave que abre el tema central de esa semana.',
+    workedExample: 'לֶךְ־לְךָ (Lej Lejá, Gn 12:1) = "Vete para ti", el llamado de Abraham a caminar en fe.',
+    topTrapWarning: 'Confundir Parashá Yitró (Éxodo, entrega en el Sinaí) con Vaetjanán (Deuteronomio, repetición).',
+    generator: { engine: 'HEBREW', templateId: 'HEB_PARASHA_BERESHIT_SHEMOT' }
+  },
+  {
+    id: 'tema-parasha-terminos',
+    campId: 'camp-heb-parasha',
+    order: 3,
+    title: 'Términos Esenciales: Torá, Jesed y Tzedaká (🔊)',
+    subtitle: 'Raíces hebreas clave para profundizar tu lectura semanal',
+    prerequisiteTopicId: 'tema-parasha-claves',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Entender las raíces hebreas detrás de palabras como Torá, Jesed y Tzedaká enriquece enormemente cada lectura de la Parashá.',
+    goldenRule: 'Torá (תּוֹרָה = Instrucción/Guía) · Jesed (חֶסֶד = Bondad amorosa) · Tzedaká (צְדָקָה = Justicia/Rectitud).',
+    mashalAnalogy: 'La raíz de Torá es apuntar una flecha hacia el blanco: no es una carga, sino la guía que te ayuda a acertar.',
+    workedExample: 'חֶסֶד וּצְדָקָה (Jesed uTzedaká) = Bondad amorosa y Justicia.',
+    topTrapWarning: 'Traducir "Torá" únicamente como ley fría en vez de su raíz hebrea "instrucción/guía".',
+    generator: { engine: 'HEBREW', templateId: 'HEB_PARASHA_TERMOS_Y_RAICES' }
   }
 ];
 

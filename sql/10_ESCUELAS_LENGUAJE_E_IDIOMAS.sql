@@ -18,7 +18,8 @@ INSERT INTO public.materias (
   ('heb', 'Idiomas (Hebreo Bíblico y Moderno)', 'HEB', 'HUMANIDADES', '#6366F1', 'BookOpen', NULL, 1, true, 70),
   ('heb_alefbet', 'Hebreo: Alef-Bet y Letras Sofit', 'HEB-ALF', 'HUMANIDADES', '#4F46E5', 'Sparkles', 'heb', 2, true, 10),
   ('heb_niqqud', 'Hebreo: Niqqud y Lectura', 'HEB-NIQ', 'HUMANIDADES', '#4338CA', 'BookOpen', 'heb', 2, true, 20),
-  ('heb_vocab', 'Hebreo: Vocabulario Bíblico y Moderno', 'HEB-VOC', 'HUMANIDADES', '#3730A3', 'Volume2', 'heb', 2, true, 30)
+  ('heb_vocab', 'Hebreo: Vocabulario Bíblico y Moderno', 'HEB-VOC', 'HUMANIDADES', '#3730A3', 'Volume2', 'heb', 2, true, 30),
+  ('heb_parasha', 'Parashá Bíblica (Torá y Raíces)', 'HEB-PAR', 'HUMANIDADES', '#312E81', 'BookOpen', 'heb', 2, true, 40)
 ON CONFLICT (id) DO UPDATE SET
   nombre = EXCLUDED.nombre,
   materia_padre_id = EXCLUDED.materia_padre_id,
@@ -47,7 +48,8 @@ INSERT INTO public.campamentos_rutas (
   ('camp-eng-b1', 'ESC_IDIOMAS', 'eng_b1', 'Inglés B1: Modales y Listening (Audio 🔊)', 'Verbos modales (should, must, can), falsos amigos y comprensión auditiva.', '5° a 6° Sec.', 4, true, 'Globe', '#0369A1', 30),
   ('camp-heb-alefbet', 'ESC_IDIOMAS', 'heb_alefbet', 'Hebreo 1: Alef-Bet y Letras Sofit (Audio 🔊)', 'Las 22 letras de derecha a izquierda, las 5 letras finales Sofit y trampas visuales (ב/כ, ה/ח).', '1° a 6° Sec.', 4, true, 'Sparkles', '#6366F1', 40),
   ('camp-heb-niqqud', 'ESC_IDIOMAS', 'heb_niqqud', 'Hebreo 2: Niqqud y Lectura Real (Audio 🔊)', 'Vocales Niqqud, Dagesh y lectura de palabras reales (Shalom, Selah, Emet, Mashal).', '1° a 6° Sec.', 4, true, 'BookOpen', '#4F46E5', 50),
-  ('camp-heb-vocab', 'ESC_IDIOMAS', 'heb_vocab', 'Hebreo 3: Bíblico, Moderno y Prefijos (Audio 🔊)', 'Saludos cotidianos (Boker Tov, Todá Rabá), palabras bíblicas (Bereshit, Ruaj) y prefijos הַ/וְ/בְּ/לְ.', '2° a 6° Sec.', 4, true, 'Volume2', '#4338CA', 60)
+  ('camp-heb-vocab', 'ESC_IDIOMAS', 'heb_vocab', 'Hebreo 3: Bíblico, Moderno y Prefijos (Audio 🔊)', 'Saludos cotidianos (Boker Tov, Todá Rabá), palabras bíblicas (Bereshit, Ruaj) y prefijos הַ/וְ/בְּ/לְ.', '2° a 6° Sec.', 4, true, 'Volume2', '#4338CA', 60),
+  ('camp-heb-parasha', 'ESC_IDIOMAS', 'heb_parasha', 'Parashá Bíblica: Torá y Términos Clave (Audio 🔊)', 'Los 5 libros de la Torá en hebreo, las 54 Parashot semanales, Bereshit/Shemot/Yitró y raíces esenciales.', '1° a 6° Sec.', 6, true, 'BookOpen', '#3730A3', 70)
 ON CONFLICT (id) DO UPDATE SET
   escuela_id = EXCLUDED.escuela_id,
   materia_id = EXCLUDED.materia_id,
