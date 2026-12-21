@@ -588,37 +588,22 @@ export function App() {
 
             {/* Selector del Header 100% aislado por Módulo (Campamentos vs. Ingreso Universitario) */}
             {effectiveActiveModule === 'CAMPAMENTOS' ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCampsSubView('CAMINO');
-                    setActiveView('campamentos');
-                  }}
-                  className="group inline-flex items-center gap-1.5 sm:gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 hover:bg-emerald-50/70 dark:hover:bg-slate-800/90 border border-emerald-200/90 dark:border-emerald-700/60 text-slate-900 dark:text-white text-xs transition-all min-w-0 max-w-full shadow-xs active:scale-[0.99]"
-                  title="Ver mi Campamento activo"
-                >
-                  <span className="px-2 py-0.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-[10px] uppercase tracking-wide shrink-0 shadow-2xs">
-                    ⛺ Campamentos
-                  </span>
-                  <span className="font-bold truncate max-w-[140px] sm:max-w-[260px]">
-                    {CampsCurriculumService.getCampById(CampsCurriculumService.getActiveCampId()).name}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCampsSubView('ESCUELAS');
-                    setActiveView('campamentos');
-                  }}
-                  className="hidden sm:inline-flex px-3 py-1.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold items-center gap-1 shrink-0 transition-all active:scale-95"
-                  title="Explorar todas las Escuelas y Campamentos"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Explorar Escuelas</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  setCampsSubView('CAMINO');
+                  setActiveView('campamentos');
+                }}
+                className="group inline-flex items-center gap-1.5 sm:gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 hover:bg-emerald-50/70 dark:hover:bg-slate-800/90 border border-emerald-200/90 dark:border-emerald-700/60 text-slate-900 dark:text-white text-xs transition-all min-w-0 max-w-full shadow-xs active:scale-[0.99]"
+                title="Volver a mi meta de hoy"
+              >
+                <span className="px-2 py-0.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-[10px] uppercase tracking-wide shrink-0 shadow-2xs">
+                  ⛺ Campamentos
+                </span>
+                <span className="font-bold truncate max-w-[160px] sm:max-w-[280px]">
+                  {CampsCurriculumService.getCampById(CampsCurriculumService.getActiveCampId()).name}
+                </span>
+              </button>
             ) : currentActiveCareer ? (
               <>
                 <button

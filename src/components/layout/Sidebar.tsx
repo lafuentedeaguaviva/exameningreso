@@ -204,7 +204,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
               >
                 <Compass className="w-4 h-4 shrink-0" />
-                {!isCollapsed && <span className="text-xs truncate">🗺️ Mi Camino Secuencial</span>}
+                {!isCollapsed && <span className="text-xs truncate">🎯 Hoy</span>}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCampsSubView?.('HORARIO');
+                  handleNavClick('campamentos');
+                }}
+                className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                  activeView === 'campamentos' && campsSubView === 'HORARIO'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                }`}
+              >
+                <Calendar className="w-4 h-4 shrink-0" />
+                {!isCollapsed && <span className="text-xs truncate">📅 Mi Horario</span>}
               </button>
 
               <button
@@ -220,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
               >
                 <Layers className="w-4 h-4 shrink-0" />
-                {!isCollapsed && <span className="text-xs truncate">🏫 Explorar Escuelas</span>}
+                {!isCollapsed && <span className="text-xs truncate">📚 Escuelas</span>}
               </button>
 
               {onOpenStudyTools && (

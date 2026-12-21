@@ -24,14 +24,11 @@ import {
   Zap,
   Award,
   ChevronRight,
-  Layers,
   Share2,
-  Calendar,
   Download,
   Gamepad2,
   Trophy,
-  ArrowRight,
-  Target
+  ArrowRight
 } from 'lucide-react';
 
 export type CampsSubView = 'CAMINO' | 'HORARIO' | 'ESCUELAS';
@@ -185,49 +182,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
   };
 
   return (
-    <div className="space-y-4 max-w-4xl mx-auto pb-12 animate-fadeIn">
-      {/* Navegación limpia de 3 pestañas: Hoy · Mi Horario · Escuelas */}
-      <div className="p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-1">
-        <button
-          type="button"
-          onClick={() => switchSubView('CAMINO')}
-          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
-            subView === 'CAMINO'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Target className="w-4 h-4 shrink-0" />
-          <span>Hoy</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => switchSubView('HORARIO')}
-          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
-            subView === 'HORARIO'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Calendar className="w-4 h-4 shrink-0" />
-          <span>Mi Horario</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => switchSubView('ESCUELAS')}
-          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
-            subView === 'ESCUELAS'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Layers className="w-4 h-4 shrink-0" />
-          <span>Escuelas</span>
-        </button>
-      </div>
-
+    <div className="space-y-4 max-w-3xl mx-auto pb-12 animate-fadeIn">
       {/* =================================================================== */}
       {/* PESTAÑA 1: HOY (1 SOLA ACCIÓN PRINCIPAL + RUTA DE TEMAS LIMPIA)     */}
       {/* =================================================================== */}

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   XCircle,
   Lightbulb,
+  ArrowLeft,
   ArrowRight,
   Sparkles,
   RotateCcw,
@@ -21,7 +22,8 @@ import {
   Zap,
   Volume2,
   ShieldAlert,
-  PenTool
+  PenTool,
+  BookOpen
 } from 'lucide-react';
 
 interface CampTopicPracticeModalProps {
@@ -40,11 +42,13 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   const [phase, setPhase] = useState<'MICRO_LESSON' | 'PRACTICE' | 'SUMMARY'>(() =>
     isSufficiencyBypass ? 'PRACTICE' : 'MICRO_LESSON'
   );
+  const [lessonCardIdx, setLessonCardIdx] = useState<0 | 1 | 2>(0);
   const [seedNonce, setSeedNonce] = useState<number>(0);
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState<boolean>(false);
   const [showScratchpad, setShowScratchpad] = useState<boolean>(false);
+  const [showLessonCheatSheet, setShowLessonCheatSheet] = useState<boolean>(false);
   const [correctCount, setCorrectCount] = useState<number>(0);
   const [finalScorePct, setFinalScorePct] = useState<number>(0);
   const [didMaster, setDidMaster] = useState<boolean>(false);
@@ -173,150 +177,214 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {phase === 'MICRO_LESSON' && (
             <div className="space-y-4">
-              {/* Guía Semanal de Parashá (Torá + 7 Aliyot + Haftará + Brit Hadashá) */}
-              {topic.parashaMeta && (
-                <div className="space-y-3">
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50/70 dark:from-amber-950/40 dark:to-slate-900 border border-amber-300/80 dark:border-amber-700/60 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
-                          📜 Parashá #{topic.parashaMeta.number} • {topic.parashaMeta.bookName}
-                        </span>
-                        <h4 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                          <span>{topic.parashaMeta.nameEs}</span>
-                          <span dir="rtl" className="text-xl text-amber-700 dark:text-amber-300 font-bold">
-                            {topic.parashaMeta.nameHe}
-                          </span>
-                        </h4>
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                          Significado literal: <strong>"{topic.parashaMeta.meaningEs}"</strong>
-                        </span>
-                      </div>
-                      {speechSynthesisWrapper.isSupported() && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            speechSynthesisWrapper.toggleSpeakHebrew(
-                              `parasha-title-${topic.parashaMeta!.id}`,
-                              topic.parashaMeta!.nameHe
-                            )
-                          }
-                          className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-black inline-flex items-center gap-1.5"
-                        >
-                          <Volume2 className="w-4 h-4" />
-                          <span>🔊 Escuchar</span>
-                        </button>
-                      )}
-                    </div>
+              {/* Indicador de Tarjeta 1/3, 2/3, 3/3 */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  {lessonCardIdx === 0
+                    ? 'Tarjeta 1 de 3 • ¿Qué es y cómo imaginarlo?'
+                    : lessonCardIdx === 1
+                      ? 'Tarjeta 2 de 3 • La Receta (Regla de Oro)'
+                      : 'Tarjeta 3 de 3 • Ejemplo Resuelto y Trampa #1'}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {([0, 1, 2] as const).map(idx => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setLessonCardIdx(idx)}
+                      aria-label={`Ir a tarjeta ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all ${
+                        lessonCardIdx === idx
+                          ? 'w-6 bg-emerald-500'
+                          : 'w-2 bg-slate-300 dark:bg-slate-700'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
 
-                    {/* 3 Lecturas Oficiales: Torá, Haftará y Brit Hadashá */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                      <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-amber-200 dark:border-amber-800/50">
-                        <span className="text-[10px] font-black uppercase text-amber-700 dark:text-amber-400 block">
-                          📜 Torá
-                        </span>
-                        <strong className="text-xs text-slate-900 dark:text-white">
-                          {topic.parashaMeta.torahRef}
-                        </strong>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-indigo-200 dark:border-indigo-800/50">
-                        <span className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-400 block">
-                          📖 Haftará (Profetas)
-                        </span>
-                        <strong className="text-xs text-slate-900 dark:text-white">
-                          {topic.parashaMeta.haftaraRef}
-                        </strong>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-emerald-200 dark:border-emerald-800/50">
-                        <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block">
-                          ✨ Brit Hadashá
-                        </span>
-                        <strong className="text-xs text-slate-900 dark:text-white">
-                          {topic.parashaMeta.britHadashaRef}
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Las 7 Aliyot Diarias (Domingo a Shabat) */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                      🗓️ Las 7 Aliyot (Lectura Diaria: Domingo a Shabat)
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                      {topic.parashaMeta.aliyot.map((aliyaRef, aIdx) => {
-                        const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Shabat'];
-                        return (
-                          <div
-                            key={aIdx}
-                            className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
-                          >
-                            <span className="font-black text-amber-700 dark:text-amber-400">
-                              {aIdx + 1}ª Aliyá ({dayNames[aIdx]})
+              {/* TARJETA 1: ¿QUÉ ES? + ANALOGÍA + DIBUJO SVG (o GUÍA PARASHÁ) */}
+              {lessonCardIdx === 0 && (
+                <div className="space-y-3.5 animate-fadeIn">
+                  {topic.parashaMeta && (
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50/70 dark:from-amber-950/40 dark:to-slate-900 border border-amber-300/80 dark:border-amber-700/60 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div>
+                            <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
+                              📜 Parashá #{topic.parashaMeta.number} • {topic.parashaMeta.bookName}
                             </span>
-                            <span className="font-semibold text-slate-800 dark:text-slate-200">
-                              {aliyaRef}
+                            <h4 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                              <span>{topic.parashaMeta.nameEs}</span>
+                              <span dir="rtl" className="text-xl text-amber-700 dark:text-amber-300 font-bold">
+                                {topic.parashaMeta.nameHe}
+                              </span>
+                            </h4>
+                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                              Significado literal: <strong>"{topic.parashaMeta.meaningEs}"</strong>
                             </span>
                           </div>
-                        );
-                      })}
+                          {speechSynthesisWrapper.isSupported() && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                speechSynthesisWrapper.toggleSpeakHebrew(
+                                  `parasha-title-${topic.parashaMeta!.id}`,
+                                  topic.parashaMeta!.nameHe
+                                )
+                              }
+                              className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-black inline-flex items-center gap-1.5"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                              <span>🔊 Escuchar</span>
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                          <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-amber-200 dark:border-amber-800/50">
+                            <span className="text-[10px] font-black uppercase text-amber-700 dark:text-amber-400 block">📜 Torá</span>
+                            <strong className="text-xs text-slate-900 dark:text-white">{topic.parashaMeta.torahRef}</strong>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-indigo-200 dark:border-indigo-800/50">
+                            <span className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-400 block">📖 Haftará</span>
+                            <strong className="text-xs text-slate-900 dark:text-white">{topic.parashaMeta.haftaraRef}</strong>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-emerald-200 dark:border-emerald-800/50">
+                            <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block">✨ Brit Hadashá</span>
+                            <strong className="text-xs text-slate-900 dark:text-white">{topic.parashaMeta.britHadashaRef}</strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                          🗓️ Las 7 Aliyot (Domingo a Shabat)
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                          {topic.parashaMeta.aliyot.map((aliyaRef, aIdx) => {
+                            const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Shabat'];
+                            return (
+                              <div
+                                key={aIdx}
+                                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+                              >
+                                <span className="font-black text-amber-700 dark:text-amber-400">
+                                  {aIdx + 1}ª Aliyá ({dayNames[aIdx]})
+                                </span>
+                                <span className="font-semibold text-slate-800 dark:text-slate-200">{aliyaRef}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              )}
+                  )}
 
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Micro-Lección (60 segundos)</span>
-                </span>
-                <p className="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
-                  {topic.microLessonSummary}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 space-y-1.5">
-                <span className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-300 block">
-                  ⭐ Regla de Oro
-                </span>
-                <div className="text-sm font-bold text-slate-900 dark:text-white overflow-x-auto">
-                  <MathRenderer text={topic.goldenRule} />
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-cyan-50/80 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/50 space-y-1.5">
-                <span className="text-[10px] font-black uppercase text-cyan-800 dark:text-cyan-300 block">
-                  💡 Analogía para recordarlo siempre
-                </span>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {topic.mashalAnalogy}
-                </p>
-              </div>
-
-              {/* Ejemplo Resuelto Paso a Paso (Micro-Lección v2.0) */}
-              {(topic.workedExample || questions[0]?.stepByStepSolution) && (
-                <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50 space-y-1.5">
-                  <span className="text-[10px] font-black uppercase text-indigo-800 dark:text-indigo-300 block">
-                    🧩 Ejemplo Resuelto Paso a Paso
-                  </span>
-                  <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed overflow-x-auto whitespace-pre-line">
-                    <MathRenderer text={topic.workedExample || questions[0].stepByStepSolution} />
-                  </div>
-                </div>
-              )}
-
-              {/* Alerta de Trampa #1 */}
-              {topic.topTrapWarning && (
-                <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 flex items-start gap-2.5">
-                  <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                  <div className="space-y-0.5 text-xs">
-                    <strong className="text-rose-800 dark:text-rose-300 block font-black uppercase text-[10px]">
-                      🚨 La Trampa #1 que debes evitar
-                    </strong>
-                    <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
-                      {topic.topTrapWarning}
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Explicación clara en 20 segundos</span>
+                    </span>
+                    <p className="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed font-medium">
+                      {topic.microLessonSummary}
                     </p>
                   </div>
+
+                  <div className="p-4 rounded-2xl bg-cyan-50/80 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/50 space-y-1.5">
+                    <span className="text-[10px] font-black uppercase text-cyan-800 dark:text-cyan-300 block">
+                      💡 Imagínalo así (Analogía cotidiana)
+                    </span>
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                      {topic.mashalAnalogy}
+                    </p>
+                  </div>
+
+                  {questions[0]?.diagramImageUrl && (
+                    <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                      <span className="text-[10px] font-black uppercase text-slate-500 block mb-2 text-center">
+                        👀 Míralo en dibujo
+                      </span>
+                      <div className="max-w-[300px] mx-auto">
+                        <QuestionDiagramImage src={questions[0].diagramImageUrl} alt={topic.title} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TARJETA 2: LA RECETA Y REGLA DE ORO */}
+              {lessonCardIdx === 1 && (
+                <div className="space-y-3.5 animate-fadeIn">
+                  <div className="p-5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border-2 border-amber-300 dark:border-amber-700 space-y-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
+                      ⭐ Regla de Oro (Memoriza solo esto)
+                    </span>
+                    <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white overflow-x-auto leading-relaxed">
+                      <MathRenderer text={topic.goldenRule} />
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                      🧭 Cómo resolverlo paso a paso
+                    </span>
+                    <ol className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                      <li className="flex items-start gap-2.5">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
+                        <span>Lee el enunciado despacio e identifica los datos clave (o las unidades / palabras señal).</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
+                        <span>Aplica la <strong>Regla de Oro</strong> de arriba usando el botón <strong>✏️ Borrador</strong> si necesitas hacer cuentas.</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">3</span>
+                        <span>Verifica si tu respuesta tiene sentido lógico antes de marcar la opción final.</span>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+              )}
+
+              {/* TARJETA 3: EJEMPLO RESUELTO PASO A PASO + LA TRAMPA #1 */}
+              {lessonCardIdx === 2 && (
+                <div className="space-y-3.5 animate-fadeIn">
+                  <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50 space-y-2">
+                    <span className="text-[10px] font-black uppercase text-indigo-800 dark:text-indigo-300 block">
+                      🧩 Ejemplo Resuelto Paso a Paso
+                    </span>
+                    <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed overflow-x-auto whitespace-pre-line">
+                      <MathRenderer text={topic.workedExample || questions[0]?.stepByStepSolution || topic.goldenRule} />
+                    </div>
+                  </div>
+
+                  {questions[0] && (
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                      <span className="text-[10px] font-black uppercase text-slate-500 block">
+                        🔎 Otro ejemplo guiado (cómo se ve en el ejercicio)
+                      </span>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white overflow-x-auto">
+                        <MathRenderer text={questions[0].questionLatex} />
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 overflow-x-auto whitespace-pre-line">
+                        <MathRenderer text={questions[0].stepByStepSolution} />
+                      </div>
+                    </div>
+                  )}
+
+                  {topic.topTrapWarning && (
+                    <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 flex items-start gap-2.5">
+                      <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5 text-xs">
+                        <strong className="text-rose-800 dark:text-rose-300 block font-black uppercase text-[10px]">
+                          🚨 La Trampa #1 que debes evitar
+                        </strong>
+                        <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                          {topic.topTrapWarning}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -393,19 +461,48 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 ) : (
                   <span />
                 )}
-                <button
-                  type="button"
-                  onClick={() => setShowScratchpad(prev => !prev)}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
-                    showScratchpad
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-                  }`}
-                >
-                  <PenTool className="w-3.5 h-3.5" />
-                  <span>{showScratchpad ? 'Ocultar Borrador' : '✏️ Borrador'}</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowLessonCheatSheet(prev => !prev)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
+                      showLessonCheatSheet
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>{showLessonCheatSheet ? 'Ocultar Lección' : '📖 Ver lección'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowScratchpad(prev => !prev)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
+                      showScratchpad
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                    }`}
+                  >
+                    <PenTool className="w-3.5 h-3.5" />
+                    <span>{showScratchpad ? 'Ocultar Borrador' : '✏️ Borrador'}</span>
+                  </button>
+                </div>
               </div>
+              {showLessonCheatSheet && (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300 dark:border-emerald-800 space-y-2 text-xs">
+                  <strong className="text-emerald-800 dark:text-emerald-300 block font-black uppercase text-[10px]">
+                    ⭐ Regla de Oro y Ejemplo rápido
+                  </strong>
+                  <div className="font-bold text-slate-900 dark:text-white overflow-x-auto">
+                    <MathRenderer text={topic.goldenRule} />
+                  </div>
+                  {topic.workedExample && (
+                    <div className="text-slate-700 dark:text-slate-200 overflow-x-auto whitespace-pre-line">
+                      <MathRenderer text={topic.workedExample} />
+                    </div>
+                  )}
+                </div>
+              )}
               {showHint && !selectedOptionId && (
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
                   {currentQ.lifelineHint}
@@ -518,14 +615,39 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         {/* Footer fijo para el pulgar */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
           {phase === 'MICRO_LESSON' && (
-            <button
-              type="button"
-              onClick={() => setPhase('PRACTICE')}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
-            >
-              <span>¡Entendido! Empezar Práctica (5 ejercicios)</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              {lessonCardIdx > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setLessonCardIdx(prev => (prev === 2 ? 1 : 0))}
+                  className="px-4 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-black text-sm inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Atrás</span>
+                </button>
+              )}
+              {lessonCardIdx < 2 ? (
+                <button
+                  type="button"
+                  onClick={() => setLessonCardIdx(prev => (prev === 0 ? 1 : 2))}
+                  className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+                >
+                  <span>
+                    {lessonCardIdx === 0 ? 'Siguiente: Ver la Receta (2/3)' : 'Siguiente: Ver Ejemplo Resuelto (3/3)'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPhase('PRACTICE')}
+                  className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+                >
+                  <span>¡Entendido! Empezar Práctica (5 ejercicios)</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           )}
           {phase === 'PRACTICE' && (
             <button
