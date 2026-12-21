@@ -1,4 +1,5 @@
-import { AuthenticatedUser } from '../../types/auth';
+import { AppModuleId, AuthenticatedUser, ModuleEntitlement, PlanCode, PlanStatus } from '../../types/auth';
+import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 
 export type PaywallTriggerReason =
   | 'SIMULADOR_OFICIAL'
@@ -54,6 +55,98 @@ export const FreemiumAccessService = {
 
   canAccessRevancha(user: AuthenticatedUser | null, isImpersonating: boolean = false): boolean {
     return this.hasPremiumAccess(user, isImpersonating);
+  },
+
+  /**
+   * Resuelve qué módulos (CAMPAMENTOS / INGRESO_UNIVERSITARIO) puede ver el usuario
+   * según su compra (entitlements), plan activo o rol.
+   * - Si solo compró Campamentos => ['CAMPAMENTOS']
+   * - Si solo compró Ingreso Universitario => ['INGRESO_UNIVERSITARIO']
+   * - Si tiene Combo o rol ADMIN/REVISOR => ['INGRESO_UNIVERSITARIO', 'CAMPAMENTOS']
+   * - Si está en plan GRATIS => respeta su módulo elegido en onboarding (default INGRESO_UNIVERSITARIO)
+   */
+  getEnabledModules(
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): ReadonlyArray<AppModuleId> {
+    if (!user) return ['INGRESO_UNIVERSITARIO'];
+    if (!isImpersonating && (user.role === 'ADMIN' || user.role === 'REVISOR')) {
+      return ['INGRESO_UNIVERSITARIO', 'CAMPAMENTOS'];
+    }
+
+    const activeFromEntitlements = (user.moduleEntitlements || [])
+      .filter(e => {
+        if (e.status !== 'ACTIVA') return false;
+        if (e.expiresAt && new Date(e.expiresAt).getTime() <= Date.now()) return false;
+        return true;
+      })
+      .map(e => e.moduleId);
+
+    const moduleSet = new Set<AppModuleId>(activeFromEntitlements);
+
+    if (this.hasPremiumAccess(user, isImpersonating)) {
+      if (user.planCode === 'COMBO_TOTAL_119') {
+        moduleSet.add('INGRESO_UNIVERSITARIO');
+        moduleSet.add('CAMPAMENTOS');
+      } else if (
+        user.planCode === 'CAMPAMENTO_4_SEMANAS_49' ||
+        user.planCode === 'CAMPAMENTO_VERANO_69'
+      ) {
+        moduleSet.add('CAMPAMENTOS');
+      } else {
+        moduleSet.add('INGRESO_UNIVERSITARIO');
+      }
+    }
+
+    if (moduleSet.size > 0) {
+      return Array.from(moduleSet);
+    }
+
+    return [user.preferredModule || 'INGRESO_UNIVERSITARIO'];
+  },
+
+  hasModuleAccess(
+    user: AuthenticatedUser | null,
+    moduleId: AppModuleId,
+    isImpersonating: boolean = false
+  ): boolean {
+    return this.getEnabledModules(user, isImpersonating).includes(moduleId);
+  },
+
+  canSwitchModules(
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): boolean {
+    return this.getEnabledModules(user, isImpersonating).length > 1;
+  },
+
+  async hydrateModuleEntitlementsFromDb(userId: string): Promise<ReadonlyArray<ModuleEntitlement>> {
+    if (!userId || userId.startsWith('local-') || !supabaseWrapper.hasActiveConnection()) {
+      return [];
+    }
+    const client = supabaseWrapper.getClient();
+    if (!client) return [];
+
+    try {
+      const { data, error } = await client
+        .from('usuario_modulos_acceso')
+        .select('modulo_id, plan_code, estado, fecha_expiracion')
+        .eq('usuario_id', userId);
+
+      if (error || !Array.isArray(data)) return [];
+      return data
+        .filter(
+          row => row.modulo_id === 'INGRESO_UNIVERSITARIO' || row.modulo_id === 'CAMPAMENTOS'
+        )
+        .map(row => ({
+          moduleId: row.modulo_id as AppModuleId,
+          planCode: (row.plan_code || 'GRATIS') as PlanCode,
+          status: (row.estado || 'ACTIVA') as PlanStatus,
+          expiresAt: row.fecha_expiracion ? String(row.fecha_expiracion) : null
+        }));
+    } catch {
+      return [];
+    }
   },
 
   getPaywallCopy(reason: PaywallTriggerReason): {

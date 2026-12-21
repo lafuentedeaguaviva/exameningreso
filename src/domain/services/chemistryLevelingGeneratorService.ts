@@ -21,11 +21,13 @@ export type ChemistryLevelingTemplateId =
   | 'QUIMICA_NOMENCLATURA_INORGANICA'
   | 'QUIMICA_BALANCEO_ECUACIONES'
   | 'QUIMICA_SOLUCIONES_MOLARIDAD'
-  | 'QUIMICA_GASES_IDEALES';
+  | 'QUIMICA_GASES_IDEALES'
+  | 'QUIMICA_ORGANICA_HIDROCARBUROS'
+  | 'QUIMICA_PH_ACIDOS_BASES';
 
 export interface ChemistryTemplateDefinition {
   readonly id: ChemistryLevelingTemplateId;
-  readonly area: 'ESTEQUIOMETRÍA' | 'ESTRUCTURA ATÓMICA' | 'NOMENCLATURA' | 'FISICOQUÍMICA';
+  readonly area: 'ESTEQUIOMETRÍA' | 'ESTRUCTURA ATÓMICA' | 'NOMENCLATURA' | 'FISICOQUÍMICA' | 'QUÍMICA ORGÁNICA';
   readonly topicId: string;
   readonly topicName: string;
   readonly subtopicId: string;
@@ -46,7 +48,7 @@ export interface GeneratedChemistryOption {
 export interface GeneratedChemistryLevelingQuestion {
   readonly id: string;
   readonly templateId: ChemistryLevelingTemplateId;
-  readonly area: 'ESTEQUIOMETRÍA' | 'ESTRUCTURA ATÓMICA' | 'NOMENCLATURA' | 'FISICOQUÍMICA';
+  readonly area: 'ESTEQUIOMETRÍA' | 'ESTRUCTURA ATÓMICA' | 'NOMENCLATURA' | 'FISICOQUÍMICA' | 'QUÍMICA ORGÁNICA';
   readonly subjectId: string;
   readonly topicId: string;
   readonly topicName: string;
@@ -87,6 +89,26 @@ export const CHEMISTRY_LEVELING_TEMPLATES: ReadonlyArray<ChemistryTemplateDefini
     subtopicName: 'Conversión Gramos ↔ Moles',
     conceptFamilyId: 'fam-niv-quim-moles-gramos',
     label: 'Conversión Gramos y Moles'
+  },
+  {
+    id: 'QUIMICA_ORGANICA_HIDROCARBUROS',
+    area: 'QUÍMICA ORGÁNICA',
+    topicId: 'tema-niv-quim-organica',
+    topicName: 'Química Orgánica: Hidrocarburos',
+    subtopicId: 'sub-niv-quim-alcanos-alquenos',
+    subtopicName: 'Fórmula Global de Alcanos, Alquenos y Alquinos',
+    conceptFamilyId: 'fam-niv-quim-hidrocarburos',
+    label: 'Orgánica · Alcanos, Alquenos y Alquinos'
+  },
+  {
+    id: 'QUIMICA_PH_ACIDOS_BASES',
+    area: 'FISICOQUÍMICA',
+    topicId: 'tema-niv-quim-acidos-bases',
+    topicName: 'Ácidos, Bases y Escala de pH',
+    subtopicId: 'sub-niv-quim-ph-poh',
+    subtopicName: 'Relación pH + pOH = 14 y Carácter Ácido/Básico',
+    conceptFamilyId: 'fam-niv-quim-ph-poh',
+    label: 'Fisicoquímica · Escala de pH y pOH'
   },
   {
     id: 'QUIMICA_ESTRUCTURA_ATOMICA',
@@ -1135,6 +1157,129 @@ export const ChemistryLevelingGeneratorService = {
         case 'QUIMICA_GASES_IDEALES':
           candidate = generateGasesQuestion(params.subjectId, diff);
           break;
+        case 'QUIMICA_ORGANICA_HIDROCARBUROS': {
+          const tpl = CHEMISTRY_LEVELING_TEMPLATES.find(t => t.id === 'QUIMICA_ORGANICA_HIDROCARBUROS')!;
+          const qId = makeUid('niv-qui-org');
+          const series = [
+            { kind: 'alcano', prefix: 'Propano', n: 3, h: 8, formula: 'C_3H_8' },
+            { kind: 'alcano', prefix: 'Butano', n: 4, h: 10, formula: 'C_4H_{10}' },
+            { kind: 'alcano', prefix: 'Pentano', n: 5, h: 12, formula: 'C_5H_{12}' },
+            { kind: 'alqueno', prefix: 'Propeno', n: 3, h: 6, formula: 'C_3H_6' },
+            { kind: 'alqueno', prefix: 'Buteno', n: 4, h: 8, formula: 'C_4H_8' },
+            { kind: 'alquino', prefix: 'Propino', n: 3, h: 4, formula: 'C_3H_4' },
+            { kind: 'alquino', prefix: 'Butino', n: 4, h: 6, formula: 'C_4H_6' }
+          ] as const;
+          const item = pickRandom(series);
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 45,
+            questionLatex: `¿Cuál es la fórmula molecular correcta del hidrocarburo **${item.prefix}** (${item.kind} de $${item.n}$ carbonos)?`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: `$\\text{${item.formula}}$`,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: para un ${item.kind} con $n=${item.n}$ carbonos corresponde $${item.formula}$.`
+              },
+              [
+                {
+                  textLatex: `$C_${item.n}H_{${item.h + 2}}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONCEPTO_CRUZADO',
+                  explanationLatex: 'Aplicaste la fórmula de otra serie homóloga (alcano/alqueno/alquino).'
+                },
+                {
+                  textLatex: `$C_${item.n}H_{${Math.max(2, item.h - 2)}}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONCEPTO_CRUZADO',
+                  explanationLatex: 'Restaste 2 hidrógenos de más.'
+                },
+                {
+                  textLatex: `$C_${item.n + 1}H_{${item.h}}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'PREFIJO_INCORRECTO',
+                  explanationLatex: `El prefijo de ${item.prefix} indica exactamente $${item.n}$ átomos de carbono.`
+                }
+              ]
+            ),
+            trapAnalysis: 'Confundir terminaciones -ano ($2n+2$), -eno ($2n$) e -ino ($2n-2$).',
+            stepByStepSolution: `1. Identificamos el número de carbonos ($n=${item.n}$) y la terminación (${item.kind}).\n2. Aplicamos la fórmula global: $${item.formula}$.`,
+            examTip: 'Escalera de hidrógenos: Alcano ($2n+2$) → Alqueno ($2n$) → Alquino ($2n-2$). Cada enlace extra quita 2 H.',
+            mashalAnalogy: 'Cada doble o triple enlace es como darse las manos con dos dedos extra: pierdes 2 hidrógenos libres.',
+            goldenRule: 'Alcanos $C_nH_{2n+2}$, Alquenos $C_nH_{2n}$, Alquinos $C_nH_{2n-2}$.',
+            lifelineHint: `Recuerda: Met=1, Et=2, Prop=3, But=4, Pent=5.`,
+            bibliographicSource: 'Química Orgánica — McMurry / Nivelación Escolar'
+          };
+          break;
+        }
+        case 'QUIMICA_PH_ACIDOS_BASES': {
+          const tpl = CHEMISTRY_LEVELING_TEMPLATES.find(t => t.id === 'QUIMICA_PH_ACIDOS_BASES')!;
+          const qId = makeUid('niv-qui-ph');
+          const ph = pickRandom([2, 3, 4, 5, 9, 10, 11, 12]);
+          const poh = 14 - ph;
+          const nature = ph < 7 ? 'ácida' : 'básica (alcalina)';
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 40,
+            questionLatex: `Una solución acuosa a $25\\,^\\circ\\text{C}$ tiene un **$pH = ${ph}$**. ¿Cuál es su valor de **$pOH$** y su carácter químico?`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: `$pOH = ${poh}$ (solución ${nature})`,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: $pH + pOH = 14 \\Rightarrow pOH = 14 - ${ph} = ${poh}$, y como $pH ${ph < 7 ? '<' : '>'} 7$ es ${nature}.`
+              },
+              [
+                {
+                  textLatex: `$pOH = ${poh}$ (solución ${ph < 7 ? 'básica' : 'ácida'})`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONCEPTO_CRUZADO',
+                  explanationLatex: 'El cálculo de $pOH$ es correcto, pero invertiste el carácter ácido/básico.'
+                },
+                {
+                  textLatex: `$pOH = ${ph}$ (solución ${nature})`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'ERROR_CONCEPTUAL',
+                  explanationLatex: '$pH$ y $pOH$ solo son iguales cuando ambos valen 7 (neutro).'
+                },
+                {
+                  textLatex: `$pOH = ${Math.abs(7 - ph)}$ (solución neutra)`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'FORMULA_INVERTIDA',
+                  explanationLatex: 'Se resta de 14, no de 7.'
+                }
+              ]
+            ),
+            trapAnalysis: 'Invertir la escala de pH pensando que pH alto es ácido, o restar de 7 en lugar de 14.',
+            stepByStepSolution: `1. Aplicamos $pOH = 14 - pH = 14 - ${ph} = ${poh}$.\n2. Como $pH = ${ph}$ es ${ph < 7 ? 'menor' : 'mayor'} que 7, la solución es **${nature}**.`,
+            examTip: '$pH < 7$ Ácido (limón), $pH = 7$ Neutro (agua), $pH > 7$ Básico (jabón).',
+            mashalAnalogy: 'pH y pOH son dos partes de una barra de 14 cm: lo que crece uno, se encoge el otro.',
+            goldenRule: '$pH + pOH = 14$ a $25\\,^\\circ\\text{C}$.',
+            lifelineHint: `Resta ${ph} de 14 para hallar el pOH.`,
+            bibliographicSource: 'Química — Chang / Nivelación Ácidos y Bases'
+          };
+          break;
+        }
       }
       if (targetDiff !== candidate.difficultyLevel) {
         candidate = {

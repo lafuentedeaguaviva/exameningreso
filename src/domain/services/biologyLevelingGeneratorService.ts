@@ -30,7 +30,8 @@ export type BiologyLevelingTemplateId =
   | 'BIOLOGIA_ANATOMIA_FISIOLOGIA'
   | 'BIOLOGIA_BIOENERGETICA'
   | 'BIOLOGIA_OSTEOLOGIA_HUESOS'
-  | 'BIOLOGIA_SISTEMAS_MEDICOS_SVG';
+  | 'BIOLOGIA_SISTEMAS_MEDICOS_SVG'
+  | 'BIOLOGIA_ECOLOGIA_ECOSISTEMAS';
 
 export type BiologyDifficultyLevel = 1 | 2 | 3 | 4 | 5;
 export type BiologyDifficultyMode = '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
@@ -40,7 +41,8 @@ export type BiologyLevelingArea =
   | 'BIOLOGÍA MOLECULAR'
   | 'BIOLOGÍA CELULAR'
   | 'ANATOMÍA HUMANA'
-  | 'BIOENERGÉTICA';
+  | 'BIOENERGÉTICA'
+  | 'ECOLOGÍA';
 
 export interface BiologyTemplateDefinition {
   readonly id: BiologyLevelingTemplateId;
@@ -87,6 +89,16 @@ export interface GeneratedBiologyLevelingQuestion {
 }
 
 export const BIOLOGY_LEVELING_TEMPLATES: ReadonlyArray<BiologyTemplateDefinition> = [
+  {
+    id: 'BIOLOGIA_ECOLOGIA_ECOSISTEMAS',
+    area: 'ECOLOGÍA',
+    topicId: 'tema-niv-bio-ecologia',
+    topicName: 'Ecología y Cadenas Tróficas',
+    subtopicId: 'sub-niv-bio-niveles-troficos',
+    subtopicName: 'Productores, Consumidores y Descomponedores',
+    conceptFamilyId: 'fam-niv-bio-ecologia',
+    label: 'Ecología · Cadenas Tróficas y Ecosistemas'
+  },
   {
     id: 'BIOLOGIA_GENETICA_PUNNETT',
     area: 'GENÉTICA',
@@ -1206,6 +1218,73 @@ export const BiologyLevelingGeneratorService = {
         case 'BIOLOGIA_SISTEMAS_MEDICOS_SVG':
           candidate = generateMedicalSystemsSvgQuestion(params.subjectId, diff);
           break;
+        case 'BIOLOGIA_ECOLOGIA_ECOSISTEMAS': {
+          const tpl = BIOLOGY_LEVELING_TEMPLATES.find(t => t.id === 'BIOLOGIA_ECOLOGIA_ECOSISTEMAS')!;
+          const qId = makeUid('niv-bio-eco');
+          const cases = [
+            {
+              organism: 'las plantas verdes y algas fotosintéticas',
+              role: 'Productores (autótrofos)',
+              wrong1: 'Consumidores primarios (herbívoros)',
+              wrong2: 'Descomponedores (saprófitos)',
+              wrong3: 'Consumidores terciarios (carnívoros)',
+              why: 'Transforman la energía solar en materia orgánica mediante la fotosíntesis.'
+            },
+            {
+              organism: 'los hongos y bacterias del suelo que reciclan materia muerta',
+              role: 'Descomponedores',
+              wrong1: 'Productores primarios',
+              wrong2: 'Consumidores herbívoros',
+              wrong3: 'Parásitos autótrofos',
+              why: 'Degradan restos orgánicos devolviendo nutrientes minerales al suelo para cerrar el ciclo.'
+            },
+            {
+              organism: 'la vicuña y la llama del Altiplano boliviano al alimentarse de pastos',
+              role: 'Consumidores primarios (herbívoros)',
+              wrong1: 'Productores primarios',
+              wrong2: 'Descomponedores',
+              wrong3: 'Consumidores cuaternarios',
+              why: 'Se alimentan directamente de los productores (plantas).'
+            }
+          ] as const;
+          const item = pickRandom(cases);
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 40,
+            questionLatex: `Dentro de una cadena trófica, ¿qué nivel ecológico cumplen **${item.organism}**?`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: item.role,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: ${item.why}`
+              },
+              [
+                { textLatex: item.wrong1, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: 'No corresponde a ese eslabón trófico.' },
+                { textLatex: item.wrong2, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: 'Confundiste la función ecológica en el ecosistema.' },
+                { textLatex: item.wrong3, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: 'Revisa quién produce, quién consume y quién recicla.' }
+              ]
+            ),
+            trapAnalysis: 'Confundir descomponedores (hongos/bacterias) con productores o consumidores primarios.',
+            stepByStepSolution: `1. Identificamos cómo obtienen energía ${item.organism}.\n2. ${item.why}\n3. Por tanto, son **${item.role}**.`,
+            examTip: 'Base de toda pirámide: Productores (plantas) → Herbívoros (1°) → Carnívoros (2°/3°) → Descomponedores (cierran el ciclo).',
+            mashalAnalogy: 'En un ecosistema, las plantas son la cocina (productores), los animales son los comensales y los hongos son el equipo de reciclaje.',
+            goldenRule: 'Solo los productores fabrican su propio alimento (autótrofos); el resto son heterótrofos.',
+            lifelineHint: 'Pregúntate: ¿fabrican alimento con luz solar, comen plantas o reciclan restos?',
+            bibliographicSource: 'Biología — Campbell / Ecología Escolar Bolivia'
+          };
+          break;
+        }
       }
 
       if (targetDifficulty !== candidate.difficultyLevel) {

@@ -8,19 +8,27 @@ import { DeepSeekIngestionService } from './deepseekIngestionService';
 import { buildVector2DRecipe } from './svgDiagramResolver';
 
 export type PhysicsLevelingTemplateId =
+  | 'FISICA_CONVERSION_UNIDADES_SI'
   | 'FISICA_VECTORES_RESULTANTE'
   | 'FISICA_MRU_CONVERSION'
   | 'FISICA_MRUV_ACELERACION'
   | 'FISICA_CAIDA_LIBRE'
+  | 'FISICA_ESTATICA_EQUILIBRIO'
   | 'FISICA_DINAMICA_NEWTON'
   | 'FISICA_TRABAJO_ENERGIA'
+  | 'FISICA_HIDROSTATICA_PRESION'
+  | 'FISICA_TERMODINAMICA_CALOR'
   | 'FISICA_LEY_DE_OHM';
 
 export type PhysicsLevelingArea =
+  | 'MAGNITUDES'
   | 'VECTORES'
   | 'CINEMÁTICA'
+  | 'ESTÁTICA'
   | 'DINÁMICA'
   | 'ENERGÍA'
+  | 'FLUIDOS'
+  | 'TERMODINÁMICA'
   | 'ELECTRICIDAD';
 
 export interface PhysicsTemplateDefinition {
@@ -68,6 +76,16 @@ export interface GeneratedPhysicsLevelingQuestion {
 }
 
 export const PHYSICS_LEVELING_TEMPLATES: ReadonlyArray<PhysicsTemplateDefinition> = [
+  {
+    id: 'FISICA_CONVERSION_UNIDADES_SI',
+    area: 'MAGNITUDES',
+    topicId: 'tema-niv-fis-magnitudes',
+    topicName: 'Magnitudes y Conversión de Unidades (SI)',
+    subtopicId: 'sub-niv-fis-unidades-si',
+    subtopicName: 'Factores de Conversión de Longitud, Masa y Tiempo',
+    conceptFamilyId: 'fam-niv-fis-unidades-si',
+    label: 'Magnitudes · Conversión de Unidades SI'
+  },
   {
     id: 'FISICA_VECTORES_RESULTANTE',
     area: 'VECTORES',
@@ -127,6 +145,36 @@ export const PHYSICS_LEVELING_TEMPLATES: ReadonlyArray<PhysicsTemplateDefinition
     subtopicName: 'Energía Cinética y Potencial',
     conceptFamilyId: 'fam-niv-fis-energia',
     label: 'Energía · Cinética y Potencial'
+  },
+  {
+    id: 'FISICA_ESTATICA_EQUILIBRIO',
+    area: 'ESTÁTICA',
+    topicId: 'tema-niv-fis-estatica',
+    topicName: 'Estática y Equilibrio de Fuerzas',
+    subtopicId: 'sub-niv-fis-equilibrio-fuerzas',
+    subtopicName: 'Primera Condición de Equilibrio (ΣF = 0)',
+    conceptFamilyId: 'fam-niv-fis-estatica',
+    label: 'Estática · Equilibrio de Fuerzas y Peso'
+  },
+  {
+    id: 'FISICA_HIDROSTATICA_PRESION',
+    area: 'FLUIDOS',
+    topicId: 'tema-niv-fis-fluidos',
+    topicName: 'Hidrostática y Presión',
+    subtopicId: 'sub-niv-fis-presion-hidrostatica',
+    subtopicName: 'Presión Hidrostática (P = ρ·g·h)',
+    conceptFamilyId: 'fam-niv-fis-hidrostatica',
+    label: 'Fluidos · Presión Hidrostática (P = ρgh)'
+  },
+  {
+    id: 'FISICA_TERMODINAMICA_CALOR',
+    area: 'TERMODINÁMICA',
+    topicId: 'tema-niv-fis-termodinamica',
+    topicName: 'Temperatura y Calorimetría',
+    subtopicId: 'sub-niv-fis-escalas-termicas',
+    subtopicName: 'Escalas Térmicas (°C ↔ K ↔ °F)',
+    conceptFamilyId: 'fam-niv-fis-escalas-termicas',
+    label: 'Termodinámica · Escalas Térmicas (°C/K/°F)'
   },
   {
     id: 'FISICA_LEY_DE_OHM',
@@ -1007,6 +1055,234 @@ export const PhysicsLevelingGeneratorService = {
         case 'FISICA_CAIDA_LIBRE':
           candidate = generateFreeFallQuestion(params.subjectId, diff);
           break;
+        case 'FISICA_CONVERSION_UNIDADES_SI': {
+          const tpl = PHYSICS_LEVELING_TEMPLATES.find(t => t.id === 'FISICA_CONVERSION_UNIDADES_SI')!;
+          const qId = makeUid('niv-fis-uni');
+          const km = pickRandom([1.5, 2.4, 3.5, 4.2, 6.5]);
+          const meters = Math.round(km * 1000);
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 35,
+            questionLatex: `Un estudiante recorre **$${km}\\text{ km}$** hasta su colegio. ¿A cuántos metros equivale esta distancia en el Sistema Internacional (SI)?`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: `$${meters}\\text{ m}$`,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: $1\\text{ km} = 1000\\text{ m}$, por tanto $${km} \\times 1000 = ${meters}\\text{ m}$.`
+              },
+              [
+                {
+                  textLatex: `$${Math.round(km * 100)}\\text{ m}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONVERSION_UNIDADES',
+                  explanationLatex: 'Multiplicaste por 100 en lugar de 1000.'
+                },
+                {
+                  textLatex: `$${Math.round(km * 10)}\\text{ m}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONVERSION_UNIDADES',
+                  explanationLatex: 'Un kilómetro equivale a $10^3 = 1000$ metros, no 10.'
+                },
+                {
+                  textLatex: `$${(km / 1000).toFixed(4)}\\text{ m}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'FORMULA_INVERTIDA',
+                  explanationLatex: 'Dividiste entre 1000 en lugar de multiplicar.'
+                }
+              ]
+            ),
+            trapAnalysis: 'Confundir factores de prefijos métricos (kilo = 1000, centi = 1/100) o dividir en vez de multiplicar.',
+            stepByStepSolution: `1. Factor de conversión: $1\\text{ km} = 1000\\text{ m}$.\n2. Multiplicamos: $${km}\\text{ km} \\times \\frac{1000\\text{ m}}{1\\text{ km}} = ${meters}\\text{ m}$.`,
+            examTip: 'El prefijo "kilo" (k) siempre significa $\\times 1000$.',
+            mashalAnalogy: 'Cambiar kilómetros a metros es como cambiar billetes grandes a monedas: obtienes un número más grande.',
+            goldenRule: '$1\\text{ km} = 1000\\text{ m}$, $1\\text{ kg} = 1000\\text{ g}$, $1\\text{ h} = 3600\\text{ s}$.',
+            lifelineHint: `Multiplica ${km} por 1000.`,
+            bibliographicSource: 'Física Universitaria — Sears Zemansky (Nivelación SI)'
+          };
+          break;
+        }
+        case 'FISICA_ESTATICA_EQUILIBRIO': {
+          const tpl = PHYSICS_LEVELING_TEMPLATES.find(t => t.id === 'FISICA_ESTATICA_EQUILIBRIO')!;
+          const qId = makeUid('niv-fis-est');
+          const mass = randInt(4, 15);
+          const weight = mass * 10;
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 45,
+            questionLatex: `Un bloque de masa **$m = ${mass}\\text{ kg}$** cuelga en reposo de una cuerda vertical (usa $g = 10\\text{ m/s}^2$). ¿Cuál es la tensión $T$ de la cuerda?`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: `$${weight}\\text{ N}$`,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: en equilibrio $\\sum F_y = 0 \\Rightarrow T = W = m\\cdot g = ${mass} \\times 10 = ${weight}\\text{ N}$.`
+              },
+              [
+                {
+                  textLatex: `$${mass}\\text{ N}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONCEPTO_CRUZADO',
+                  explanationLatex: 'Confundiste masa (kg) con peso (N). Debes multiplicar por $g = 10\\text{ m/s}^2$.'
+                },
+                {
+                  textLatex: `$${weight / 2}\\text{ N}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'FORMULA_INVERTIDA',
+                  explanationLatex: 'Solo se divide entre 2 si hubiera dos cuerdas verticales sosteniendo el bloque.'
+                },
+                {
+                  textLatex: `$${mass + 10}\\text{ N}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'ERROR_ARITMETICO',
+                  explanationLatex: 'El peso es producto ($m \\cdot g$), no suma ($m + g$).'
+                }
+              ]
+            ),
+            trapAnalysis: 'Confundir masa en kilogramos con fuerza/peso en Newtons.',
+            stepByStepSolution: `1. Calculamos el peso: $W = m \\cdot g = ${mass}\\text{ kg} \\cdot 10\\text{ m/s}^2 = ${weight}\\text{ N}$.\n2. Por equilibrio ($\\sum F_y = 0$): $T - W = 0 \\Rightarrow T = ${weight}\\text{ N}$.`,
+            examTip: 'Si el cuerpo está en reposo o con velocidad constante, fuerzas hacia arriba = fuerzas hacia abajo.',
+            mashalAnalogy: 'En una cuerda en reposo, lo que jala hacia arriba (tensión) debe empatar exactamente con lo que jala hacia abajo (peso).',
+            goldenRule: 'Equilibrio traslacional: $\\sum F = 0$ y $W = m \\cdot g$.',
+            lifelineHint: `Multiplica la masa (${mass} kg) por g = 10 m/s².`,
+            bibliographicSource: 'Física Conceptual — Hewitt / Nivelación Mecánica'
+          };
+          break;
+        }
+        case 'FISICA_HIDROSTATICA_PRESION': {
+          const tpl = PHYSICS_LEVELING_TEMPLATES.find(t => t.id === 'FISICA_HIDROSTATICA_PRESION')!;
+          const qId = makeUid('niv-fis-hid');
+          const h = randInt(2, 8);
+          const pressureKpa = h * 10; // rho=1000, g=10 => 10000*h Pa = 10*h kPa
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 50,
+            questionLatex: `Calcula la presión hidrostática en el fondo de una piscina de agua ($\\rho = 1000\\text{ kg/m}^3$) a una profundidad de **$h = ${h}\\text{ m}$** (usa $g = 10\\text{ m/s}^2$):`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: `$${pressureKpa}\\text{ kPa}$`,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: $P = \\rho g h = 1000 \\times 10 \\times ${h} = ${pressureKpa * 1000}\\text{ Pa} = ${pressureKpa}\\text{ kPa}$.`
+              },
+              [
+                {
+                  textLatex: `$${h}\\text{ kPa}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONVERSION_UNIDADES',
+                  explanationLatex: 'Olvidaste multiplicar por la gravedad $g = 10\\text{ m/s}^2$.'
+                },
+                {
+                  textLatex: `$${pressureKpa * 10}\\text{ kPa}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONVERSION_UNIDADES',
+                  explanationLatex: 'Error de potencia de 10 al pasar de Pascales (Pa) a kiloPascales (kPa).'
+                },
+                {
+                  textLatex: `$${Math.round(1000 / h)}\\text{ kPa}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'FORMULA_INVERTIDA',
+                  explanationLatex: 'La presión hidrostática aumenta proporcionalmente con la profundidad $h$.'
+                }
+              ]
+            ),
+            trapAnalysis: 'Confundir Pascales (Pa) con kiloPascales (kPa) u omitir la gravedad $g$.',
+            stepByStepSolution: `1. Aplicamos $P = \\rho \\cdot g \\cdot h = 1000 \\cdot 10 \\cdot ${h} = ${pressureKpa * 1000}\\text{ Pa}$.\n2. Dividimos entre 1000 para expresar en kPa: $P = ${pressureKpa}\\text{ kPa}$.`,
+            examTip: 'En agua pura, cada $1\\text{ m}$ de profundidad suma exactamente $10\\text{ kPa}$ ($10\\,000\\text{ Pa}$).',
+            mashalAnalogy: 'Mientras más hondo buceas, más columna de agua cargas sobre tus oídos.',
+            goldenRule: 'Presión hidrostática: $P = \\rho \\cdot g \\cdot h$.',
+            lifelineHint: `Multiplica 1000 × 10 × ${h} y divide entre 1000 para obtener kPa.`,
+            bibliographicSource: 'Física Universitaria — Sears Zemansky (Fluidos)'
+          };
+          break;
+        }
+        case 'FISICA_TERMODINAMICA_CALOR': {
+          const tpl = PHYSICS_LEVELING_TEMPLATES.find(t => t.id === 'FISICA_TERMODINAMICA_CALOR')!;
+          const qId = makeUid('niv-fis-ter');
+          const c = pickRandom([0, 20, 25, 27, 37, 50, 100]);
+          const k = c + 273;
+          candidate = {
+            id: qId,
+            templateId: tpl.id,
+            area: tpl.area,
+            subjectId: params.subjectId,
+            topicId: tpl.topicId,
+            topicName: tpl.topicName,
+            subtopicId: tpl.subtopicId,
+            subtopicName: tpl.subtopicName,
+            conceptFamilyId: tpl.conceptFamilyId,
+            difficultyLevel: diff,
+            estimatedSeconds: 35,
+            questionLatex: `Una muestra de laboratorio se encuentra a **$${c}\\,^\\circ\\text{C}$**. ¿Cuál es su temperatura equivalente en la escala absoluta Kelvin ($\\text{K}$)?`,
+            options: buildBalancedOptions(
+              qId,
+              {
+                textLatex: `$${k}\\text{ K}$`,
+                isCorrect: true,
+                cognitiveTrapType: 'NINGUNA',
+                explanationLatex: `Correcto: $T(\\text{K}) = T(^\\circ\\text{C}) + 273 = ${c} + 273 = ${k}\\text{ K}$.`
+              },
+              [
+                {
+                  textLatex: `$${Math.abs(c - 273)}\\text{ K}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'ERROR_SIGNO',
+                  explanationLatex: 'Restaste 273 en lugar de sumarlo. Para pasar de °C a K siempre se SUMA 273.'
+                },
+                {
+                  textLatex: `$${c + 32}\\text{ K}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'CONCEPTO_CRUZADO',
+                  explanationLatex: 'Sumar 32 se asocia a la escala Fahrenheit, no a Kelvin.'
+                },
+                {
+                  textLatex: `$${k + 100}\\text{ K}$`,
+                  isCorrect: false,
+                  cognitiveTrapType: 'ERROR_ARITMETICO',
+                  explanationLatex: 'Revisa la suma $${c} + 273$.'
+                }
+              ]
+            ),
+            trapAnalysis: 'Restar 273 cuando se convierte de Celsius a Kelvin (el error opuesto).',
+            stepByStepSolution: `1. Usamos la relación $K = ^\\circ\\text{C} + 273$.\n2. Sustituimos: $K = ${c} + 273 = ${k}\\text{ K}$.`,
+            examTip: 'Kelvin siempre es el número más grande ($0\\,^\\circ\\text{C} = 273\\text{ K}$).',
+            mashalAnalogy: 'La escala Kelvin arranca 273 escalones abajo del cero de Celsius, así que en Kelvin siempre marcas 273 más.',
+            goldenRule: '$T(\\text{K}) = T(^\\circ\\text{C}) + 273$.',
+            lifelineHint: `Suma 273 a ${c}.`,
+            bibliographicSource: 'Física — Giancoli / Termodinámica Básica'
+          };
+          break;
+        }
         case 'FISICA_DINAMICA_NEWTON':
           candidate = generateNewtonQuestion(params.subjectId, diff);
           break;

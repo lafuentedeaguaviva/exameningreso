@@ -20,11 +20,12 @@ import {
   LineChart,
   Wrench
 } from 'lucide-react';
-import { PlanCode, UserRole } from '../../types/auth';
+import { AppModuleId, PlanCode, UserRole } from '../../types/auth';
 import { APP_VERSION } from '../../config/appVersion';
 
 export type ActiveNavView =
   | 'journey'
+  | 'campamentos'
   | 'avance'
   | 'explorer'
   | 'exam'
@@ -55,6 +56,11 @@ interface SidebarProps {
   readonly onSignOut?: () => void;
   readonly onOpenStudyTools?: () => void;
   readonly recommendedToolsCount?: number;
+  readonly activeModule?: AppModuleId;
+  readonly enabledModules?: ReadonlyArray<AppModuleId>;
+  readonly onSelectModule?: (mod: AppModuleId) => void;
+  readonly campsSubView?: 'CAMINO' | 'ESCUELAS';
+  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'ESCUELAS') => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -71,8 +77,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   planCode = 'GRATIS',
   onSignOut,
   onOpenStudyTools,
-  recommendedToolsCount = 0
+  recommendedToolsCount = 0,
+  activeModule = 'INGRESO_UNIVERSITARIO',
+  enabledModules = ['INGRESO_UNIVERSITARIO'],
+  onSelectModule,
+  campsSubView = 'CAMINO',
+  onSelectCampsSubView
 }) => {
+  const canSwitchModules = enabledModules.length > 1;
+  const isCampsMode = activeModule === 'CAMPAMENTOS';
   const [isWorkspaceOpen, setIsWorkspaceOpen] = useState<boolean>(true);
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(false);
 
@@ -141,6 +154,91 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
+          {/* Switch de Módulo (Solo visible si el usuario tiene acceso a ambos módulos o es Admin/Revisor) */}
+          {canSwitchModules && onSelectModule && !isCollapsed && (
+            <div className="p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectModule('INGRESO_UNIVERSITARIO');
+                  onCloseMobile();
+                }}
+                className={`py-1.5 px-2 rounded-xl text-[11px] font-black transition-all ${
+                  !isCampsMode
+                    ? 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                🎓 Ingreso
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectModule('CAMPAMENTOS');
+                  onCloseMobile();
+                }}
+                className={`py-1.5 px-2 rounded-xl text-[11px] font-black transition-all ${
+                  isCampsMode
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                ⛺ Campamentos
+              </button>
+            </div>
+          )}
+
+          {/* MODO CAMPAMENTOS (100% AISLADO SIN CARRERAS UNIVERSITARIAS) */}
+          {isCampsMode ? (
+            <div className="space-y-1.5 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCampsSubView?.('CAMINO');
+                  handleNavClick('campamentos');
+                }}
+                className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                  activeView === 'campamentos' && campsSubView === 'CAMINO'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                }`}
+              >
+                <Compass className="w-4 h-4 shrink-0" />
+                {!isCollapsed && <span className="text-xs truncate">🗺️ Mi Camino Secuencial</span>}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCampsSubView?.('ESCUELAS');
+                  handleNavClick('campamentos');
+                }}
+                className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                  activeView === 'campamentos' && campsSubView === 'ESCUELAS'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                }`}
+              >
+                <Layers className="w-4 h-4 shrink-0" />
+                {!isCollapsed && <span className="text-xs truncate">🏫 Explorar Escuelas</span>}
+              </button>
+
+              {onOpenStudyTools && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenStudyTools();
+                    onCloseMobile();
+                  }}
+                  className="w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all hover:bg-emerald-500/10 text-slate-700 dark:text-slate-200 font-bold"
+                >
+                  <Wrench className="w-4 h-4 text-emerald-500 shrink-0" />
+                  {!isCollapsed && <span className="text-xs truncate">🛠️ Herramientas</span>}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
           {/* 1. MI ESTUDIO ACTUAL */}
           <div className="space-y-1 pt-0.5">
             {!isCollapsed ? (
@@ -480,6 +578,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             )}
           </div>
+          </>
+          )}
         </div>
 
         {/* Pie Limpio: Panel según Rol (Admin / Revisor) + Cerrar Sesión */}

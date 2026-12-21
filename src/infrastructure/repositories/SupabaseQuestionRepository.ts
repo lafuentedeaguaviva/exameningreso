@@ -3,6 +3,7 @@ import { QuestionCanonical, QuestionFilterCriteria } from '../../types/questions
 import { supabaseWrapper } from '../supabase/supabaseClient';
 import { GOLDEN_SEED_QUESTIONS, loadFullQuestionBank } from '../../data/seedQuestions';
 import { resolveRealReadingContent } from '../../data/esfmReadingPassages';
+import { SubjectHierarchyService } from '../../domain/services/subjectHierarchyService';
 
 /**
  * Repositorio de preguntas híbrido con tolerancia a fallos (Esquema Selah v5.0.0 Español).
@@ -66,7 +67,12 @@ export class SupabaseQuestionRepository implements IQuestionRepository {
             builder = builder.eq('institucion_origen_id', criteria.institutionId);
           }
           if (criteria.subjectCode) {
-            builder = builder.eq('materia_id', criteria.subjectCode);
+            const expandedSubjects = SubjectHierarchyService.expandSubjectIds(criteria.subjectCode);
+            if (expandedSubjects.length > 1) {
+              builder = builder.in('materia_id', [...expandedSubjects]);
+            } else {
+              builder = builder.eq('materia_id', criteria.subjectCode);
+            }
           }
           if (criteria.difficultyLevel) {
             builder = builder.eq('dificultad', criteria.difficultyLevel);
@@ -98,8 +104,11 @@ export class SupabaseQuestionRepository implements IQuestionRepository {
       if (criteria.careerId && q.careerId !== criteria.careerId) {
         return false;
       }
-      if (criteria.subjectCode && q.subjectCode !== criteria.subjectCode) {
-        return false;
+      if (criteria.subjectCode) {
+        const expandedSubjects = SubjectHierarchyService.expandSubjectIds(criteria.subjectCode);
+        if (!expandedSubjects.includes(q.subjectCode)) {
+          return false;
+        }
       }
       if (criteria.difficultyLevel && q.difficultyLevel !== criteria.difficultyLevel) {
         return false;

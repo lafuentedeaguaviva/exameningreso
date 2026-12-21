@@ -8,6 +8,11 @@ import {
 } from './svgDiagramResolver';
 
 export type MathLevelingTemplateId =
+  | 'ARITMETICA_OPERACIONES_COMBINADAS'
+  | 'ARITMETICA_FRACCIONES_OPERACIONES'
+  | 'ARITMETICA_MCM_MCD'
+  | 'ARITMETICA_REGLA_DE_TRES'
+  | 'ARITMETICA_NOTACION_CIENTIFICA'
   | 'ALGEBRA_ECUACIONES_LINEALES'
   | 'ALGEBRA_FACTORIZACION_CUADRATICA'
   | 'ALGEBRA_SISTEMAS_2X2'
@@ -17,11 +22,16 @@ export type MathLevelingTemplateId =
   | 'ALGEBRA_PROGRESIONES_ARITMETICAS'
   | 'FUNCIONES_PARABOLA_VERTICE'
   | 'RAZONAMIENTO_PORCENTAJES_PROPORCIONES'
+  | 'TRIGONOMETRIA_RAZONES_TRIANGULO'
+  | 'TRIGONOMETRIA_GRADOS_RADIANES'
   | 'TRIGONOMETRIA_ANGULOS_NOTABLES'
   | 'GEOMETRIA_PITAGORAS'
-  | 'GEOMETRIA_AREAS_ANGULOS';
+  | 'GEOMETRIA_AREAS_ANGULOS'
+  | 'GEOMETRIA_CIRCUNFERENCIA_AREAS'
+  | 'GEOMETRIA_VOLUMENES_SOLIDOS';
 
 export type MathLevelingArea =
+  | 'ARITMÉTICA'
   | 'ÁLGEBRA'
   | 'TRIGONOMETRÍA'
   | 'GEOMETRÍA'
@@ -31,6 +41,8 @@ export type MathLevelingArea =
 export interface MathTemplateDefinition {
   readonly id: MathLevelingTemplateId;
   readonly area: MathLevelingArea;
+  readonly branchSubjectId?: string;
+  readonly schoolLevel?: 'SECUNDARIA_BASICA' | 'SECUNDARIA_MEDIA' | 'PREUNIVERSITARIO';
   readonly topicId: string;
   readonly topicName: string;
   readonly subtopicId: string;
@@ -74,6 +86,68 @@ export interface GeneratedMathLevelingQuestion {
 }
 
 export const MATH_LEVELING_TEMPLATES: ReadonlyArray<MathTemplateDefinition> = [
+  // ---- ARITMÉTICA (Base Escolar y Campamentos) ----
+  {
+    id: 'ARITMETICA_OPERACIONES_COMBINADAS',
+    area: 'ARITMÉTICA',
+    branchSubjectId: 'mat_aritmetica',
+    schoolLevel: 'SECUNDARIA_BASICA',
+    topicId: 'tema-mat-ari-pemdas',
+    topicName: 'Operaciones Combinadas y Signos',
+    subtopicId: 'sub-mat-ari-pemdas-1',
+    subtopicName: 'Jerarquía de Operaciones (PEMDAS)',
+    conceptFamilyId: 'fam-mat-ari-pemdas',
+    label: 'Aritmética · Operaciones Combinadas (PEMDAS)'
+  },
+  {
+    id: 'ARITMETICA_FRACCIONES_OPERACIONES',
+    area: 'ARITMÉTICA',
+    branchSubjectId: 'mat_aritmetica',
+    schoolLevel: 'SECUNDARIA_BASICA',
+    topicId: 'tema-mat-ari-fracciones',
+    topicName: 'Fracciones y Números Racionales',
+    subtopicId: 'sub-mat-ari-fracciones-1',
+    subtopicName: 'Suma, Resta y Multiplicación de Fracciones',
+    conceptFamilyId: 'fam-mat-ari-fracciones',
+    label: 'Aritmética · Fracciones y Racionales'
+  },
+  {
+    id: 'ARITMETICA_MCM_MCD',
+    area: 'ARITMÉTICA',
+    branchSubjectId: 'mat_aritmetica',
+    schoolLevel: 'SECUNDARIA_BASICA',
+    topicId: 'tema-mat-ari-divisibilidad',
+    topicName: 'Divisibilidad, MCM y MCD',
+    subtopicId: 'sub-mat-ari-mcm-mcd',
+    subtopicName: 'Problemas Aplicados de MCM y MCD',
+    conceptFamilyId: 'fam-mat-ari-mcm-mcd',
+    label: 'Aritmética · MCM y MCD Aplicado'
+  },
+  {
+    id: 'ARITMETICA_REGLA_DE_TRES',
+    area: 'ARITMÉTICA',
+    branchSubjectId: 'mat_aritmetica',
+    schoolLevel: 'SECUNDARIA_BASICA',
+    topicId: 'tema-mat-ari-regla-tres',
+    topicName: 'Proporcionalidad y Regla de Tres',
+    subtopicId: 'sub-mat-ari-regla-tres-1',
+    subtopicName: 'Regla de Tres Simple Directa e Inversa',
+    conceptFamilyId: 'fam-mat-ari-regla-tres',
+    label: 'Aritmética · Regla de Tres (Directa / Inversa)'
+  },
+  {
+    id: 'ARITMETICA_NOTACION_CIENTIFICA',
+    area: 'ARITMÉTICA',
+    branchSubjectId: 'mat_aritmetica',
+    schoolLevel: 'SECUNDARIA_MEDIA',
+    topicId: 'tema-mat-ari-notacion',
+    topicName: 'Potencias de 10 y Notación Científica',
+    subtopicId: 'sub-mat-ari-notacion-1',
+    subtopicName: 'Operaciones y Conversión en Notación Científica',
+    conceptFamilyId: 'fam-mat-ari-notacion',
+    label: 'Aritmética · Notación Científica'
+  },
+  // ---- ÁLGEBRA ----
   {
     id: 'ALGEBRA_ECUACIONES_LINEALES',
     area: 'ÁLGEBRA',
@@ -183,6 +257,54 @@ export const MATH_LEVELING_TEMPLATES: ReadonlyArray<MathTemplateDefinition> = [
     subtopicName: 'Vértice de la Función Cuadrática (SVG)',
     conceptFamilyId: 'fam-mat-parabola-vertice',
     label: 'Funciones · Vértice de Parábola (SVG)'
+  },
+  {
+    id: 'TRIGONOMETRIA_RAZONES_TRIANGULO',
+    area: 'TRIGONOMETRÍA',
+    branchSubjectId: 'mat_trigonometria',
+    schoolLevel: 'SECUNDARIA_MEDIA',
+    topicId: 'tema-mat-trigonometria',
+    topicName: 'Trigonometría Fundamental',
+    subtopicId: 'sub-mat-trig-sohcahtoa',
+    subtopicName: 'Razones Trigonométricas en Triángulo Rectángulo (SOHCAHTOA)',
+    conceptFamilyId: 'fam-mat-trig-sohcahtoa',
+    label: 'Trigonometría · Razones SOHCAHTOA (SVG)'
+  },
+  {
+    id: 'TRIGONOMETRIA_GRADOS_RADIANES',
+    area: 'TRIGONOMETRÍA',
+    branchSubjectId: 'mat_trigonometria',
+    schoolLevel: 'SECUNDARIA_MEDIA',
+    topicId: 'tema-mat-trigonometria',
+    topicName: 'Trigonometría Fundamental',
+    subtopicId: 'sub-mat-trig-radianes',
+    subtopicName: 'Conversión de Grados Sexagesimales a Radianes',
+    conceptFamilyId: 'fam-mat-trig-radianes',
+    label: 'Trigonometría · Grados ↔ Radianes'
+  },
+  {
+    id: 'GEOMETRIA_CIRCUNFERENCIA_AREAS',
+    area: 'GEOMETRÍA',
+    branchSubjectId: 'mat_geometria',
+    schoolLevel: 'SECUNDARIA_MEDIA',
+    topicId: 'tema-mat-geometria-plana',
+    topicName: 'Geometría Plana',
+    subtopicId: 'sub-mat-circunferencia',
+    subtopicName: 'Perímetro y Área de la Circunferencia',
+    conceptFamilyId: 'fam-mat-circunferencia',
+    label: 'Geometría · Circunferencia (Perímetro y Área)'
+  },
+  {
+    id: 'GEOMETRIA_VOLUMENES_SOLIDOS',
+    area: 'GEOMETRÍA',
+    branchSubjectId: 'mat_geometria',
+    schoolLevel: 'SECUNDARIA_MEDIA',
+    topicId: 'tema-mat-geometria-espacio',
+    topicName: 'Geometría del Espacio',
+    subtopicId: 'sub-mat-volumenes',
+    subtopicName: 'Volumen de Cubo, Prisma y Cilindro',
+    conceptFamilyId: 'fam-mat-volumenes',
+    label: 'Geometría · Volúmenes de Sólidos'
   },
   {
     id: 'RAZONAMIENTO_PORCENTAJES_PROPORCIONES',
@@ -1141,6 +1263,488 @@ function generateQuestionForTemplate(
           'Un descuento del 20% es como partir tu billete en 10 partes iguales y guardarte 2 partes en el bolsillo: entregas las 8 restantes.',
         goldenRule: 'Precio con descuento $p\\%$: $P_{\\text{final}} = P_0 \\cdot \\left(1 - \\frac{p}{100}\\right)$.',
         lifelineHint: `Calcula cuánto es el ${pct}% de ${basePrice} y réstalo al precio inicial.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ARITMETICA_OPERACIONES_COMBINADAS': {
+      const a = randInt(2, 6);
+      const b = randInt(2, 5);
+      const c = randInt(2, 4);
+      const d = randInt(1, 7);
+      const ans = a + b * c - d;
+      const leftToRightTrap = (a + b) * c - d;
+      const signTrap = a + b * c + d;
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 40,
+        questionLatex: `Resuelve respetando la jerarquía de operaciones: $$${a} + ${b} \\times ${c} - ${d}$$`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${ans}$`,
+            explanationLatex: `Correcto: primero la multiplicación $${b} \\times ${c} = ${b * c}$, luego $${a} + ${b * c} - ${d} = ${ans}$.`
+          },
+          [
+            {
+              textLatex: `$${leftToRightTrap}$`,
+              trapType: 'ERROR_JERARQUIA',
+              explanationLatex: `Trampa clásica: sumaste $${a} + ${b}$ antes de multiplicar por $${c}$. La multiplicación siempre va antes que la suma.`
+            },
+            {
+              textLatex: `$${signTrap}$`,
+              trapType: 'ERROR_SIGNO',
+              explanationLatex: `Sumaste $${d}$ al final en lugar de restarlo.`
+            },
+            {
+              textLatex: `$${ans + 2}$`,
+              trapType: 'ERROR_ARITMETICO',
+              explanationLatex: 'Revisa el cálculo de la suma y resta final.'
+            }
+          ]
+        ),
+        trapAnalysis: 'El error más frecuente en secundaria es operar estrictamente de izquierda a derecha ignorando la prioridad de la multiplicación.',
+        stepByStepSolution: `1. Multiplicamos primero: $${b} \\times ${c} = ${b * c}$.\n2. Sumamos y restamos de izquierda a derecha: $${a} + ${b * c} - ${d} = ${ans}$.`,
+        examTip: 'Recuerda PEMDAS: Paréntesis → Exponentes → Multiplicación/División → Suma/Resta.',
+        mashalAnalogy: 'En una fila de prioridades, los signos $\\times$ y $\\div$ tienen pase VIP antes que $+$ y $-$.',
+        goldenRule: 'Siempre resuelve multiplicaciones y divisiones antes de sumar o restar.',
+        lifelineHint: `Calcula primero cuánto es ${b} × ${c}.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ARITMETICA_FRACCIONES_OPERACIONES': {
+      const den1 = pickRandom([2, 3, 4, 5]);
+      const den2 = pickRandom([3, 4, 5, 6].filter(x => x !== den1));
+      const num1 = randInt(1, den1 - 1);
+      const num2 = randInt(1, den2 - 1);
+      const rawNum = num1 * den2 + num2 * den1;
+      const rawDen = den1 * den2;
+      const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+      const g = gcd(rawNum, rawDen);
+      const sNum = rawNum / g;
+      const sDen = rawDen / g;
+      const correctStr = sDen === 1 ? `$${sNum}$` : `$\\frac{${sNum}}{${sDen}}$`;
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 50,
+        questionLatex: `Calcula y simplifica la suma de fracciones: $$\\frac{${num1}}{${den1}} + \\frac{${num2}}{${den2}}$$`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: correctStr,
+            explanationLatex: `Correcto: $\\frac{${num1}\\cdot${den2} + ${num2}\\cdot${den1}}{${den1}\\cdot${den2}} = \\frac{${rawNum}}{${rawDen}} = ${correctStr.replace(/\$/g, '')}$.`
+          },
+          [
+            {
+              textLatex: `$\\frac{${num1 + num2}}{${den1 + den2}}$`,
+              trapType: 'SUMA_DENOMINADORES',
+              explanationLatex: 'Trampa clásica: jamás se suman los denominadores directamente en una suma de fracciones.'
+            },
+            {
+              textLatex: `$\\frac{${num1 * num2}}{${den1 * den2}}$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: 'Multiplicaste las fracciones en lugar de sumarlas.'
+            },
+            {
+              textLatex: `$\\frac{${rawNum + 1}}{${rawDen}}$`,
+              trapType: 'ERROR_ARITMETICO',
+              explanationLatex: 'Revisa los productos cruzados del numerador.'
+            }
+          ]
+        ),
+        trapAnalysis: 'Más del 40% de estudiantes en nivelación suman numerador con numerador y denominador con denominador.',
+        stepByStepSolution: `1. Aplicamos productos cruzados: $\\frac{${num1}(${den2}) + ${num2}(${den1})}{${den1}(${den2})} = \\frac{${num1 * den2} + ${num2 * den1}}{${rawDen}} = \\frac{${rawNum}}{${rawDen}}$.\n2. Simplificamos dividiendo por $\\text{MCD}=${g}$: ${correctStr}.`,
+        examTip: 'Método mariposa rápido: multiplica en cruz para el numerador y multiplica los de abajo para el denominador; luego simplifica.',
+        mashalAnalogy: 'No puedes sumar tercios y cuartos directo como si fueran del mismo tamaño: primero corta ambas pizzas en porciones iguales.',
+        goldenRule: '$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$ (y siempre simplifica al final).',
+        lifelineHint: `Multiplica en cruz: (${num1}×${den2} + ${num2}×${den1}) sobre (${den1}×${den2}).`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ARITMETICA_MCM_MCD': {
+      const pairs = [
+        { a: 6, b: 8, mcm: 24, mcd: 2 },
+        { a: 4, b: 6, mcm: 12, mcd: 2 },
+        { a: 6, b: 9, mcm: 18, mcd: 3 },
+        { a: 8, b: 12, mcm: 24, mcd: 4 },
+        { a: 10, b: 15, mcm: 30, mcd: 5 }
+      ] as const;
+      const p = pickRandom(pairs);
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 50,
+        questionLatex: `Dos buses salen juntos de la terminal: uno pasa cada **$${p.a}$ minutos** y el otro cada **$${p.b}$ minutos**. ¿Dentro de cuántos minutos volverán a coincidir por primera vez?`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${p.mcm}\\text{ minutos}$`,
+            explanationLatex: `Correcto: el encuentro futuro se calcula con el Mínimo Común Múltiplo: $\\text{MCM}(${p.a}, ${p.b}) = ${p.mcm}$.`
+          },
+          [
+            {
+              textLatex: `$${p.mcd}\\text{ minutos}$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: `Calculaste el MCD ($${p.mcd}$), pero los encuentros periódicos requieren el MCM.`
+            },
+            {
+              textLatex: `$${p.a * p.b}\\text{ minutos}$`,
+              trapType: 'MULTIPLO_NO_MINIMO',
+              explanationLatex: `$${p.a * p.b}$ es un múltiplo común, pero NO es el mínimo.`
+            },
+            {
+              textLatex: `$${p.a + p.b}\\text{ minutos}$`,
+              trapType: 'ERROR_CONCEPTUAL',
+              explanationLatex: 'Sumar los intervalos no da el tiempo de coincidencia.'
+            }
+          ]
+        ),
+        trapAnalysis: 'Confundir cuándo usar MCM (coincidencias futuras) frente a MCD (repartir en grupos iguales máximos).',
+        stepByStepSolution: `1. Como buscamos cuándo volverán a coincidir, hallamos $\\text{MCM}(${p.a}, ${p.b})$.\n2. Múltiplos de $${p.a}$ y $${p.b}$ coinciden por primera vez en $${p.mcm}$ minutos.`,
+        examTip: 'Palabra clave "volverán a coincidir / juntos otra vez" = siempre MCM.',
+        mashalAnalogy: 'El MCM es como dos relojes con distinto ritmo que vuelven a sonar al mismo tiempo.',
+        goldenRule: '$\\text{MCM}(a,b) = \\frac{a \\cdot b}{\\text{MCD}(a,b)}$.',
+        lifelineHint: `Busca el número más pequeño que sea múltiplo tanto de ${p.a} como de ${p.b}.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ARITMETICA_REGLA_DE_TRES': {
+      const workers1 = pickRandom([3, 4, 6]);
+      const days1 = pickRandom([8, 12, 16]);
+      const totalWork = workers1 * days1;
+      const workers2 = pickRandom([2, 4, 6, 8].filter(w => w !== workers1 && totalWork % w === 0));
+      const days2 = totalWork / workers2;
+      const directTrap = Math.round((workers2 * days1) / workers1);
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 50,
+        questionLatex: `Si **$${workers1}$ obreros** pintan una escuela en **$${days1}$ días**, ¿en cuántos días la pintarán **$${workers2}$ obreros** al mismo ritmo?`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${days2}\\text{ días}$`,
+            explanationLatex: `Correcto (proporcionalidad inversa): $${workers1} \\times ${days1} = ${workers2} \\times x \\Rightarrow x = \\frac{${totalWork}}{${workers2}} = ${days2}$ días.`
+          },
+          [
+            {
+              textLatex: `$${directTrap}\\text{ días}$`,
+              trapType: 'PROPORCIONALIDAD_INVERTIDA',
+              explanationLatex: 'Trampa clásica: aplicaste regla de tres directa, pero a MÁS obreros se necesitan MENOS días (inversa).'
+            },
+            {
+              textLatex: `$${days2 + 2}\\text{ días}$`,
+              trapType: 'ERROR_ARITMETICO',
+              explanationLatex: `Revisa la división $${totalWork} \\div ${workers2}$.`
+            },
+            {
+              textLatex: `$${Math.max(1, days2 - 2)}\\text{ días}$`,
+              trapType: 'ERROR_ARITMETICO',
+              explanationLatex: 'Verifica el producto constante obreros × días.'
+            }
+          ]
+        ),
+        trapAnalysis: 'Aplicar regla de tres directa (en cruz) en problemas de obreros/tiempo o velocidad/tiempo donde la relación es inversa.',
+        stepByStepSolution: `1. Identificamos relación inversa: más obreros → menos días.\n2. Multiplicamos en línea: $${workers1} \\cdot ${days1} = ${workers2} \\cdot x$.\n3. Despejamos: $x = \\frac{${totalWork}}{${workers2}} = ${days2}$ días.`,
+        examTip: 'Obreros y días siempre se multiplican en línea horizontal ($O_1 \\cdot D_1 = O_2 \\cdot D_2$).',
+        mashalAnalogy: 'Si hay el doble de amigos ayudando a limpiar, terminan en la mitad del tiempo.',
+        goldenRule: 'Regla de tres inversa: $A_1 \\cdot B_1 = A_2 \\cdot B_2$.',
+        lifelineHint: `Multiplica ${workers1} × ${days1} y divide entre ${workers2}.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'ARITMETICA_NOTACION_CIENTIFICA': {
+      const mantissa = pickRandom([2.5, 3.4, 4.8, 6.2, 7.5]);
+      const exp = randInt(3, 6);
+      const val = Math.round(mantissa * Math.pow(10, exp));
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 40,
+        questionLatex: `Expresa el número **$${val.toLocaleString('en-US').replace(/,/g, '\\,')}$** en notación científica:`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${mantissa} \\times 10^{${exp}}$`,
+            explanationLatex: `Correcto: movemos la coma $${exp}$ lugares a la izquierda para dejar un dígito entre 1 y 9: $${mantissa} \\times 10^{${exp}}$.`
+          },
+          [
+            {
+              textLatex: `$${mantissa} \\times 10^{-${exp}}$`,
+              trapType: 'ERROR_SIGNO',
+              explanationLatex: 'Un número grande (>1) siempre tiene exponente POSITIVO, no negativo.'
+            },
+            {
+              textLatex: `$${mantissa} \\times 10^{${exp - 1}}$`,
+              trapType: 'CONTEO_CEROS',
+              explanationLatex: 'Contaste solo los ceros y olvidaste contar el dígito decimal después de la coma.'
+            },
+            {
+              textLatex: `$${Math.round(mantissa * 10)} \\times 10^{${exp}}$`,
+              trapType: 'MANTISA_INVALIDA',
+              explanationLatex: 'En notación científica la mantisa debe ser $\\ge 1$ y $< 10$.'
+            }
+          ]
+        ),
+        trapAnalysis: 'Contar únicamente los ceros finales en vez de contar todas las posiciones desplazadas por la coma.',
+        stepByStepSolution: `1. Ubicamos la coma después del primer dígito significativo ($${mantissa}$).\n2. Contamos los espacios recorridos hacia la izquierda: $${exp}$.\n3. Resultado: $${mantissa} \\times 10^{${exp}}$.`,
+        examTip: 'Número grande = exponente positivo; número decimal pequeño ($0.00...$) = exponente negativo.',
+        mashalAnalogy: 'El exponente de 10 es simplemente cuántos pasos dio la coma para acomodarse detrás del primer dígito.',
+        goldenRule: 'Notación científica: $a \\times 10^n$ con $1 \\le a < 10$.',
+        lifelineHint: 'Cuenta cuántas cifras quedan detrás del primer dígito.',
+        bibliographicSource: source
+      };
+    }
+
+    case 'TRIGONOMETRIA_RAZONES_TRIANGULO': {
+      const triples = [
+        { a: 3, b: 4, c: 5 },
+        { a: 6, b: 8, c: 10 },
+        { a: 5, b: 12, c: 13 }
+      ] as const;
+      const t = pickRandom(triples);
+      const askSin = randInt(0, 1) === 0;
+      const fnName = askSin ? '\\sin(\\theta)' : '\\cos(\\theta)';
+      const num = askSin ? t.a : t.b;
+      const wrongNum = askSin ? t.b : t.a;
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 50,
+        questionLatex: `En un triángulo rectángulo con cateto opuesto $${t.a}$, cateto adyacente $${t.b}$ e hipotenusa $${t.c}$ respecto al ángulo $\\theta$, ¿cuál es el valor de $${fnName}$?`,
+        diagramImageUrl: buildPythagorasRecipe(String(t.a), String(t.b), String(t.c)),
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$\\frac{${num}}{${t.c}}$`,
+            explanationLatex: `Correcto: $${fnName} = \\frac{${askSin ? '\\text{Cateto Opuesto}' : '\\text{Cateto Adyacente}'}}{\\text{Hipotenusa}} = \\frac{${num}}{${t.c}}$.`
+          },
+          [
+            {
+              textLatex: `$\\frac{${wrongNum}}{${t.c}}$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: `Confundiste seno con coseno (usaste el otro cateto).`
+            },
+            {
+              textLatex: `$\\frac{${t.a}}{${t.b}}$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: `$\\frac{${t.a}}{${t.b}}$ corresponde a $\\tan(\\theta)$, no a $${fnName}$.`
+            },
+            {
+              textLatex: `$\\frac{${t.c}}{${num}}$`,
+              trapType: 'FORMULA_INVERTIDA',
+              explanationLatex: 'Invertiste la razón trigonométrica (el seno y coseno nunca pueden ser mayores que 1).'
+            }
+          ]
+        ),
+        trapAnalysis: 'Invertir cateto opuesto y adyacente, o escribir una fracción mayor que 1 para seno/coseno.',
+        stepByStepSolution: `1. Recordamos SOH-CAH-TOA.\n2. $${fnName} = \\frac{${num}}{${t.c}}$.`,
+        examTip: 'SOH-CAH-TOA: Seno = Opuesto/Hipotenusa, Coseno = Adyacente/Hipotenusa, Tangente = Opuesto/Adyacente.',
+        mashalAnalogy: 'El seno siempre mira al frente (opuesto); el coseno se apoya al costado (adyacente).',
+        goldenRule: '$\\sin\\theta = \\frac{CO}{H},\\; \\cos\\theta = \\frac{CA}{H},\\; \\tan\\theta = \\frac{CO}{CA}$.',
+        lifelineHint: 'La hipotenusa siempre va en el denominador para seno y coseno.',
+        bibliographicSource: source
+      };
+    }
+
+    case 'TRIGONOMETRIA_GRADOS_RADIANES': {
+      const convs = [
+        { deg: 30, rad: '\\frac{\\pi}{6}' },
+        { deg: 45, rad: '\\frac{\\pi}{4}' },
+        { deg: 60, rad: '\\frac{\\pi}{3}' },
+        { deg: 90, rad: '\\frac{\\pi}{2}' },
+        { deg: 120, rad: '\\frac{2\\pi}{3}' },
+        { deg: 150, rad: '\\frac{5\\pi}{6}' }
+      ] as const;
+      const item = pickRandom(convs);
+      const others = convs.filter(c => c.deg !== item.deg).slice(0, 3);
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 40,
+        questionLatex: `Convierte el ángulo **$${item.deg}^\\circ$** a radianes:`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${item.rad}\\text{ rad}$`,
+            explanationLatex: `Correcto: $${item.deg}^\\circ \\times \\frac{\\pi}{180^\\circ} = ${item.rad}\\text{ rad}$.`
+          },
+          others.map(o => ({
+            textLatex: `$${o.rad}\\text{ rad}$`,
+            trapType: 'CONVERSION_INCORRECTA',
+            explanationLatex: `$${o.rad}\\text{ rad}$ equivale a $${o.deg}^\\circ$, no a $${item.deg}^\\circ$.`
+          }))
+        ),
+        trapAnalysis: 'Simplificar mal la fracción $\\frac{\\text{grados}}{180}$ o usar $360^\\circ$ en vez de $180^\\circ$ con $\\pi$.',
+        stepByStepSolution: `1. Multiplicamos por el factor $\\frac{\\pi}{180^\\circ}$.\n2. Simplificamos $\\frac{${item.deg}\\pi}{180} = ${item.rad}\\text{ rad}$.`,
+        examTip: 'Ancla mental: $\\pi = 180^\\circ$. Divide $180$ entre el denominador para verificar al instante.',
+        mashalAnalogy: 'Media vuelta son $180^\\circ$ en grados y exactamente $1\\,\\pi$ en radianes.',
+        goldenRule: '$\\text{rad} = \\text{grados} \\cdot \\frac{\\pi}{180^\\circ}$.',
+        lifelineHint: `Simplifica la fracción ${item.deg}/180 y acompaña con π.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'GEOMETRIA_CIRCUNFERENCIA_AREAS': {
+      const r = randInt(3, 9);
+      const areaCoeff = r * r;
+      const perimCoeff = 2 * r;
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 45,
+        questionLatex: `Un círculo tiene un diámetro de **$${2 * r}\\text{ cm}$**. ¿Cuál es su área exacta en términos de $\\pi$?`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${areaCoeff}\\pi\\text{ cm}^2$`,
+            explanationLatex: `Correcto: el radio es $r = \\frac{${2 * r}}{2} = ${r}\\text{ cm}$, luego $A = \\pi r^2 = \\pi(${r})^2 = ${areaCoeff}\\pi\\text{ cm}^2$.`
+          },
+          [
+            {
+              textLatex: `$${4 * areaCoeff}\\pi\\text{ cm}^2$`,
+              trapType: 'DIAMETRO_COMO_RADIO',
+              explanationLatex: `Trampa clásica: usaste el diámetro ($${2 * r}$) directamente como si fuera el radio.`
+            },
+            {
+              textLatex: `$${perimCoeff}\\pi\\text{ cm}^2$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: `$${perimCoeff}\\pi$ es el perímetro ($2\\pi r$), no el área ($\\pi r^2$).`
+            },
+            {
+              textLatex: `$${r}\\pi\\text{ cm}^2$`,
+              trapType: 'ERROR_EXPONENTE',
+              explanationLatex: 'Olvidaste elevar el radio al cuadrado.'
+            }
+          ]
+        ),
+        trapAnalysis: 'La trampa #1 en exámenes es dar el diámetro en el enunciado para que el estudiante olvide dividirlo entre 2.',
+        stepByStepSolution: `1. Hallamos el radio: $r = \\frac{D}{2} = \\frac{${2 * r}}{2} = ${r}\\text{ cm}$.\n2. Aplicamos $A = \\pi r^2 = \\pi(${r})^2 = ${areaCoeff}\\pi\\text{ cm}^2$.`,
+        examTip: 'Si el enunciado dice DIÁMETRO, subráyalo y divídelo entre 2 antes de tocar cualquier fórmula.',
+        mashalAnalogy: 'El diámetro cruza toda la pizza; el radio es solo el largo de una porción desde el centro.',
+        goldenRule: '$r = D/2$, Área $= \\pi r^2$, Perímetro $= 2\\pi r$.',
+        lifelineHint: `Primero divide el diámetro (${2 * r}) entre 2 para obtener el radio.`,
+        bibliographicSource: source
+      };
+    }
+
+    case 'GEOMETRIA_VOLUMENES_SOLIDOS': {
+      const r = randInt(2, 5);
+      const h = randInt(4, 10);
+      const volCoeff = r * r * h;
+      return {
+        id: qId,
+        templateId: tpl.id,
+        area: tpl.area,
+        subjectId,
+        topicId: tpl.topicId,
+        topicName: tpl.topicName,
+        subtopicId: tpl.subtopicId,
+        subtopicName: tpl.subtopicName,
+        conceptFamilyId: tpl.conceptFamilyId,
+        difficultyLevel: difficulty,
+        estimatedSeconds: 50,
+        questionLatex: `Calcula el volumen de un cilindro circular recto de radio **$r = ${r}\\text{ cm}$** y altura **$h = ${h}\\text{ cm}$**:`,
+        options: buildShuffledOptions(
+          qId,
+          {
+            textLatex: `$${volCoeff}\\pi\\text{ cm}^3$`,
+            explanationLatex: `Correcto: $V = \\pi r^2 h = \\pi(${r})^2(${h}) = ${volCoeff}\\pi\\text{ cm}^3$.`
+          },
+          [
+            {
+              textLatex: `$${2 * r * h}\\pi\\text{ cm}^3$`,
+              trapType: 'CONCEPTO_CRUZADO',
+              explanationLatex: `$2\\pi r h$ es el área lateral del cilindro, no su volumen.`
+            },
+            {
+              textLatex: `$${r * h}\\pi\\text{ cm}^3$`,
+              trapType: 'ERROR_EXPONENTE',
+              explanationLatex: 'Olvidaste elevar el radio al cuadrado ($r^2$).'
+            },
+            {
+              textLatex: `$${r * h * h}\\pi\\text{ cm}^3$`,
+              trapType: 'FORMULA_INVERTIDA',
+              explanationLatex: 'Elevaste al cuadrado la altura en lugar del radio.'
+            }
+          ]
+        ),
+        trapAnalysis: 'Confundir el área lateral ($2\\pi r h$) con el volumen ($\\pi r^2 h$) o no elevar el radio al cuadrado.',
+        stepByStepSolution: `1. Área de la base circular: $A_b = \\pi r^2 = ${r * r}\\pi$.\n2. Multiplicamos por la altura: $V = A_b \\cdot h = ${r * r}\\pi \\cdot ${h} = ${volCoeff}\\pi\\text{ cm}^3$.`,
+        examTip: 'El volumen de cualquier prisma o cilindro siempre es: Área de la base × Altura.',
+        mashalAnalogy: 'Imagina apilar monedas iguales: el área de una moneda ($\\pi r^2$) multiplicada por la altura ($h$) te da el volumen total.',
+        goldenRule: '$V_{\\text{cilindro}} = \\pi r^2 h$.',
+        lifelineHint: `Eleva el radio (${r}) al cuadrado y multiplícalo por la altura (${h}).`,
         bibliographicSource: source
       };
     }
