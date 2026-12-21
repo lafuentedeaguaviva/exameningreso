@@ -5,7 +5,7 @@ import { GOLDEN_SEED_QUESTIONS } from '../../data/seedQuestions';
 import { QuestionBankService } from './questionBankService';
 import { DrillQuestion } from '../../data/extendedQuestionBank';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
-import { scopedUserKey } from './userSessionScope';
+import { getActiveCloudUserId, scopedUserKey } from './userSessionScope';
 import { resolveRealReadingContent } from '../../data/esfmReadingPassages';
 
 const ROADMAP_STORAGE_KEY = 'SELAH_STUDENT_ROADMAP_PROGRESS_V1';
@@ -891,18 +891,93 @@ export class ChallengeRoadmapEngine {
     };
   }
 
-  public static markChallengeCompleted(challengeId: string): void {
+  public static markChallengeCompleted(
+    challengeId: string,
+    meta?: { readonly careerId?: string; readonly subjectId?: string }
+  ): void {
     const currentIds = this.getCompletedChallengeIds();
     if (!currentIds.includes(challengeId)) {
       currentIds.push(challengeId);
-      localStorage.setItem(scopedUserKey(ROADMAP_STORAGE_KEY), JSON.stringify(currentIds));
+      try {
+        localStorage.setItem(scopedUserKey(ROADMAP_STORAGE_KEY), JSON.stringify(currentIds));
+      } catch {
+        // ignore quota errors
+      }
     }
+    const nowIso = new Date().toISOString();
     const dates = this.getCompletedChallengeDates();
-    dates[challengeId] = new Date().toISOString();
+    dates[challengeId] = nowIso;
     try {
       localStorage.setItem(scopedUserKey(ROADMAP_DATES_STORAGE_KEY), JSON.stringify(dates));
     } catch {
       // ignore quota errors
+    }
+
+    const cloudUserId = getActiveCloudUserId();
+    if (supabaseWrapper.hasActiveConnection() && cloudUserId) {
+      const client = supabaseWrapper.getClient();
+      if (client) {
+        client
+          .from('retos_socraticos_progreso')
+          .upsert(
+            {
+              usuario_id: cloudUserId,
+              reto_id: challengeId,
+              ciclo_entrenamiento: 1,
+              materia_id: meta?.subjectId || null,
+              carrera_id: meta?.careerId || null,
+              fase_1_problema_respondido: true,
+              fase_2_solucion_revisada: true,
+              fase_3_tip_examen_leido: true,
+              fase_5_dominio_comprobado: true,
+              calificacion: 100,
+              completado: true,
+              fecha_completado: nowIso
+            },
+            { onConflict: 'usuario_id,reto_id,ciclo_entrenamiento' }
+          )
+          .then(({ error }) => {
+            if (error) {
+              console.warn('Sync cloud de reto completado en espera:', error.message);
+            }
+          });
+      }
+    }
+  }
+
+  public static async hydrateCompletedChallengesFromDb(): Promise<void> {
+    const cloudUserId = getActiveCloudUserId();
+    if (!supabaseWrapper.hasActiveConnection() || !cloudUserId) return;
+    const client = supabaseWrapper.getClient();
+    if (!client) return;
+
+    try {
+      const { data, error } = await client
+        .from('retos_socraticos_progreso')
+        .select('reto_id, fecha_completado')
+        .eq('usuario_id', cloudUserId)
+        .eq('completado', true);
+
+      if (error || !Array.isArray(data) || data.length === 0) return;
+
+      const idsSet = new Set(this.getCompletedChallengeIds());
+      const dates = { ...this.getCompletedChallengeDates() };
+      for (const row of data) {
+        const id = String(row.reto_id || '').trim();
+        if (!id) continue;
+        idsSet.add(id);
+        if (row.fecha_completado && !dates[id]) {
+          dates[id] = String(row.fecha_completado);
+        }
+      }
+      try {
+        localStorage.setItem(scopedUserKey(ROADMAP_STORAGE_KEY), JSON.stringify(Array.from(idsSet)));
+        localStorage.setItem(scopedUserKey(ROADMAP_DATES_STORAGE_KEY), JSON.stringify(dates));
+      } catch {
+        // ignore quota errors
+      }
+    } catch {
+      // fallback local
     }
   }
 

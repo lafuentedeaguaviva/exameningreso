@@ -11,8 +11,7 @@ import {
   FileCheck2,
   Sparkles,
   Clock,
-  Swords,
-  Zap
+  Swords
 } from 'lucide-react';
 
 interface StudyPlanCalendarProps {
@@ -182,7 +181,7 @@ export const StudyPlanCalendar: React.FC<StudyPlanCalendarProps> = ({
       <div className="flex items-center gap-3 flex-wrap text-[11px] text-slate-600 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block" />
-          <span>Estudio + 🃏 Flashcards 5s</span>
+          <span>Día de Estudio (Retos + Micro)</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" />
@@ -250,7 +249,7 @@ export const StudyPlanCalendar: React.FC<StudyPlanCalendarProps> = ({
                       📚 {item.subjectName} ({item.subjectWeight}%)
                     </p>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                      💡 <strong>{item.mashalCount} Retos</strong> + 🃏 <strong>Flashcards 5s</strong> + ⚡ <strong>{item.microSprintQuestions} Micro</strong>
+                      💡 <strong>{item.mashalCount} Retos</strong> + ⚡ <strong>{item.microSprintQuestions} Micro</strong>
                     </p>
                     {item.isRevanchaDay && (
                       <p className="text-[11px] font-black text-rose-600 dark:text-rose-400">
@@ -453,13 +452,6 @@ export const StudyPlanCalendar: React.FC<StudyPlanCalendarProps> = ({
                         <span>Retos:</span>
                       </span>
                       <strong className="text-slate-900 dark:text-white">{selectedDayDetail.mashalCount} retos</strong>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <Zap className="w-3.5 h-3.5 text-amber-500" />
-                        <span>Flashcards 5s + Formulario:</span>
-                      </span>
-                      <strong className="text-amber-600 dark:text-amber-400">Ráfaga 40s incluida</strong>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">

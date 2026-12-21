@@ -15,7 +15,6 @@ import {
   ChevronUp,
   Swords,
   CheckCircle2,
-  Layers,
   BookOpen,
   CalendarClock
 } from 'lucide-react';
@@ -31,7 +30,6 @@ interface DailyActivityCardsGridProps {
   readonly allChallenges: ReadonlyArray<StudyChallenge>;
   readonly nextPendingMashal: StudyChallenge | undefined;
   readonly trapCount: number;
-  readonly onOpenFlashcards: () => void;
   readonly onOpenTrapNotebook: () => void;
   readonly onLaunchMashal: (challenge?: StudyChallenge) => void;
   readonly onLaunchMicroSprint: (subjectId: string) => void;
@@ -50,7 +48,6 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
   allChallenges,
   nextPendingMashal,
   trapCount,
-  onOpenFlashcards,
   onOpenTrapNotebook,
   onLaunchMashal,
   onLaunchMicroSprint,
@@ -60,7 +57,6 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
   const [showAllTodayChallenges, setShowAllTodayChallenges] = useState<boolean>(false);
 
   const progress = dailyPlanSummary.todayProgress;
-  const flashcardsDone = progress.completedFlashcardsToday;
   const mashalDoneToday = progress.completedMashalsToday;
   const mashalsCompleted = mashalDoneToday >= mashalGoal;
   const microDoneToday = progress.completedMicroSprintToday;
@@ -68,15 +64,14 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
   const officialDoneToday = progress.completedOfficialSimToday;
 
   const dailyBlocksCompleted =
-    (flashcardsDone ? 1 : 0) + (mashalsCompleted ? 1 : 0) + (microDoneToday ? 1 : 0);
+    (mashalsCompleted ? 1 : 0) + (microDoneToday ? 1 : 0);
   const mashalPct = Math.min(100, Math.round((mashalDoneToday / Math.max(1, mashalGoal)) * 100));
   const shortSubjectName = dailyPlanSummary.prioritySubjectName.split(' ')[0];
-  const flashcardCount = Math.max(todayChallenges.length, studyPlan.dailyFlashcardGoal || mashalGoal);
 
   return (
     <div className="space-y-6">
       {/* ===================================================================== */}
-      {/* BLOQUE 1: RUTINA DIARIA OBLIGATORIA (3 ACTIVIDADES INDEPENDIENTES)    */}
+      {/* BLOQUE 1: RUTINA DIARIA OBLIGATORIA (2 ACTIVIDADES INDEPENDIENTES)    */}
       {/* ===================================================================== */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
@@ -85,16 +80,16 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
               Bloque 1 • Rutina Diaria ({timeBreakdown.totalDailyMinutes} min)
             </span>
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {timeBreakdown.mashalMinutes}m Retos → {timeBreakdown.flashcardsMinutes}m Flashcards → {timeBreakdown.microMinutes}m Micro-Simulacro
+              {timeBreakdown.mashalMinutes}m Retos → {timeBreakdown.microMinutes}m Micro-Simulacro
             </span>
           </div>
           <span className="text-xs font-black text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            <span>{dailyBlocksCompleted} / 3 actividades hoy</span>
+            <span>{dailyBlocksCompleted} / 2 actividades hoy</span>
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* ACTIVIDAD 1: RETOS SOCRÁTICOS (MASHAL) */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-950/90 border border-cyan-200 dark:border-cyan-500/30 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-shadow">
             <div className="space-y-3">
@@ -249,57 +244,12 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
             </div>
           </div>
 
-          {/* ACTIVIDAD 2: FLASHCARDS DE FIJACIÓN (PUENTE ANTES DEL MICRO-SIMULACRO) */}
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-950/90 border border-violet-200 dark:border-violet-500/30 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-shadow">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300 text-[10px] font-black uppercase tracking-wide whitespace-nowrap">
-                  Actividad 2 • {timeBreakdown.flashcardsMinutes} min
-                </span>
-                <span className={`text-xs font-black whitespace-nowrap ${flashcardsDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-violet-600 dark:text-violet-400'}`}>
-                  {flashcardsDone ? '✓ Repasadas' : '⏳ Pendiente'}
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="inline-block px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/60 text-violet-800 dark:text-violet-200 font-bold text-[10px] uppercase">
-                  Puente de Fijación (15s/tarjeta)
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white leading-snug">
-                  🃏 {flashcardCount} Flashcards de Fijación
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Fija en memoria las fórmulas y reglas de oro de los retos recién vistos de <strong>{dailyPlanSummary.prioritySubjectName}</strong> antes de entrar al Micro-Simulacro.
-                </p>
-              </div>
-
-              <div className="p-3 rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200/70 dark:border-violet-800/40 flex items-center justify-between text-xs">
-                <span className="text-violet-900 dark:text-violet-200 font-bold flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-violet-500 shrink-0" />
-                  <span>Reloj 10s / 15s / libre</span>
-                </span>
-                <strong className="text-violet-700 dark:text-violet-300 font-black">
-                  {progress.flashcardsReviewedToday > 0 ? `${progress.flashcardsReviewedToday}/${flashcardCount}` : `${flashcardCount} tarjetas`}
-                </strong>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onOpenFlashcards}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-md shadow-violet-500/20 transition-all active:scale-[0.99]"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{flashcardsDone ? `Repasar Flashcards de Hoy (${timeBreakdown.flashcardsMinutes} min)` : `Iniciar Flashcards (${timeBreakdown.flashcardsMinutes} min)`}</span>
-            </button>
-          </div>
-
-          {/* ACTIVIDAD 3: MICRO-SIMULACRO DE VELOCIDAD */}
+          {/* ACTIVIDAD 2: MICRO-SIMULACRO DE VELOCIDAD */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-950/90 border border-amber-200 dark:border-amber-500/30 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-shadow">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-black uppercase tracking-wide whitespace-nowrap">
-                  Actividad 3 • {timeBreakdown.microMinutes} min
+                  Actividad 2 • {timeBreakdown.microMinutes} min
                 </span>
                 <span className={`text-xs font-black whitespace-nowrap ${microDoneToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                   {microDoneToday ? '✓ Completado' : '⏳ Pendiente'}
@@ -363,12 +313,12 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* ACTIVIDAD 4: SIMULACRO DE REVANCHA */}
+          {/* ACTIVIDAD 3: SIMULACRO DE REVANCHA */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-950/90 border border-rose-200 dark:border-rose-500/30 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-shadow">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 text-[10px] font-black uppercase tracking-wide whitespace-nowrap">
-                  Actividad 4 • {timeBreakdown.revanchaMinutes > 0 ? `${timeBreakdown.revanchaMinutes} min` : 'Sin pendientes'}
+                  Actividad 3 • {timeBreakdown.revanchaMinutes > 0 ? `${timeBreakdown.revanchaMinutes} min` : 'Sin pendientes'}
                 </span>
                 <span className={`text-xs font-black whitespace-nowrap ${revanchaDoneToday || trapCount === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {revanchaDoneToday ? '✓ Completada Hoy' : trapCount > 0 ? `${trapCount} trampas activas` : '✓ Cuaderno Limpio'}
@@ -417,12 +367,12 @@ export const DailyActivityCardsGrid: React.FC<DailyActivityCardsGridProps> = ({
             </div>
           </div>
 
-          {/* ACTIVIDAD 5: SIMULADOR OFICIAL COMPLETO */}
+          {/* ACTIVIDAD 4: SIMULADOR OFICIAL COMPLETO */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-950/90 border border-emerald-200 dark:border-emerald-500/30 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-shadow">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wide whitespace-nowrap">
-                  Actividad 5 • {career.typicalExamDurationMinutes} min
+                  Actividad 4 • {career.typicalExamDurationMinutes} min
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 whitespace-nowrap">
                   <CalendarClock className="w-3.5 h-3.5 text-emerald-500" />

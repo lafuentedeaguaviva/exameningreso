@@ -1,4 +1,5 @@
-import { scopedUserCareerKey } from './userSessionScope';
+import { getActiveCloudUserId, scopedUserCareerKey } from './userSessionScope';
+import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 
 export interface SubjectDiagnosticBreakdown {
   readonly subjectId: string;
@@ -26,13 +27,84 @@ export interface CareerGapDiagnosticRecord {
   readonly lastUpdatedIso: string;
 }
 
+export interface CloudSyncResult {
+  readonly savedToCloud: boolean;
+  readonly errorMessage?: string;
+}
+
 const STORAGE_PREFIX = 'SELAH_GAP_DIAGNOSTIC_V2_';
+const memoryDiagnosticCache = new Map<string, CareerGapDiagnosticRecord>();
 
 export class GapDiagnosticService {
   public static readonly MAX_DIAGNOSTIC_ATTEMPTS = 3;
 
   private static getStorageKey(careerId: string): string {
     return scopedUserCareerKey(STORAGE_PREFIX, careerId);
+  }
+
+  public static async saveDiagnosticToCloud(
+    record: CareerGapDiagnosticRecord
+  ): Promise<CloudSyncResult> {
+    const key = this.getStorageKey(record.careerId);
+    memoryDiagnosticCache.set(key, record);
+    try {
+      localStorage.setItem(key, JSON.stringify(record));
+    } catch {
+      // Si localStorage está lleno, memoryDiagnosticCache preserva el estado actual
+    }
+
+    const cloudUserId = getActiveCloudUserId();
+    if (!supabaseWrapper.hasActiveConnection()) {
+      return { savedToCloud: false, errorMessage: 'Sin conexión activa a Supabase.' };
+    }
+    if (!cloudUserId) {
+      return { savedToCloud: false, errorMessage: 'Sesión local sin UUID de Supabase.' };
+    }
+    const client = supabaseWrapper.getClient();
+    if (!client) {
+      return { savedToCloud: false, errorMessage: 'Cliente de Supabase no inicializado.' };
+    }
+
+    try {
+      const { error } = await client
+        .from('diagnosticos_brecha_agi')
+        .upsert(
+          {
+            usuario_id: cloudUserId,
+            carrera_id: record.careerId,
+            puntaje_corte: record.cutoffScore,
+            diagnostico_realizado: record.hasTakenDiagnostic,
+            puntaje_diagnostico: record.diagnosticScore,
+            puntaje_actual: record.currentScore,
+            brecha_neta: record.realGap,
+            probabilidad_ingreso: record.admissionProbability,
+            total_refuerzos_completados: record.totalReinforcementsCompleted,
+            desglose_materias: record.subjectBreakdown,
+            ultima_actualizacion: record.lastUpdatedIso
+          },
+          { onConflict: 'usuario_id,carrera_id' }
+        );
+
+      if (error) {
+        console.warn('Error guardando diagnóstico en Supabase:', error.message);
+        return { savedToCloud: false, errorMessage: error.message };
+      }
+      return { savedToCloud: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Error de red al guardar en Supabase';
+      return { savedToCloud: false, errorMessage: msg };
+    }
+  }
+
+  private static persistRecord(careerId: string, record: CareerGapDiagnosticRecord): void {
+    const key = this.getStorageKey(careerId);
+    memoryDiagnosticCache.set(key, record);
+    try {
+      localStorage.setItem(key, JSON.stringify(record));
+    } catch {
+      // Si localStorage está lleno (QuotaExceededError), memoryDiagnosticCache preserva el estado actual
+    }
+    void this.saveDiagnosticToCloud(record);
   }
 
   public static getAttemptsUsed(record: CareerGapDiagnosticRecord | null): number {
@@ -48,12 +120,81 @@ export class GapDiagnosticService {
    * Obtiene el registro de diagnóstico para la carrera actual
    */
   public static getDiagnosticRecord(careerId: string, _defaultCutoff = 70.0): CareerGapDiagnosticRecord | null {
+    const key = this.getStorageKey(careerId);
     try {
-      const raw = localStorage.getItem(this.getStorageKey(careerId));
-      if (!raw) return null;
-      return JSON.parse(raw) as CareerGapDiagnosticRecord;
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CareerGapDiagnosticRecord;
+        memoryDiagnosticCache.set(key, parsed);
+        return parsed;
+      }
     } catch {
-      return null;
+      // fallback a memoria
+    }
+    return memoryDiagnosticCache.get(key) || null;
+  }
+
+  /**
+   * Hidrata el diagnóstico desde Supabase (diagnosticos_brecha_agi) para garantizar
+   * continuidad entre dispositivos, recargas o cuando localStorage no tiene el registro.
+   */
+  public static async hydrateDiagnosticFromDb(
+    careerId: string,
+    careerName: string,
+    defaultCutoff = 70.0
+  ): Promise<CareerGapDiagnosticRecord | null> {
+    const cloudUserId = getActiveCloudUserId();
+    if (!supabaseWrapper.hasActiveConnection() || !cloudUserId) {
+      return this.getDiagnosticRecord(careerId, defaultCutoff);
+    }
+    const client = supabaseWrapper.getClient();
+    if (!client) return this.getDiagnosticRecord(careerId, defaultCutoff);
+
+    try {
+      const { data, error } = await client
+        .from('diagnosticos_brecha_agi')
+        .select('*')
+        .eq('usuario_id', cloudUserId)
+        .eq('carrera_id', careerId)
+        .maybeSingle();
+
+      if (error || !data || !data.diagnostico_realizado) {
+        return this.getDiagnosticRecord(careerId, defaultCutoff);
+      }
+
+      const local = this.getDiagnosticRecord(careerId, defaultCutoff);
+      const breakdown = Array.isArray(data.desglose_materias)
+        ? (data.desglose_materias as SubjectDiagnosticBreakdown[])
+        : local?.subjectBreakdown || [];
+
+      const hydrated: CareerGapDiagnosticRecord = {
+        careerId,
+        careerName: local?.careerName || careerName,
+        cutoffScore: Number(data.puntaje_corte) || defaultCutoff,
+        hasTakenDiagnostic: true,
+        diagnosticScore: Number(data.puntaje_diagnostico) || 0,
+        currentScore: Number(data.puntaje_actual) || Number(data.puntaje_diagnostico) || 0,
+        realGap: Number(data.brecha_neta) || 0,
+        admissionProbability: Number(data.probabilidad_ingreso) || 50,
+        totalReinforcementsCompleted: Math.max(
+          local?.totalReinforcementsCompleted || 0,
+          Number(data.total_refuerzos_completados) || 0
+        ),
+        diagnosticAttemptsUsed: local?.diagnosticAttemptsUsed || 1,
+        subjectBreakdown: breakdown,
+        lastUpdatedIso: data.ultima_actualizacion || new Date().toISOString()
+      };
+
+      const key = this.getStorageKey(careerId);
+      memoryDiagnosticCache.set(key, hydrated);
+      try {
+        localStorage.setItem(key, JSON.stringify(hydrated));
+      } catch {
+        // fallback en memoria
+      }
+      return hydrated;
+    } catch {
+      return this.getDiagnosticRecord(careerId, defaultCutoff);
     }
   }
 
@@ -130,11 +271,7 @@ export class GapDiagnosticService {
       lastUpdatedIso: new Date().toISOString()
     };
 
-    try {
-      localStorage.setItem(this.getStorageKey(careerId), JSON.stringify(record));
-    } catch {
-      // Ignorar fallas de storage
-    }
+    this.persistRecord(careerId, record);
 
     return record;
   }
@@ -160,11 +297,7 @@ export class GapDiagnosticService {
       lastUpdatedIso: new Date().toISOString()
     };
 
-    try {
-      localStorage.setItem(this.getStorageKey(careerId), JSON.stringify(updatedRecord));
-    } catch {
-      // Ignorar fallas
-    }
+    this.persistRecord(careerId, updatedRecord);
 
     return updatedRecord;
   }
@@ -231,11 +364,7 @@ export class GapDiagnosticService {
       lastUpdatedIso: new Date().toISOString()
     };
 
-    try {
-      localStorage.setItem(this.getStorageKey(careerId), JSON.stringify(record));
-    } catch {
-      // Ignorar fallas de storage
-    }
+    this.persistRecord(careerId, record);
 
     return record;
   }

@@ -11,6 +11,7 @@ import { getActiveCloudUserId, scopedUserCareerKey } from './userSessionScope';
 const STORAGE_KEY = 'selah_app_settings_v1';
 const SIDEBAR_COLLAPSED_KEY = 'selah_sidebar_collapsed_v1';
 const STUDY_PLAN_PREFIX = 'selah_study_plan_';
+const memoryStudyPlanCache = new Map<string, StudentStudyPlan>();
 
 export class SettingsService {
   public static getSettings(): AppSettings {
@@ -61,10 +62,12 @@ export class SettingsService {
     defaultExamDate?: string
   ): StudentStudyPlan {
     const defaultPlan = createDefaultStudyPlan(careerId, careerName || 'Carrera Meta', defaultCutoff || 70.0, defaultExamDate);
+    const cacheKey = scopedUserCareerKey(STUDY_PLAN_PREFIX, careerId);
+    const mem = memoryStudyPlanCache.get(cacheKey);
     try {
-      const raw = localStorage.getItem(scopedUserCareerKey(STUDY_PLAN_PREFIX, careerId));
-      if (raw) {
-        const parsed = JSON.parse(raw);
+      const raw = localStorage.getItem(cacheKey);
+      const parsed = raw ? JSON.parse(raw) : mem;
+      if (parsed) {
         const examDate = parsed.targetExamDate || defaultPlan.targetExamDate;
         const { daysRemaining, weeksRemaining } = calculateDaysAndWeeks(examDate);
 
@@ -87,13 +90,101 @@ export class SettingsService {
         };
       }
     } catch {
-      // fallback
+      if (mem) return mem;
     }
     return defaultPlan;
   }
 
   /**
-   * Guarda o actualiza permanentemente el plan de estudio en la base de datos local y sincroniza en cloud
+   * Guarda el plan de estudio con enfoque Supabase-First (espera confirmación real de la nube)
+   * y actualiza caché en memoria + localStorage.
+   */
+  public static async saveStudyPlanToCloud(plan: StudentStudyPlan): Promise<{
+    readonly plan: StudentStudyPlan;
+    readonly savedToCloud: boolean;
+    readonly errorMessage?: string;
+  }> {
+    const { daysRemaining, weeksRemaining } = calculateDaysAndWeeks(plan.targetExamDate);
+    const updated: StudentStudyPlan = {
+      ...plan,
+      calculatedDaysRemaining: daysRemaining,
+      calculatedWeeksRemaining: weeksRemaining,
+      weeksRemaining: Math.round(weeksRemaining),
+      dailyStudyHours: Number((plan.dailyStudyMinutes / 60).toFixed(1)),
+      lastUpdatedIso: new Date().toISOString()
+    };
+
+    const cacheKey = scopedUserCareerKey(STUDY_PLAN_PREFIX, plan.careerId);
+    memoryStudyPlanCache.set(cacheKey, updated);
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(updated));
+    } catch {
+      // fallback en memoria
+    }
+
+    const cloudUserId = getActiveCloudUserId();
+    if (!supabaseWrapper.hasActiveConnection()) {
+      return { plan: updated, savedToCloud: false, errorMessage: 'Sin conexión activa a Supabase.' };
+    }
+    if (!cloudUserId) {
+      return { plan: updated, savedToCloud: false, errorMessage: 'Sesión local sin UUID de Supabase.' };
+    }
+    const client = supabaseWrapper.getClient();
+    if (!client) {
+      return { plan: updated, savedToCloud: false, errorMessage: 'Cliente de Supabase no inicializado.' };
+    }
+
+    const basePayload = {
+      usuario_id: cloudUserId,
+      carrera_id: updated.careerId,
+      carrera_nombre: updated.careerName,
+      puntaje_meta: updated.targetScore,
+      fecha_examen_meta: updated.targetExamDate,
+      dias_restantes: updated.calculatedDaysRemaining,
+      semanas_restantes: updated.calculatedWeeksRemaining,
+      dedicacion_minutos_dia: updated.dailyStudyMinutes,
+      dias_activos: updated.activeDays,
+      estrategia_estudio: updated.studyStrategy,
+      meta_preguntas_dia: updated.dailyQuestionGoal,
+      meta_mashal_dia: updated.dailyMashalGoal,
+      frecuencia_simulador_dias: updated.officialSimIntervalDays,
+      horario_preferido: updated.preferredStudyTimeSlot,
+      compromiso_personal: updated.personalCommitment,
+      ultima_actualizacion: updated.lastUpdatedIso
+    };
+
+    try {
+      const { error } = await client.from('planes_estudio_postulante').upsert(
+        {
+          ...basePayload,
+          meta_flashcards_dia: updated.dailyFlashcardGoal || 0,
+          incluir_revancha_previa: updated.revanchaEnabled ?? true,
+          plan_confirmado: Boolean(updated.isPlanConfirmed)
+        },
+        { onConflict: 'usuario_id,carrera_id' }
+      );
+
+      if (!error) {
+        return { plan: updated, savedToCloud: true };
+      }
+
+      const { error: fallbackErr } = await client
+        .from('planes_estudio_postulante')
+        .upsert(basePayload, { onConflict: 'usuario_id,carrera_id' });
+
+      if (fallbackErr) {
+        console.warn('Error guardando plan en Supabase:', fallbackErr.message);
+        return { plan: updated, savedToCloud: false, errorMessage: fallbackErr.message };
+      }
+      return { plan: updated, savedToCloud: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Error de red al guardar plan en Supabase';
+      return { plan: updated, savedToCloud: false, errorMessage: msg };
+    }
+  }
+
+  /**
+   * Guarda o actualiza permanentemente el plan de estudio (mantiene firma síncrona para compatibilidad)
    */
   public static saveStudyPlan(plan: StudentStudyPlan): StudentStudyPlan {
     const { daysRemaining, weeksRemaining } = calculateDaysAndWeeks(plan.targetExamDate);
@@ -105,57 +196,7 @@ export class SettingsService {
       dailyStudyHours: Number((plan.dailyStudyMinutes / 60).toFixed(1)),
       lastUpdatedIso: new Date().toISOString()
     };
-
-    // 1. Persistencia Inmediata en Base de Datos Local (Offline-first aislada por usuario+carrera)
-    try {
-      localStorage.setItem(scopedUserCareerKey(STUDY_PLAN_PREFIX, plan.careerId), JSON.stringify(updated));
-    } catch {
-      // fallback
-    }
-
-    // 2. Sincronización en Base de Datos Cloud (Supabase) si hay usuario real autenticado
-    const cloudUserId = getActiveCloudUserId();
-    if (supabaseWrapper.hasActiveConnection() && cloudUserId) {
-      const client = supabaseWrapper.getClient();
-      if (client) {
-        const basePayload = {
-          usuario_id: cloudUserId,
-          carrera_id: updated.careerId,
-          carrera_nombre: updated.careerName,
-          puntaje_meta: updated.targetScore,
-          fecha_examen_meta: updated.targetExamDate,
-          dias_restantes: updated.calculatedDaysRemaining,
-          semanas_restantes: updated.calculatedWeeksRemaining,
-          dedicacion_minutos_dia: updated.dailyStudyMinutes,
-          dias_activos: updated.activeDays,
-          estrategia_estudio: updated.studyStrategy,
-          meta_preguntas_dia: updated.dailyQuestionGoal,
-          meta_mashal_dia: updated.dailyMashalGoal,
-          frecuencia_simulador_dias: updated.officialSimIntervalDays,
-          horario_preferido: updated.preferredStudyTimeSlot,
-          compromiso_personal: updated.personalCommitment,
-          ultima_actualizacion: updated.lastUpdatedIso
-        };
-
-        client.from('planes_estudio_postulante').upsert({
-          ...basePayload,
-          meta_flashcards_dia: updated.dailyFlashcardGoal || 10,
-          incluir_revancha_previa: updated.revanchaEnabled ?? true
-        }, { onConflict: 'usuario_id,carrera_id' }).then(({ error }) => {
-          if (error) {
-            // Fallback por si la BD en la nube aún no corrió la migración 06
-            client.from('planes_estudio_postulante')
-              .upsert(basePayload, { onConflict: 'usuario_id,carrera_id' })
-              .then(({ error: fallbackErr }) => {
-                if (fallbackErr) {
-                  console.warn('Sync cloud de plan de estudio en espera (modo local activo):', fallbackErr.message);
-                }
-              });
-          }
-        });
-      }
-    }
-
+    void this.saveStudyPlanToCloud(updated);
     return updated;
   }
 
@@ -204,11 +245,15 @@ export class SettingsService {
         officialSimIntervalDays: Number(data.frecuencia_simulador_dias) || localPlan.officialSimIntervalDays,
         preferredStudyTimeSlot: data.horario_preferido || localPlan.preferredStudyTimeSlot,
         personalCommitment: data.compromiso_personal || localPlan.personalCommitment,
+        acceptedCommitment: typeof data.plan_confirmado === 'boolean' ? data.plan_confirmado : true,
+        isPlanConfirmed: typeof data.plan_confirmado === 'boolean' ? data.plan_confirmado : true,
         lastUpdatedIso: data.ultima_actualizacion || localPlan.lastUpdatedIso
       };
 
+      const cacheKey = scopedUserCareerKey(STUDY_PLAN_PREFIX, careerId);
+      memoryStudyPlanCache.set(cacheKey, hydrated);
       try {
-        localStorage.setItem(scopedUserCareerKey(STUDY_PLAN_PREFIX, careerId), JSON.stringify(hydrated));
+        localStorage.setItem(cacheKey, JSON.stringify(hydrated));
       } catch {
         // fallback
       }

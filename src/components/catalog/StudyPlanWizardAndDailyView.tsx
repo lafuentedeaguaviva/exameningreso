@@ -643,11 +643,11 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                 const autoMinutes = StudyPlanOrchestrator.calculateDailyMinutesFromWorkload(
                   rec.suggestedMashalCountPerDay,
                   rec.suggestedMicroQuestionsPerDay,
-                  true
+                  false
                 );
                 onUpdateDraftPlan({
                   ...studyPlan,
-                  dailyFlashcardGoal: rec.suggestedFlashcardCountPerDay,
+                  dailyFlashcardGoal: 0,
                   dailyMashalGoal: rec.suggestedMashalCountPerDay,
                   dailyQuestionGoal: rec.suggestedMicroQuestionsPerDay,
                   officialSimIntervalDays: rec.suggestedOfficialSimIntervalDays,
@@ -680,7 +680,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                 Tu Rutina Propuesta para Alcanzar {studyPlan.targetScore} pts
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Te faltan <strong>{rec.pointsToRecover} pts</strong> en <strong>{rec.usefulSessionsRemaining} sesiones útiles</strong> ({studyPlan.calculatedDaysRemaining} días). Tiempos reales: <strong>5 min Flashcards</strong> + <strong>5 min/reto</strong> + <strong>1.5 min/pregunta</strong>:
+                Te faltan <strong>{rec.pointsToRecover} pts</strong> en <strong>{rec.usefulSessionsRemaining} sesiones útiles</strong> ({studyPlan.calculatedDaysRemaining} días). Tiempos reales: <strong>5 min/reto</strong> + <strong>1.5 min/pregunta</strong>:
               </p>
             </div>
 
@@ -693,11 +693,11 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                     const autoMinutes = StudyPlanOrchestrator.calculateDailyMinutesFromWorkload(
                       rec.suggestedMashalCountPerDay,
                       rec.suggestedMicroQuestionsPerDay,
-                      true
+                      false
                     );
                     onUpdateDraftPlan({
                       ...studyPlan,
-                      dailyFlashcardGoal: rec.suggestedFlashcardCountPerDay,
+                      dailyFlashcardGoal: 0,
                       dailyMashalGoal: rec.suggestedMashalCountPerDay,
                       dailyQuestionGoal: rec.suggestedMicroQuestionsPerDay,
                       officialSimIntervalDays: rec.suggestedOfficialSimIntervalDays,
@@ -731,10 +731,10 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                     key={m}
                     type="button"
                     onClick={() => {
-                      const newMinutes = StudyPlanOrchestrator.calculateDailyMinutesFromWorkload(m, currentQ, true);
+                      const newMinutes = StudyPlanOrchestrator.calculateDailyMinutesFromWorkload(m, currentQ, false);
                       onUpdateDraftPlan({
                         ...studyPlan,
-                        dailyFlashcardGoal: m,
+                        dailyFlashcardGoal: 0,
                         dailyMashalGoal: m,
                         dailyQuestionGoal: currentQ,
                         dailyStudyMinutes: newMinutes,
@@ -777,7 +777,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                     key={item.q}
                     type="button"
                     onClick={() => {
-                      const newMinutes = StudyPlanOrchestrator.calculateDailyMinutesFromWorkload(currentM, item.q, true);
+                      const newMinutes = StudyPlanOrchestrator.calculateDailyMinutesFromWorkload(currentM, item.q, false);
                       onUpdateDraftPlan({
                         ...studyPlan,
                         dailyQuestionGoal: item.q,
@@ -825,7 +825,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
             </div>
           </div>
 
-          {/* 3.5. Sistema Integrado en tu Plan: Flashcards 5s + Cuaderno de Trampas + Día de Revancha */}
+          {/* 3.5. Sistema Integrado en tu Plan: Cuaderno de Trampas + Día de Revancha */}
           <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-rose-50/60 to-cyan-50/60 dark:from-slate-950 dark:via-rose-950/20 dark:to-cyan-950/25 border border-amber-300/80 dark:border-amber-500/40 space-y-2.5 text-xs">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="font-black text-slate-900 dark:text-white uppercase tracking-wide">
@@ -835,18 +835,10 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                 Incluido en tus sesiones
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-amber-200 dark:border-amber-800/60 space-y-1">
-                <strong className="text-amber-800 dark:text-amber-300 block">
-                  🃏 1. Flashcards 5s + Formulario
-                </strong>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                  Cada reto diario desbloquea su fórmula y activa una ráfaga de 40s antes de tu Micro-Simulacro.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-rose-200 dark:border-rose-800/60 space-y-1">
                 <strong className="text-rose-700 dark:text-rose-300 block">
-                  📓 2. Cuaderno de Trampas Vivo
+                  📓 1. Cuaderno de Trampas Vivo
                 </strong>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
                   Todo inciso trampa donde caigas en retos o simulacros queda guardado con su regla de descarte.
@@ -854,7 +846,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
               </div>
               <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-emerald-200 dark:border-emerald-800/60 space-y-1">
                 <strong className="text-emerald-700 dark:text-emerald-300 block">
-                  ⚔️ 3. Revancha 1 Día Antes del Oficial
+                  ⚔️ 2. Revancha 1 Día Antes del Oficial
                 </strong>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
                   Tu calendario agenda un <strong>Simulacro de Revancha</strong> el día hábil previo a cada Simulador Oficial.
@@ -863,7 +855,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
             </div>
           </div>
 
-          {/* 4. Tiempo Diario Aproximado (5m Flashcards + 5m/reto + 1.5m/pregunta) */}
+          {/* 4. Tiempo Diario Aproximado (5m/reto + 1.5m/pregunta) */}
           {(() => {
             const activeMashal = Math.max(5, studyPlan.dailyMashalGoal || 5);
             const activeQuestions = [5, 10, 15, 20].includes(studyPlan.dailyQuestionGoal)
@@ -873,7 +865,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
               activeMashal,
               activeQuestions,
               0,
-              true
+              false
             );
             const totalCalculatedHrs = (breakdown.totalDailyMinutes / 60).toFixed(1);
 
@@ -884,11 +876,11 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                     ⏱️ 4. Tiempo Diario Calculado Automáticamente
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-black">
-                    5m/reto → 5m Flashcards → 1.5m/preg.
+                    5m/reto → 1.5m/preg.
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                   <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                     <span className="text-slate-400 block text-[10px] uppercase font-bold">1. Retos</span>
                     <strong className="text-sm font-black text-cyan-300">
@@ -896,13 +888,7 @@ export const StudyPlanWizardAndDailyView: React.FC<StudyPlanWizardAndDailyViewPr
                     </strong>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">2. Flashcards (15s)</span>
-                    <strong className="text-sm font-black text-violet-300">
-                      Fijación = {breakdown.flashcardsMinutes} min
-                    </strong>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">3. Micro-Simulacro</span>
+                    <span className="text-slate-400 block text-[10px] uppercase font-bold">2. Micro-Simulacro</span>
                     <strong className="text-sm font-black text-amber-300">
                       {activeQuestions} preg. × 1.5m = {breakdown.microMinutes} min
                     </strong>

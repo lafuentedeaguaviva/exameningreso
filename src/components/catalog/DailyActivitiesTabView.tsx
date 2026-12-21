@@ -41,7 +41,6 @@ interface DailyActivitiesTabViewProps {
   readonly onLaunchMicroSprint: (subjectId: string) => void;
   readonly onLaunchOfficialSim: () => void;
   readonly onLaunchRevanchaSim?: () => void;
-  readonly onFlashcardsCompleted?: (reviewedCount: number) => void;
   readonly onToggleSabbath: () => void;
   readonly onGoToPlanTab: () => void;
 }
@@ -59,7 +58,6 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
   onLaunchMicroSprint,
   onLaunchOfficialSim,
   onLaunchRevanchaSim,
-  onFlashcardsCompleted,
   onToggleSabbath,
   onGoToPlanTab
 }) => {
@@ -137,15 +135,14 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
     mashalGoal,
     microQuestionsGoal,
     trapCount,
-    true
+    false
   );
   const microMinutes = timeBreakdown.microMinutes;
   const exactDailyMinutes = timeBreakdown.totalDailyMinutes;
 
-  const flashcardsDoneToday = dailyPlanSummary.todayProgress.completedFlashcardsToday;
   const mashalDoneToday = dailyPlanSummary.todayProgress.completedMashalsToday;
   const microDoneToday = dailyPlanSummary.todayProgress.completedMicroSprintToday;
-  const isTodayCompleted = flashcardsDoneToday && mashalDoneToday >= mashalGoal && microDoneToday;
+  const isTodayCompleted = mashalDoneToday >= mashalGoal && microDoneToday;
 
   const todayChallengeIds = useMemo(() => todayChallenges.map(c => c.id), [todayChallenges]);
   const formulaDeckStats = useMemo(() => {
@@ -288,13 +285,6 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
             allChallenges={allChallenges}
             nextPendingMashal={nextPendingMashal}
             trapCount={trapCount}
-            onOpenFlashcards={() => {
-              setFormulaModalState({
-                isOpen: true,
-                tab: 'FLASHCARDS_5S',
-                scope: 'TODAY'
-              });
-            }}
             onOpenTrapNotebook={() => setIsTrapNotebookOpen(true)}
             onLaunchMashal={onLaunchMashal}
             onLaunchMicroSprint={onLaunchMicroSprint}
@@ -347,7 +337,7 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block">
-                Cronograma Explícito Día por Día (5m Flashcards + 5m/reto + 1.5m/preg.)
+                Cronograma Explícito Día por Día (5m/reto + 1.5m/preg.)
               </span>
               <h3 className="text-lg font-black text-slate-900 dark:text-white">
                 Tu Agenda de Actividades de los Próximos 14 Días
@@ -374,7 +364,7 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <Clock className="w-4 h-4 text-cyan-500 shrink-0" />
                 <span>
-                  <strong>Avance Secuencial en Orden:</strong> Completa hoy tus Flashcards ({flashcardsDoneToday ? '✓' : '⏳'}), tus {mashalGoal} Retos ({mashalDoneToday}/{mashalGoal}) y tu Micro-Simulacro ({microDoneToday ? '✓ Hecho' : '⏳ Pendiente'}) para desbloquear la tarea de mañana.
+                  <strong>Avance Secuencial en Orden:</strong> Completa hoy tus {mashalGoal} Retos ({mashalDoneToday}/{mashalGoal}) y tu Micro-Simulacro ({microDoneToday ? '✓ Hecho' : '⏳ Pendiente'}) para desbloquear la tarea de mañana.
                 </span>
               </div>
             </div>
@@ -462,8 +452,8 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Lista Explícita de Actividades del Día (1. Retos → 2. Flashcards → 3. Micro → 4. Hito/Tiempo) */}
-                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 text-xs">
+                  {/* Lista Explícita de Actividades del Día (1. Retos → 2. Micro → 3. Hito/Tiempo) */}
+                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 text-xs">
                     {/* Chip 1: Retos con los Indicadores Visuales */}
                     <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -524,53 +514,12 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Chip 2: Flashcards de Fijación (Puente antes del Micro-Simulacro) */}
-                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-violet-200/80 dark:border-violet-800/60 space-y-2 flex flex-col justify-between">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-black text-violet-600 dark:text-violet-400 uppercase block truncate">
-                            🃏 2. Flashcards 15s (5m)
-                          </span>
-                          <strong className="text-slate-900 dark:text-white truncate block text-xs">
-                            {day.mashalCount} tarjetas • {day.subjectName}
-                          </strong>
-                        </div>
-                        {isUnlocked ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setFormulaModalState({
-                                isOpen: true,
-                                tab: 'FLASHCARDS_5S',
-                                scope: 'TODAY'
-                              })
-                            }
-                            className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-500 to-indigo-500 hover:brightness-110 text-white font-black text-[11px] shrink-0 shadow-sm flex items-center gap-1"
-                          >
-                            <Sparkles className="w-3 h-3" />
-                            <span>{day.isToday ? (flashcardsDoneToday ? 'Repasar' : 'Iniciar') : 'Adelantar'}</span>
-                          </button>
-                        ) : (
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold flex items-center gap-1 shrink-0">
-                            <Lock className="w-3 h-3 text-slate-400" />
-                            <span>En orden</span>
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 pt-0.5">
-                        <CheckCircle2 className={`w-3 h-3 shrink-0 ${day.isToday && flashcardsDoneToday ? 'text-emerald-500' : 'text-violet-500'}`} />
-                        <span className="truncate">
-                          {day.isToday && flashcardsDoneToday ? 'Completadas hoy' : 'Fija fórmulas antes del Micro'}
-                        </span>
-                      </div>
-                    </div>
-
                     {/* Chip 2: Micro-Simulacro 100% de la Materia del Día */}
                     <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase block truncate">
-                            ⚡ Micro-Simulacro de {day.subjectName}
+                            ⚡ 2. Micro-Simulacro de {day.subjectName}
                           </span>
                           <strong className="text-slate-900 dark:text-white truncate block text-xs">
                             {day.microSprintQuestions} preguntas de {day.subjectName}
@@ -651,7 +600,7 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
                           <strong className="text-slate-900 dark:text-white">{exactDailyMinutes} min</strong>
                         </div>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                          🃏 5m Flashcards • 💡 {day.mashalCount * 5}m Retos • ⚡ {microMinutes}m Micro
+                          💡 {day.mashalCount * 5}m Retos • ⚡ {microMinutes}m Micro
                         </span>
                       </div>
                     )}
@@ -774,13 +723,10 @@ export const DailyActivitiesTabView: React.FC<DailyActivitiesTabViewProps> = ({
         defaultSubjectCode={career.subjectWeights[0]?.subjectId}
       />
 
-      {/* Modal de Mi Formulario Vivo & Flashcards 5s */}
+      {/* Modal de Mi Formulario Vivo */}
       <FormulaAndFlashcardModal
         isOpen={formulaModalState.isOpen}
         onClose={() => {
-          if (formulaModalState.tab === 'FLASHCARDS_5S' && onFlashcardsCompleted) {
-            onFlashcardsCompleted(Math.max(todayChallenges.length, studyPlan.dailyFlashcardGoal || mashalGoal));
-          }
           setFormulaModalState(prev => ({ ...prev, isOpen: false }));
         }}
         career={career}

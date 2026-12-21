@@ -148,13 +148,26 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
     return SettingsService.getStudyPlan(career.id, career.careerName, career.historicalCutoffScore);
   });
   const [planSavedNotice, setPlanSavedNotice] = useState<boolean>(false);
+  const [cloudSyncFeedback, setCloudSyncFeedback] = useState<{
+    readonly type: 'success' | 'error';
+    readonly message: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
     setStudyPlan(
       SettingsService.getStudyPlan(career.id, career.careerName, career.historicalCutoffScore)
     );
-    // Hidratar plan y progreso diario desde Supabase si hay conexión activa
+    // Hidratar diagnóstico, plan y progreso diario desde Supabase si hay conexión activa
+    GapDiagnosticService.hydrateDiagnosticFromDb(
+      career.id,
+      career.careerName,
+      career.historicalCutoffScore
+    ).then(hydratedDiag => {
+      if (active && hydratedDiag) {
+        setGapRecord(hydratedDiag);
+      }
+    });
     SettingsService.hydrateStudyPlanFromDb(
       career.id,
       career.careerName,
@@ -169,9 +182,12 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
         setRefreshTrigger(prev => prev + 1);
       }
     });
-    // Hidratar Retos y Flashcards exclusivamente desde Supabase (sin datos demo locales)
+    // Hidratar Retos, Progreso de Retos, Trampas y Flashcards desde Supabase
     Promise.all([
-      ChallengeRoadmapEngine.fetchRoadmapFromDb(career),
+      ChallengeRoadmapEngine.hydrateCompletedChallengesFromDb().then(() =>
+        ChallengeRoadmapEngine.fetchRoadmapFromDb(career)
+      ),
+      TrapNotebookService.hydrateTrapsFromDb(),
       FormulaAndFlashcardDeckService.hydrateDbFlashcards(career)
     ]).then(() => {
       if (active) {
@@ -183,11 +199,21 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
     };
   }, [career.id, career.careerName, career.historicalCutoffScore]);
 
-  const handleSaveStudyPlan = (updatedPlan: StudentStudyPlan) => {
-    SettingsService.saveStudyPlan(updatedPlan);
+  const handleSaveStudyPlan = async (updatedPlan: StudentStudyPlan) => {
     setStudyPlan(updatedPlan);
+    const result = await SettingsService.saveStudyPlanToCloud(updatedPlan);
+    setStudyPlan(result.plan);
     setPlanSavedNotice(true);
+    setCloudSyncFeedback(
+      result.savedToCloud
+        ? { type: 'success', message: 'Plan de estudio guardado en Supabase.' }
+        : {
+            type: 'error',
+            message: `Plan guardado solo en este dispositivo (Supabase: ${result.errorMessage || 'sin conexión'}).`
+          }
+    );
     setTimeout(() => setPlanSavedNotice(false), 2500);
+    setTimeout(() => setCloudSyncFeedback(null), 6000);
   };
 
   const handleToggleStudyDay = (day: string) => {
@@ -248,7 +274,8 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
   const [activeChallenge, setActiveChallenge] = useState<StudyChallenge | null>(null);
 
   useEffect(() => {
-    setGapRecord(GapDiagnosticService.getDiagnosticRecord(career.id, career.historicalCutoffScore));
+    const fetched = GapDiagnosticService.getDiagnosticRecord(career.id, career.historicalCutoffScore);
+    setGapRecord(prev => fetched || (prev && prev.careerId === career.id ? prev : null));
   }, [career.id, career.historicalCutoffScore, refreshTrigger]);
 
   const handleLaunchInitialDiagnostic = async () => {
@@ -329,6 +356,17 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
       setJustFinishedDiagnostic(true);
       switchTab('plan');
       setRefreshTrigger(prev => prev + 1);
+      void GapDiagnosticService.saveDiagnosticToCloud(updatedRecord).then(res => {
+        setCloudSyncFeedback(
+          res.savedToCloud
+            ? { type: 'success', message: 'Diagnóstico guardado en Supabase.' }
+            : {
+                type: 'error',
+                message: `Diagnóstico guardado solo localmente (Supabase: ${res.errorMessage || 'sin conexión'}).`
+              }
+        );
+        setTimeout(() => setCloudSyncFeedback(null), 6000);
+      });
     } else if (activeSprintPackage?.mode === 'REFORZAMIENTO') {
       const earnedMin = Math.ceil((sprintInfo?.totalCount || studyPlan.dailyQuestionGoal || 15) * 1.5);
       StudyPlanOrchestrator.recordMicroSprintCompletedToday(
@@ -415,6 +453,26 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
           </div>
         </div>
       </div>
+
+      {/* Confirmación / Alerta de Sincronización Real con Supabase */}
+      {cloudSyncFeedback && (
+        <div
+          className={`px-4 py-2.5 rounded-2xl border text-xs font-bold flex items-center justify-between gap-2 animate-fadeIn ${
+            cloudSyncFeedback.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/40 text-rose-800 dark:text-rose-300'
+          }`}
+        >
+          <span>{cloudSyncFeedback.type === 'success' ? '☁️ ' : '⚠️ '}{cloudSyncFeedback.message}</span>
+          <button
+            type="button"
+            onClick={() => setCloudSyncFeedback(null)}
+            className="text-[11px] opacity-70 hover:opacity-100 font-black"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Anuncio de Plan de 1 Día Gratis / Acceso QR */}
       {onOpenPlansAndQr && (
@@ -600,16 +658,6 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
                 if (challenge) setActiveChallenge(challenge);
               }}
               onLaunchMicroSprint={handleLaunchMicroSprint}
-              onFlashcardsCompleted={reviewedCount => {
-                StudyPlanOrchestrator.recordFlashcardsCompletedToday(
-                  career.id,
-                  reviewedCount,
-                  5,
-                  dailyPlanSummary.prioritySubjectName,
-                  Math.max(5, studyPlan.dailyMashalGoal || 5)
-                );
-                setRefreshTrigger(prev => prev + 1);
-              }}
               onLaunchOfficialSim={() => {
                 if (onGoToSimulator) {
                   onGoToSimulator();
@@ -1037,7 +1085,10 @@ export const CareerDetailWorkspaceView: React.FC<CareerDetailWorkspaceViewProps>
             setActiveChallenge(nextSameSubPending || nextAnyPending || nextSequential);
           }}
           onCompleteChallenge={challengeId => {
-            ChallengeRoadmapEngine.markChallengeCompleted(challengeId);
+            ChallengeRoadmapEngine.markChallengeCompleted(challengeId, {
+              careerId: career.id,
+              subjectId: activeChallenge?.subjectCode
+            });
             StudyPlanOrchestrator.recordMashalCompletedToday(
               career.id,
               5,

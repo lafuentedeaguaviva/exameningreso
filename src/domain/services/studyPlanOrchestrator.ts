@@ -5,7 +5,7 @@ import { CareerGapDiagnosticRecord } from './gapDiagnosticService';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { getActiveCloudUserId, scopedUserCareerKey } from './userSessionScope';
 
-export const FLASHCARD_DAILY_MINUTES = 5;
+export const FLASHCARD_DAILY_MINUTES = 0;
 export const MASHAL_MINUTES_PER_ITEM = 5;
 export const MICRO_MINUTES_PER_QUESTION = 1.5;
 export const REVANCHA_MINUTES_PER_TRAP = 1.5;
@@ -171,7 +171,6 @@ function computeRevanchaDatesBeforeOfficialSims(
 export class StudyPlanOrchestrator {
   /**
    * Calcula el desglose de tiempo diario realista bajo la regla oficial:
-   * - Flashcards Relámpago (5s): 5 min diarios
    * - Retos Socráticos (Mashal): 5 min c/u
    * - Micro-Simulacro: 1.5 min por pregunta (ritmo real de examen)
    * - Simulacro de Revancha: 1.5 min por trampa (solo cuando hay trampas)
@@ -180,13 +179,13 @@ export class StudyPlanOrchestrator {
     mashalCount: number,
     microQuestionsCount: number,
     trapCount: number = 0,
-    includeFlashcards: boolean = true
+    includeFlashcards: boolean = false
   ): DailyTimeBreakdown {
     const flashcardsMinutes = includeFlashcards ? FLASHCARD_DAILY_MINUTES : 0;
     const mashalMinutes = Math.max(5, mashalCount) * MASHAL_MINUTES_PER_ITEM;
     const microMinutes = Math.ceil(Math.max(5, microQuestionsCount) * MICRO_MINUTES_PER_QUESTION);
     const revanchaMinutes = trapCount > 0 ? Math.max(5, Math.ceil(trapCount * REVANCHA_MINUTES_PER_TRAP)) : 0;
-    const totalDailyMinutes = flashcardsMinutes + mashalMinutes + microMinutes;
+    const totalDailyMinutes = mashalMinutes + microMinutes;
 
     return {
       flashcardsMinutes,
@@ -198,12 +197,12 @@ export class StudyPlanOrchestrator {
   }
 
   /**
-   * Calcula el tiempo diario exacto de la rutina obligatoria (Flashcards + Retos + Micro-Simulacro).
+   * Calcula el tiempo diario exacto de la rutina obligatoria (Retos + Micro-Simulacro).
    */
   public static calculateDailyMinutesFromWorkload(
     mashalCount: number,
     microQuestionsCount: number,
-    includeFlashcards: boolean = true
+    includeFlashcards: boolean = false
   ): number {
     return this.calculateDailyTimeBreakdown(mashalCount, microQuestionsCount, 0, includeFlashcards).totalDailyMinutes;
   }
@@ -266,16 +265,16 @@ export class StudyPlanOrchestrator {
     }
 
     const suggestedMicroSprintsPerDay = Math.max(1, Math.round(suggestedMicroQuestionsPerDay / 5));
-    const suggestedFlashcardCountPerDay = suggestedMashalCountPerDay;
+    const suggestedFlashcardCountPerDay = 0;
     const breakdown = this.calculateDailyTimeBreakdown(
       suggestedMashalCountPerDay,
       suggestedMicroQuestionsPerDay,
       0,
-      true
+      false
     );
     const suggestedMinMinutesPerDay = breakdown.totalDailyMinutes;
 
-    let urgencyMessage = `Te faltan ${pointsToRecover} pts en ${usefulSessionsRemaining} sesiones útiles (${pointsPerSessionNeeded} pts/sesión). Propuesta lógica: ${suggestedFlashcardCountPerDay} Flashcards 15s (${breakdown.flashcardsMinutes} min) + ${suggestedMashalCountPerDay} Retos (${breakdown.mashalMinutes} min) + ${suggestedMicroSprintsPerDay} Micro-Simulacro(s) (${suggestedMicroQuestionsPerDay} preg. = ${breakdown.microMinutes} min) = ${suggestedMinMinutesPerDay} min/día, Revancha previa y Simulador Oficial cada ${suggestedOfficialSimIntervalDays} días.`;
+    let urgencyMessage = `Te faltan ${pointsToRecover} pts en ${usefulSessionsRemaining} sesiones útiles (${pointsPerSessionNeeded} pts/sesión). Propuesta lógica: ${suggestedMashalCountPerDay} Retos (${breakdown.mashalMinutes} min) + ${suggestedMicroSprintsPerDay} Micro-Simulacro(s) (${suggestedMicroQuestionsPerDay} preg. = ${breakdown.microMinutes} min) = ${suggestedMinMinutesPerDay} min/día, Revancha previa y Simulador Oficial cada ${suggestedOfficialSimIntervalDays} días.`;
 
     if (!hasDiag) {
       urgencyMessage = `Aún no rendiste el Diagnóstico Inicial. Estimamos una brecha base de ~${pointsToRecover} pts; realiza el diagnóstico para calibrar tus puntos exactos.`;
@@ -549,11 +548,9 @@ export class StudyPlanOrchestrator {
       if (client) {
         const safeGoal = Math.max(5, mashalGoal);
         const isDone =
-          progress.completedFlashcardsToday &&
           progress.completedMashalsToday >= safeGoal &&
           progress.completedMicroSprintToday;
         const hasAnyProgress =
-          progress.completedFlashcardsToday ||
           progress.completedMashalsToday > 0 ||
           progress.completedMicroSprintToday ||
           progress.completedRevanchaToday ||
@@ -579,9 +576,9 @@ export class StudyPlanOrchestrator {
 
         client.from('actividades_diarias_progreso').upsert({
           ...basePayload,
-          flashcards_objetivo: safeGoal,
-          flashcards_completadas: progress.completedFlashcardsToday,
-          flashcards_repasadas: progress.flashcardsReviewedToday,
+          flashcards_objetivo: 0,
+          flashcards_completadas: false,
+          flashcards_repasadas: 0,
           revancha_completada: progress.completedRevanchaToday,
           revancha_trampas_resueltas: progress.revanchaTrapsClearedToday,
           simulacro_oficial_completado: progress.completedOfficialSimToday

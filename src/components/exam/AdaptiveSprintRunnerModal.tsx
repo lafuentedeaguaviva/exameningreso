@@ -40,17 +40,25 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
   onClose,
   onCompleted
 }) => {
-  if (!isOpen || !examPackage) return null;
-
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(() => examPackage.durationMinutes * 60);
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(() => (examPackage?.durationMinutes || 15) * 60);
   const [isFinished, setIsFinished] = useState<boolean>(false);
   const [resultRecord, setResultRecord] = useState<CareerGapDiagnosticRecord | null>(null);
 
+  // Reiniciar estado interno cuando se abre un nuevo paquete de examen
+  useEffect(() => {
+    if (!isOpen || !examPackage) return;
+    setCurrentIndex(0);
+    setSelectedAnswers({});
+    setSecondsRemaining((examPackage.durationMinutes || 15) * 60);
+    setIsFinished(false);
+    setResultRecord(null);
+  }, [isOpen, examPackage]);
+
   // Cronómetro regresivo
   useEffect(() => {
-    if (isFinished) return;
+    if (!isOpen || !examPackage || isFinished) return;
     const timer = setInterval(() => {
       setSecondsRemaining(prev => {
         if (prev <= 1) {
@@ -63,7 +71,9 @@ export const AdaptiveSprintRunnerModal: React.FC<AdaptiveSprintRunnerModalProps>
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isFinished]);
+  }, [isOpen, examPackage, isFinished]);
+
+  if (!isOpen || !examPackage) return null;
 
   const currentQ = examPackage.questions[currentIndex];
   const totalQ = examPackage.questions.length;
