@@ -14,6 +14,7 @@ import { StudyToolId } from '../../domain/services/studyToolsRegistryService';
 import { CampSchoolId } from '../../types/camps';
 import { CampTopicPracticeModal } from './CampTopicPracticeModal';
 import { CampPlacementQuizModal } from './CampPlacementQuizModal';
+import { CampFinalChallengeModal } from './CampFinalChallengeModal';
 import {
   CheckCircle2,
   Lock,
@@ -27,7 +28,9 @@ import {
   Share2,
   Calendar,
   Download,
-  Gamepad2
+  Gamepad2,
+  Trophy,
+  ArrowRight
 } from 'lucide-react';
 
 export type CampsSubView = 'CAMINO' | 'ESCUELAS';
@@ -59,6 +62,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     () => new Date().getDay() as WeekdayIndex
   );
   const [isPlacementOpen, setIsPlacementOpen] = useState<boolean>(false);
+  const [isFinalChallengeOpen, setIsFinalChallengeOpen] = useState<boolean>(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
   const [practiceModal, setPracticeModal] = useState<{
     readonly topic: ResolvedCampTopicNode;
@@ -138,6 +142,21 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
   }, [sequentialNodes]);
 
+  const finalChallengePassed = useMemo(
+    () => CampScheduleService.hasPassedFinalChallenge(activeCampId),
+    [activeCampId, refreshNonce]
+  );
+
+  const nextNaturalCampId = useMemo(
+    () => CampScheduleService.getNextNaturalCampId(activeCampId),
+    [activeCampId]
+  );
+
+  const nextNaturalCamp = useMemo(
+    () => (nextNaturalCampId ? CampsCurriculumService.getCampById(nextNaturalCampId) : null),
+    [nextNaturalCampId]
+  );
+
   const handleDownloadDiploma = async () => {
     if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
@@ -206,6 +225,31 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
       {/* =================================================================== */}
       {subView === 'CAMINO' && (
         <div className="space-y-5">
+          {/* Bienvenida guiada Día 0 (si aún no armó su Mochila y Horario con la Radiografía) */}
+          {!scheduleConfig.onboardingCompleted && (
+            <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-amber-500/15 border-2 border-emerald-400/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">
+                  🎒 Bienvenido a Campamentos • Paso Inicial Recomendado
+                </span>
+                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                  Arma tu Mochila y Horario Vacacional en 2 minutos
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Elige tu curso y las escuelas que quieres llevar; haremos 2 preguntas rápidas por escuela para ubicarte en tu nivel exacto sin saturarte (15 min/día).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPlacementOpen(true)}
+                className="px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-md shrink-0"
+              >
+                <Compass className="w-4 h-4" />
+                <span>Empezar Mapa de Superpoderes</span>
+              </button>
+            </div>
+          )}
+
           {/* Horario Semanal Liviano (1 micro-misión de 15 min al día + Herramienta lúdica) */}
           <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -360,25 +404,55 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
               </div>
             </div>
 
-            {/* CTA principal 1-toque + Diploma PDF Verificable al 100% */}
+            {/* CTA principal 1-toque + Reto Final + Diploma PDF Verificable al 100% */}
             <div className="space-y-2.5">
               {completion.percent === 100 ? (
-                <button
-                  type="button"
-                  disabled={isDownloadingPdf}
-                  onClick={handleDownloadDiploma}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition-all disabled:opacity-60"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>
-                    {isDownloadingPdf
-                      ? 'Generando Diploma PDF...'
-                      : '🏅 Descargar Diploma PDF Verificable (100% Completado)'}
-                  </span>
-                </button>
+                finalChallengePassed ? (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={isDownloadingPdf}
+                      onClick={handleDownloadDiploma}
+                      className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition-all disabled:opacity-60"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>
+                        {isDownloadingPdf
+                          ? 'Generando Diploma PDF...'
+                          : '🏅 Descargar Diploma PDF Verificable (Reto Final Aprobado)'}
+                      </span>
+                    </button>
+                    {nextNaturalCamp && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = CampScheduleService.replaceCampInSchedule(
+                            activeCamp.id,
+                            nextNaturalCamp.id
+                          );
+                          setScheduleConfig(updated);
+                          handleSelectCamp(nextNaturalCamp.id);
+                        }}
+                        className="w-full py-3 px-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2"
+                      >
+                        <span>Evolucionar mi horario al siguiente escalón: {nextNaturalCamp.name}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsFinalChallengeOpen(true)}
+                    className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition-all"
+                  >
+                    <Trophy className="w-4 h-4" />
+                    <span>🏆 Rendir Reto Final (8 preg. mezcladas) para liberar tu Diploma PDF</span>
+                  </button>
+                )
               ) : (
                 <div className="px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2">
-                  <span>🏅 Al llegar al 100% desbloqueas tu Diploma PDF Verificable</span>
+                  <span>🏅 Al dominar el 100% + Reto Final desbloqueas tu Diploma PDF Verificable</span>
                   <span className="font-black shrink-0">{completion.percent}%</span>
                 </div>
               )}
@@ -687,19 +761,38 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
         </div>
       )}
 
-      {/* Modal de Radiografía Rápida (2 min) */}
+      {/* Modal de Radiografía Rápida Adaptativa (Mapa de Superpoderes) */}
       <CampPlacementQuizModal
         isOpen={isPlacementOpen}
         onClose={() => setIsPlacementOpen(false)}
-        onApplyRecommendation={({ gradeBand, presetId, recommendedCampId, selectedCampIds }) => {
+        onApplyRecommendation={({
+          gradeBand,
+          selectedSchoolIds,
+          recommendedCampId,
+          selectedCampIds,
+          priorityCampId
+        }) => {
           const saved = CampScheduleService.saveConfig({
             gradeBand,
-            presetId,
-            selectedCampIds
+            presetId: 'PERSONALIZADO',
+            selectedSchoolIds,
+            selectedCampIds,
+            priorityCampId,
+            onboardingCompleted: true
           });
           setScheduleConfig(saved);
           handleSelectCamp(recommendedCampId);
         }}
+      />
+
+      {/* Modal de Reto Final Integrador (8 preguntas mezcladas -> Diploma PDF) */}
+      <CampFinalChallengeModal
+        isOpen={isFinalChallengeOpen}
+        campId={activeCamp.id}
+        campName={activeCamp.name}
+        topics={sequentialNodes}
+        onClose={() => setIsFinalChallengeOpen(false)}
+        onPassed={() => setRefreshNonce(prev => prev + 1)}
       />
 
       {/* Modal de Práctica Secuencial y Prueba Rápida de Suficiencia */}

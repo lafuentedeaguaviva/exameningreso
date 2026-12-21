@@ -1,3 +1,4 @@
+import { CampSchoolId } from '../../types/camps';
 import { StudyToolId } from './studyToolsRegistryService';
 import { scopedUserKey } from './userSessionScope';
 
@@ -18,6 +19,7 @@ export interface WeeklyScheduleSlot {
   readonly dayName: string;
   readonly mode: 'CAMP_TOPIC' | 'TOOL_PLAY' | 'REST';
   readonly campId: string | null;
+  readonly isPriorityDay?: boolean;
   readonly suggestedToolId: StudyToolId | null;
   readonly toolPlayPrompt: string;
 }
@@ -25,11 +27,15 @@ export interface WeeklyScheduleSlot {
 export interface StudentCampScheduleConfig {
   readonly gradeBand: StudentGradeBand;
   readonly presetId: WeeklySchedulePresetId;
+  readonly selectedSchoolIds: ReadonlyArray<CampSchoolId>;
   readonly selectedCampIds: ReadonlyArray<string>;
+  readonly priorityCampId: string | null;
+  readonly onboardingCompleted: boolean;
   readonly updatedAtIso: string;
 }
 
-const SCHEDULE_STORAGE_KEY = 'selah_camp_weekly_schedule_v1';
+const SCHEDULE_STORAGE_KEY = 'selah_camp_weekly_schedule_v2';
+const FINAL_CHALLENGE_STORAGE_KEY = 'selah_camp_final_challenge_v1';
 
 export const GRADE_BAND_LABELS: Record<StudentGradeBand, string> = {
   '6_PRIM': '6° de Primaria (11–12 años)',
@@ -53,8 +59,41 @@ const WEEKDAYS_ORDERED: ReadonlyArray<{
 ];
 
 /**
- * Mapea cada Campamento a la Herramienta Visual/Lúdica ideal para "jugar 3–5 min" ese día.
+ * Orden natural de progresión de campamentos dentro de cada escuela
+ * para sugerir automáticamente el siguiente escalón al completar un campamento al 100%.
  */
+const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
+  [
+    'camp-mat-decimales',
+    'camp-mat-unidades',
+    'camp-mat-regla-tres',
+    'camp-mat-aritmetica',
+    'camp-mat-algebra',
+    'camp-mat-geometria',
+    'camp-mat-trigonometria'
+  ],
+  ['camp-fis-cinematica', 'camp-fis-dinamica', 'camp-fis-fluidos-elec'],
+  ['camp-qui-inorganica', 'camp-qui-estequiometria', 'camp-qui-organica-fisico'],
+  ['camp-bio-escolar', 'camp-bio-genetica-anat'],
+  ['camp-leng-ortografia', 'camp-leng-razonamiento'],
+  ['camp-eng-a1-fundamentos', 'camp-eng-a2-comunicacion', 'camp-eng-b1-fluidez'],
+  ['camp-hebreo-alefbet', 'camp-hebreo-niqqud', 'camp-hebreo-biblico-moderno'],
+  [
+    'camp-parasha-bereshit',
+    'camp-parasha-shemot',
+    'camp-parasha-vayikra',
+    'camp-parasha-bamidbar',
+    'camp-parasha-devarim'
+  ]
+];
+
+export function getDefaultSchoolsForGrade(gradeBand: StudentGradeBand): ReadonlyArray<CampSchoolId> {
+  if (gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
+    return ['ESC_MATEMATICAS', 'ESC_LENGUAJE', 'ESC_IDIOMAS'];
+  }
+  return ['ESC_MATEMATICAS', 'ESC_FISICA', 'ESC_LENGUAJE', 'ESC_IDIOMAS'];
+}
+
 export function resolveSuggestedToolForCamp(campId: string | null): {
   readonly toolId: StudyToolId;
   readonly prompt: string;
@@ -113,10 +152,6 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
   };
 }
 
-/**
- * Devuelve la lista recomendada de Campamentos según Curso/Edad y Preset,
- * garantizando un horario liviano (máx. 5 materias rotativas, 1 al día).
- */
 export function getRecommendedCampsForProfile(
   gradeBand: StudentGradeBand,
   presetId: WeeklySchedulePresetId
@@ -142,17 +177,16 @@ export function getRecommendedCampsForProfile(
     return ['camp-hebreo-alefbet', 'camp-parasha-bereshit', 'camp-eng-a1-fundamentos', 'camp-leng-ortografia'];
   }
 
-  // COMBO_ESCOLAR (balanceado por edad/curso)
   if (gradeBand === '6_PRIM') {
     return ['camp-mat-decimales', 'camp-leng-ortografia', 'camp-eng-a1-fundamentos', 'camp-mat-unidades'];
   }
   if (gradeBand === '1_2_SEC') {
-    return ['camp-mat-decimales', 'camp-leng-ortografia', 'camp-mat-regla-tres', 'camp-eng-a1-fundamentos', 'camp-bio-escolar'];
+    return ['camp-mat-decimales', 'camp-leng-ortografia', 'camp-mat-regla-tres', 'camp-eng-a1-fundamentos'];
   }
   if (gradeBand === '3_4_SEC') {
-    return ['camp-mat-algebra', 'camp-fis-cinematica', 'camp-leng-razonamiento', 'camp-qui-inorganica', 'camp-eng-a2-comunicacion'];
+    return ['camp-mat-algebra', 'camp-fis-cinematica', 'camp-leng-razonamiento', 'camp-eng-a2-comunicacion'];
   }
-  return ['camp-mat-trigonometria', 'camp-fis-dinamica', 'camp-qui-estequiometria', 'camp-leng-razonamiento', 'camp-eng-b1-fluidez'];
+  return ['camp-mat-trigonometria', 'camp-fis-dinamica', 'camp-qui-estequiometria', 'camp-eng-b1-fluidez'];
 }
 
 export class CampScheduleService {
@@ -161,28 +195,51 @@ export class CampScheduleService {
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
-        const parsed = JSON.parse(raw) as StudentCampScheduleConfig;
+        const parsed = JSON.parse(raw) as Partial<StudentCampScheduleConfig>;
         if (parsed && Array.isArray(parsed.selectedCampIds) && parsed.selectedCampIds.length > 0) {
-          return parsed;
+          const gradeBand = parsed.gradeBand || '1_2_SEC';
+          return {
+            gradeBand,
+            presetId: parsed.presetId || 'COMBO_ESCOLAR',
+            selectedSchoolIds:
+              Array.isArray(parsed.selectedSchoolIds) && parsed.selectedSchoolIds.length > 0
+                ? parsed.selectedSchoolIds
+                : getDefaultSchoolsForGrade(gradeBand),
+            selectedCampIds: parsed.selectedCampIds,
+            priorityCampId: parsed.priorityCampId ?? parsed.selectedCampIds[0] ?? null,
+            onboardingCompleted: Boolean(parsed.onboardingCompleted),
+            updatedAtIso: parsed.updatedAtIso || new Date().toISOString()
+          };
         }
       }
     } catch {
       // fallback default
     }
     const defaultGrade: StudentGradeBand = '1_2_SEC';
+    const defaultCamps = getRecommendedCampsForProfile(defaultGrade, 'COMBO_ESCOLAR');
     return {
       gradeBand: defaultGrade,
       presetId: 'COMBO_ESCOLAR',
-      selectedCampIds: getRecommendedCampsForProfile(defaultGrade, 'COMBO_ESCOLAR'),
+      selectedSchoolIds: getDefaultSchoolsForGrade(defaultGrade),
+      selectedCampIds: defaultCamps,
+      priorityCampId: defaultCamps[0] || null,
+      onboardingCompleted: false,
       updatedAtIso: new Date().toISOString()
     };
   }
 
-  public static saveConfig(config: Omit<StudentCampScheduleConfig, 'updatedAtIso'>): StudentCampScheduleConfig {
-    const cleanCamps = config.selectedCampIds.slice(0, 5);
+  public static saveConfig(
+    config: Omit<StudentCampScheduleConfig, 'updatedAtIso'>
+  ): StudentCampScheduleConfig {
+    const cleanCamps = Array.from(new Set(config.selectedCampIds)).slice(0, 6);
+    const finalCamps = cleanCamps.length > 0 ? cleanCamps : ['camp-mat-decimales'];
     const next: StudentCampScheduleConfig = {
       ...config,
-      selectedCampIds: cleanCamps.length > 0 ? cleanCamps : ['camp-mat-decimales'],
+      selectedCampIds: finalCamps,
+      priorityCampId:
+        config.priorityCampId && finalCamps.includes(config.priorityCampId)
+          ? config.priorityCampId
+          : finalCamps[0],
       updatedAtIso: new Date().toISOString()
     };
     const key = scopedUserKey(SCHEDULE_STORAGE_KEY);
@@ -195,19 +252,66 @@ export class CampScheduleService {
   }
 
   /**
-   * Construye el Horario Semanal Liviano (Lun–Dom):
-   * - Lunes a Viernes: 1 solo campamento por día (15 min) + herramienta lúdica sugerida.
-   * - Sábado: Día liviano de "Juego con Herramienta Visual" (5 min) o Parashá si está en su combo.
-   * - Domingo: Descanso libre (o repaso voluntario), sin acumular atrasos.
+   * Evolución automática: sugiere el siguiente campamento natural en la misma escuela.
    */
-  public static buildWeeklySlots(config: StudentCampScheduleConfig): ReadonlyArray<WeeklyScheduleSlot> {
-    const camps = config.selectedCampIds.length > 0 ? config.selectedCampIds : ['camp-mat-decimales'];
-    const hasParasha = camps.find(id => id.startsWith('camp-parasha-')) || null;
-    const weekdayCamps = camps.filter(id => !id.startsWith('camp-parasha-'));
-    const rotPool = weekdayCamps.length > 0 ? weekdayCamps : camps;
+  public static getNextNaturalCampId(completedCampId: string): string | null {
+    for (const chain of SCHOOL_PROGRESSION_CHAINS) {
+      const idx = chain.indexOf(completedCampId);
+      if (idx !== -1 && idx < chain.length - 1) {
+        return chain[idx + 1];
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Reemplaza un campamento terminado por el siguiente escalón en el horario del estudiante.
+   */
+  public static replaceCampInSchedule(
+    oldCampId: string,
+    newCampId: string
+  ): StudentCampScheduleConfig {
+    const current = this.getConfig();
+    const replaced = current.selectedCampIds.map(id => (id === oldCampId ? newCampId : id));
+    const unique = replaced.includes(newCampId) ? replaced : [newCampId, ...replaced];
+    return this.saveConfig({
+      ...current,
+      selectedCampIds: unique,
+      priorityCampId: current.priorityCampId === oldCampId ? newCampId : current.priorityCampId,
+      onboardingCompleted: true
+    });
+  }
+
+  /**
+   * Algoritmo de Horario Semanal Liviano Anti-Fatiga (1 materia de 15 min al día):
+   * - Lunes y Miércoles: Prioridad #1 (donde tuvo mayor brecha → 2 veces/semana).
+   * - Martes, Jueves y Viernes: Alterna las demás escuelas elegidas (1 vez/semana cada una).
+   * - Sábado: Parashá Semanal (si la eligió) o Día Lúdico de Herramientas Visuales (5 min).
+   * - Domingo: Descanso oficial (cero culpa, sin acumular atrasos).
+   */
+  public static buildWeeklySlots(
+    config: StudentCampScheduleConfig
+  ): ReadonlyArray<WeeklyScheduleSlot> {
+    const allCamps =
+      config.selectedCampIds.length > 0 ? config.selectedCampIds : ['camp-mat-decimales'];
+    const parashaCamp = allCamps.find(id => id.startsWith('camp-parasha-')) || null;
+    const weekdayCamps = allCamps.filter(id => !id.startsWith('camp-parasha-'));
+    const priorityCamp =
+      (config.priorityCampId && weekdayCamps.includes(config.priorityCampId)
+        ? config.priorityCampId
+        : weekdayCamps[0]) || allCamps[0];
+    const secondaryCamps = weekdayCamps.filter(id => id !== priorityCamp);
+
+    // Asignación Lun (0), Mar (1), Mié (2), Jue (3), Vie (4)
+    const monToFri: string[] = [
+      priorityCamp,
+      secondaryCamps[0] || priorityCamp,
+      priorityCamp,
+      secondaryCamps[1] || secondaryCamps[0] || priorityCamp,
+      secondaryCamps[2] || secondaryCamps[0] || priorityCamp
+    ];
 
     return WEEKDAYS_ORDERED.map((day, idx) => {
-      // Domingo: Descanso sin culpa
       if (day.dayIndex === 0) {
         return {
           dayIndex: day.dayIndex,
@@ -216,19 +320,18 @@ export class CampScheduleService {
           mode: 'REST',
           campId: null,
           suggestedToolId: 'FRACTION_DECIMAL_PAINTER',
-          toolPlayPrompt: 'Día de descanso libre (o juega 3 min en el Pintador si quieres)'
+          toolPlayPrompt: 'Descanso oficial (no rompe racha · o juega 3 min en el Pintador si quieres)'
         };
       }
 
-      // Sábado: Parashá si la eligió, o Día de Juego con Herramientas Visuales
       if (day.dayIndex === 6) {
-        if (hasParasha) {
+        if (parashaCamp) {
           return {
             dayIndex: day.dayIndex,
             dayShort: day.dayShort,
             dayName: day.dayName,
             mode: 'CAMP_TOPIC',
-            campId: hasParasha,
+            campId: parashaCamp,
             suggestedToolId: 'SCRATCHPAD_WHITEBOARD',
             toolPlayPrompt: 'Lectura semanal de Shabat (7 Aliyot + Haftará + Brit Hadashá)'
           };
@@ -240,12 +343,11 @@ export class CampScheduleService {
           mode: 'TOOL_PLAY',
           campId: null,
           suggestedToolId: 'FRACTION_DECIMAL_PAINTER',
-          toolPlayPrompt: '🎮 Día liviano: juega 5 min con el Pintador de Fracciones o la Escalera Métrica'
+          toolPlayPrompt: '🎮 Día liviano: juega 5 min en el Pintador 10×10 o Escalera Métrica'
         };
       }
 
-      // Lunes a Viernes (idx 0..4): 1 sola materia rotativa al día
-      const assignedCampId = rotPool[idx % rotPool.length];
+      const assignedCampId = monToFri[idx] || priorityCamp;
       const toolHint = resolveSuggestedToolForCamp(assignedCampId);
       return {
         dayIndex: day.dayIndex,
@@ -253,15 +355,40 @@ export class CampScheduleService {
         dayName: day.dayName,
         mode: 'CAMP_TOPIC',
         campId: assignedCampId,
+        isPriorityDay: assignedCampId === priorityCamp,
         suggestedToolId: toolHint.toolId,
         toolPlayPrompt: toolHint.prompt
       };
     });
   }
 
-  public static getTodaySlot(config: StudentCampScheduleConfig): WeeklyScheduleSlot {
-    const slots = this.buildWeeklySlots(config);
-    const todayJs = new Date().getDay() as WeekdayIndex;
-    return slots.find(s => s.dayIndex === todayJs) || slots[0];
+  public static hasPassedFinalChallenge(campId: string): boolean {
+    const key = scopedUserKey(FINAL_CHALLENGE_STORAGE_KEY);
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return false;
+      const map = JSON.parse(raw) as Record<string, { passed: boolean; scorePct: number }>;
+      return Boolean(map[campId]?.passed);
+    } catch {
+      return false;
+    }
+  }
+
+  public static recordFinalChallengePassed(campId: string, scorePct: number): void {
+    const key = scopedUserKey(FINAL_CHALLENGE_STORAGE_KEY);
+    try {
+      const raw = localStorage.getItem(key);
+      const map = raw
+        ? (JSON.parse(raw) as Record<string, { passed: boolean; scorePct: number; passedAt: string }>)
+        : {};
+      map[campId] = {
+        passed: true,
+        scorePct: Math.max(map[campId]?.scorePct || 0, Math.round(scorePct)),
+        passedAt: new Date().toISOString()
+      };
+      localStorage.setItem(key, JSON.stringify(map));
+    } catch {
+      // ignore
+    }
   }
 }
