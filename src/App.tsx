@@ -70,7 +70,23 @@ const SubjectPocketToolModal = lazy(() =>
     default: m.SubjectPocketToolModal
   }))
 );
+const TouchScratchpadModal = lazy(() =>
+  import('./components/tools/TouchScratchpadModal').then(m => ({
+    default: m.TouchScratchpadModal
+  }))
+);
+const FractionDecimalPainterModal = lazy(() =>
+  import('./components/tools/FractionDecimalPainterModal').then(m => ({
+    default: m.FractionDecimalPainterModal
+  }))
+);
+const MetricStairsInteractiveModal = lazy(() =>
+  import('./components/tools/MetricStairsInteractiveModal').then(m => ({
+    default: m.MetricStairsInteractiveModal
+  }))
+);
 import {
+  PocketStudyToolId,
   StudyToolId,
   StudyToolsRegistryService
 } from './domain/services/studyToolsRegistryService';
@@ -133,9 +149,10 @@ export function App() {
   const [isToolkitHubOpen, setIsToolkitHubOpen] = useState<boolean>(false);
   const [isPeriodicTableOpen, setIsPeriodicTableOpen] = useState<boolean>(false);
   const [isAnatomyAtlasOpen, setIsAnatomyAtlasOpen] = useState<boolean>(false);
-  const [activePocketToolId, setActivePocketToolId] = useState<
-    Exclude<StudyToolId, 'PERIODIC_TABLE' | 'ANATOMY_ATLAS'> | null
-  >(null);
+  const [isScratchpadOpen, setIsScratchpadOpen] = useState<boolean>(false);
+  const [isFractionPainterOpen, setIsFractionPainterOpen] = useState<boolean>(false);
+  const [isMetricStairsOpen, setIsMetricStairsOpen] = useState<boolean>(false);
+  const [activePocketToolId, setActivePocketToolId] = useState<PocketStudyToolId | null>(null);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
   const [careerResetNonce, setCareerResetNonce] = useState<number>(0);
@@ -314,6 +331,18 @@ export function App() {
     }
     if (toolId === 'ANATOMY_ATLAS') {
       setIsAnatomyAtlasOpen(true);
+      return;
+    }
+    if (toolId === 'SCRATCHPAD_WHITEBOARD') {
+      setIsScratchpadOpen(true);
+      return;
+    }
+    if (toolId === 'FRACTION_DECIMAL_PAINTER') {
+      setIsFractionPainterOpen(true);
+      return;
+    }
+    if (toolId === 'METRIC_STAIRS_INTERACTIVE') {
+      setIsMetricStairsOpen(true);
       return;
     }
     setActivePocketToolId(toolId);
@@ -1015,6 +1044,45 @@ export function App() {
           <AnatomyAtlasModal
             isOpen={isAnatomyAtlasOpen}
             onClose={() => setIsAnatomyAtlasOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {isScratchpadOpen && (
+        <Suspense fallback={null}>
+          <TouchScratchpadModal
+            isOpen={isScratchpadOpen}
+            onClose={() => setIsScratchpadOpen(false)}
+            onBackToHub={() => {
+              setIsScratchpadOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {isFractionPainterOpen && (
+        <Suspense fallback={null}>
+          <FractionDecimalPainterModal
+            isOpen={isFractionPainterOpen}
+            onClose={() => setIsFractionPainterOpen(false)}
+            onBackToHub={() => {
+              setIsFractionPainterOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {isMetricStairsOpen && (
+        <Suspense fallback={null}>
+          <MetricStairsInteractiveModal
+            isOpen={isMetricStairsOpen}
+            onClose={() => setIsMetricStairsOpen(false)}
+            onBackToHub={() => {
+              setIsMetricStairsOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
           />
         </Suspense>
       )}

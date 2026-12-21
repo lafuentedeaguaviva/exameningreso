@@ -1,4 +1,4 @@
-import { StudyToolId } from '../domain/services/studyToolsRegistryService';
+import { PocketStudyToolId } from '../domain/services/studyToolsRegistryService';
 
 export interface PocketFormulaCard {
   readonly id: string;
@@ -18,7 +18,7 @@ export interface PocketBlitzQuestion {
 }
 
 export interface PocketToolDataset {
-  readonly id: Exclude<StudyToolId, 'PERIODIC_TABLE' | 'ANATOMY_ATLAS'>;
+  readonly id: PocketStudyToolId;
   readonly headerTitle: string;
   readonly headerSubtitle: string;
   readonly accentBgClass: string;
@@ -28,7 +28,7 @@ export interface PocketToolDataset {
 }
 
 export const POCKET_STUDY_TOOLS_DATA: Record<
-  Exclude<StudyToolId, 'PERIODIC_TABLE' | 'ANATOMY_ATLAS'>,
+  PocketStudyToolId,
   PocketToolDataset
 > = {
   PHYSICS_FORMULAS: {

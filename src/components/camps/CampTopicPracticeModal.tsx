@@ -7,6 +7,7 @@ import {
 } from '../../domain/services/campsCurriculumService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { TouchScratchpadCanvas } from '../tools/TouchScratchpadCanvas';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import {
   X,
@@ -19,7 +20,8 @@ import {
   Award,
   Zap,
   Volume2,
-  ShieldAlert
+  ShieldAlert,
+  PenTool
 } from 'lucide-react';
 
 interface CampTopicPracticeModalProps {
@@ -42,6 +44,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState<boolean>(false);
+  const [showScratchpad, setShowScratchpad] = useState<boolean>(false);
   const [correctCount, setCorrectCount] = useState<number>(0);
   const [finalScorePct, setFinalScorePct] = useState<number>(0);
   const [didMaster, setDidMaster] = useState<boolean>(false);
@@ -329,20 +332,41 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 )}
               </div>
 
-              {/* Pista opcional */}
-              {!selectedOptionId && (
+              {/* Pista opcional + Cuaderno Borrador táctil para hacer cuentas con el dedo */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {!selectedOptionId ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowHint(prev => !prev)}
+                    className="text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5" />
+                    <span>{showHint ? 'Ocultar pista' : 'Ver pista rápida'}</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
                 <button
                   type="button"
-                  onClick={() => setShowHint(prev => !prev)}
-                  className="text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5"
+                  onClick={() => setShowScratchpad(prev => !prev)}
+                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
+                    showScratchpad
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                  }`}
                 >
-                  <Lightbulb className="w-3.5 h-3.5" />
-                  <span>{showHint ? 'Ocultar pista' : 'Ver pista rápida'}</span>
+                  <PenTool className="w-3.5 h-3.5" />
+                  <span>{showScratchpad ? 'Ocultar Borrador' : '✏️ Borrador'}</span>
                 </button>
-              )}
+              </div>
               {showHint && !selectedOptionId && (
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
                   {currentQ.lifelineHint}
+                </div>
+              )}
+              {showScratchpad && (
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-blue-200 dark:border-blue-800/60">
+                  <TouchScratchpadCanvas heightClass="h-44 sm:h-52" compact />
                 </div>
               )}
 

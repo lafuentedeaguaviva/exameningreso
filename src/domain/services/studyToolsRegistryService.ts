@@ -1,13 +1,19 @@
 import { CareerAdmissionTarget } from '../../types/admissions';
 
-export type StudyToolId =
-  | 'PERIODIC_TABLE'
-  | 'ANATOMY_ATLAS'
+export type PocketStudyToolId =
   | 'PHYSICS_FORMULAS'
   | 'MATH_TRIG'
   | 'LOGIC_SHORTCUTS'
   | 'BOLIVIA_HISTORY_LAW'
   | 'READING_RADAR';
+
+export type StudyToolId =
+  | PocketStudyToolId
+  | 'PERIODIC_TABLE'
+  | 'ANATOMY_ATLAS'
+  | 'FRACTION_DECIMAL_PAINTER'
+  | 'METRIC_STAIRS_INTERACTIVE'
+  | 'SCRATCHPAD_WHITEBOARD';
 
 export interface StudyToolDefinition {
   readonly id: StudyToolId;
@@ -20,6 +26,33 @@ export interface StudyToolDefinition {
 }
 
 export const STUDY_TOOLS_CATALOG: ReadonlyArray<StudyToolDefinition> = [
+  {
+    id: 'SCRATCHPAD_WHITEBOARD',
+    title: 'Cuaderno Borrador Táctil (Pizarra)',
+    shortSubtitle: 'Dibuja y resuelve operaciones a mano con el dedo en hoja cuadriculada',
+    areaBadge: 'Pizarra Interactiva',
+    emoji: '✏️',
+    accentClass: 'bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-300',
+    matchKeywords: ['matematic', 'fisic', 'quimic', 'algebr', 'ingenier', 'econom', 'logico', 'esfm', 'medicin']
+  },
+  {
+    id: 'FRACTION_DECIMAL_PAINTER',
+    title: 'Pintador de Fracciones y Decimales',
+    shortSubtitle: 'Pinta cuadrículas 10×10 y barras de fracciones con equivalencias y Modo Reto',
+    areaBadge: 'Matemática Visual',
+    emoji: '🎨',
+    accentClass: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+    matchKeywords: ['matematic', 'algebr', 'aritmetic', 'econom', 'contad', 'esfm', 'logico', 'exacta']
+  },
+  {
+    id: 'METRIC_STAIRS_INTERACTIVE',
+    title: 'Escalera Métrica Interactiva',
+    shortSubtitle: 'Toca origen y destino (km–mm, kg–mg, kL–mL) y mira el salto de la coma en vivo',
+    areaBadge: 'Unidades y Conversiones',
+    emoji: '🪜',
+    accentClass: 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300',
+    matchKeywords: ['matematic', 'fisic', 'quimic', 'ingenier', 'arquitect', 'medicin', 'agronom', 'exacta']
+  },
   {
     id: 'PERIODIC_TABLE',
     title: 'Tabla Periódica de Bolsillo + 5s',

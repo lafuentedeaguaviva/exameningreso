@@ -10,13 +10,13 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { POCKET_STUDY_TOOLS_DATA } from '../../data/pocketStudyToolsData';
-import { StudyToolId } from '../../domain/services/studyToolsRegistryService';
+import { PocketStudyToolId } from '../../domain/services/studyToolsRegistryService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { DesignTokens } from '../../styles/designTokens';
 
 interface SubjectPocketToolModalProps {
-  readonly toolId: Exclude<StudyToolId, 'PERIODIC_TABLE' | 'ANATOMY_ATLAS'> | null;
+  readonly toolId: PocketStudyToolId | null;
   readonly onClose: () => void;
   readonly onBackToHub?: () => void;
 }
