@@ -8,6 +8,8 @@ import {
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { TouchScratchpadCanvas } from '../tools/TouchScratchpadCanvas';
+import { LessonComicStrip } from './LessonComicStrip';
+import { StepByStepRevealExample } from './StepByStepRevealExample';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import {
   X,
@@ -16,7 +18,6 @@ import {
   Lightbulb,
   ArrowLeft,
   ArrowRight,
-  Sparkles,
   RotateCcw,
   Award,
   Zap,
@@ -280,24 +281,14 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     </div>
                   )}
 
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Explicación clara en 20 segundos</span>
-                    </span>
-                    <p className="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed font-medium">
-                      {topic.microLessonSummary}
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-cyan-50/80 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/50 space-y-1.5">
-                    <span className="text-[10px] font-black uppercase text-cyan-800 dark:text-cyan-300 block">
-                      💡 Imagínalo así (Analogía cotidiana)
-                    </span>
-                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                      {topic.mashalAnalogy}
-                    </p>
-                  </div>
+                  <LessonComicStrip
+                    topicId={topic.id}
+                    topicTitle={topic.title}
+                    microLessonSummary={topic.microLessonSummary}
+                    goldenRule={topic.goldenRule}
+                    mashalAnalogy={topic.mashalAnalogy}
+                    topTrapWarning={topic.topTrapWarning}
+                  />
 
                   {questions[0]?.diagramImageUrl && (
                     <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
@@ -346,30 +337,22 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 </div>
               )}
 
-              {/* TARJETA 3: EJEMPLO RESUELTO PASO A PASO + LA TRAMPA #1 */}
+              {/* TARJETA 3: EJEMPLO DESTAPABLE PASO A PASO + LA TRAMPA #1 */}
               {lessonCardIdx === 2 && (
                 <div className="space-y-3.5 animate-fadeIn">
-                  <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50 space-y-2">
-                    <span className="text-[10px] font-black uppercase text-indigo-800 dark:text-indigo-300 block">
-                      🧩 Ejemplo Resuelto Paso a Paso
-                    </span>
-                    <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed overflow-x-auto whitespace-pre-line">
-                      <MathRenderer text={topic.workedExample || questions[0]?.stepByStepSolution || topic.goldenRule} />
-                    </div>
-                  </div>
+                  <StepByStepRevealExample
+                    key={`worked-${topic.id}`}
+                    title="🧩 Ejemplo Resuelto (destapa paso a paso)"
+                    solutionText={topic.workedExample || questions[0]?.stepByStepSolution || topic.goldenRule}
+                  />
 
                   {questions[0] && (
-                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-                      <span className="text-[10px] font-black uppercase text-slate-500 block">
-                        🔎 Otro ejemplo guiado (cómo se ve en el ejercicio)
-                      </span>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white overflow-x-auto">
-                        <MathRenderer text={questions[0].questionLatex} />
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 overflow-x-auto whitespace-pre-line">
-                        <MathRenderer text={questions[0].stepByStepSolution} />
-                      </div>
-                    </div>
+                    <StepByStepRevealExample
+                      key={`live-${questions[0].id}`}
+                      title="🔎 Cómo se resuelve un ejercicio real"
+                      promptLatex={questions[0].questionLatex}
+                      solutionText={questions[0].stepByStepSolution}
+                    />
                   )}
 
                   {topic.topTrapWarning && (
