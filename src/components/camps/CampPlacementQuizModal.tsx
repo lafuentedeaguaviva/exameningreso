@@ -34,64 +34,69 @@ interface AdaptiveQuestion {
   readonly id: string;
   readonly schoolId: CampSchoolId;
   readonly schoolLabel: string;
-  readonly level: 'BASIC' | 'INTERMEDIATE' | 'SELF_CHECK';
+  readonly floorBadge?: string;
   readonly prompt: string;
   readonly options: ReadonlyArray<string>;
   readonly correctIndex: number; // -1 for self-assessment (Hebrew)
 }
 
-function buildAdaptiveQuestionsForSelection(
-  gradeBand: StudentGradeBand,
+/**
+ * Escalera Adaptativa de 5 Pisos en Matemáticas:
+ * Piso 1: Decimales -> Piso 2: Unidades/Regla de Tres -> Piso 3: Aritmética/Álgebra
+ * -> Piso 4: Geometría -> Piso 5: Trigonometría
+ */
+const MATH_FLOOR_QUESTIONS: Record<1 | 2 | 3 | 4 | 5, AdaptiveQuestion> = {
+  1: {
+    id: 'math-floor-1',
+    schoolId: 'ESC_MATEMATICAS',
+    schoolLabel: '📐 Matemáticas • Piso 1: Decimales',
+    floorBadge: '🪜 Escalera Matemática: Piso 1 de 5 (Cimiento)',
+    prompt: '¿Cuánto es 12.5 + 3.25 alineando correctamente la coma decimal?',
+    options: ['15.75', '15.30', '14.75', '16.00'],
+    correctIndex: 0
+  },
+  2: {
+    id: 'math-floor-2',
+    schoolId: 'ESC_MATEMATICAS',
+    schoolLabel: '📐 Matemáticas • Piso 2: Regla de Tres y Unidades',
+    floorBadge: '🪜 Escalera Matemática: Piso 2 de 5 (Puente)',
+    prompt: '4 obreros pintan una escuela en 6 días. ¿En cuántos días la pintan 8 obreros?',
+    options: ['12 días', '3 días', '4 días', '2 días'],
+    correctIndex: 1
+  },
+  3: {
+    id: 'math-floor-3',
+    schoolId: 'ESC_MATEMATICAS',
+    schoolLabel: '📐 Matemáticas • Piso 3: Álgebra',
+    floorBadge: '🪜 Escalera Matemática: Piso 3 de 5 (Secundaria Media)',
+    prompt: 'Resuelve la ecuación lineal: 3x - 7 = 14',
+    options: ['x = 5', 'x = 7', 'x = 21', 'x = 3'],
+    correctIndex: 1
+  },
+  4: {
+    id: 'math-floor-4',
+    schoolId: 'ESC_MATEMATICAS',
+    schoolLabel: '📐 Matemáticas • Piso 4: Geometría',
+    floorBadge: '🪜 Escalera Matemática: Piso 4 de 5 (Geometría)',
+    prompt: 'En un triángulo rectángulo con catetos 3 cm y 4 cm, ¿cuánto mide la hipotenusa?',
+    options: ['5 cm', '7 cm', '6 cm', '12 cm'],
+    correctIndex: 0
+  },
+  5: {
+    id: 'math-floor-5',
+    schoolId: 'ESC_MATEMATICAS',
+    schoolLabel: '📐 Matemáticas • Piso 5: Trigonometría',
+    floorBadge: '🪜 Escalera Matemática: Piso 5 de 5 (Avanzado)',
+    prompt: '¿Cuál es el valor exacto de sen(30°)?',
+    options: ['1/2', '√3/2', '1', '√2/2'],
+    correctIndex: 0
+  }
+};
+
+function buildOtherSchoolQuestions(
   selectedSchools: ReadonlyArray<CampSchoolId>
 ): ReadonlyArray<AdaptiveQuestion> {
   const list: AdaptiveQuestion[] = [];
-  const isJunior = gradeBand === '6_PRIM' || gradeBand === '1_2_SEC';
-
-  if (selectedSchools.includes('ESC_MATEMATICAS')) {
-    if (isJunior) {
-      list.push(
-        {
-          id: 'mat-j-1',
-          schoolId: 'ESC_MATEMATICAS',
-          schoolLabel: '📐 Matemáticas (Decimales)',
-          level: 'BASIC',
-          prompt: '¿Cuánto es 12.5 + 3.25 alineando correctamente la coma decimal?',
-          options: ['15.75', '15.30', '14.75', '16.00'],
-          correctIndex: 0
-        },
-        {
-          id: 'mat-j-2',
-          schoolId: 'ESC_MATEMATICAS',
-          schoolLabel: '📐 Matemáticas (Regla de Tres)',
-          level: 'INTERMEDIATE',
-          prompt: '4 obreros pintan una pared en 6 días. ¿En cuántos días la pintan 8 obreros?',
-          options: ['12 días', '3 días', '4 días', '2 días'],
-          correctIndex: 1
-        }
-      );
-    } else {
-      list.push(
-        {
-          id: 'mat-s-1',
-          schoolId: 'ESC_MATEMATICAS',
-          schoolLabel: '📐 Matemáticas (Álgebra)',
-          level: 'BASIC',
-          prompt: 'Resuelve la ecuación lineal: 3x - 7 = 14',
-          options: ['x = 5', 'x = 7', 'x = 21', 'x = 3'],
-          correctIndex: 1
-        },
-        {
-          id: 'mat-s-2',
-          schoolId: 'ESC_MATEMATICAS',
-          schoolLabel: '📐 Matemáticas (Geometría/Trig.)',
-          level: 'INTERMEDIATE',
-          prompt: 'En un triángulo rectángulo con catetos 3 cm y 4 cm, ¿cuánto mide la hipotenusa?',
-          options: ['5 cm', '7 cm', '6 cm', '12 cm'],
-          correctIndex: 0
-        }
-      );
-    }
-  }
 
   if (selectedSchools.includes('ESC_LENGUAJE')) {
     list.push(
@@ -99,7 +104,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'leng-1',
         schoolId: 'ESC_LENGUAJE',
         schoolLabel: '✍️ Lenguaje (Ortografía)',
-        level: 'BASIC',
         prompt: '¿Qué oración está escrita SIN errores de ortografía?',
         options: [
           'Ahi hay mucha gente.',
@@ -113,7 +117,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'leng-2',
         schoolId: 'ESC_LENGUAJE',
         schoolLabel: '✍️ Lenguaje (Conectores)',
-        level: 'INTERMEDIATE',
         prompt: 'Completa con el conector correcto: "Estudió toda la semana; ___, obtuvo el primer lugar."',
         options: ['sin embargo', 'por consiguiente', 'aunque', 'a pesar de que'],
         correctIndex: 1
@@ -127,7 +130,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'eng-1',
         schoolId: 'ESC_IDIOMAS',
         schoolLabel: '🌎 Inglés (Nivel A1)',
-        level: 'BASIC',
         prompt: 'Completa en inglés: "She ___ my best friend."',
         options: ['am', 'are', 'is', 'be'],
         correctIndex: 2
@@ -136,7 +138,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'eng-2',
         schoolId: 'ESC_IDIOMAS',
         schoolLabel: '🌎 Inglés (Nivel A2)',
-        level: 'INTERMEDIATE',
         prompt: 'Elige la forma correcta en pasado: "Yesterday we ___ to the park."',
         options: ['go', 'went', 'going', 'goes'],
         correctIndex: 1
@@ -150,7 +151,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'fis-1',
         schoolId: 'ESC_FISICA',
         schoolLabel: '⚡ Física (Cinemática)',
-        level: 'BASIC',
         prompt: 'Un bus viaja a velocidad constante de 20 m/s durante 5 segundos. ¿Qué distancia recorre?',
         options: ['4 m', '25 m', '100 m', '200 m'],
         correctIndex: 2
@@ -159,7 +159,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'fis-2',
         schoolId: 'ESC_FISICA',
         schoolLabel: '⚡ Física (Dinámica)',
-        level: 'INTERMEDIATE',
         prompt: 'Si aplicas una fuerza neta de 20 N a un bloque de 4 kg, ¿cuál es su aceleración (F = m·a)?',
         options: ['5 m/s²', '80 m/s²', '16 m/s²', '0.2 m/s²'],
         correctIndex: 0
@@ -173,7 +172,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'qui-1',
         schoolId: 'ESC_QUIMICA',
         schoolLabel: '🧪 Química (Átomo)',
-        level: 'BASIC',
         prompt: 'El número atómico (Z) de un elemento indica directamente la cantidad de:',
         options: ['Neutrones', 'Protones', 'Moléculas', 'Isótopos'],
         correctIndex: 1
@@ -182,7 +180,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'qui-2',
         schoolId: 'ESC_QUIMICA',
         schoolLabel: '🧪 Química (Estequiometría)',
-        level: 'INTERMEDIATE',
         prompt: 'Si H = 1 g/mol y O = 16 g/mol, ¿cuál es la masa molar del agua (H₂O)?',
         options: ['17 g/mol', '18 g/mol', '34 g/mol', '16 g/mol'],
         correctIndex: 1
@@ -196,7 +193,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'bio-1',
         schoolId: 'ESC_LECTURA_VIDA',
         schoolLabel: '🧬 Biología (Célula)',
-        level: 'BASIC',
         prompt: '¿Qué organelo celular produce la mayor parte de la energía (ATP)?',
         options: ['Mitocondria', 'Ribosoma', 'Vacuola', 'Pared celular'],
         correctIndex: 0
@@ -205,7 +201,6 @@ function buildAdaptiveQuestionsForSelection(
         id: 'bio-2',
         schoolId: 'ESC_LECTURA_VIDA',
         schoolLabel: '🧬 Biología (Genética)',
-        level: 'INTERMEDIATE',
         prompt: 'En un cruce Aa × Aa, ¿qué porcentaje de la descendencia será homocigota recesiva (aa)?',
         options: ['50%', '25%', '75%', '0%'],
         correctIndex: 1
@@ -218,7 +213,6 @@ function buildAdaptiveQuestionsForSelection(
       id: 'heb-self',
       schoolId: 'ESC_HEBREO',
       schoolLabel: '✍️ Hebreo (Autoevaluación)',
-      level: 'SELF_CHECK',
       prompt: '¿Cuál es tu nivel actual leyendo letras del Alef-Bet hebreo?',
       options: [
         'Empiezo desde cero (no conozco las letras todavía)',
@@ -245,21 +239,28 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
   onApplyRecommendation
 }) => {
   const allSchools = CampsCurriculumService.getSchools();
-  const [step, setStep] = useState<'PROFILE' | 'QUIZ' | 'RESULT'>('PROFILE');
+  const [step, setStep] = useState<'PROFILE' | 'MATH_STAIRCASE' | 'OTHER_QUIZ' | 'RESULT'>('PROFILE');
   const [gradeBand, setGradeBand] = useState<StudentGradeBand>('1_2_SEC');
   const [selectedSchools, setSelectedSchools] = useState<ReadonlyArray<CampSchoolId>>(() =>
     getDefaultSchoolsForGrade('1_2_SEC')
   );
-  const [qIdx, setQIdx] = useState<number>(0);
-  const [answersMap, setAnswersMap] = useState<Record<string, number>>({});
 
-  const adaptiveQuestions = useMemo(
-    () => buildAdaptiveQuestionsForSelection(gradeBand, selectedSchools),
-    [gradeBand, selectedSchools]
+  // Estado de la Escalera Adaptativa de Matemáticas (máx 3 saltos)
+  const [mathFloor, setMathFloor] = useState<1 | 2 | 3 | 4 | 5>(2);
+  const [mathHistory, setMathHistory] = useState<ReadonlyArray<{ floor: 1 | 2 | 3 | 4 | 5; passed: boolean }>>([]);
+
+  // Estado del resto de escuelas
+  const [otherIdx, setOtherIdx] = useState<number>(0);
+  const [otherAnswers, setOtherAnswers] = useState<Record<string, number>>({});
+
+  const otherQuestions = useMemo(
+    () => buildOtherSchoolQuestions(selectedSchools),
+    [selectedSchools]
   );
 
   if (!isOpen) return null;
 
+  const hasMath = selectedSchools.includes('ESC_MATEMATICAS');
   const academicSchoolCount = selectedSchools.filter(s => s !== 'ESC_PARASHA').length;
 
   const handleChangeGrade = (nextGrade: StudentGradeBand) => {
@@ -270,7 +271,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
   const toggleSchool = (schoolId: CampSchoolId) => {
     setSelectedSchools(prev => {
       if (prev.includes(schoolId)) {
-        if (prev.length <= 1) return prev; // mantener al menos 1 escuela
+        if (prev.length <= 1) return prev;
         return prev.filter(id => id !== schoolId);
       }
       return [...prev, schoolId];
@@ -278,23 +279,61 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
   };
 
   const handleStartRadiography = () => {
-    setQIdx(0);
-    setAnswersMap({});
-    if (adaptiveQuestions.length === 0) {
-      setStep('RESULT');
+    setMathHistory([]);
+    setOtherIdx(0);
+    setOtherAnswers({});
+    if (hasMath) {
+      const startFloor: 1 | 2 | 3 | 4 | 5 =
+        gradeBand === '6_PRIM' || gradeBand === '1_2_SEC' ? 2 : 3;
+      setMathFloor(startFloor);
+      setStep('MATH_STAIRCASE');
+    } else if (otherQuestions.length > 0) {
+      setStep('OTHER_QUIZ');
     } else {
-      setStep('QUIZ');
+      setStep('RESULT');
     }
   };
 
-  const currentQuestion = adaptiveQuestions[qIdx];
+  const finishMathPhase = () => {
+    if (otherQuestions.length > 0) {
+      setStep('OTHER_QUIZ');
+    } else {
+      setStep('RESULT');
+    }
+  };
 
-  const handlePickAnswer = (optIdx: number) => {
-    if (!currentQuestion) return;
-    const nextMap = { ...answersMap, [currentQuestion.id]: optIdx };
-    setAnswersMap(nextMap);
-    if (qIdx < adaptiveQuestions.length - 1) {
-      setQIdx(prev => prev + 1);
+  const handleMathAnswer = (optIdx: number) => {
+    const q = MATH_FLOOR_QUESTIONS[mathFloor];
+    const isRight = optIdx === q.correctIndex;
+    const nextHistory = [...mathHistory, { floor: mathFloor, passed: isRight }];
+    setMathHistory(nextHistory);
+
+    const triedFloors = new Set(nextHistory.map(h => h.floor));
+
+    // Regla adaptativa: sube un piso si acierta, baja un piso si falla (máximo 3 preguntas)
+    if (nextHistory.length >= 3) {
+      finishMathPhase();
+      return;
+    }
+
+    const candidateFloor = isRight
+      ? (Math.min(5, mathFloor + 1) as 1 | 2 | 3 | 4 | 5)
+      : (Math.max(1, mathFloor - 1) as 1 | 2 | 3 | 4 | 5);
+
+    if (triedFloors.has(candidateFloor)) {
+      finishMathPhase();
+      return;
+    }
+
+    setMathFloor(candidateFloor);
+  };
+
+  const handleOtherAnswer = (optIdx: number) => {
+    const q = otherQuestions[otherIdx];
+    if (!q) return;
+    setOtherAnswers(prev => ({ ...prev, [q.id]: optIdx }));
+    if (otherIdx < otherQuestions.length - 1) {
+      setOtherIdx(prev => prev + 1);
     } else {
       setStep('RESULT');
     }
@@ -305,77 +344,75 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
     readonly strengths: ReadonlyArray<string>;
     readonly priorityCampId: string;
   } => {
-    const isJunior = gradeBand === '6_PRIM' || gradeBand === '1_2_SEC';
     const decisions: SchoolDecision[] = [];
     const strengths: string[] = [];
 
-    const passed = (qId: string): boolean => {
-      const q = adaptiveQuestions.find(item => item.id === qId);
-      if (!q) return true;
-      return answersMap[qId] === q.correctIndex;
-    };
+    // 1. Decisión exacta por Escalera Adaptativa de Matemáticas
+    if (hasMath) {
+      const failedFloors = mathHistory.filter(h => !h.passed).map(h => h.floor);
+      const passedFloors = mathHistory.filter(h => h.passed).map(h => h.floor);
+      const lowestFailed = failedFloors.length > 0 ? Math.min(...failedFloors) : null;
+      const highestPassed = passedFloors.length > 0 ? Math.max(...passedFloors) : 0;
 
-    if (selectedSchools.includes('ESC_MATEMATICAS')) {
-      if (isJunior) {
-        const okDec = passed('mat-j-1');
-        const okR3 = passed('mat-j-2');
-        if (!okDec) {
-          decisions.push({
-            schoolId: 'ESC_MATEMATICAS',
-            campId: 'camp-mat-decimales',
-            reason: 'Detectamos una gran oportunidad en decimales y valor posicional.',
-            hadGap: true
-          });
-        } else if (!okR3) {
-          strengths.push('Buena base en Decimales');
-          decisions.push({
-            schoolId: 'ESC_MATEMATICAS',
-            campId: 'camp-mat-regla-tres',
-            reason: 'Dominas decimales; ahora fortaleceremos Regla de Tres inversa y directa.',
-            hadGap: true
-          });
-        } else {
-          strengths.push('Excelente cálculo en Decimales y Regla de Tres');
-          decisions.push({
-            schoolId: 'ESC_MATEMATICAS',
-            campId: 'camp-mat-unidades',
-            reason: 'Buen nivel base; avanzamos a Sistemas de Unidades y Conversiones.',
-            hadGap: false
-          });
-        }
+      if (highestPassed >= 4) strengths.push('Excelente dominio en Álgebra y Geometría');
+      else if (highestPassed >= 3) strengths.push('Buena base en Álgebra');
+      else if (highestPassed >= 2) strengths.push('Buena base en Regla de Tres y Decimales');
+      else if (highestPassed === 1) strengths.push('Dominas operaciones con Decimales');
+
+      if (lowestFailed === 1) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-decimales',
+          reason: 'Escalera Matemática → Piso 1: fortalecemos Decimales y Porcentajes desde la base.',
+          hadGap: true
+        });
+      } else if (lowestFailed === 2) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-regla-tres',
+          reason: 'Escalera Matemática → Piso 2: dominas decimales, ahora vamos a Regla de Tres y Proporcionalidad.',
+          hadGap: true
+        });
+      } else if (lowestFailed === 3) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-algebra',
+          reason: 'Escalera Matemática → Piso 3: tu mayor salto será dominar Álgebra y Factorización.',
+          hadGap: true
+        });
+      } else if (lowestFailed === 4) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-geometria',
+          reason: 'Escalera Matemática → Piso 4: ya dominas Álgebra; avanzamos a Geometría y Pitágoras.',
+          hadGap: true
+        });
+      } else if (lowestFailed === 5 || highestPassed >= 4) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-trigonometria',
+          reason: 'Escalera Matemática → Piso 5: gran nivel base, listo para Trigonometría Paso a Paso.',
+          hadGap: lowestFailed === 5
+        });
       } else {
-        const okAlg = passed('mat-s-1');
-        const okGeo = passed('mat-s-2');
-        if (!okAlg) {
-          decisions.push({
-            schoolId: 'ESC_MATEMATICAS',
-            campId: 'camp-mat-algebra',
-            reason: 'Empezamos fortaleciendo Álgebra y Ecuaciones desde la base.',
-            hadGap: true
-          });
-        } else if (!okGeo) {
-          strengths.push('Buena base en Álgebra lineal');
-          decisions.push({
-            schoolId: 'ESC_MATEMATICAS',
-            campId: 'camp-mat-geometria',
-            reason: 'Dominas ecuaciones; avanzamos a Geometría Plana y Pitágoras.',
-            hadGap: true
-          });
-        } else {
-          strengths.push('Sólida base en Álgebra y Geometría');
-          decisions.push({
-            schoolId: 'ESC_MATEMATICAS',
-            campId: 'camp-mat-trigonometria',
-            reason: 'Listo para dominar Trigonometría paso a paso.',
-            hadGap: false
-          });
-        }
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-unidades',
+          reason: 'Escalera Matemática → Buen nivel base; seguimos con Sistemas de Unidades y Conversiones.',
+          hadGap: false
+        });
       }
     }
 
+    const passedOther = (qId: string): boolean => {
+      const q = otherQuestions.find(item => item.id === qId);
+      if (!q) return true;
+      return otherAnswers[qId] === q.correctIndex;
+    };
+
     if (selectedSchools.includes('ESC_LENGUAJE')) {
-      const okOrt = passed('leng-1');
-      const okCon = passed('leng-2');
+      const okOrt = passedOther('leng-1');
+      const okCon = passedOther('leng-2');
       if (!okOrt) {
         decisions.push({
           schoolId: 'ESC_LENGUAJE',
@@ -390,15 +427,15 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
           campId: 'camp-leng-razonamiento',
           reason: okCon
             ? 'Gran nivel verbal; seguimos potenciando comprensión crítica.'
-            : 'Buena ortografía; ahora perfeccionamos conectores y lectura.',
+            : 'Buena ortografía; perfeccionamos conectores y lectura.',
           hadGap: !okCon
         });
       }
     }
 
     if (selectedSchools.includes('ESC_IDIOMAS')) {
-      const okA1 = passed('eng-1');
-      const okA2 = passed('eng-2');
+      const okA1 = passedOther('eng-1');
+      const okA2 = passedOther('eng-2');
       if (!okA1) {
         decisions.push({
           schoolId: 'ESC_IDIOMAS',
@@ -411,7 +448,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
         decisions.push({
           schoolId: 'ESC_IDIOMAS',
           campId: 'camp-eng-a2-comunicacion',
-          reason: 'Ya dominas A1; te ubicamos directo en Inglés A2 (pasado y diálogos).',
+          reason: 'Ya dominas A1; te ubicamos directo en Inglés A2.',
           hadGap: true
         });
       } else {
@@ -426,7 +463,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
     }
 
     if (selectedSchools.includes('ESC_FISICA')) {
-      const okCin = passed('fis-1');
+      const okCin = passedOther('fis-1');
       if (!okCin) {
         decisions.push({
           schoolId: 'ESC_FISICA',
@@ -440,13 +477,13 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
           schoolId: 'ESC_FISICA',
           campId: 'camp-fis-dinamica',
           reason: 'Dominas MRU; avanzamos a Dinámica, Leyes de Newton y Energía.',
-          hadGap: !passed('fis-2')
+          hadGap: !passedOther('fis-2')
         });
       }
     }
 
     if (selectedSchools.includes('ESC_QUIMICA')) {
-      const okAtom = passed('qui-1');
+      const okAtom = passedOther('qui-1');
       if (!okAtom) {
         decisions.push({
           schoolId: 'ESC_QUIMICA',
@@ -460,13 +497,13 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
           schoolId: 'ESC_QUIMICA',
           campId: 'camp-qui-estequiometria',
           reason: 'Avanzamos a Masa Molar, Moles y Estequiometría.',
-          hadGap: !passed('qui-2')
+          hadGap: !passedOther('qui-2')
         });
       }
     }
 
     if (selectedSchools.includes('ESC_LECTURA_VIDA')) {
-      const okCel = passed('bio-1');
+      const okCel = passedOther('bio-1');
       if (!okCel) {
         decisions.push({
           schoolId: 'ESC_LECTURA_VIDA',
@@ -480,13 +517,13 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
           schoolId: 'ESC_LECTURA_VIDA',
           campId: 'camp-bio-genetica-anat',
           reason: 'Avanzamos a Genética (Punnett/ADN) y Anatomía Humana.',
-          hadGap: !passed('bio-2')
+          hadGap: !passedOther('bio-2')
         });
       }
     }
 
     if (selectedSchools.includes('ESC_HEBREO')) {
-      const choice = answersMap['heb-self'] ?? 0;
+      const choice = otherAnswers['heb-self'] ?? 0;
       const hebCamp =
         choice === 2
           ? 'camp-hebreo-biblico-moderno'
@@ -519,6 +556,8 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
   };
 
   const resultSummary = step === 'RESULT' ? computeDecisions() : null;
+  const activeMathQuestion = MATH_FLOOR_QUESTIONS[mathFloor];
+  const activeOtherQuestion = otherQuestions[otherIdx];
 
   const content = (
     <div
@@ -536,10 +575,10 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
-                Mapa de Superpoderes (Radiografía 2 min)
+                Mapa de Superpoderes (Radiografía Adaptativa)
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                Elige tus escuelas y te ubicamos en el campamento exacto + horario liviano
+                Sube o baja de nivel según cada respuesta para ubicarte con precisión
               </p>
             </div>
           </div>
@@ -556,7 +595,6 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {step === 'PROFILE' && (
             <div className="space-y-4">
-              {/* 1. Curso / Edad */}
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-wider text-slate-500 block">
                   1. ¿Qué curso / edad tienes?
@@ -579,11 +617,10 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                 </div>
               </div>
 
-              {/* 2. Escuelas deseadas */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    2. ¿Qué escuelas quieres en tu Mochila?
+                    2. ¿Qué escuelas quieres llevar?
                   </label>
                   <span className="text-[11px] font-black text-emerald-600 dark:text-emerald-400">
                     {selectedSchools.length} elegidas
@@ -621,7 +658,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                   <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-[11px] font-bold text-amber-900 dark:text-amber-200 flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                     <span>
-                      Para que sea liviano (15 min/día sin saturarte), recomendamos elegir <strong>3 o 4 escuelas</strong> por temporada. Igual puedes continuar si lo deseas.
+                      Para que sea liviano (15 min/día), recomendamos elegir <strong>3 o 4 escuelas</strong> por temporada. Igual puedes continuar si lo deseas.
                     </span>
                   </div>
                 )}
@@ -632,17 +669,13 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                 onClick={handleStartRadiography}
                 className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>
-                  {adaptiveQuestions.length > 0
-                    ? `Empezar Mapa de Superpoderes (${adaptiveQuestions.length} preg.)`
-                    : 'Ver mi Mochila y Horario'}
-                </span>
+                <span>Empezar Radiografía Adaptativa (2 min)</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           )}
 
-          {step === 'QUIZ' && currentQuestion && (
+          {step === 'MATH_STAIRCASE' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs font-bold text-slate-500">
                 <button
@@ -653,31 +686,85 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Cambiar escuelas</span>
                 </button>
+                <span>Paso {mathHistory.length + 1} de 3 (Matemáticas)</span>
+              </div>
+
+              {/* Escalera visual de 5 pisos */}
+              <div className="grid grid-cols-5 gap-1">
+                {([1, 2, 3, 4, 5] as const).map(f => {
+                  const past = mathHistory.find(h => h.floor === f);
+                  const isCurr = f === mathFloor;
+                  return (
+                    <div
+                      key={f}
+                      className={`py-1.5 rounded-xl text-center text-[10px] font-black border ${
+                        isCurr
+                          ? 'bg-amber-500 text-slate-950 border-amber-600'
+                          : past?.passed
+                            ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-400'
+                            : past
+                              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-transparent'
+                      }`}
+                    >
+                      Piso {f}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-black">
+                {activeMathQuestion.floorBadge}
+              </span>
+
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-black text-slate-900 dark:text-white">
+                {activeMathQuestion.prompt}
+              </div>
+
+              <div className="space-y-2">
+                {activeMathQuestion.options.map((opt, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleMathAnswer(idx)}
+                    className="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 text-left text-sm font-bold text-slate-800 dark:text-slate-100 transition-all active:scale-[0.99]"
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 'OTHER_QUIZ' && activeOtherQuestion && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <span>Otras escuelas elegidas</span>
                 <span>
-                  Pregunta {qIdx + 1} de {adaptiveQuestions.length}
+                  Pregunta {otherIdx + 1} de {otherQuestions.length}
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
-                  style={{ width: `${Math.round(((qIdx + 1) / adaptiveQuestions.length) * 100)}%` }}
+                  style={{ width: `${Math.round(((otherIdx + 1) / otherQuestions.length) * 100)}%` }}
                 />
               </div>
 
               <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">
-                {currentQuestion.schoolLabel}
+                {activeOtherQuestion.schoolLabel}
               </span>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-black text-slate-900 dark:text-white">
-                {currentQuestion.prompt}
+                {activeOtherQuestion.prompt}
               </div>
 
               <div className="space-y-2">
-                {currentQuestion.options.map((opt, idx) => (
+                {activeOtherQuestion.options.map((opt, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => handlePickAnswer(idx)}
+                    onClick={() => handleOtherAnswer(idx)}
                     className="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left text-sm font-bold text-slate-800 dark:text-slate-100 transition-all active:scale-[0.99]"
                   >
                     {opt}
@@ -694,14 +781,13 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  ¡Tu Mochila y Horario Liviano están listos!
+                  ¡Tu Horario Escolar Liviano está listo!
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {GRADE_BAND_LABELS[gradeBand]} • 1 sola materia de 15 min al día
                 </p>
               </div>
 
-              {/* Celebración de fortalezas */}
               {resultSummary.strengths.length > 0 && (
                 <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-300 dark:border-emerald-800 space-y-1.5">
                   <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
@@ -721,10 +807,9 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                 </div>
               )}
 
-              {/* Lista de campamentos recomendados */}
               <div className="space-y-2">
                 <span className="text-[10px] font-black uppercase text-slate-500 block">
-                  🎒 Tu Mochila de Temporada (ubicado en tu nivel exacto):
+                  🎒 Tu Mochila recomendada (ubicada por escalera adaptativa):
                 </span>
                 {resultSummary.decisions.map(dec => {
                   const camp = CampsCurriculumService.getCampById(dec.campId);
@@ -772,7 +857,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
                 }}
                 className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>✨ Activar mi Mochila y Horario Liviano</span>
+                <span>✨ Activar mi Horario Escolar</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

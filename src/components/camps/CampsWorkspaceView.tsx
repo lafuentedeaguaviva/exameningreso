@@ -4,6 +4,7 @@ import {
   ResolvedCampTopicNode
 } from '../../domain/services/campsCurriculumService';
 import { CampDiplomaPdfService } from '../../domain/services/campDiplomaPdfService';
+import { CampSchedulePdfService } from '../../domain/services/campSchedulePdfService';
 import {
   CampScheduleService,
   GRADE_BAND_LABELS,
@@ -59,6 +60,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
   const [isPlacementOpen, setIsPlacementOpen] = useState<boolean>(false);
   const [isFinalChallengeOpen, setIsFinalChallengeOpen] = useState<boolean>(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
+  const [isDownloadingSchedulePdf, setIsDownloadingSchedulePdf] = useState<boolean>(false);
   const [practiceModal, setPracticeModal] = useState<{
     readonly topic: ResolvedCampTopicNode;
     readonly isSufficiencyBypass: boolean;
@@ -166,6 +168,20 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
       });
     } finally {
       setIsDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadSchedulePdf = async () => {
+    if (isDownloadingSchedulePdf) return;
+    setIsDownloadingSchedulePdf(true);
+    try {
+      await CampSchedulePdfService.downloadWeeklySchedulePdf({
+        studentName,
+        config: scheduleConfig,
+        slots: weeklySlots
+      });
+    } finally {
+      setIsDownloadingSchedulePdf(false);
     }
   };
 
@@ -436,121 +452,170 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
       )}
 
       {/* =================================================================== */}
-      {/* PESTAÑA 2: MI HORARIO (CALENDARIO LIMPIO LUN–DOM + REPORTE PADRES)  */}
+      {/* PESTAÑA 2: MI HORARIO (TABLERO ESCOLAR COLORIDO + PDF IMPRIMIBLE)   */}
       {/* =================================================================== */}
       {subView === 'HORARIO' && (
         <div className="space-y-4">
-          <div className="p-4 sm:p-5 rounded-3xl selah-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-amber-500/15 border-2 border-emerald-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                📅 Tu Horario Liviano (15 min al día)
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                🏫 Mi Horario Escolar (15 min al día)
               </span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-white">
                 {GRADE_BAND_LABELS[scheduleConfig.gradeBand]}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Solo 1 materia por día y cero tareas acumuladas si faltas un día.
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                1 materia al día con colores por escuela · Sin tareas acumuladas.
               </p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setIsPlacementOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-black inline-flex items-center gap-1.5"
+                className="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-black inline-flex items-center gap-1.5"
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>Cambiar Plan / Radiografía</span>
+                <span>Radiografía</span>
+              </button>
+              <button
+                type="button"
+                disabled={isDownloadingSchedulePdf}
+                onClick={handleDownloadSchedulePdf}
+                className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-black inline-flex items-center gap-1.5 disabled:opacity-60"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{isDownloadingSchedulePdf ? 'Generando...' : 'Horario PDF'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleShareWhatsAppParents}
-                className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-xs font-black inline-flex items-center gap-1.5"
+                className="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-black inline-flex items-center gap-1.5"
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span>Reporte Papás</span>
+                <span>Papás</span>
               </button>
             </div>
           </div>
 
-          {/* Lista clara Lunes a Domingo */}
-          <div className="space-y-2">
-            {weeklySlots.map(slot => {
-              const isToday = slot.dayIndex === todayJs;
-              const camp = slot.campId ? CampsCurriculumService.getCampById(slot.campId) : null;
-              return (
-                <div
-                  key={slot.dayIndex}
-                  className={`p-3.5 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
-                    isToday
-                      ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 shadow-sm'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-11 h-11 rounded-xl flex flex-col items-center justify-center shrink-0 font-black ${
-                        isToday
-                          ? 'bg-emerald-500 text-slate-950'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      <span className="text-xs">{slot.dayShort}</span>
-                      <span className="text-[9px] opacity-80">
-                        {slot.mode === 'CAMP_TOPIC' ? '15m' : slot.mode === 'TOOL_PLAY' ? '🎮' : '🌿'}
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-black text-slate-900 dark:text-white">
+          {/* Tablero visual de Colegio: Lunes a Sábado en tarjetas de color */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {weeklySlots
+              .filter(s => s.dayIndex !== 0)
+              .map(slot => {
+                const isToday = slot.dayIndex === todayJs;
+                const camp = slot.campId ? CampsCurriculumService.getCampById(slot.campId) : null;
+                const campSchool = camp ? schools.find(sc => sc.id === camp.schoolId) : null;
+                const headerGradient = campSchool?.accentClass || 'from-amber-500 to-orange-500';
+                const campStats = camp ? CampsCurriculumService.getCampCompletionStats(camp.id) : null;
+
+                return (
+                  <div
+                    key={slot.dayIndex}
+                    className={`rounded-3xl overflow-hidden border-2 bg-white dark:bg-slate-900 flex flex-col justify-between transition-all ${
+                      isToday
+                        ? 'border-emerald-500 shadow-lg shadow-emerald-500/15 ring-2 ring-emerald-400/30'
+                        : 'border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    {/* Cabecera de color estilo horario escolar */}
+                    <div className={`px-4 py-2.5 bg-gradient-to-r ${headerGradient} text-white flex items-center justify-between gap-2`}>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-base">{campSchool?.emoji || '🎮'}</span>
+                        <span className="text-xs font-black uppercase tracking-wider">
                           {slot.dayName}
                         </span>
+                      </div>
+                      <div className="flex items-center gap-1">
                         {isToday && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[9px] font-black uppercase">
-                            Hoy
+                          <span className="px-2 py-0.5 rounded-full bg-white text-slate-950 text-[9px] font-black uppercase">
+                            HOY
                           </span>
                         )}
+                        <span className="px-2 py-0.5 rounded-full bg-black/20 text-white text-[10px] font-black">
+                          {slot.mode === 'CAMP_TOPIC' ? '15 min' : '5 min'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Cuerpo de la materia */}
+                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div className="space-y-1.5">
                         {slot.isPriorityDay && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9px] font-black">
-                            ⭐ Prioridad
+                          <span className="inline-block px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-black">
+                            ⭐ Prioridad de la semana
                           </span>
+                        )}
+                        <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug">
+                          {camp ? camp.name : 'Día Lúdico de Herramientas'}
+                        </h3>
+                        {campStats && (
+                          <div className="space-y-1">
+                            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full bg-emerald-500"
+                                style={{ width: `${campStats.percent}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                              {campStats.masteredCount}/{campStats.totalCount} temas dominados
+                            </span>
+                          </div>
+                        )}
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                          🎮 {slot.toolPlayPrompt}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1">
+                        {camp && (
+                          <button
+                            type="button"
+                            onClick={() => handleSelectCamp(camp.id)}
+                            className="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:brightness-105 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1"
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>Estudiar</span>
+                          </button>
+                        )}
+                        {slot.suggestedToolId && onOpenStudyTool && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenStudyTool(slot.suggestedToolId!)}
+                            className={`${camp ? '' : 'flex-1'} py-2 px-3 rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300 text-xs font-black inline-flex items-center justify-center gap-1`}
+                          >
+                            <Gamepad2 className="w-3.5 h-3.5" />
+                            <span>Juego</span>
+                          </button>
                         )}
                       </div>
-                      <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 truncate">
-                        {camp ? camp.name : slot.toolPlayPrompt}
-                      </p>
-                      {camp && (
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                          🎮 {slot.toolPlayPrompt}
-                        </span>
-                      )}
                     </div>
                   </div>
+                );
+              })}
+          </div>
 
-                  <div className="flex items-center gap-2 pl-14 sm:pl-0 shrink-0">
-                    {camp && (
-                      <button
-                        type="button"
-                        onClick={() => handleSelectCamp(camp.id)}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1"
-                      >
-                        <Play className="w-3 h-3 fill-current" />
-                        <span>Estudiar</span>
-                      </button>
-                    )}
-                    {slot.suggestedToolId && onOpenStudyTool && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenStudyTool(slot.suggestedToolId!)}
-                        className="px-3 py-1.5 rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300 text-xs font-black inline-flex items-center gap-1"
-                      >
-                        <Gamepad2 className="w-3.5 h-3.5" />
-                        <span>Herramienta</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          {/* Banda inferior: Domingo Descanso Oficial */}
+          <div className="p-4 rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="text-2xl">🌿</span>
+              <div>
+                <strong className="text-xs sm:text-sm font-black text-emerald-900 dark:text-emerald-200 block">
+                  Domingo — Descanso Oficial
+                </strong>
+                <span className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+                  Sin tareas obligatorias y sin romper tu racha. Recarga energías para el lunes.
+                </span>
+              </div>
+            </div>
+            {onOpenStudyTool && (
+              <button
+                type="button"
+                onClick={() => onOpenStudyTool('FRACTION_DECIMAL_PAINTER')}
+                className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 text-xs font-black shrink-0"
+              >
+                🎨 Jugar libre (opcional)
+              </button>
+            )}
           </div>
         </div>
       )}
