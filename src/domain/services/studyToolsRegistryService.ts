@@ -16,7 +16,9 @@ export type StudyToolId =
   | 'SCRATCHPAD_WHITEBOARD'
   | 'EQUATION_BALANCE_GAME'
   | 'MATH_BLITZ_60_GAME'
-  | 'VERTICAL_MATH_TRAINER';
+  | 'VERTICAL_MATH_TRAINER'
+  | 'GEOMETRY_VISUAL_CALCULATOR'
+  | 'TRIG_UNIT_CIRCLE';
 
 export interface StudyToolDefinition {
   readonly id: StudyToolId;
@@ -82,6 +84,24 @@ export const STUDY_TOOLS_CATALOG: ReadonlyArray<StudyToolDefinition> = [
     emoji: '⚔️',
     accentClass: 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300',
     matchKeywords: ['matematic', 'aritmetic', 'logico', 'esfm', 'anapol', 'colmil', 'exacta']
+  },
+  {
+    id: 'GEOMETRY_VISUAL_CALCULATOR',
+    title: 'Calculadora Visual de Geometría 2D y 3D',
+    shortSubtitle: 'Mueve base, altura y radio para ver áreas, perímetros y volúmenes en vivo + Modo Reto',
+    areaBadge: 'Geometría Interactiva',
+    emoji: '📐',
+    accentClass: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+    matchKeywords: ['matematic', 'geometr', 'arquitect', 'ingenier', 'exacta']
+  },
+  {
+    id: 'TRIG_UNIT_CIRCLE',
+    title: 'Círculo Trigonométrico Táctil (0°–360°)',
+    shortSubtitle: 'Desliza el ángulo y mira sen(θ), cos(θ) y tan(θ) en vivo + Reto de ángulos notables',
+    areaBadge: 'Trigonometría Visual',
+    emoji: '🎯',
+    accentClass: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300',
+    matchKeywords: ['matematic', 'trigonometr', 'fisic', 'ingenier', 'exacta']
   },
   {
     id: 'PERIODIC_TABLE',

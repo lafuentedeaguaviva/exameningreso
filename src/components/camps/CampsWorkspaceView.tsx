@@ -16,6 +16,7 @@ import { CampSchoolId } from '../../types/camps';
 import { CampTopicPracticeModal } from './CampTopicPracticeModal';
 import { CampPlacementQuizModal } from './CampPlacementQuizModal';
 import { CampFinalChallengeModal } from './CampFinalChallengeModal';
+import { CampWorksheetModal } from './CampWorksheetModal';
 import {
   CheckCircle2,
   Lock,
@@ -30,7 +31,8 @@ import {
   Download,
   Gamepad2,
   Trophy,
-  ArrowRight
+  ArrowRight,
+  Printer
 } from 'lucide-react';
 
 export type CampsSubView = 'CAMINO' | 'HORARIO' | 'ESCUELAS';
@@ -76,6 +78,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     readonly topic: ResolvedCampTopicNode;
     readonly isSufficiencyBypass: boolean;
   } | null>(null);
+  const [worksheetTopic, setWorksheetTopic] = useState<ResolvedCampTopicNode | null>(null);
 
   useEffect(() => {
     setSubView(initialSubView);
@@ -162,7 +165,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     [nextNaturalCampId]
   );
 
-  const handleDownloadDiploma = async () => {
+  const handleDownloadDiploma = async (finalExamScoreOverride?: number) => {
     if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
     try {
@@ -175,6 +178,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
         masteredCount: completion.masteredCount,
         totalCount: completion.totalCount,
         averageScorePct: averageMasteryPct || 100,
+        finalExamScorePct: finalExamScoreOverride,
         campId: activeCamp.id
       });
     } finally {
@@ -295,7 +299,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                     <button
                       type="button"
                       disabled={isDownloadingPdf}
-                      onClick={handleDownloadDiploma}
+                      onClick={() => handleDownloadDiploma()}
                       className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-60"
                     >
                       <Download className="w-4 h-4" />
@@ -467,7 +471,16 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setWorksheetTopic(node)}
+                        className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-center transition-colors"
+                        title="Imprimir o comprobar hoja de ejercicios PDF"
+                        aria-label="Imprimir hoja PDF"
+                      >
+                        <Printer className="w-4 h-4" />
+                      </button>
                       {!isEffectivelyLocked ? (
                         <button
                           type="button"
@@ -528,7 +541,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                   <button
                     type="button"
                     disabled={isDownloadingPdf}
-                    onClick={handleDownloadDiploma}
+                    onClick={() => handleDownloadDiploma()}
                     className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-black inline-flex items-center gap-1.5 disabled:opacity-60"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -850,17 +863,32 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
         topics={sequentialNodes}
         onClose={() => setIsFinalChallengeOpen(false)}
         onPassed={() => setRefreshNonce(prev => prev + 1)}
+        onDownloadDiploma={scorePct => {
+          handleDownloadDiploma(scorePct);
+        }}
       />
 
       {/* Modal de Práctica Secuencial */}
       <CampTopicPracticeModal
         key={practiceModal ? `${practiceModal.topic.id}-${practiceModal.isSufficiencyBypass}` : 'closed'}
         topic={practiceModal?.topic || null}
+        campName={activeCamp.name}
+        studentName={studentName}
         isSufficiencyBypass={Boolean(practiceModal?.isSufficiencyBypass)}
+        onOpenStudyTool={onOpenStudyTool}
         onClose={() => setPracticeModal(null)}
         onFinished={() => {
           setRefreshNonce(prev => prev + 1);
         }}
+      />
+
+      {/* Modal de Hojas PDF Imprimibles y Comprobador */}
+      <CampWorksheetModal
+        isOpen={Boolean(worksheetTopic)}
+        topic={worksheetTopic}
+        campName={activeCamp.name}
+        studentName={studentName}
+        onClose={() => setWorksheetTopic(null)}
       />
     </div>
   );

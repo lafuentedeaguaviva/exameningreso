@@ -11,6 +11,7 @@ export interface CampDiplomaPayload {
   readonly masteredCount: number;
   readonly totalCount: number;
   readonly averageScorePct: number;
+  readonly finalExamScorePct?: number;
   readonly campId: string;
   readonly completedAtIso?: string;
 }
@@ -136,11 +137,14 @@ export class CampDiplomaPdfService {
 
     doc.setTextColor(6, 95, 70);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text(`Temas Dominados: ${payload.masteredCount} / ${payload.totalCount} (100%)`, 92, 148, {
+    doc.setFontSize(10.5);
+    const examScore = payload.finalExamScorePct ?? Math.round(payload.averageScorePct);
+    const medalTxt =
+      examScore >= 95 ? 'DISTINCION ORO' : examScore >= 85 ? 'DISTINCION PLATA' : 'CERTIFICADO BRONCE';
+    doc.text(`Temas Dominados: ${payload.masteredCount} / ${payload.totalCount}`, 80, 148, {
       align: 'center'
     });
-    doc.text(`Promedio de Maestría: ${Math.round(payload.averageScorePct)}%`, pageW - 92, 148, {
+    doc.text(`Examen Final: ${Math.round(examScore)}% (${medalTxt})`, pageW - 92, 148, {
       align: 'center'
     });
 

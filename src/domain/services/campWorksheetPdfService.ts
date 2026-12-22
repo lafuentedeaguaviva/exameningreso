@@ -1,0 +1,491 @@
+/**
+ * Servicio de Hojas de Ejercicios Imprimibles (PDF) y Auto-Comprobación ($0 IA).
+ * - Genera 5, 10, 15, 20 o cantidad personalizada (3–40) ejercicios del tema actual.
+ * - Soporta formato vertical de cuaderno para +, −, ×, ÷ y opción múltiple A/B/C/D para todos los demás temas.
+ * - Asigna un código verificable `HOJA-XXXX` guardado en localStorage para auto-corregir en la app.
+ */
+import {
+  CampsCurriculumService,
+  ResolvedCampTopicNode
+} from './campsCurriculumService';
+
+export type WorksheetItemKind = 'VERTICAL_NUMERIC' | 'MULTIPLE_CHOICE';
+
+export interface WorksheetItem {
+  readonly number: number;
+  readonly kind: WorksheetItemKind;
+  readonly promptPlain: string;
+  readonly verticalTop?: number;
+  readonly verticalBottom?: number;
+  readonly verticalOp?: '+' | '-' | '×' | '÷';
+  readonly options?: ReadonlyArray<{ readonly label: string; readonly textPlain: string }>;
+  readonly correctAnswer: string; // Número exacto para VERTICAL_NUMERIC, o letra A/B/C/D para MULTIPLE_CHOICE
+  readonly correctDisplay: string; // Texto legible de la respuesta correcta
+}
+
+export interface SavedWorksheetRecord {
+  readonly code: string;
+  readonly topicId: string;
+  readonly topicTitle: string;
+  readonly campName: string;
+  readonly createdAtIso: string;
+  readonly items: ReadonlyArray<WorksheetItem>;
+}
+
+const WORKSHEET_STORAGE_KEY = 'selah_camp_worksheets_v1';
+const MAX_SAVED_WORKSHEETS = 25;
+
+/** PRNG determinista Mulberry32 */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randInt(rng: () => number, min: number, max: number): number {
+  return Math.floor(rng() * (max - min + 1)) + min;
+}
+
+/** Limpia expresiones LaTeX simples a texto legible para impresión PDF Helvetica */
+export function latexToPlainPdfText(input: string): string {
+  if (!input) return '';
+  let text = input
+    .replace(/\$\$/g, '')
+    .replace(/\$/g, '')
+    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+    .replace(/\\sqrt\{([^}]+)\}/g, 'raiz($1)')
+    .replace(/\\times/g, ' x ')
+    .replace(/\\cdot/g, ' · ')
+    .replace(/\\div/g, ' ÷ ')
+    .replace(/\\pm/g, ' +/- ')
+    .replace(/\\le/g, ' <= ')
+    .replace(/\\ge/g, ' >= ')
+    .replace(/\\ne/g, ' != ')
+    .replace(/\\pi/g, 'pi')
+    .replace(/\\theta/g, 'theta')
+    .replace(/\\alpha/g, 'alfa')
+    .replace(/\\beta/g, 'beta')
+    .replace(/\\circ/g, '°')
+    .replace(/\^2/g, '²')
+    .replace(/\^3/g, '³')
+    .replace(/\\text\{([^}]+)\}/g, '$1')
+    .replace(/\\mathbf\{([^}]+)\}/g, '$1')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\\,/g, ' ')
+    .replace(/\\;/g, ' ')
+    .replace(/\\quad/g, '  ')
+    .replace(/\\ /g, ' ')
+    .replace(/\{|\}/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Reemplazar caracteres Unicode no soportados por Helvetica estándar de jsPDF
+  text = text
+    .replace(/−/g, '-')
+    .replace(/×/g, 'x')
+    .replace(/÷/g, '/')
+    .replace(/≤/g, '<=')
+    .replace(/≥/g, '>=')
+    .replace(/≠/g, '!=')
+    .replace(/→/g, '->')
+    .replace(/≈/g, '~=')
+    .replace(/√/g, 'raiz')
+    .replace(/π/g, 'pi')
+    .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+    .trim();
+
+  return text;
+}
+
+function generateVerticalArithmeticItems(
+  op: '+' | '-' | '×' | '÷',
+  count: number,
+  seed: number
+): WorksheetItem[] {
+  const rng = mulberry32(seed);
+  const items: WorksheetItem[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const progress = count <= 1 ? 0 : i / (count - 1);
+    let top = 12;
+    let bottom = 5;
+    let answer = 17;
+
+    if (op === '+') {
+      if (progress < 0.25) {
+        top = randInt(rng, 12, 49);
+        bottom = randInt(rng, 11, 48);
+      } else if (progress < 0.65) {
+        top = randInt(rng, 125, 489);
+        bottom = randInt(rng, 118, 495);
+      } else {
+        top = randInt(rng, 1250, 4890);
+        bottom = randInt(rng, 1180, 4950);
+      }
+      answer = top + bottom;
+    } else if (op === '-') {
+      if (progress < 0.25) {
+        top = randInt(rng, 35, 98);
+        bottom = randInt(rng, 12, top - 5);
+      } else if (progress < 0.65) {
+        top = randInt(rng, 300, 950);
+        bottom = randInt(rng, 115, top - 45);
+      } else {
+        top = randInt(rng, 1500, 6000);
+        bottom = randInt(rng, 425, top - 180);
+      }
+      answer = top - bottom;
+    } else if (op === '×') {
+      if (progress < 0.35) {
+        top = randInt(rng, 12, 49);
+        bottom = randInt(rng, 3, 9);
+      } else if (progress < 0.75) {
+        top = randInt(rng, 115, 385);
+        bottom = randInt(rng, 4, 9);
+      } else {
+        top = randInt(rng, 24, 89);
+        bottom = randInt(rng, 12, 35);
+      }
+      answer = top * bottom;
+    } else {
+      const divisor = progress < 0.4 ? randInt(rng, 3, 8) : randInt(rng, 4, 12);
+      const quotient = progress < 0.4 ? randInt(rng, 5, 19) : randInt(rng, 12, 48);
+      top = divisor * quotient;
+      bottom = divisor;
+      answer = quotient;
+    }
+
+    items.push({
+      number: i + 1,
+      kind: 'VERTICAL_NUMERIC',
+      promptPlain: `${top} ${op} ${bottom} =`,
+      verticalTop: top,
+      verticalBottom: bottom,
+      verticalOp: op,
+      correctAnswer: String(answer),
+      correctDisplay: String(answer)
+    });
+  }
+
+  return items;
+}
+
+export class CampWorksheetPdfService {
+  private static readAllSaved(): SavedWorksheetRecord[] {
+    try {
+      const raw = localStorage.getItem(WORKSHEET_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private static saveRecord(record: SavedWorksheetRecord): void {
+    try {
+      const existing = this.readAllSaved().filter(r => r.code !== record.code);
+      const next = [record, ...existing].slice(0, MAX_SAVED_WORKSHEETS);
+      localStorage.setItem(WORKSHEET_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignorar cuotas de almacenamiento
+    }
+  }
+
+  public static findByCode(code: string): SavedWorksheetRecord | null {
+    const clean = (code || '').trim().toUpperCase();
+    if (!clean) return null;
+    return this.readAllSaved().find(r => r.code.toUpperCase() === clean) || null;
+  }
+
+  public static listRecentForTopic(topicId: string): ReadonlyArray<SavedWorksheetRecord> {
+    return this.readAllSaved().filter(r => r.topicId === topicId).slice(0, 5);
+  }
+
+  public static buildWorksheet(
+    topic: ResolvedCampTopicNode,
+    campName: string,
+    requestedCount: number
+  ): SavedWorksheetRecord {
+    const count = Math.max(3, Math.min(40, Math.round(requestedCount || 10)));
+    const seedNum = Math.floor(1000 + Math.random() * 8999);
+    const code = `HOJA-${seedNum}`;
+
+    let items: WorksheetItem[] = [];
+
+    if (topic.id === 'tema-mat-bas-suma') {
+      items = generateVerticalArithmeticItems('+', count, seedNum);
+    } else if (topic.id === 'tema-mat-bas-resta') {
+      items = generateVerticalArithmeticItems('-', count, seedNum);
+    } else if (topic.id === 'tema-mat-bas-mult') {
+      items = generateVerticalArithmeticItems('×', count, seedNum);
+    } else if (topic.id === 'tema-mat-bas-div') {
+      items = generateVerticalArithmeticItems('÷', count, seedNum);
+    } else {
+      const generated = CampsCurriculumService.generatePracticeQuestions(topic, count);
+      items = generated.map((q, idx) => {
+        const correctOpt = q.options.find(o => o.isCorrect) || q.options[0];
+        const plainOpts = q.options.map(o => ({
+          label: o.label,
+          textPlain: latexToPlainPdfText(o.textLatex)
+        }));
+        return {
+          number: idx + 1,
+          kind: 'MULTIPLE_CHOICE' as const,
+          promptPlain: latexToPlainPdfText(q.questionLatex),
+          options: plainOpts,
+          correctAnswer: (correctOpt?.label || 'A').toUpperCase(),
+          correctDisplay: `${correctOpt?.label || 'A'}) ${latexToPlainPdfText(correctOpt?.textLatex || '')}`
+        };
+      });
+    }
+
+    const record: SavedWorksheetRecord = {
+      code,
+      topicId: topic.id,
+      topicTitle: topic.title,
+      campName,
+      createdAtIso: new Date().toISOString(),
+      items
+    };
+
+    this.saveRecord(record);
+    return record;
+  }
+
+  public static async downloadWorksheetPdf(
+    record: SavedWorksheetRecord,
+    options: { readonly includeAnswerKey: boolean; readonly studentName?: string }
+  ): Promise<void> {
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const pageW = doc.internal.pageSize.getWidth(); // 210mm
+    const pageH = doc.internal.pageSize.getHeight(); // 297mm
+    const marginX = 14;
+    const usableW = pageW - marginX * 2;
+
+    const drawHeader = (isAnswerKey: boolean, pageNum: number) => {
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, pageW, 24, 'F');
+
+      doc.setTextColor(52, 211, 153);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.text(
+        isAnswerKey
+          ? 'PROYECTOEDU.CLOUD  •  CLAVE DE RESPUESTAS (PARA PAPAS / DOCENTE)'
+          : 'PROYECTOEDU.CLOUD  •  HOJA DE EJERCICIOS IMPRIMIBLE',
+        marginX,
+        9.5
+      );
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      const safeTitle = latexToPlainPdfText(`${record.campName} — ${record.topicTitle}`);
+      doc.text(safeTitle.slice(0, 68), marginX, 18);
+
+      // Caja del código HOJA-XXXX arriba a la derecha
+      doc.setFillColor(245, 158, 11);
+      doc.roundedRect(pageW - marginX - 38, 5, 38, 14, 2.5, 2.5, 'F');
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.text('CODIGO DE HOJA', pageW - marginX - 19, 9.5, { align: 'center' });
+      doc.setFontSize(10.5);
+      doc.text(record.code, pageW - marginX - 19, 15.8, { align: 'center' });
+
+      // Pie de página
+      doc.setTextColor(100, 116, 139);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(
+        `Comprueba tus respuestas en proyectoedu.cloud usando el codigo ${record.code}`,
+        marginX,
+        pageH - 8
+      );
+      doc.text(`Pag. ${pageNum}`, pageW - marginX, pageH - 8, { align: 'right' });
+    };
+
+    let pageNum = 1;
+    drawHeader(false, pageNum);
+
+    // Línea de datos del estudiante en la página 1
+    doc.setTextColor(51, 65, 85);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    const nameLabel = options.studentName
+      ? `Estudiante: ${latexToPlainPdfText(options.studentName)}`
+      : 'Nombre: ______________________________________';
+    doc.text(nameLabel, marginX, 33);
+    doc.text('Fecha: ____ / ____ / ______   Nota: ____ / ' + record.items.length, pageW - marginX, 33, {
+      align: 'right'
+    });
+
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.4);
+    doc.line(marginX, 37, pageW - marginX, 37);
+
+    const isVerticalSheet = record.items[0]?.kind === 'VERTICAL_NUMERIC';
+
+    if (isVerticalSheet) {
+      // Cuadrícula de 3 columnas con operaciones verticales tipo cuaderno
+      const cols = 3;
+      const colW = usableW / cols;
+      const boxH = 44;
+      let cursorY = 43;
+
+      record.items.forEach((item, idx) => {
+        const col = idx % cols;
+        if (idx > 0 && col === 0) {
+          cursorY += boxH + 5;
+        }
+        if (cursorY + boxH > pageH - 16) {
+          doc.addPage();
+          pageNum += 1;
+          drawHeader(false, pageNum);
+          cursorY = 32;
+        }
+
+        const x = marginX + col * colW;
+        doc.setDrawColor(226, 232, 240);
+        doc.setFillColor(248, 250, 252);
+        doc.roundedRect(x + 2, cursorY, colW - 4, boxH, 3, 3, 'FD');
+
+        // Número de ejercicio
+        doc.setTextColor(100, 116, 139);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text(`${item.number})`, x + 6, cursorY + 7);
+
+        if (item.verticalOp === '÷') {
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('courier', 'bold');
+          doc.setFontSize(14);
+          doc.text(`${item.verticalTop}  /  ${item.verticalBottom} =`, x + 12, cursorY + 20);
+          doc.setDrawColor(100, 116, 139);
+          doc.line(x + 12, cursorY + 34, x + colW - 10, cursorY + 34);
+        } else {
+          const rightX = x + colW - 14;
+          const opSymbol = item.verticalOp === '×' ? 'x' : item.verticalOp || '+';
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('courier', 'bold');
+          doc.setFontSize(15);
+          doc.text(String(item.verticalTop ?? ''), rightX, cursorY + 15, { align: 'right' });
+          doc.text(`${opSymbol}  ${String(item.verticalBottom ?? '')}`, rightX, cursorY + 24, {
+            align: 'right'
+          });
+          doc.setDrawColor(15, 23, 42);
+          doc.setLineWidth(0.7);
+          doc.line(x + 14, cursorY + 27.5, rightX + 2, cursorY + 27.5);
+          doc.setLineWidth(0.4);
+        }
+      });
+    } else {
+      // Formato limpio de 2 columnas con enunciado + opciones A/B/C/D
+      const cols = 2;
+      const gapX = 6;
+      const colW = (usableW - gapX) / cols;
+      let colY = [43, 43];
+
+      record.items.forEach((item, idx) => {
+        const col = idx % 2;
+        const x = marginX + col * (colW + gapX);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        const promptLines = doc.splitTextToSize(`${item.number}. ${item.promptPlain}`, colW - 8);
+        const optLinesCount = (item.options || []).length;
+        const neededH = 10 + promptLines.length * 4.5 + optLinesCount * 5 + 6;
+
+        if (colY[col] + neededH > pageH - 16) {
+          if (col === 0 || colY[0] + neededH > pageH - 16) {
+            doc.addPage();
+            pageNum += 1;
+            drawHeader(false, pageNum);
+            colY = [32, 32];
+          }
+        }
+
+        const y = colY[col];
+        doc.setDrawColor(226, 232, 240);
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y, colW, neededH, 2.5, 2.5, 'FD');
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.2);
+        doc.text(promptLines, x + 4, y + 6.5);
+
+        let optY = y + 7 + promptLines.length * 4.5;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.8);
+        doc.setTextColor(51, 65, 85);
+
+        (item.options || []).forEach(opt => {
+          const optText = doc.splitTextToSize(`[ ] ${opt.label}) ${opt.textPlain}`, colW - 10);
+          doc.text(optText[0] || '', x + 5, optY);
+          optY += 5;
+        });
+
+        colY[col] = y + neededH + 4;
+      });
+    }
+
+    // Página opcional de respuestas para papás / docente
+    if (options.includeAnswerKey) {
+      doc.addPage();
+      pageNum += 1;
+      drawHeader(true, pageNum);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(
+        `Respuestas Oficiales — ${record.code} (${record.items.length} ejercicios)`,
+        marginX,
+        34
+      );
+
+      let ansY = 44;
+      const ansColW = usableW / 2;
+
+      record.items.forEach((item, idx) => {
+        const col = idx % 2;
+        if (idx > 0 && col === 0) ansY += 9;
+        if (ansY > pageH - 18) {
+          doc.addPage();
+          pageNum += 1;
+          drawHeader(true, pageNum);
+          ansY = 34;
+        }
+        const x = marginX + col * ansColW;
+        doc.setFillColor(240, 253, 244);
+        doc.setDrawColor(167, 243, 208);
+        doc.roundedRect(x + 1, ansY - 5.5, ansColW - 4, 7.5, 1.5, 1.5, 'FD');
+
+        doc.setTextColor(6, 95, 70);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(
+          `${item.number}. ${latexToPlainPdfText(item.correctDisplay).slice(0, 42)}`,
+          x + 4,
+          ansY - 0.5
+        );
+      });
+    }
+
+    const slug = record.topicId.replace(/[^a-z0-9-_]/gi, '_');
+    doc.save(`Hoja_${record.code}_${slug}.pdf`);
+  }
+}

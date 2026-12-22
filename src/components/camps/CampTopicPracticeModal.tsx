@@ -16,6 +16,9 @@ import {
 } from './InlineVerticalMathExercise';
 import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
+import { StudyToolId } from '../../domain/services/studyToolsRegistryService';
+import { resolveInteractiveToolForCampTopic } from '../../domain/services/campTopicToolMapper';
+import { CampWorksheetModal } from './CampWorksheetModal';
 import {
   X,
   CheckCircle2,
@@ -29,19 +32,28 @@ import {
   Volume2,
   ShieldAlert,
   PenTool,
-  BookOpen
+  BookOpen,
+  Printer,
+  Gamepad2,
+  Flame
 } from 'lucide-react';
 
 interface CampTopicPracticeModalProps {
   readonly topic: ResolvedCampTopicNode | null;
+  readonly campName?: string;
+  readonly studentName?: string;
   readonly isSufficiencyBypass: boolean;
+  readonly onOpenStudyTool?: (toolId: StudyToolId) => void;
   readonly onClose: () => void;
   readonly onFinished: (result: { readonly mastered: boolean; readonly scorePct: number }) => void;
 }
 
 export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   topic,
+  campName = 'Campamento SELAH',
+  studentName,
   isSufficiencyBypass,
+  onOpenStudyTool,
   onClose,
   onFinished
 }) => {
@@ -57,6 +69,9 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   const [showLessonCheatSheet, setShowLessonCheatSheet] = useState<boolean>(false);
   const [miniCheckPick, setMiniCheckPick] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState<number>(0);
+  const [comboStreak, setComboStreak] = useState<number>(0);
+  const [earnedXp, setEarnedXp] = useState<number>(0);
+  const [isWorksheetOpen, setIsWorksheetOpen] = useState<boolean>(false);
   const [finalScorePct, setFinalScorePct] = useState<number>(0);
   const [didMaster, setDidMaster] = useState<boolean>(false);
 
@@ -69,6 +84,10 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
   const currentQ = questions[currentIdx];
   const richLesson = RICH_CAMP_LESSONS[topic.id];
+  const recommendedTool = resolveInteractiveToolForCampTopic(
+    topic.id,
+    `${topic.campId} ${campName}`
+  );
   const inlineVerticalOp: InlineVerticalOp | null =
     topic.id === 'tema-mat-bas-suma'
       ? 'SUM'
@@ -87,6 +106,13 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
     setSelectedOptionId(optionId);
     if (isCorrect) {
       setCorrectCount(prev => prev + 1);
+      setComboStreak(prev => {
+        const nextStreak = prev + 1;
+        setEarnedXp(xp => xp + 20 + (nextStreak > 1 ? (nextStreak - 1) * 10 : 0));
+        return nextStreak;
+      });
+    } else {
+      setComboStreak(0);
     }
   };
 
@@ -116,6 +142,8 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
     setSelectedOptionId(null);
     setShowHint(false);
     setCorrectCount(0);
+    setComboStreak(0);
+    setEarnedXp(0);
     setPhase('PRACTICE');
   };
 
@@ -471,6 +499,41 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                       </div>
                     </div>
                   )}
+
+                  {/* LABORATORIO INTERACTIVO DEL TEMA + HOJA IMPRIMIBLE PDF */}
+                  <div className="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-emerald-500/10 to-amber-500/10 border-2 border-indigo-400/40 dark:border-indigo-700/50 space-y-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <span className="text-xl shrink-0">{recommendedTool.emoji}</span>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">
+                          Herramienta interactiva de este tema
+                        </span>
+                        <p className="text-xs text-slate-700 dark:text-slate-200 leading-snug">
+                          {recommendedTool.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {onOpenStudyTool && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenStudyTool(recommendedTool.toolId)}
+                          className="flex-1 min-w-[170px] py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shadow-sm"
+                        >
+                          <Gamepad2 className="w-3.5 h-3.5" />
+                          <span>{recommendedTool.buttonLabel}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setIsWorksheetOpen(true)}
+                        className="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-black inline-flex items-center justify-center gap-1.5"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>Hoja PDF Imprimible</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -478,14 +541,27 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
           {phase === 'PRACTICE' && currentQ && (
             <div className="space-y-4">
-              {/* Barra de progreso */}
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+              {/* Barra de progreso + Combo XP */}
+              <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                 <span>
                   Ejercicio {currentIdx + 1} de {questions.length}
                 </span>
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  Aciertos: {correctCount}
-                </span>
+                <div className="flex items-center gap-2">
+                  {comboStreak >= 2 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-black inline-flex items-center gap-1">
+                      <Flame className="w-3 h-3" />
+                      <span>Racha x{comboStreak}</span>
+                    </span>
+                  )}
+                  {earnedXp > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-black">
+                      +{earnedXp} XP
+                    </span>
+                  )}
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    Aciertos: {correctCount}
+                  </span>
+                </div>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
@@ -716,8 +792,21 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                   Obtuviste <strong>{finalScorePct}%</strong> ({correctCount}/{questions.length} correctas). Meta: <strong>{thresholdPct}%</strong>.
+                  {earnedXp > 0 && (
+                    <span className="ml-1.5 inline-block px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-black text-xs">
+                      +{earnedXp} XP ganados
+                    </span>
+                  )}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsWorksheetOpen(true)}
+                className="w-full py-2.5 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-black text-xs inline-flex items-center justify-center gap-1.5"
+              >
+                <Printer className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>Imprimir o Comprobar Hoja PDF de este tema</span>
+              </button>
               {!didMaster && (
                 <button
                   type="button"
@@ -791,6 +880,13 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
           )}
         </div>
       </div>
+      <CampWorksheetModal
+        isOpen={isWorksheetOpen}
+        topic={topic}
+        campName={campName}
+        studentName={studentName}
+        onClose={() => setIsWorksheetOpen(false)}
+      />
     </div>
   );
 

@@ -100,6 +100,16 @@ const VerticalMathTrainerModal = lazy(() =>
     default: m.VerticalMathTrainerModal
   }))
 );
+const GeometryVisualCalculatorModal = lazy(() =>
+  import('./components/tools/GeometryVisualCalculatorModal').then(m => ({
+    default: m.GeometryVisualCalculatorModal
+  }))
+);
+const TrigUnitCircleModal = lazy(() =>
+  import('./components/tools/TrigUnitCircleModal').then(m => ({
+    default: m.TrigUnitCircleModal
+  }))
+);
 import {
   PocketStudyToolId,
   StudyToolId,
@@ -170,6 +180,8 @@ export function App() {
   const [isEquationBalanceOpen, setIsEquationBalanceOpen] = useState<boolean>(false);
   const [isMathBlitzOpen, setIsMathBlitzOpen] = useState<boolean>(false);
   const [isVerticalMathOpen, setIsVerticalMathOpen] = useState<boolean>(false);
+  const [isGeometryCalcOpen, setIsGeometryCalcOpen] = useState<boolean>(false);
+  const [isTrigCircleOpen, setIsTrigCircleOpen] = useState<boolean>(false);
   const [activePocketToolId, setActivePocketToolId] = useState<PocketStudyToolId | null>(null);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
@@ -373,6 +385,14 @@ export function App() {
     }
     if (toolId === 'VERTICAL_MATH_TRAINER') {
       setIsVerticalMathOpen(true);
+      return;
+    }
+    if (toolId === 'GEOMETRY_VISUAL_CALCULATOR') {
+      setIsGeometryCalcOpen(true);
+      return;
+    }
+    if (toolId === 'TRIG_UNIT_CIRCLE') {
+      setIsTrigCircleOpen(true);
       return;
     }
     setActivePocketToolId(toolId);
@@ -1139,6 +1159,24 @@ export function App() {
               setIsVerticalMathOpen(false);
               setIsToolkitHubOpen(true);
             }}
+          />
+        </Suspense>
+      )}
+
+      {isGeometryCalcOpen && (
+        <Suspense fallback={null}>
+          <GeometryVisualCalculatorModal
+            isOpen={isGeometryCalcOpen}
+            onClose={() => setIsGeometryCalcOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {isTrigCircleOpen && (
+        <Suspense fallback={null}>
+          <TrigUnitCircleModal
+            isOpen={isTrigCircleOpen}
+            onClose={() => setIsTrigCircleOpen(false)}
           />
         </Suspense>
       )}
