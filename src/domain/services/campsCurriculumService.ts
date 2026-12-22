@@ -692,6 +692,21 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Restar el de abajo menos el de arriba cuando el de arriba es menor (hacer $7 - 0 = 7$ en vez de pedir prestado).',
     generator: { engine: 'MATH_APPLIED', templateId: 'BAS_RESTA_PRESTAMO' }
   },
+  {
+    id: 'tema-mat-bas-suma-resta-prob',
+    campId: 'camp-mat-basicas',
+    order: 3,
+    title: 'Problemas Reales de Suma y Resta',
+    subtitle: 'Compras en la feria, total gastado y cálculo de cambio',
+    prerequisiteTopicId: 'tema-mat-bas-resta',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En problemas de compras con cambio siempre haces 2 pasos ordenados: primero sumas todo lo que compraste y después lo restas al billete con el que pagas.',
+    goldenRule: 'Paso 1: Suma tus compras · Paso 2: Resta al billete para hallar el cambio.',
+    mashalAnalogy: 'Primero juntas todo en el carrito (suma) y luego la cajera cobra del billete (resta).',
+    workedExample: 'Cuaderno Bs. 24 + regla Bs. 18 = Bs. 42 → pagando con Bs. 100: $100 - 42 = 58$ Bs de cambio.',
+    topTrapWarning: 'Responder el total gastado (Bs. 42) cuando la pregunta pide cuánto cambio te devuelven (Bs. 58).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'BAS_PROBLEMAS_SUMA_RESTA' }
+  },
 
   // ---- CAMPAMENTO 2: MULTIPLICACIÓN Y DIVISIÓN ----
   {

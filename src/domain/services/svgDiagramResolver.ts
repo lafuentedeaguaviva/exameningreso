@@ -45,7 +45,8 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'bio-digestive',
   'decimal-grid',
   'metric-stairs',
-  'rule-of-three'
+  'rule-of-three',
+  'column-math'
 ]);
 
 /**
@@ -293,6 +294,22 @@ export function buildRuleOfThreeRecipe(
 ): string {
   const params = new URLSearchParams({ a, b, c, d, mode });
   return `svg://rule-of-three?${params.toString()}`;
+}
+
+export function buildColumnMathRecipe(
+  a: number,
+  b: number,
+  op: '+' | '-',
+  options?: { readonly showAnswer?: boolean; readonly trick?: boolean }
+): string {
+  const params = new URLSearchParams({
+    a: String(a),
+    b: String(b),
+    op,
+    ...(options?.showAnswer ? { ans: '1' } : {}),
+    ...(options?.trick ? { trick: '1' } : {})
+  });
+  return `svg://column-math?${params.toString()}`;
 }
 
 export function buildBioSpineRecipe(highlight: string = 'cervicales', blind: boolean = false): string {
@@ -1657,8 +1674,113 @@ export function resolveDiagramImageSrc(rawUrlOrRecipe?: string | null): string |
       params.get('mode') === 'inversa' ? 'inversa' : 'directa'
     );
   }
+  if (type === 'column-math') {
+    return renderColumnMathSvg(
+      Number(params.get('a') || '268'),
+      Number(params.get('b') || '157'),
+      params.get('op') === '-' ? '-' : '+',
+      params.get('ans') === '1',
+      params.get('trick') === '1'
+    );
+  }
 
   return null;
+}
+
+function renderColumnMathSvg(
+  aRaw: number,
+  bRaw: number,
+  op: '+' | '-',
+  showAnswer: boolean,
+  trick: boolean
+): string {
+  const a = Math.max(0, Math.round(Number.isFinite(aRaw) ? aRaw : 268));
+  const b = Math.max(0, Math.round(Number.isFinite(bRaw) ? bRaw : 157));
+  const result = op === '+' ? a + b : Math.max(0, a - b);
+
+  // Modo Truco Ninja para restas con ceros (ej. 500 - 168 -> 499 - 167)
+  if (op === '-' && trick) {
+    const a2 = Math.max(0, a - 1);
+    const b2 = Math.max(0, b - 1);
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 185" width="360" height="185">
+  <rect width="360" height="185" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#b45309">TRUCO NINJA PARA RESTAS CON CEROS (−1 A AMBOS)</text>
+  <rect x="20" y="38" width="128" height="122" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="84" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#c2410c">ORIGINAL (CON CEROS)</text>
+  <text x="116" y="88" text-anchor="end" font-family="monospace" font-size="24" font-weight="900" fill="#0f172a">${a}</text>
+  <text x="48" y="116" font-family="monospace" font-size="22" font-weight="900" fill="#dc2626">−</text>
+  <text x="116" y="116" text-anchor="end" font-family="monospace" font-size="24" font-weight="900" fill="#0f172a">${b}</text>
+  <line x1="42" y1="126" x2="124" y2="126" stroke="#334155" stroke-width="2.5"/>
+  <text x="116" y="150" text-anchor="end" font-family="monospace" font-size="22" font-weight="900" fill="#64748b">${showAnswer ? result : '???'}</text>
+
+  <text x="180" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#059669">−1</text>
+  <text x="180" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="900" fill="#059669">→</text>
+
+  <rect x="212" y="38" width="128" height="122" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <text x="276" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#047857">¡SIN PRESTAR NADA!</text>
+  <text x="308" y="88" text-anchor="end" font-family="monospace" font-size="24" font-weight="900" fill="#047857">${a2}</text>
+  <text x="240" y="116" font-family="monospace" font-size="22" font-weight="900" fill="#059669">−</text>
+  <text x="308" y="116" text-anchor="end" font-family="monospace" font-size="24" font-weight="900" fill="#047857">${b2}</text>
+  <line x1="234" y1="126" x2="316" y2="126" stroke="#047857" stroke-width="2.5"/>
+  <text x="308" y="150" text-anchor="end" font-family="monospace" font-size="24" font-weight="900" fill="#059669">${showAnswer ? result : '???'}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
+
+  // Modo Tablero de Columnas C · D · U con llevadas en rojo
+  const aStr = String(a).padStart(3, ' ');
+  const bStr = String(b).padStart(3, ' ');
+  const resStr = String(result).padStart(3, ' ');
+
+  const uA = a % 10;
+  const uB = b % 10;
+  const carryToD = op === '+' && uA + uB >= 10 ? 1 : 0;
+  const dA = Math.floor((a % 100) / 10);
+  const dB = Math.floor((b % 100) / 10);
+  const carryToC = op === '+' && dA + dB + carryToD >= 10 ? 1 : 0;
+
+  const colX = [148, 204, 260];
+  const headers = [
+    { label: 'C', bg: '#ede9fe', fg: '#5b21b6' },
+    { label: 'D', bg: '#e0f2fe', fg: '#0369a1' },
+    { label: 'U', bg: '#dcfce7', fg: '#15803d' }
+  ];
+
+  const headerCells = headers
+    .map(
+      (h, i) => `
+      <rect x="${colX[i] - 20}" y="28" width="40" height="22" rx="6" fill="${h.bg}"/>
+      <text x="${colX[i]}" y="43" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="${h.fg}">${h.label}</text>`
+    )
+    .join('');
+
+  const carryMarks =
+    op === '+'
+      ? `${carryToC ? `<circle cx="${colX[0]}" cy="65" r="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/><text x="${colX[0]}" y="69" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#dc2626">+1</text>` : ''}
+         ${carryToD ? `<circle cx="${colX[1]}" cy="65" r="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/><text x="${colX[1]}" y="69" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#dc2626">+1</text>` : ''}`
+      : '';
+
+  const digitTexts = [0, 1, 2]
+    .map(
+      i => `
+      <text x="${colX[i]}" y="102" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#0f172a">${aStr[i] || ''}</text>
+      <text x="${colX[i]}" y="134" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#0f172a">${bStr[i] || ''}</text>
+      <text x="${colX[i]}" y="172" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="${showAnswer ? '#059669' : '#94a3b8'}">${showAnswer ? resStr[i] || '' : '?'}</text>`
+    )
+    .join('');
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 192" width="360" height="192">
+  <rect width="360" height="192" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="18" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#475569">TABLERO DE COLUMNAS: CENTENAS · DECENAS · UNIDADES</text>
+  ${headerCells}
+  ${carryMarks}
+  <text x="98" y="132" text-anchor="middle" font-family="monospace" font-size="28" font-weight="900" fill="${op === '+' ? '#10b981' : '#ef4444'}">${op === '+' ? '+' : '−'}</text>
+  ${digitTexts}
+  <line x1="84" y1="145" x2="286" y2="145" stroke="#0f172a" stroke-width="2.5"/>
+</svg>`;
+  return encodeSvgDataUri(svg);
 }
 
 function renderDecimalGridSvg(filledRaw: number, labelRaw: string): string {

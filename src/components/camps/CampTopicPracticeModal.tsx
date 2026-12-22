@@ -10,6 +10,7 @@ import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { TouchScratchpadCanvas } from '../tools/TouchScratchpadCanvas';
 import { LessonComicStrip } from './LessonComicStrip';
 import { StepByStepRevealExample } from './StepByStepRevealExample';
+import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import {
   X,
@@ -50,6 +51,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   const [showHint, setShowHint] = useState<boolean>(false);
   const [showScratchpad, setShowScratchpad] = useState<boolean>(false);
   const [showLessonCheatSheet, setShowLessonCheatSheet] = useState<boolean>(false);
+  const [miniCheckPick, setMiniCheckPick] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState<number>(0);
   const [finalScorePct, setFinalScorePct] = useState<number>(0);
   const [didMaster, setDidMaster] = useState<boolean>(false);
@@ -62,6 +64,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   if (!topic) return null;
 
   const currentQ = questions[currentIdx];
+  const richLesson = RICH_CAMP_LESSONS[topic.id];
   const thresholdPct = isSufficiencyBypass ? 80 : topic.unlockThresholdPct;
   const selectedOpt = currentQ?.options.find(o => o.id === selectedOptionId) || null;
 
@@ -290,14 +293,22 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     topTrapWarning={topic.topTrapWarning}
                   />
 
-                  {questions[0]?.diagramImageUrl && (
-                    <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                      <span className="text-[10px] font-black uppercase text-slate-500 block mb-2 text-center">
-                        👀 Míralo en dibujo
+                  {(richLesson?.visualDiagramUrl || questions[0]?.diagramImageUrl) && (
+                    <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                      <span className="text-[10px] font-black uppercase text-slate-500 block text-center">
+                        👀 Míralo en dibujo paso a paso
                       </span>
-                      <div className="max-w-[300px] mx-auto">
-                        <QuestionDiagramImage src={questions[0].diagramImageUrl} alt={topic.title} />
+                      <div className="max-w-[330px] mx-auto">
+                        <QuestionDiagramImage
+                          src={richLesson?.visualDiagramUrl || questions[0].diagramImageUrl!}
+                          alt={topic.title}
+                        />
                       </div>
+                      {richLesson?.visualDiagramCaption && (
+                        <p className="text-[11px] font-bold text-center text-slate-600 dark:text-slate-300">
+                          {richLesson.visualDiagramCaption}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -319,21 +330,88 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
                       🧭 Cómo resolverlo paso a paso
                     </span>
-                    <ol className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-                      <li className="flex items-start gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
-                        <span>Lee el enunciado despacio e identifica los datos clave (o las unidades / palabras señal).</span>
-                      </li>
-                      <li className="flex items-start gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
-                        <span>Aplica la <strong>Regla de Oro</strong> de arriba usando el botón <strong>✏️ Borrador</strong> si necesitas hacer cuentas.</span>
-                      </li>
-                      <li className="flex items-start gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">3</span>
-                        <span>Verifica si tu respuesta tiene sentido lógico antes de marcar la opción final.</span>
-                      </li>
-                    </ol>
+                    {richLesson?.detailedSteps ? (
+                      <div className="space-y-2">
+                        {richLesson.detailedSteps.map((st, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-0.5"
+                          >
+                            <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 block">
+                              {st.badge}
+                            </span>
+                            <strong className="text-xs sm:text-sm font-black text-slate-900 dark:text-white block">
+                              {st.title}
+                            </strong>
+                            <div className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed overflow-x-auto">
+                              <MathRenderer text={st.detail} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <ol className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
+                          <span>Lee el enunciado despacio e identifica los datos clave (o las unidades / palabras señal).</span>
+                        </li>
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
+                          <span>Aplica la <strong>Regla de Oro</strong> de arriba usando el botón <strong>✏️ Borrador</strong> si necesitas hacer cuentas.</span>
+                        </li>
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">3</span>
+                          <span>Verifica si tu respuesta tiene sentido lógico antes de marcar la opción final.</span>
+                        </li>
+                      </ol>
+                    )}
                   </div>
+
+                  {/* Mini-Check interactivo (calentamiento sin nota antes de practicar) */}
+                  {richLesson?.miniCheck && (
+                    <div className="p-4 rounded-2xl bg-violet-50/80 dark:bg-violet-950/30 border-2 border-violet-300 dark:border-violet-800 space-y-2.5">
+                      <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white overflow-x-auto">
+                        <MathRenderer text={richLesson.miniCheck.prompt} />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {richLesson.miniCheck.options.map((opt, idx) => {
+                          const picked = miniCheckPick === idx;
+                          const isRight = idx === richLesson.miniCheck.correctIndex;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setMiniCheckPick(idx)}
+                              className={`py-2 px-3 rounded-xl border-2 text-xs font-black transition-all ${
+                                miniCheckPick === null
+                                  ? 'bg-white dark:bg-slate-900 border-violet-200 dark:border-violet-800 hover:border-violet-500 text-slate-800 dark:text-slate-100'
+                                  : isRight
+                                    ? 'bg-emerald-500 text-slate-950 border-emerald-600'
+                                    : picked
+                                      ? 'bg-rose-100 dark:bg-rose-950/50 border-rose-400 text-rose-800 dark:text-rose-200'
+                                      : 'bg-white/60 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-60'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {miniCheckPick !== null && (
+                        <p
+                          className={`text-xs font-bold ${
+                            miniCheckPick === richLesson.miniCheck.correctIndex
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-amber-800 dark:text-amber-300'
+                          }`}
+                        >
+                          {miniCheckPick === richLesson.miniCheck.correctIndex
+                            ? `🎉 ${richLesson.miniCheck.successFeedback}`
+                            : `💡 ${richLesson.miniCheck.retryFeedback}`}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -542,20 +620,33 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 })}
               </div>
 
-              {/* Explicación inmediata */}
+              {/* Explicación inmediata divertida con Mateo celebrando o Mateo Oops */}
               {selectedOpt && (
                 <div
-                  className={`p-3.5 rounded-2xl border text-xs space-y-1.5 ${
+                  className={`p-3.5 rounded-2xl border-2 text-xs flex items-start gap-3 animate-fadeIn ${
                     selectedOpt.isCorrect
-                      ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
-                      : 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-200'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-400 text-emerald-950 dark:text-emerald-200'
+                      : 'bg-rose-50 dark:bg-rose-950/35 border-rose-400 text-rose-950 dark:text-rose-200'
                   }`}
                 >
-                  <strong className="block font-black">
-                    {selectedOpt.isCorrect ? '¡Excelente!' : '¡Ojo con la trampa!'}
-                  </strong>
-                  <div className="leading-relaxed overflow-x-auto">
-                    <MathRenderer text={selectedOpt.explanationLatex} />
+                  <img
+                    src={selectedOpt.isCorrect ? '/comic/mateo-aha.jpg' : '/comic/mateo-oops.jpg'}
+                    alt={selectedOpt.isCorrect ? 'Mateo celebrando' : 'Mateo sorprendido'}
+                    className={`w-14 h-14 rounded-2xl object-cover bg-white border-2 shrink-0 ${
+                      selectedOpt.isCorrect ? 'border-emerald-400' : 'border-rose-400'
+                    }`}
+                  />
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <strong className="block font-black text-sm">
+                      {selectedOpt.isCorrect
+                        ? richLesson?.funSuccessMessages[currentIdx % (richLesson.funSuccessMessages.length || 1)] ||
+                          '¡Excelente! ¡Lo clavaste!'
+                        : richLesson?.funErrorMessages[currentIdx % (richLesson.funErrorMessages.length || 1)] ||
+                          '¡Ups! ¡Ojo con esta trampa!'}
+                    </strong>
+                    <div className="leading-relaxed overflow-x-auto">
+                      <MathRenderer text={selectedOpt.explanationLatex} />
+                    </div>
                   </div>
                 </div>
               )}

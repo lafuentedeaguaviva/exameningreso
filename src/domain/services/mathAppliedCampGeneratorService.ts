@@ -8,6 +8,7 @@ export type MathAppliedTemplateId =
   // Campamento 1: Operaciones Básicas (Suma, Resta, Multiplicación y División)
   | 'BAS_SUMA_LLEVADAS'
   | 'BAS_RESTA_PRESTAMO'
+  | 'BAS_PROBLEMAS_SUMA_RESTA'
   | 'BAS_MULTIPLICACION'
   | 'BAS_DIVISION_RESIDUO'
   | 'BAS_PROBLEMAS_4_OPS'
@@ -146,6 +147,8 @@ export class MathAppliedCampGeneratorService {
         return this.buildBasSumaLlevadas(uid);
       case 'BAS_RESTA_PRESTAMO':
         return this.buildBasRestaPrestamo(uid);
+      case 'BAS_PROBLEMAS_SUMA_RESTA':
+        return this.buildBasProblemasSumaResta(uid);
       case 'BAS_MULTIPLICACION':
         return this.buildBasMultiplicacion(uid);
       case 'BAS_DIVISION_RESIDUO':
@@ -298,6 +301,48 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Truco rápido para restar a ceros: resta 1 a ambos números ($${minuend - 1} - ${subtrahend - 1}$) ¡y ya no hay que prestar!\n2. Resultado: $${ans}$.\n3. Verificación: $${ans} + ${subtrahend} = ${minuend}$.`,
       goldenRule: 'Truco mágico para restar a 500 o 1000: réstale 1 a ambos números (ej. 500−168 = 499−167) y resta sin prestar.',
       lifelineHint: `Prueba el truco: calcula ${minuend - 1} − ${subtrahend - 1} y te dará exactamente lo mismo.`
+    };
+  }
+
+  private static buildBasProblemasSumaResta(uid: string): GeneratedMathAppliedQuestion {
+    const item1 = pickOne([18, 24, 27, 32, 35]);
+    const item2 = pickOne([14, 16, 19, 23, 28]);
+    const totalSpent = item1 + item2;
+    const paidWith = totalSpent < 80 ? 100 : 200;
+    const change = paidWith - totalSpent;
+
+    return {
+      id: uid,
+      templateId: 'BAS_PROBLEMAS_SUMA_RESTA',
+      questionLatex: `En la feria escolar compras un cuaderno de **Bs. ${item1}** y un estuche de **Bs. ${item2}**. Si pagas con un billete de **Bs. ${paidWith}**, ¿cuánto cambio te devuelven?`,
+      options: shuffleChoices(
+        [
+          {
+            text: `Bs. $${change}$`,
+            isCorrect: true,
+            explanation: `Correcto: gastas $${item1} + ${item2} = \\text{Bs. } ${totalSpent}$, y tu cambio es $${paidWith} - ${totalSpent} = \\text{Bs. } ${change}$.`
+          },
+          {
+            text: `Bs. $${totalSpent}$`,
+            isCorrect: false,
+            explanation: `Bs. ${totalSpent} es lo que gastaste en total, pero la pregunta pide el CAMBIO que te devuelven.`
+          },
+          {
+            text: `Bs. $${paidWith - item1}$`,
+            isCorrect: false,
+            explanation: `Solo restaste el cuaderno y olvidaste sumar el estuche de Bs. ${item2}.`
+          },
+          {
+            text: `Bs. $${change + 10}$`,
+            isCorrect: false,
+            explanation: `Revisa la resta con préstamo: $${paidWith} - ${totalSpent} = ${change}$.`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Sumamos las compras: $${item1} + ${item2} = ${totalSpent}$ Bs.\n2. Restamos al billete: $${paidWith} - ${totalSpent} = ${change}$ Bs (Truco: $${paidWith - 1} - ${totalSpent - 1} = ${change}$).`,
+      goldenRule: 'Primero SUMA todo lo que compras, luego RESTA ese total al billete con el que pagas.',
+      lifelineHint: `Suma primero ${item1} + ${item2}, y luego réstalo de ${paidWith}.`
     };
   }
 

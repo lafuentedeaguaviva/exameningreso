@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MathRenderer } from '../socratic/MathRenderer';
+import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
 
 interface ComicPanelDialogue {
   readonly mateoAsk: string;
@@ -77,6 +78,24 @@ const CUSTOM_COMIC_SCRIPTS: Record<string, ComicPanelDialogue> = {
   }
 };
 
+const ComicCharacterAvatar: React.FC<{
+  readonly src: string;
+  readonly alt: string;
+  readonly borderClass: string;
+  readonly fallback: React.ReactNode;
+}> = ({ src, alt, borderClass, fallback }) => {
+  const [failed, setFailed] = useState<boolean>(false);
+  if (failed) return <>{fallback}</>;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+      className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover bg-white border-2 shadow-sm shrink-0 ${borderClass}`}
+    />
+  );
+};
+
 const MateoAvatarSvg: React.FC<{ readonly mood: 'curious' | 'happy' }> = ({ mood }) => (
   <svg viewBox="0 0 64 64" className="w-12 h-12 shrink-0" aria-hidden="true">
     <circle cx="32" cy="32" r="30" fill={mood === 'happy' ? '#d1fae5' : '#fef3c7'} stroke={mood === 'happy' ? '#10b981' : '#f59e0b'} strokeWidth="2.5" />
@@ -122,7 +141,8 @@ export const LessonComicStrip: React.FC<LessonComicStripProps> = ({
   mashalAnalogy,
   topTrapWarning
 }) => {
-  const custom = CUSTOM_COMIC_SCRIPTS[topicId];
+  const richLesson = RICH_CAMP_LESSONS[topicId];
+  const custom = richLesson?.comic || CUSTOM_COMIC_SCRIPTS[topicId];
 
   const script: ComicPanelDialogue = custom || {
     mateoAsk: topTrapWarning
@@ -136,13 +156,18 @@ export const LessonComicStrip: React.FC<LessonComicStripProps> = ({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
-          💬 Mini-Cómic (3 viñetas rápidas)
+          💬 Mini-Cómic Ilustrado (3 viñetas rápidas)
         </span>
       </div>
 
       {/* Viñeta 1: Duda de Mateo */}
       <div className="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border-2 border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
-        <MateoAvatarSvg mood="curious" />
+        <ComicCharacterAvatar
+          src="/comic/mateo-curious.jpg"
+          alt="Mateo curioso"
+          borderClass="border-amber-400"
+          fallback={<MateoAvatarSvg mood="curious" />}
+        />
         <div className="min-w-0 flex-1">
           <span className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-300 block">
             Viñeta 1 • Mateo pregunta:
@@ -155,7 +180,12 @@ export const LessonComicStrip: React.FC<LessonComicStripProps> = ({
 
       {/* Viñeta 2: Explicación de Profe Selah */}
       <div className="p-3 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border-2 border-sky-200 dark:border-sky-800/60 flex items-start gap-3 flex-row-reverse">
-        <ProfeAvatarSvg />
+        <ComicCharacterAvatar
+          src="/comic/profe-explain.jpg"
+          alt="Profe Selah explicando"
+          borderClass="border-sky-400"
+          fallback={<ProfeAvatarSvg />}
+        />
         <div className="min-w-0 flex-1">
           <span className="text-[10px] font-black uppercase text-sky-800 dark:text-sky-300 block">
             Viñeta 2 • Profe Selah explica:
@@ -168,7 +198,12 @@ export const LessonComicStrip: React.FC<LessonComicStripProps> = ({
 
       {/* Viñeta 3: ¡Ajá! de Mateo + Regla de Oro */}
       <div className="p-3 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border-2 border-emerald-300 dark:border-emerald-800/60 flex items-start gap-3">
-        <MateoAvatarSvg mood="happy" />
+        <ComicCharacterAvatar
+          src="/comic/mateo-aha.jpg"
+          alt="Mateo celebrando"
+          borderClass="border-emerald-400"
+          fallback={<MateoAvatarSvg mood="happy" />}
+        />
         <div className="min-w-0 flex-1 space-y-1">
           <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-300 block">
             Viñeta 3 • ¡Ajá! Truco inolvidable:
