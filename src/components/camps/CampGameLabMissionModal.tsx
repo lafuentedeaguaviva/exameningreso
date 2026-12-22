@@ -31,6 +31,12 @@ interface QuickChallenge {
 }
 
 const SPRINT_BANKS: Record<string, ReadonlyArray<QuickChallenge>> = {
+  FRACTIONS: [
+    { prompt: '¿Cuánto es 1/4 + 1/6 usando MCM(4,6) = 12?', visualHint: '3/12 + 2/12', options: ['5/12', '2/10', '1/5', '7/12'], answer: '5/12' },
+    { prompt: 'Convierte 7/4 a número mixto:', visualHint: '7 ÷ 4', options: ['1 3/4', '1 1/4', '2 1/4', '3 1/4'], answer: '1 3/4' },
+    { prompt: 'Calcula 3/4 de Bs. 80:', visualHint: '(80 ÷ 4) × 3', options: ['Bs. 60', 'Bs. 20', 'Bs. 40', 'Bs. 50'], answer: 'Bs. 60' },
+    { prompt: 'Divide: (2/5) ÷ (1/3)', visualHint: 'Voltea la segunda', options: ['6/5', '2/15', '3/5', '5/6'], answer: '6/5' }
+  ],
   PERCENTAGES: [
     { prompt: 'Una polera cuesta Bs. 100 con 20% de descuento. ¿Cuánto pagas?', options: ['Bs. 80', 'Bs. 20', 'Bs. 90', 'Bs. 75'], answer: 'Bs. 80' },
     { prompt: '¿Cuánto es el 50% de 64?', options: ['32', '16', '34', '28'], answer: '32' },

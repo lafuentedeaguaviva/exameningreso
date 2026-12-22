@@ -23,7 +23,15 @@ export interface CampGameLabConfig {
   readonly emoji: string;
   readonly goalPrompt: string;
   readonly targetWins: number;
-  readonly sprintTheme?: 'PERCENTAGES' | 'RULE_OF_THREE' | 'INTEGERS' | 'ALGEBRA' | 'STATISTICS' | 'FUNCTIONS' | 'FINANCE';
+  readonly sprintTheme?:
+    | 'FRACTIONS'
+    | 'PERCENTAGES'
+    | 'RULE_OF_THREE'
+    | 'INTEGERS'
+    | 'ALGEBRA'
+    | 'STATISTICS'
+    | 'FUNCTIONS'
+    | 'FINANCE';
 }
 
 export interface CampGameLabNodeBlueprint {
@@ -85,14 +93,15 @@ export const CAMP_GAME_LAB_BLUEPRINTS: ReadonlyArray<CampGameLabNodeBlueprint> =
     id: 'lab-mat-fracciones-blitz',
     campId: 'camp-mat-fracciones',
     insertAfterLessonOrder: 6,
-    title: 'Juego Relámpago: Desafío Final de Fracciones',
-    subtitle: 'Consolida fracciones antes de tu Examen de Certificación',
+    title: 'Juego Relámpago: Desafío Final de Fracciones (MCM y Mixtas)',
+    subtitle: 'Supera 4 retos rápidos de fracciones antes del Examen Final',
     config: {
-      engine: 'FRACTION_PAINTER',
-      toolId: 'FRACTION_DECIMAL_PAINTER',
+      engine: 'BLITZ_SPRINT',
+      toolId: 'MATH_BLITZ_60_GAME',
       emoji: '⚡',
-      goalPrompt: 'Completa 4 retos rápidos de fracciones visuales',
-      targetWins: 4
+      goalPrompt: 'Acierta 4 retos rápidos de MCM, mixtas y operaciones',
+      targetWins: 4,
+      sprintTheme: 'FRACTIONS'
     }
   },
   // 4. Decimales sin Errores

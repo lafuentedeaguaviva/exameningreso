@@ -400,20 +400,36 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <ol className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-                        <li className="flex items-start gap-2.5">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
-                          <span>Lee el enunciado despacio e identifica los datos clave (o las unidades / palabras señal).</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
-                          <span>Aplica la <strong>Regla de Oro</strong> de arriba usando el botón <strong>✏️ Borrador</strong> si necesitas hacer cuentas.</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">3</span>
-                          <span>Verifica si tu respuesta tiene sentido lógico antes de marcar la opción final.</span>
-                        </li>
-                      </ol>
+                      <div className="space-y-2">
+                        <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-0.5">
+                          <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 block">
+                            Paso 1 • Entiende la idea
+                          </span>
+                          <div className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed overflow-x-auto">
+                            <MathRenderer text={topic.microLessonSummary} />
+                          </div>
+                        </div>
+                        {topic.workedExample && (
+                          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-0.5">
+                            <span className="text-[10px] font-black uppercase text-sky-600 dark:text-sky-400 block">
+                              Paso 2 • Mira cómo se aplica
+                            </span>
+                            <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-relaxed overflow-x-auto">
+                              <MathRenderer text={topic.workedExample} />
+                            </div>
+                          </div>
+                        )}
+                        {topic.topTrapWarning && (
+                          <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 space-y-0.5">
+                            <span className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400 block">
+                              Paso 3 • Ojo con este error típico
+                            </span>
+                            <div className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed overflow-x-auto">
+                              <MathRenderer text={topic.topTrapWarning} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
 

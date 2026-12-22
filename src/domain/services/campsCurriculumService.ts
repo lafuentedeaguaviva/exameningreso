@@ -1045,6 +1045,21 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Responder el monto del descuento (Bs. 50) cuando la pregunta pide cuánto pagarás al final (Bs. 150).',
     generator: { engine: 'MATH_APPLIED', templateId: 'DEC_DESCUENTOS_IVA' }
   },
+  {
+    id: 'tema-mat-pct-variacion',
+    campId: 'camp-mat-porcentajes',
+    order: 4,
+    title: 'Variación Porcentual y Hallar el 100% Original',
+    subtitle: '¿Cuánto % subió o bajó? y calcular el total inicial',
+    prerequisiteTopicId: 'tema-mat-dec-descuentos',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Para saber cuánto porcentaje subió o bajó un precio, divide el cambio entre el precio INICIAL. Y si conoces una parte (ej. 20% = 6), multiplica hasta llegar al 100%.',
+    goldenRule: 'Variación % = $\\frac{\\text{Cambio}}{\\text{Valor Inicial}} \\times 100\\%$.',
+    mashalAnalogy: 'Si 20% de un pastel son 6 porciones, como 20% cabe 5 veces en 100%, el pastel entero tiene $6\\times 5 = 30$ porciones.',
+    workedExample: 'Un cuaderno sube de Bs. 20 a Bs. 25 (+5 Bs): $\\frac{5}{20} = 25\\%$ de aumento.',
+    topTrapWarning: 'Dividir el cambio entre el precio NUEVO (25) en lugar del precio INICIAL (20).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'PCT_HALLAR_TOTAL_VARIACION' }
+  },
 
   // ---- CAMPAMENTO SISTEMAS DE UNIDADES Y CONVERSIONES ----
   {
@@ -1337,6 +1352,21 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     workedExample: '$x^3 \\cdot x^4 = x^{3+4} = x^7$ y $(x^3)^2 = x^{3\\cdot 2} = x^6$.',
     topTrapWarning: 'Multiplicar los exponentes en $x^3 \\cdot x^4$ y escribir $x^{12}$ en vez de $x^7$.',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_POTENCIAS_EXPONENTES' }
+  },
+  {
+    id: 'tema-mat-alg-mult-div',
+    campId: 'camp-mat-algebra',
+    order: 4,
+    title: 'Multiplicación y División de Monomios y Polinomios',
+    subtitle: 'Propiedad distributiva algebraica 3x(2x + 5) y cocientes',
+    prerequisiteTopicId: 'tema-mat-exponentes',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Al multiplicar o dividir expresiones algebraicas, opera primero los números (coeficientes) y luego las letras iguales sumando o restando sus exponentes.',
+    goldenRule: 'Números se multiplican/dividen normal · Exponentes de igual letra se SUMAN en × y se RESTAN en ÷.',
+    mashalAnalogy: 'Cada término tiene 2 pisos: planta baja (los números) y segundo piso (los exponentes); nunca los mezcles.',
+    workedExample: '$3x(2x + 5) = 6x^2 + 15x$ · $\\frac{12x^5}{3x^2} = 4x^3$.',
+    topTrapWarning: 'Olvidar sumar los exponentes de $x \\cdot x = x^2$ y escribir $6x + 15x$.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'ALG_MULT_DIV_MONOMIOS' }
   },
 
   // ---- CAMPAMENTO 10: FACTORIZACIÓN Y PRODUCTOS NOTABLES (5 CASOS CLÁSICOS) ----
@@ -1864,15 +1894,45 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Poner en el denominador solo los otros colores (3/5) en vez del TOTAL (3/8).',
     generator: { engine: 'MATH_APPLIED', templateId: 'EST_PROBABILIDAD_BASICA' }
   },
+  {
+    id: 'tema-mat-est-frecuencias',
+    campId: 'camp-mat-estadistica',
+    order: 4,
+    title: 'Tablas de Frecuencia (%) y Rango de Datos',
+    subtitle: 'Frecuencia relativa porcentual y amplitud (Máximo − Mínimo)',
+    prerequisiteTopicId: 'tema-mat-est-prob',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Una tabla de frecuencias resume encuestas convirtiendo conteos en porcentajes ($f/N \\times 100\\%$). El Rango mide qué tan dispersos están los datos.',
+    goldenRule: 'Frecuencia % = $\\frac{f}{N}\\times 100\\%$ · Rango = $\\text{Máximo} - \\text{Mínimo}$.',
+    mashalAnalogy: 'El rango es la distancia entre el alumno más alto y el más bajito de la fila.',
+    workedExample: '5 de 20 estudiantes = $\\frac{5}{20} = 25\\%$. Datos 12 a 24 → Rango = $24 - 12 = 12$.',
+    topTrapWarning: 'Confundir frecuencia absoluta (5 alumnos) con frecuencia relativa en porcentaje (25%).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'EST_FRECUENCIAS_RANGO' }
+  },
 
-  // ---- CAMPAMENTO 18: FUNCIONES Y LOGARITMOS ----
+  // ---- CAMPAMENTO 18: FUNCIONES Y LOGARITMOS (5 LECCIONES) ----
+  {
+    id: 'tema-mat-fun-dominio',
+    campId: 'camp-mat-funciones-log',
+    order: 1,
+    title: 'Evaluación f(x) y Dominio de Funciones',
+    subtitle: 'Sustituir valores y reglas de denominador ≠ 0 y raíz ≥ 0',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Una función $f(x)$ transforma cada entrada $x$ en una salida única. Su Dominio son todos los valores permitidos de $x$ sin romper las 2 leyes prohibidas: dividir entre 0 o raíz par de negativo.',
+    goldenRule: 'Dominio: Denominador $\\neq 0$ · Dentro de raíz cuadrada $\\ge 0$.',
+    mashalAnalogy: 'El dominio son las monedas válidas que acepta una máquina expendedora; el resto queda rechazado.',
+    workedExample: 'En $f(x) = \\frac{5}{x - 4}$, $x = 4$ está prohibido porque haría $5/0$.',
+    topTrapWarning: 'Evaluar $2(3^2)$ multiplicando primero $2\\times 3 = 6$ antes de elevar al cuadrado.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FUN_DOMINIO_EVALUACION' }
+  },
   {
     id: 'tema-mat-fun-recta',
     campId: 'camp-mat-funciones-log',
-    order: 1,
+    order: 2,
     title: 'Función Lineal y Pendiente (y = mx + b)',
     subtitle: 'Lectura rápida de inclinación y corte vertical',
-    prerequisiteTopicId: null,
+    prerequisiteTopicId: 'tema-mat-fun-dominio',
     unlockThresholdPct: 70,
     microLessonSummary: 'Toda línea recta se escribe como $y = mx + b$. El número $m$ indica qué tan empinada sube o baja, y $b$ indica dónde cruza el eje vertical $Y$.',
     goldenRule: '$y = mx + b$: $m$ = pendiente · $b$ = corte con el eje $Y$.',
@@ -1884,7 +1944,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-fun-parabola',
     campId: 'camp-mat-funciones-log',
-    order: 2,
+    order: 3,
     title: 'Parábola y Vértice V(h, k)',
     subtitle: 'Punto máximo o mínimo de una cuadrática',
     prerequisiteTopicId: 'tema-mat-fun-recta',
@@ -1899,7 +1959,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-logaritmos',
     campId: 'camp-mat-funciones-log',
-    order: 3,
+    order: 4,
     title: 'Logaritmos Básicos',
     subtitle: 'Definición exponencial inversa (5°–6° Sec.)',
     prerequisiteTopicId: 'tema-mat-fun-parabola',
@@ -1911,8 +1971,23 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Dividir $8 \\div 2 = 4$ en lugar de buscar el exponente ($2^3 = 8$).',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_LOGARITMOS_BASICOS' }
   },
+  {
+    id: 'tema-mat-log-propiedades',
+    campId: 'camp-mat-funciones-log',
+    order: 5,
+    title: 'Propiedades de los Logaritmos (Producto, Cociente y Potencia)',
+    subtitle: 'Juntar y separar logaritmos de igual base',
+    prerequisiteTopicId: 'tema-mat-logaritmos',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Los logaritmos transforman multiplicaciones en sumas, divisiones en restas y potencias en multiplicaciones simples.',
+    goldenRule: '$\\log(A\\cdot B) = \\log A + \\log B$ · $\\log(A/B) = \\log A - \\log B$ · $\\log(A^n) = n\\log A$.',
+    mashalAnalogy: 'Un logaritmo baja cada operación un escalón de dificultad: multiplicar baja a sumar, elevar baja a multiplicar.',
+    workedExample: '$\\log_2(4) + \\log_2(2) = \\log_2(4\\times 2) = \\log_2(8) = 3$.',
+    topTrapWarning: 'Sumar los argumentos en $\\log_2(4) + \\log_2(2)$ y escribir $\\log_2(6)$ en vez de $\\log_2(8)$.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FUN_PROPIEDADES_LOGARITMOS' }
+  },
 
-  // ---- CAMPAMENTO 19: EDUCACIÓN FINANCIERA ESCOLAR (ESTILO MATIFIC) ----
+  // ---- CAMPAMENTO 19: EDUCACIÓN FINANCIERA ESCOLAR ----
   {
     id: 'tema-mat-fin-ahorro',
     campId: 'camp-mat-finanzas',

@@ -81,7 +81,13 @@ export type MathAppliedTemplateId =
   | 'GEO_CUADRILATEROS_POLIGONOS'
   | 'GEO3D_ESFERA_AREA_TOTAL'
   | 'TRIG1_SIGNOS_CUADRANTES'
-  | 'TRIG2_LEY_COSENOS';
+  | 'TRIG2_LEY_COSENOS'
+  // Bloque D: Cierre completo de Porcentajes, Álgebra, Estadística y Funciones/Logaritmos
+  | 'PCT_HALLAR_TOTAL_VARIACION'
+  | 'ALG_MULT_DIV_MONOMIOS'
+  | 'EST_FRECUENCIAS_RANGO'
+  | 'FUN_DOMINIO_EVALUACION'
+  | 'FUN_PROPIEDADES_LOGARITMOS';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -314,6 +320,16 @@ export class MathAppliedCampGeneratorService {
         return this.buildTrig1SignosCuadrantes(uid);
       case 'TRIG2_LEY_COSENOS':
         return this.buildTrig2LeyCosenos(uid);
+      case 'PCT_HALLAR_TOTAL_VARIACION':
+        return this.buildPctHallarTotalVariacion(uid);
+      case 'ALG_MULT_DIV_MONOMIOS':
+        return this.buildAlgMultDivMonomios(uid);
+      case 'EST_FRECUENCIAS_RANGO':
+        return this.buildEstFrecuenciasRango(uid);
+      case 'FUN_DOMINIO_EVALUACION':
+        return this.buildFunDominioEvaluacion(uid);
+      case 'FUN_PROPIEDADES_LOGARITMOS':
+        return this.buildFunPropiedadesLogaritmos(uid);
     }
   }
 
@@ -2807,6 +2823,243 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. $c^2 = ${s.a}^2 + ${s.b}^2 - 2(${s.a})(${s.b})(${s.cosVal}) = ${s.cSq}$.\n2. Sacamos raíz: $c = \\sqrt{${s.cSq}} = ${s.c}$.`,
       goldenRule: 'Ley de Cosenos: $c^2 = a^2 + b^2 - 2ab\\cos C$ (es Pitágoras generalizado para cualquier ángulo).',
       lifelineHint: `Sustituye a=${s.a}, b=${s.b}, cos C=${s.cosVal} y al final saca la raíz cuadrada.`
+    };
+  }
+
+  // ==================== BLOQUE D: CIERRE TOTAL DE MATEMÁTICAS ====================
+
+  private static buildPctHallarTotalVariacion(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Si **20%** de un curso son **6 estudiantes**, ¿cuántos estudiantes hay en total (el **100%**)?',
+        ans: '$30$ estudiantes',
+        w1: '$12$ estudiantes',
+        w2: '$26$ estudiantes',
+        w3: '$60$ estudiantes',
+        exp: 'Como $20\\%$ cabe 5 veces en $100\\%$, multiplicamos $6 \\times 5 = 30$ estudiantes.'
+      },
+      {
+        q: 'El precio de un cuaderno subió de **Bs. 20** a **Bs. 25**. ¿En qué **porcentaje** aumentó?',
+        ans: '$25\\%$',
+        w1: '$5\\%$',
+        w2: '$20\\%$',
+        w3: '$15\\%$',
+        exp: 'Subió Bs. 5 sobre el precio original de Bs. 20: $\\frac{5}{20} = \\frac{1}{4} = 25\\%$.'
+      },
+      {
+        q: 'Si **25%** de tus ahorros son **Bs. 40**, ¿cuánto es tu ahorro total (**100%**)?',
+        ans: 'Bs. $160$',
+        w1: 'Bs. $100$',
+        w2: 'Bs. $80$',
+        w3: 'Bs. $200$',
+        exp: '$25\\%$ es la cuarta parte: multiplicamos $40 \\times 4 = \\text{Bs. } 160$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'PCT_HALLAR_TOTAL_VARIACION',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Revisa la proporción respecto al 100%: ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Cuidado con tomar el valor nuevo como base en vez del original. ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Comprueba usando regla de tres: ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Identificamos el valor base (100%) o la diferencia.\n2. ${item.exp}`,
+      goldenRule: 'Variación % = $\\frac{\\text{Cambio}}{\\text{Valor Inicial}} \\times 100\\%$. Para hallar el 100%, usa regla de tres.',
+      lifelineHint: 'Pregúntate: ¿cuántas veces cabe ese porcentaje dentro del 100%?'
+    };
+  }
+
+  private static buildAlgMultDivMonomios(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Multiplica el monomio por el polinomio (propiedad distributiva): $$3x(2x + 5)$$',
+        ans: '$6x^2 + 15x$',
+        w1: '$6x + 15x$',
+        w2: '$6x^2 + 5$',
+        w3: '$5x^2 + 8x$',
+        exp: '$3x \\cdot 2x = 6x^2$ (se suman exponentes $1+1=2$) y $3x \\cdot 5 = 15x$.'
+      },
+      {
+        q: 'Divide los monomios (divide coeficientes y resta exponentes): $$\\frac{12x^5}{3x^2}$$',
+        ans: '$4x^3$',
+        w1: '$4x^7$',
+        w2: '$9x^3$',
+        w3: '$4x^{2.5}$',
+        exp: '$12 \\div 3 = 4$ y $x^{5-2} = x^3$ → $4x^3$.'
+      },
+      {
+        q: 'Multiplica los monomios: $$(4x^3)(3x^2)$$',
+        ans: '$12x^5$',
+        w1: '$12x^6$',
+        w2: '$7x^5$',
+        w3: '$7x^6$',
+        exp: 'Multiplicas los números ($4\\times 3 = 12$) y SUMAS los exponentes ($3+2=5$) → $12x^5$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'ALG_MULT_DIV_MONOMIOS',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Revisa los exponentes: en multiplicación se SUMAN y en división se RESTAN. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Los coeficientes (números grandes) se multiplican o dividen normal. ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Revisa el cálculo de coeficientes y exponentes por separado.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Operamos números con números.\n2. Operamos letras iguales sumando exponentes (si multiplicas) o restándolos (si divides).\n3. ${item.exp}`,
+      goldenRule: 'Monomios: Números se multiplican/dividen normal; exponentes de la misma letra se SUMAN (×) o RESTAN (÷).',
+      lifelineHint: 'Haz dos pasos: primero los números grandes, después los exponentes de x.'
+    };
+  }
+
+  private static buildEstFrecuenciasRango(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'En una encuesta a **20 estudiantes**, **5** eligieron Fútbol. ¿Cuál es la **frecuencia relativa en porcentaje** de Fútbol?',
+        ans: '$25\\%$',
+        w1: '$5\\%$',
+        w2: '$20\\%$',
+        w3: '$40\\%$',
+        exp: 'Frecuencia relativa = $\\frac{5}{20} = 0.25 = 25\\%$.'
+      },
+      {
+        q: 'Las temperaturas de 5 días fueron: **$12^\\circ, 18^\\circ, 15^\\circ, 24^\\circ, 16^\\circ$**. ¿Cuál es el **Rango** (amplitud de los datos)?',
+        ans: '$12^\\circ$',
+        w1: '$16^\\circ$',
+        w2: '$24^\\circ$',
+        w3: '$6^\\circ$',
+        exp: 'Rango = Dato mayor − Dato menor = $24 - 12 = 12^\\circ$.'
+      },
+      {
+        q: 'En una tabla de frecuencias, si de **50 personas** hay **15** que prefieren Matemática, ¿qué porcentaje representan?',
+        ans: '$30\\%$',
+        w1: '$15\\%$',
+        w2: '$35\\%$',
+        w3: '$25\\%$',
+        exp: '$\\frac{15}{50} = \\frac{30}{100} = 30\\%$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'EST_FRECUENCIAS_RANGO',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `No confundas frecuencia absoluta con porcentaje. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Revisa la fórmula: ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Comprueba la división o resta: ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Frecuencia relativa % = $(\\text{parte} \\div \\text{total}) \\times 100$. Rango = Máximo − Mínimo.\n2. ${item.exp}`,
+      goldenRule: 'Frecuencia relativa (%) = $\\frac{f}{N} \\times 100\\%$ · Rango = $\\text{Máximo} - \\text{Mínimo}$.',
+      lifelineHint: 'Si pide porcentaje, divide la parte entre el total y multiplica por 100. Si pide rango, resta mayor − menor.'
+    };
+  }
+
+  private static buildFunDominioEvaluacion(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Dada la función **$f(x) = 2x^2 - 3$**, ¿cuánto vale **$f(3)$**?',
+        ans: '$15$',
+        w1: '$33$',
+        w2: '$9$',
+        w3: '$12$',
+        exp: '$f(3) = 2(3^2) - 3 = 2(9) - 3 = 18 - 3 = 15$.'
+      },
+      {
+        q: '¿Qué valor de $x$ está **PROHIBIDO** en el dominio de la función **$f(x) = \\frac{5}{x - 4}$**?',
+        ans: '$x = 4$',
+        w1: '$x = 0$',
+        w2: '$x = 5$',
+        w3: '$x = -4$',
+        exp: 'No se puede dividir entre cero: $x - 4 = 0 \\Rightarrow x = 4$ queda fuera del dominio.'
+      },
+      {
+        q: 'Para la función **$f(x) = \\sqrt{x - 2}$** en los números reales, ¿cuál es su **dominio**?',
+        ans: '$x \\ge 2$',
+        w1: '$x \\ge 0$',
+        w2: '$x > 0$',
+        w3: 'Todos los reales',
+        exp: 'Lo de adentro de una raíz cuadrada no puede ser negativo: $x - 2 \\ge 0 \\Rightarrow x \\ge 2$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'FUN_DOMINIO_EVALUACION',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Revisa las dos restricciones del dominio (denominador ≠ 0 y raíz ≥ 0). ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Verifica sustituyendo el valor en la función: ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Cuidado con el signo al despejar: ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Dominio = valores permitidos de $x$ (no dividir entre 0, no sacar raíz par de negativos).\n2. ${item.exp}`,
+      goldenRule: 'Reglas de Dominio: 1) Denominador $\\neq 0$. 2) Dentro de raíz par $\\ge 0$.',
+      lifelineHint: 'Pregunta clave: ¿qué número hace cero el denominador o negativo lo de la raíz?'
+    };
+  }
+
+  private static buildFunPropiedadesLogaritmos(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Aplica la propiedad del producto ($\\log_b(A) + \\log_b(B) = \\log_b(A\\cdot B)$): $$\\log_2(4) + \\log_2(2)$$',
+        ans: '$3$',
+        w1: '$6$',
+        w2: '$8$',
+        w3: '$2$',
+        exp: '$\\log_2(4 \\times 2) = \\log_2(8) = 3$ (porque $2^3 = 8$).'
+      },
+      {
+        q: 'Aplica la propiedad del cociente ($\\log_b(A) - \\log_b(B) = \\log_b(A/B)$): $$\\log_3(27) - \\log_3(3)$$',
+        ans: '$2$',
+        w1: '$8$',
+        w2: '$9$',
+        w3: '$4$',
+        exp: '$\\log_3(27/3) = \\log_3(9) = 2$ (porque $3^2 = 9$).'
+      },
+      {
+        q: 'Aplica la propiedad de la potencia ($\\log_b(A^n) = n\\cdot\\log_b(A)$): $$\\log_{10}(10^5)$$',
+        ans: '$5$',
+        w1: '$50$',
+        w2: '$10$',
+        w3: '$1$',
+        exp: 'El exponente 5 baja multiplicando: $5 \\cdot \\log_{10}(10) = 5 \\cdot 1 = 5$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'FUN_PROPIEDADES_LOGARITMOS',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Recuerda que la suma de logaritmos MULTIPLICA los argumentos, no los suma. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `El resultado del logaritmo es el EXPONENTE, no el argumento. ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Verifica elevando la base al exponente: ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Suma de logs → multiplica argumentos; resta → divide argumentos; potencia → baja multiplicando.\n2. ${item.exp}`,
+      goldenRule: '$\\log(A\\cdot B) = \\log A + \\log B$ · $\\log(A/B) = \\log A - \\log B$ · $\\log(A^n) = n\\log A$.',
+      lifelineHint: 'Junta los argumentos primero y luego pregunta: ¿a qué exponente elevo la base?'
     };
   }
 }
