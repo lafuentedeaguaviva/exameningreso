@@ -348,7 +348,7 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_decimales',
     name: '19. Educación Financiera Escolar',
-    description: 'Estilo Matific: presupuesto y ahorro en Bs., comparar ofertas por precio unitario e interés simple.',
+    description: 'Presupuesto y ahorro en Bs., comparar ofertas por precio unitario e interés simple.',
     suggestedGrade: '5° Prim. a 4° Sec.',
     durationWeeks: 2,
     isSequential: true,
