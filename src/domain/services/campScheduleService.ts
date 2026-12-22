@@ -65,13 +65,21 @@ const WEEKDAYS_ORDERED: ReadonlyArray<{
 const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
   [
     'camp-mat-basicas',
+    'camp-mat-mult-div',
+    'camp-mat-fracciones',
     'camp-mat-decimales',
-    'camp-mat-aritmetica',
+    'camp-mat-porcentajes',
     'camp-mat-unidades',
     'camp-mat-regla-tres',
+    'camp-mat-aritmetica',
     'camp-mat-algebra',
+    'camp-mat-factorizacion',
+    'camp-mat-ecuaciones',
+    'camp-mat-sistemas',
     'camp-mat-geometria',
-    'camp-mat-trigonometria'
+    'camp-mat-geo-espacio',
+    'camp-mat-trigonometria',
+    'camp-mat-trig-2'
   ],
   ['camp-fis-cinematica', 'camp-fis-dinamica', 'camp-fis-fluidos-elec'],
   ['camp-qui-inorganica', 'camp-qui-estequiometria', 'camp-qui-organica-fisico'],
@@ -105,7 +113,11 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
       prompt: 'Juega 5 min en el Pintador de Fracciones y Decimales (Modo Reto)'
     };
   }
-  if (campId === 'camp-mat-decimales') {
+  if (
+    campId === 'camp-mat-decimales' ||
+    campId === 'camp-mat-fracciones' ||
+    campId === 'camp-mat-porcentajes'
+  ) {
     return {
       toolId: 'FRACTION_DECIMAL_PAINTER',
       prompt: 'Juega 3 min en el Pintador de Fracciones y Decimales'
@@ -117,13 +129,23 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
       prompt: 'Prueba 3 conversiones en la Escalera Métrica Interactiva'
     };
   }
-  if (campId === 'camp-mat-algebra') {
+  if (
+    campId === 'camp-mat-algebra' ||
+    campId === 'camp-mat-ecuaciones' ||
+    campId === 'camp-mat-sistemas' ||
+    campId === 'camp-mat-factorizacion'
+  ) {
     return {
       toolId: 'EQUATION_BALANCE_GAME',
       prompt: 'Resuelve 2 niveles en la Balanza Interactiva de Ecuaciones'
     };
   }
-  if (campId === 'camp-mat-basicas' || campId === 'camp-mat-aritmetica' || campId === 'camp-mat-regla-tres') {
+  if (
+    campId === 'camp-mat-basicas' ||
+    campId === 'camp-mat-mult-div' ||
+    campId === 'camp-mat-aritmetica' ||
+    campId === 'camp-mat-regla-tres'
+  ) {
     return {
       toolId: 'MATH_BLITZ_60_GAME',
       prompt: 'Juega 1 ronda de 60s en el Reto Relámpago de Combos'

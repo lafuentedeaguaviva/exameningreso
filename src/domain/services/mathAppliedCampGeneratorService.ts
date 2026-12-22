@@ -28,7 +28,22 @@ export type MathAppliedTemplateId =
   | 'R3_SIMPLE_DIRECTA'
   | 'R3_SIMPLE_INVERSA'
   | 'R3_COMPUESTA'
-  | 'R3_REPARTO_ESCALAS';
+  | 'R3_REPARTO_ESCALAS'
+  // Campamentos especializados: Fracciones, Porcentajes, Álgebra, Factorización, Ecuaciones, 3D y Trig 2
+  | 'FRAC_VISUAL_EQUIV'
+  | 'FRAC_MULT_DIV'
+  | 'PCT_CALCULO_RAPIDO'
+  | 'ALG_TERMINOS_SEMEJANTES'
+  | 'ALG_PRODUCTOS_NOTABLES'
+  | 'ALG_FACTOR_COMUN_DIF'
+  | 'ALG_ECUACIONES_FRACC'
+  | 'ALG_CUADRATICA_FORMULA'
+  | 'ALG_SISTEMAS_PROBLEMAS'
+  | 'GEO3D_PRISMAS_CUBOS'
+  | 'GEO3D_CONO_ESFERA'
+  | 'TRIG2_IDENTIDAD_PITAGORICA'
+  | 'TRIG2_LEY_SENOS'
+  | 'TRIG2_APLICACIONES_ALTURAS';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -167,6 +182,34 @@ export class MathAppliedCampGeneratorService {
         return this.buildR3Compuesta(uid);
       case 'R3_REPARTO_ESCALAS':
         return this.buildR3RepartoEscalas(uid);
+      case 'FRAC_VISUAL_EQUIV':
+        return this.buildFracVisualEquiv(uid);
+      case 'FRAC_MULT_DIV':
+        return this.buildFracMultDiv(uid);
+      case 'PCT_CALCULO_RAPIDO':
+        return this.buildPctCalculoRapido(uid);
+      case 'ALG_TERMINOS_SEMEJANTES':
+        return this.buildAlgTerminosSemejantes(uid);
+      case 'ALG_PRODUCTOS_NOTABLES':
+        return this.buildAlgProductosNotables(uid);
+      case 'ALG_FACTOR_COMUN_DIF':
+        return this.buildAlgFactorComunDif(uid);
+      case 'ALG_ECUACIONES_FRACC':
+        return this.buildAlgEcuacionesFracc(uid);
+      case 'ALG_CUADRATICA_FORMULA':
+        return this.buildAlgCuadraticaFormula(uid);
+      case 'ALG_SISTEMAS_PROBLEMAS':
+        return this.buildAlgSistemasProblemas(uid);
+      case 'GEO3D_PRISMAS_CUBOS':
+        return this.buildGeo3dPrismasCubos(uid);
+      case 'GEO3D_CONO_ESFERA':
+        return this.buildGeo3dConoEsfera(uid);
+      case 'TRIG2_IDENTIDAD_PITAGORICA':
+        return this.buildTrig2IdentidadPitagorica(uid);
+      case 'TRIG2_LEY_SENOS':
+        return this.buildTrig2LeySenos(uid);
+      case 'TRIG2_APLICACIONES_ALTURAS':
+        return this.buildTrig2AplicacionesAlturas(uid);
     }
   }
 
@@ -1137,6 +1180,368 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Sumamos las partes: $${p1} + ${p2} = 5$.\n2. Valor de 1 parte: $k = ${total} \\div 5 = ${k}$ Bs.\n3. Parte mayor: $3 \\times ${k} = ${mayor}$ Bs.`,
       goldenRule: 'Reparto proporcional: (1) Suma las partes, (2) Divide el total entre esa suma para hallar $k$, (3) Multiplica cada parte por $k$.',
       lifelineHint: `Divide ${total} entre (2 + 3 = 5) para saber cuánto vale 1 parte, luego multiplica por 3.`
+    };
+  }
+
+  // ==================== FRACCIONES, PORCENTAJES, ÁLGEBRA, 3D Y TRIGONOMETRÍA 2 ====================
+
+  private static buildFracVisualEquiv(uid: string): GeneratedMathAppliedQuestion {
+    const bank = [
+      { raw: '6/8', simp: '3/4', pct: 75, t1: '2/3', t2: '3/8', t3: '1/2' },
+      { raw: '4/10', simp: '2/5', pct: 40, t1: '1/5', t2: '4/5', t3: '2/10' },
+      { raw: '9/12', simp: '3/4', pct: 75, t1: '3/6', t2: '2/3', t3: '1/4' },
+      { raw: '6/10', simp: '3/5', pct: 60, t1: '2/5', t2: '3/10', t3: '4/5' }
+    ];
+    const item = pickOne(bank);
+    const [rn, rd] = item.raw.split('/');
+    const [sn, sd] = item.simp.split('/');
+    return {
+      id: uid,
+      templateId: 'FRAC_VISUAL_EQUIV',
+      questionLatex: `Simplifica la fracción $\\frac{${rn}}{${rd}}$ a su forma irreducible equivalente:`,
+      diagramImageUrl: buildDecimalGridRecipe(item.pct, `${item.raw} = ?`),
+      options: shuffleChoices(
+        [
+          { text: `$\\frac{${sn}}{${sd}}$`, isCorrect: true, explanation: `Correcto: dividiendo numerador y denominador por su MCD obtenemos $\\frac{${sn}}{${sd}}$.` },
+          { text: `$\\frac{${item.t1.split('/')[0]}}{${item.t1.split('/')[1]}}$`, isCorrect: false, explanation: `Divide arriba y abajo por el MISMO número.` },
+          { text: `$\\frac{${item.t2.split('/')[0]}}{${item.t2.split('/')[1]}}$`, isCorrect: false, explanation: `Solo simplificaste el numerador y olvidaste dividir el denominador.` },
+          { text: `$\\frac{${item.t3.split('/')[0]}}{${item.t3.split('/')[1]}}$`, isCorrect: false, explanation: `Esa fracción no representa la misma porción.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Buscamos un divisor común para $${rn}$ y $${rd}$.\n2. Dividimos ambos por ese mismo número → $\\frac{${sn}}{${sd}}$.`,
+      goldenRule: 'Para simplificar una fracción, divide numerador y denominador por el MISMO número.',
+      lifelineHint: `Prueba dividiendo ${rn} y ${rd} entre 2 o entre 3.`
+    };
+  }
+
+  private static buildFracMultDiv(uid: string): GeneratedMathAppliedQuestion {
+    const isDiv = randInt(0, 1) === 1;
+    if (!isDiv) {
+      const a = pickOne([2, 3, 4]);
+      const b = pickOne([5, 7]);
+      const c = pickOne([1, 2, 3]);
+      const d = pickOne([3, 5]);
+      return {
+        id: uid,
+        templateId: 'FRAC_MULT_DIV',
+        questionLatex: `Multiplica las fracciones:\n$$\\frac{${a}}{${b}} \\times \\frac{${c}}{${d}}$$`,
+        options: shuffleChoices(
+          [
+            { text: `$\\frac{${a * c}}{${b * d}}$`, isCorrect: true, explanation: `Correcto: en multiplicación se multiplica recto: $\\frac{${a}\\times ${c}}{${b}\\times ${d}} = \\frac{${a * c}}{${b * d}}$.` },
+            { text: `$\\frac{${a * d}}{${b * c}}$`, isCorrect: false, explanation: `Multiplicaste en cruz (eso es para dividir, no para multiplicar).` },
+            { text: `$\\frac{${a + c}}{${b + d}}$`, isCorrect: false, explanation: `Sumaste en lugar de multiplicar.` },
+            { text: `$\\frac{${a * c}}{${b + d}}$`, isCorrect: false, explanation: `También debes multiplicar los denominadores ($${b}\\times ${d}$).` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Numerador por numerador: $${a} \\times ${c} = ${a * c}$.\n2. Denominador por denominador: $${b} \\times ${d} = ${b * d}$ → $\\frac{${a * c}}{${b * d}}$.`,
+        goldenRule: 'Multiplicar fracciones = RECTO (arriba×arriba, abajo×abajo). Dividir = EN CRUZ (o voltea la segunda y multiplica).',
+        lifelineHint: 'Multiplica los dos números de arriba y los dos números de abajo.'
+      };
+    }
+
+    const a = pickOne([2, 3]);
+    const b = pickOne([5, 7]);
+    const c = pickOne([1, 3]);
+    const d = pickOne([2, 4]);
+    return {
+      id: uid,
+      templateId: 'FRAC_MULT_DIV',
+      questionLatex: `Divide las fracciones:\n$$\\frac{${a}}{${b}} \\div \\frac{${c}}{${d}}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$\\frac{${a * d}}{${b * c}}$`, isCorrect: true, explanation: `Correcto: multiplicamos en cruz (o volteamos la segunda): $\\frac{${a}\\times ${d}}{${b}\\times ${c}} = \\frac{${a * d}}{${b * c}}$.` },
+          { text: `$\\frac{${a * c}}{${b * d}}$`, isCorrect: false, explanation: `Multiplicaste recto, pero en división se voltea la segunda fracción.` },
+          { text: `$\\frac{${b * c}}{${a * d}}$`, isCorrect: false, explanation: `Invertiste el resultado final.` },
+          { text: `$\\frac{${a + d}}{${b + c}}$`, isCorrect: false, explanation: `Recuerda multiplicar en cruz, no sumar.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Volteamos la segunda fracción y multiplicamos: $\\frac{${a}}{${b}} \\times \\frac{${d}}{${c}} = \\frac{${a * d}}{${b * c}}$.`,
+      goldenRule: 'Dividir fracciones = multiplica en CRUZ (o invierte la 2ª fracción y multiplica recto).',
+      lifelineHint: `Calcula (${a} × ${d}) arriba y (${b} × ${c}) abajo.`
+    };
+  }
+
+  private static buildPctCalculoRapido(uid: string): GeneratedMathAppliedQuestion {
+    const pct = pickOne([10, 20, 25, 30, 50]);
+    const base = pickOne([60, 80, 120, 200, 300, 400]);
+    const ans = (pct * base) / 100;
+    return {
+      id: uid,
+      templateId: 'PCT_CALCULO_RAPIDO',
+      questionLatex: `Calcula mentalmente: ¿cuánto es el **${pct}% de ${base}**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${ans}$`, isCorrect: true, explanation: `Correcto: $\\frac{${pct}}{100} \\times ${base} = ${ans}$.` },
+          { text: `$${ans * 10}$`, isCorrect: false, explanation: `Olvidaste dividir entre 100.` },
+          { text: `$${Math.max(1, ans / 2)}$`, isCorrect: false, explanation: `Revisa el cálculo: 10% de ${base} es ${base / 10}.` },
+          { text: `$${base - ans}$`, isCorrect: false, explanation: `Calculaste el porcentaje restante (${100 - pct}%).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. El $10\\%$ de $${base}$ es $${base / 10}$.\n2. Multiplicamos por $${pct / 10}$ → $${ans}$.`,
+      goldenRule: 'Para hallar el 10% solo quita un cero (o corre la coma 1 lugar); luego multiplica.',
+      lifelineHint: `Halla primero el 10% de ${base} (que es ${base / 10}).`
+    };
+  }
+
+  private static buildAlgTerminosSemejantes(uid: string): GeneratedMathAppliedQuestion {
+    const a = randInt(3, 8);
+    const b = randInt(2, 6);
+    const c = randInt(2, 7);
+    const d = randInt(1, 5);
+    const xRes = a + c;
+    const yRes = b - d;
+    const ySign = yRes >= 0 ? `+ ${yRes}y` : `- ${Math.abs(yRes)}y`;
+    return {
+      id: uid,
+      templateId: 'ALG_TERMINOS_SEMEJANTES',
+      questionLatex: `Reduce términos semejantes:\n$$(${a}x + ${b}y) + (${c}x - ${d}y)$$`,
+      options: shuffleChoices(
+        [
+          { text: `$${xRes}x ${ySign}$`, isCorrect: true, explanation: `Correcto: sumamos $x$ con $x$ ($${a}+${c}=${xRes}$) y $y$ con $y$ ($${b}-${d}=${yRes}$).` },
+          { text: `$${xRes + yRes}xy$`, isCorrect: false, explanation: `Nunca puedes mezclar $x$ con $y$ en una suma algebraica.` },
+          { text: `$${xRes}x + ${b + d}y$`, isCorrect: false, explanation: `Sumaste los coeficientes de $y$ en vez de restar $${b} - ${d}$.` },
+          { text: `$${a - c}x ${ySign}$`, isCorrect: false, explanation: `Restaste las $x$ en vez de sumar $${a} + ${c}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Agrupamos las $x$: $${a}x + ${c}x = ${xRes}x$.\n2. Agrupamos las $y$: $${b}y - ${d}y = ${yRes}y$.\n3. Resultado: $${xRes}x ${ySign}$.`,
+      goldenRule: 'Solo puedes sumar o restar términos con la MISMA letra y el MISMO exponente (manzanas con manzanas).',
+      lifelineHint: 'Suma por separado los números que acompañan a x y los que acompañan a y.'
+    };
+  }
+
+  private static buildAlgProductosNotables(uid: string): GeneratedMathAppliedQuestion {
+    const k = pickOne([2, 3, 4, 5, 6]);
+    return {
+      id: uid,
+      templateId: 'ALG_PRODUCTOS_NOTABLES',
+      questionLatex: `Desarrolla el binomio al cuadrado:\n$$(x + ${k})^2$$`,
+      options: shuffleChoices(
+        [
+          { text: `$x^2 + ${2 * k}x + ${k * k}$`, isCorrect: true, explanation: `Correcto: $(a+b)^2 = a^2 + 2ab + b^2 = x^2 + ${2 * k}x + ${k * k}$.` },
+          { text: `$x^2 + ${k * k}$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste el doble producto del medio ($2\\cdot x\\cdot ${k} = ${2 * k}x$).` },
+          { text: `$x^2 + ${k}x + ${k * k}$`, isCorrect: false, explanation: `El término del medio es el DOBLE producto ($2\\cdot ${k} = ${2 * k}$), no solo ${k}.` },
+          { text: `$x^2 + ${2 * k}x + ${2 * k}$`, isCorrect: false, explanation: `El último término es $${k}^2 = ${k * k}$, no $2\\cdot ${k}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Cuadrado del primero: $x^2$.\n2. Doble del primero por el segundo: $2(x)(${k}) = ${2 * k}x$.\n3. Cuadrado del segundo: $${k}^2 = ${k * k}$.`,
+      goldenRule: '$(a + b)^2 = a^2 + 2ab + b^2$. ¡Nunca olvides el término central $2ab$!',
+      lifelineHint: `Calcula el doble de ${k} para el término con x, y ${k}×${k} para el último número.`
+    };
+  }
+
+  private static buildAlgFactorComunDif(uid: string): GeneratedMathAppliedQuestion {
+    const k = pickOne([3, 4, 5, 6, 7, 9]);
+    return {
+      id: uid,
+      templateId: 'ALG_FACTOR_COMUN_DIF',
+      questionLatex: `Factoriza la diferencia de cuadrados:\n$$x^2 - ${k * k}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$(x + ${k})(x - ${k})$`, isCorrect: true, explanation: `Correcto: $a^2 - b^2 = (a+b)(a-b) = (x+${k})(x-${k})$.` },
+          { text: `$(x - ${k})^2$`, isCorrect: false, explanation: `$(x-${k})^2 = x^2 - ${2 * k}x + ${k * k}$, no es igual a $x^2 - ${k * k}$.` },
+          { text: `$(x + ${k})^2$`, isCorrect: false, explanation: `Debe llevar un signo $+$ y un signo $-$ para que se anule el término central.` },
+          { text: `$(x - ${k * k})(x + 1)$`, isCorrect: false, explanation: `Debes sacar la raíz cuadrada de $${k * k}$, que es $${k}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Raíz de $x^2$ es $x$; raíz de $${k * k}$ es $${k}$.\n2. Escribimos suma por diferencia: $(x + ${k})(x - ${k})$.`,
+      goldenRule: 'Diferencia de cuadrados: $a^2 - b^2 = (a + b)(a - b)$.',
+      lifelineHint: `Saca la raíz cuadrada de ${k * k} y pon un paréntesis con + y otro con −.`
+    };
+  }
+
+  private static buildAlgEcuacionesFracc(uid: string): GeneratedMathAppliedQuestion {
+    const d = pickOne([2, 3, 4, 5]);
+    const b = pickOne([2, 3, 4]);
+    const c = pickOne([5, 6, 7, 8]);
+    const x = (c - b) * d;
+    return {
+      id: uid,
+      templateId: 'ALG_ECUACIONES_FRACC',
+      questionLatex: `Resuelve la ecuación con fracción:\n$$\\frac{x}{${d}} + ${b} = ${c}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$x = ${x}$`, isCorrect: true, explanation: `Correcto: $\\frac{x}{${d}} = ${c - b} \\Rightarrow x = ${c - b} \\times ${d} = ${x}$.` },
+          { text: `$x = ${(c + b) * d}$`, isCorrect: false, explanation: `Sumaste ${b} en vez de restarlo al otro lado.` },
+          { text: `$x = ${c - b}$`, isCorrect: false, explanation: `Olvidaste multiplicar por el denominador $${d}$.` },
+          { text: `$x = ${Math.max(1, x - d)}$`, isCorrect: false, explanation: `Revisa la multiplicación: $(${c} - ${b}) \\times ${d} = ${x}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Restamos $${b}$ a ambos lados: $\\frac{x}{${d}} = ${c - b}$.\n2. Multiplicamos ambos lados por $${d}$: $x = ${c - b} \\times ${d} = ${x}$.`,
+      goldenRule: 'Primero despeja sumas/restas, luego pasa el denominador multiplicando al otro lado.',
+      lifelineHint: `Resta ${c} − ${b} primero, y el resultado multiplícalo por ${d}.`
+    };
+  }
+
+  private static buildAlgCuadraticaFormula(uid: string): GeneratedMathAppliedQuestion {
+    const bank = [
+      { eq: 'x^2 - 5x + 6 = 0', ans: 'x = 2 \\text{ y } x = 3', t1: 'x = -2 \\text{ y } x = -3', t2: 'x = 1 \\text{ y } x = 6', t3: 'x = 2 \\text{ y } x = -3', step: '(x - 2)(x - 3) = 0 → x = 2 y x = 3.' },
+      { eq: 'x^2 - 7x + 12 = 0', ans: 'x = 3 \\text{ y } x = 4', t1: 'x = -3 \\text{ y } x = -4', t2: 'x = 2 \\text{ y } x = 6', t3: 'x = 3 \\text{ y } x = -4', step: '(x - 3)(x - 4) = 0 → x = 3 y x = 4.' },
+      { eq: 'x^2 - x - 6 = 0', ans: 'x = 3 \\text{ y } x = -2', t1: 'x = -3 \\text{ y } x = 2', t2: 'x = 6 \\text{ y } x = -1', t3: 'x = 3 \\text{ y } x = 2', step: '(x - 3)(x + 2) = 0 → x = 3 y x = -2.' }
+    ];
+    const s = pickOne(bank);
+    return {
+      id: uid,
+      templateId: 'ALG_CUADRATICA_FORMULA',
+      questionLatex: `Halla las dos soluciones (raíces) de la ecuación cuadrática:\n$$${s.eq}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$${s.ans}$`, isCorrect: true, explanation: `Correcto: factorizando ${s.step}` },
+          { text: `$${s.t1}$`, isCorrect: false, explanation: `¡Cuidado con los signos! Si $(x - r) = 0$, la raíz es $+r$, no $-r$.` },
+          { text: `$${s.t2}$`, isCorrect: false, explanation: `Esos números no cumplen la suma del término central.` },
+          { text: `$${s.t3}$`, isCorrect: false, explanation: `Revisa el producto de los signos de ambas raíces.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: s.step,
+      goldenRule: 'Ecuación de 2° grado: factoriza $(x-r_1)(x-r_2)=0$ o aplica $x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$.',
+      lifelineHint: 'Sustituye mentalmente los valores de las opciones en la ecuación para verificar cuál da 0.'
+    };
+  }
+
+  private static buildAlgSistemasProblemas(uid: string): GeneratedMathAppliedQuestion {
+    const x = pickOne([6, 7, 8, 9]);
+    const y = pickOne([2, 3, 4]);
+    const sum = x + y;
+    const diff = x - y;
+    return {
+      id: uid,
+      templateId: 'ALG_SISTEMAS_PROBLEMAS',
+      questionLatex: `La suma de dos números es **${sum}** y su diferencia es **${diff}**. ¿Cuál es el número **mayor**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${x}$`, isCorrect: true, explanation: `Correcto: sumando las ecuaciones $2x = ${sum + diff} \\Rightarrow x = ${x}$ (y el menor es $${y}$).` },
+          { text: `$${y}$`, isCorrect: false, explanation: `$${y}$ es el número MENOR, pero la pregunta pide el MAYOR.` },
+          { text: `$${sum + diff}$`, isCorrect: false, explanation: `Olvidaste dividir entre 2 ($2x = ${sum + diff}$).` },
+          { text: `$${x + 1}$`, isCorrect: false, explanation: `Verifica: $${x} + ${y} = ${sum}$ y $${x} - ${y} = ${diff}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Planteamos: $x + y = ${sum}$ y $x - y = ${diff}$.\n2. Sumamos ambas: $2x = ${sum + diff} \\Rightarrow x = ${x}$.`,
+      goldenRule: 'Si te dan suma $S$ y diferencia $D$: el mayor es $\\frac{S+D}{2}$ y el menor es $\\frac{S-D}{2}$.',
+      lifelineHint: `Suma ${sum} + ${diff} y divide el resultado entre 2.`
+    };
+  }
+
+  private static buildGeo3dPrismasCubos(uid: string): GeneratedMathAppliedQuestion {
+    const a = pickOne([3, 4, 5, 6]);
+    const vol = a * a * a;
+    return {
+      id: uid,
+      templateId: 'GEO3D_PRISMAS_CUBOS',
+      questionLatex: `¿Cuál es el **volumen** de un cubo cuya arista mide **$a = ${a}\\text{ cm}$**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${vol}\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3$.` },
+          { text: `$${a * a}\\text{ cm}^3$`, isCorrect: false, explanation: `$${a}^2 = ${a * a}$ es el área de UNA cara, no el volumen 3D.` },
+          { text: `$${6 * a * a}\\text{ cm}^3$`, isCorrect: false, explanation: `$6a^2$ es el área superficial total, no el volumen.` },
+          { text: `$${3 * a}\\text{ cm}^3$`, isCorrect: false, explanation: `Multiplicaste por 3 en vez de elevar al cubo ($${a}\\times ${a}\\times ${a}$).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Fórmula del cubo: $V = a \\times a \\times a = a^3$.\n2. $V = ${a}^3 = ${vol}\\text{ cm}^3$.`,
+      goldenRule: 'Volumen del cubo: $V = a^3$. Volumen del prisma rectangular: $V = \\text{largo} \\times \\text{ancho} \\times \\text{alto}$.',
+      lifelineHint: `Multiplica ${a} × ${a} × ${a}.`
+    };
+  }
+
+  private static buildGeo3dConoEsfera(uid: string): GeneratedMathAppliedQuestion {
+    const r = pickOne([3, 6]);
+    const h = pickOne([4, 5, 7]);
+    const volCoef = (r * r * h) / 3;
+    return {
+      id: uid,
+      templateId: 'GEO3D_CONO_ESFERA',
+      questionLatex: `Calcula el volumen de un **cono** de radio **$r = ${r}\\text{ cm}$** y altura **$h = ${h}\\text{ cm}$** (deja $\\pi$ indicado):`,
+      options: shuffleChoices(
+        [
+          { text: `$${volCoef}\\pi\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V_{\\text{cono}} = \\frac{1}{3}\\pi r^2 h = \\frac{1}{3}\\pi(${r}^2)(${h}) = ${volCoef}\\pi$.` },
+          { text: `$${r * r * h}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste dividir entre 3 (ese es el volumen del cilindro).` },
+          { text: `$${r * h}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Olvidaste elevar el radio al cuadrado ($r^2$).` },
+          { text: `$${volCoef * 2}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa la fórmula del cono: lleva factor $\\frac{1}{3}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. El cono es exactamente la tercera parte de un cilindro: $V = \\frac{\\pi r^2 h}{3}$.\n2. $V = \\frac{\\pi (${r * r})(${h})}{3} = ${volCoef}\\pi\\text{ cm}^3$.`,
+      goldenRule: 'Todo cuerpo terminado en punta (cono o pirámide) divide entre 3: $V = \\frac{A_{\\text{base}} \\cdot h}{3}$.',
+      lifelineHint: `Calcula ${r}² × ${h} y divide entre 3.`
+    };
+  }
+
+  private static buildTrig2IdentidadPitagorica(uid: string): GeneratedMathAppliedQuestion {
+    const bank = [
+      { given: '\\sin\\theta = \\frac{3}{5}', ask: '\\cos\\theta', ans: '\\frac{4}{5}', t1: '\\frac{2}{5}', t2: '\\frac{3}{4}', t3: '\\frac{5}{4}', step: '\\cos\\theta = \\sqrt{1 - (3/5)^2} = \\sqrt{16/25} = 4/5.' },
+      { given: '\\cos\\theta = \\frac{5}{13}', ask: '\\sin\\theta', ans: '\\frac{12}{13}', t1: '\\frac{8}{13}', t2: '\\frac{5}{12}', t3: '\\frac{13}{12}', step: '\\sin\\theta = \\sqrt{1 - (5/13)^2} = \\sqrt{144/169} = 12/13.' }
+    ];
+    const s = pickOne(bank);
+    return {
+      id: uid,
+      templateId: 'TRIG2_IDENTIDAD_PITAGORICA',
+      questionLatex: `Si $\\theta$ es un ángulo agudo y $${s.given}$, usa la identidad $\\sin^2\\theta + \\cos^2\\theta = 1$ para hallar $${s.ask}$:`,
+      options: shuffleChoices(
+        [
+          { text: `$${s.ans}$`, isCorrect: true, explanation: `Correcto: ${s.step}` },
+          { text: `$${s.t1}$`, isCorrect: false, explanation: `Restaste directo $1 - \\text{fracción}$ sin elevar al cuadrado ni sacar raíz.` },
+          { text: `$${s.t2}$`, isCorrect: false, explanation: `Ese valor corresponde a la tangente.` },
+          { text: `$${s.t3}$`, isCorrect: false, explanation: `El seno y el coseno nunca pueden ser mayores que 1.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: s.step,
+      goldenRule: 'Identidad fundamental: $\\sin^2\\theta + \\cos^2\\theta = 1$ (Pitágoras en el círculo unitario).',
+      lifelineHint: 'Recuerda las ternas pitagóricas 3-4-5 y 5-12-13.'
+    };
+  }
+
+  private static buildTrig2LeySenos(uid: string): GeneratedMathAppliedQuestion {
+    const a = pickOne([6, 8, 10, 12]);
+    // a / sen(30°) = b / sen(90°) => a / (1/2) = b / 1 => b = 2a
+    const b = 2 * a;
+    return {
+      id: uid,
+      templateId: 'TRIG2_LEY_SENOS',
+      questionLatex: `Por la Ley de Senos ($\\frac{a}{\\sin A} = \\frac{b}{\\sin B}$), si $a = ${a}$, $A = 30^\\circ$ y $B = 90^\\circ$, ¿cuánto vale $b$?`,
+      options: shuffleChoices(
+        [
+          { text: `$b = ${b}$`, isCorrect: true, explanation: `Correcto: $\\frac{${a}}{1/2} = \\frac{b}{1} \\Rightarrow b = ${b}$.` },
+          { text: `$b = ${a / 2}$`, isCorrect: false, explanation: `Dividiste entre 2 en vez de dividir entre $1/2$ (que multiplica por 2).` },
+          { text: `$b = ${a}$`, isCorrect: false, explanation: `Como $B > A$, el lado $b$ debe ser mayor que $a$.` },
+          { text: `$b = ${a * 3}$`, isCorrect: false, explanation: `Revisa los valores: $\\sin 30^\\circ = 1/2$ y $\\sin 90^\\circ = 1$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. $\\frac{${a}}{\\sin 30^\\circ} = \\frac{b}{\\sin 90^\\circ} \\Rightarrow \\frac{${a}}{0.5} = \\frac{b}{1}$.\n2. $b = ${b}$.`,
+      goldenRule: 'Ley de Senos: $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}$.',
+      lifelineHint: 'Sustituye sen(30°) = 0.5 y sen(90°) = 1.'
+    };
+  }
+
+  private static buildTrig2AplicacionesAlturas(uid: string): GeneratedMathAppliedQuestion {
+    const dist = pickOne([10, 15, 20, 25]);
+    // Con ángulo de elevación 45°, tan(45°) = 1 => altura = distancia
+    return {
+      id: uid,
+      templateId: 'TRIG2_APLICACIONES_ALTURAS',
+      questionLatex: `Desde un punto a **${dist} metros** de la base de un árbol, observas su punta con un ángulo de elevación de **$45^\\circ$**. ¿Cuál es la altura del árbol?`,
+      options: shuffleChoices(
+        [
+          { text: `$${dist}\\text{ m}$`, isCorrect: true, explanation: `Correcto: $\\tan(45^\\circ) = \\frac{h}{${dist}} = 1 \\Rightarrow h = ${dist}\\text{ m}$.` },
+          { text: `$${dist * 2}\\text{ m}$`, isCorrect: false, explanation: `Recuerda que $\\tan 45^\\circ = 1$, por lo que altura y base son iguales.` },
+          { text: `$${dist / 2}\\text{ m}$`, isCorrect: false, explanation: `Usaste $\\sin 30^\\circ$ en vez de $\\tan 45^\\circ = 1$.` },
+          { text: `$${dist + 5}\\text{ m}$`, isCorrect: false, explanation: `En un triángulo rectángulo de $45^\\circ$, ambos catetos miden lo mismo.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Usamos tangente: $\\tan(45^\\circ) = \\frac{\\text{altura}}{\\text{distancia}}$.\n2. Como $\\tan(45^\\circ) = 1$, la altura es exactamente igual a la distancia: $${dist}\\text{ m}$.`,
+      goldenRule: 'Para hallar alturas con distancia horizontal y ángulo de elevación: $h = d \\cdot \\tan(\\theta)$.',
+      lifelineHint: 'En un ángulo de 45°, tan(45°) = 1.'
     };
   }
 }
