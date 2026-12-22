@@ -1555,14 +1555,29 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH_APPLIED', templateId: 'ALG_SISTEMAS_PROBLEMAS' }
   },
 
-  // ---- CAMPAMENTO 13: GEOMETRÍA PLANA ----
+  // ---- CAMPAMENTO 13: GEOMETRÍA PLANA (5 LECCIONES ESPECÍFICAS) ----
+  {
+    id: 'tema-mat-geo-angulos',
+    campId: 'camp-mat-geometria',
+    order: 1,
+    title: 'Ángulos: Complementarios, Suplementarios y Opuestos',
+    subtitle: 'Reglas de 90°, 180° y rectas cruzadas en X',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Antes de entrar a figuras, domina los 3 secretos de los ángulos: complementarios suman 90°, suplementarios sobre una recta suman 180° y los opuestos por el vértice siempre miden igual.',
+    goldenRule: 'Complementarios $= 90^\\circ$ · Suplementarios $= 180^\\circ$ · Opuestos en X $=$ Iguales.',
+    mashalAnalogy: 'Un ángulo de 90° es la esquina de una hoja; 180° es una línea recta abierta por completo.',
+    workedExample: 'Si un ángulo sobre una recta mide $130^\\circ$, su vecino mide $180^\\circ - 130^\\circ = 50^\\circ$.',
+    topTrapWarning: 'Confundir complementario ($90^\\circ$) con suplementario ($180^\\circ$).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'GEO_ANGULOS_PARALELAS' }
+  },
   {
     id: 'tema-mat-geometria-plana',
     campId: 'camp-mat-geometria',
-    order: 1,
+    order: 2,
     title: 'Áreas y Ángulos de Triángulos',
     subtitle: 'Base por altura entre 2 y suma de 180°',
-    prerequisiteTopicId: null,
+    prerequisiteTopicId: 'tema-mat-geo-angulos',
     unlockThresholdPct: 70,
     microLessonSummary: 'Los ángulos internos de todo triángulo suman $180^\\circ$ y su área es base por altura dividido entre 2.',
     goldenRule: '$A_{\\triangle} = \\frac{b \\cdot h}{2},\\; \\alpha + \\beta + \\gamma = 180^\\circ$.',
@@ -1572,12 +1587,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'GEOMETRIA_AREAS_ANGULOS' }
   },
   {
+    id: 'tema-mat-geo-cuadrilateros',
+    campId: 'camp-mat-geometria',
+    order: 3,
+    title: 'Cuadriláteros y Polígonos (Trapecio, Rombo)',
+    subtitle: 'Fórmulas de trapecio, rombo y suma de ángulos internos',
+    prerequisiteTopicId: 'tema-mat-geometria-plana',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Aprende las fórmulas clave del trapecio, el rombo y cómo calcular la suma de ángulos internos de cualquier polígono de $n$ lados.',
+    goldenRule: 'Trapecio: $\\frac{(B+b)h}{2}$ · Rombo: $\\frac{D\\cdot d}{2}$ · Polígono: $(n-2)\\cdot 180^\\circ$.',
+    mashalAnalogy: 'Un polígono se puede cortar en $(n-2)$ triángulos, cada uno de $180^\\circ$.',
+    workedExample: 'Pentágono ($n=5$): $(5-2) \\times 180^\\circ = 540^\\circ$.',
+    topTrapWarning: 'Olvidar dividir entre 2 en el trapecio y el rombo.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'GEO_CUADRILATEROS_POLIGONOS' }
+  },
+  {
     id: 'tema-mat-pitagoras',
     campId: 'camp-mat-geometria',
-    order: 2,
+    order: 4,
     title: 'Teorema de Pitágoras',
     subtitle: 'Triángulos rectángulos y ternas pitagóricas',
-    prerequisiteTopicId: 'tema-mat-geometria-plana',
+    prerequisiteTopicId: 'tema-mat-geo-cuadrilateros',
     unlockThresholdPct: 70,
     microLessonSummary: 'La hipotenusa siempre es el lado más largo (frente al ángulo de 90°).',
     goldenRule: '$a^2 + b^2 = c^2$.',
@@ -1589,7 +1619,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-circunferencia',
     campId: 'camp-mat-geometria',
-    order: 3,
+    order: 5,
     title: 'Circunferencia: Área y Perímetro',
     subtitle: 'Radio vs. diámetro y fórmulas con π',
     prerequisiteTopicId: 'tema-mat-pitagoras',
@@ -1602,7 +1632,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'GEOMETRIA_CIRCUNFERENCIA_AREAS' }
   },
 
-  // ---- CAMPAMENTO 14: GEOMETRÍA DEL ESPACIO (3D) ----
+  // ---- CAMPAMENTO 15: GEOMETRÍA DEL ESPACIO (3D — 4 LECCIONES) ----
   {
     id: 'tema-mat-geo3d-cubos',
     campId: 'camp-mat-geo-espacio',
@@ -1648,8 +1678,23 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Olvidar dividir entre 3 y dar el volumen del cilindro completo.',
     generator: { engine: 'MATH_APPLIED', templateId: 'GEO3D_CONO_ESFERA' }
   },
+  {
+    id: 'tema-mat-geo3d-esfera',
+    campId: 'camp-mat-geo-espacio',
+    order: 4,
+    title: 'Esferas y Área Superficial Total (3D)',
+    subtitle: 'Volumen de la esfera (4/3 πr³) y caras externas',
+    prerequisiteTopicId: 'tema-mat-geo3d-cono',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Distingue claramente el VOLUMEN (espacio interno en $\\text{cm}^3$) del ÁREA SUPERFICIAL (papel necesario para envolver por fuera en $\\text{cm}^2$).',
+    goldenRule: 'Esfera: $V = \\frac{4}{3}\\pi r^3$, $A = 4\\pi r^2$ · Cubo: $A_{\\text{total}} = 6a^2$.',
+    mashalAnalogy: 'El volumen es el aire dentro de un balón; el área superficial es el cuero que lo cubre por fuera.',
+    workedExample: 'Esfera de radio $r = 3$: $V = \\frac{4}{3}\\pi(27) = 36\\pi$.',
+    topTrapWarning: 'Confundir $4\\pi r^2$ (área) con $\\frac{4}{3}\\pi r^3$ (volumen).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'GEO3D_ESFERA_AREA_TOTAL' }
+  },
 
-  // ---- CAMPAMENTO 15: TRIGONOMETRÍA 1 (FUNDAMENTOS) ----
+  // ---- CAMPAMENTO 16: TRIGONOMETRÍA 1 (4 LECCIONES) ----
   {
     id: 'tema-mat-trig-radianes',
     campId: 'camp-mat-trigonometria',
@@ -1695,8 +1740,23 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Confundir $\\sin 30^\\circ = 1/2$ con $\\cos 30^\\circ = \\sqrt{3}/2$.',
     generator: { engine: 'MATH', templateId: 'TRIGONOMETRIA_ANGULOS_NOTABLES' }
   },
+  {
+    id: 'tema-mat-trig-cuadrantes',
+    campId: 'camp-mat-trigonometria',
+    order: 4,
+    title: 'Signos en los 4 Cuadrantes ("Todas Sin TaCos")',
+    subtitle: 'Círculo unitario y signos de sen, cos y tan de 0° a 360°',
+    prerequisiteTopicId: 'tema-mat-trigonometria',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En el círculo trigonométrico, el seno es la coordenada vertical ($y$) y el coseno es la horizontal ($x$). Por eso cambian de signo según el cuadrante.',
+    goldenRule: 'Positivos por cuadrante: I = Todas · II = Seno · III = Tangente · IV = Coseno.',
+    mashalAnalogy: 'Memoriza la frase "Todas Sin TaCos" recorriendo los cuadrantes I → II → III → IV.',
+    workedExample: 'En el Cuadrante II ($120^\\circ$): $\\sin(120^\\circ) > 0$ pero $\\cos(120^\\circ) < 0$.',
+    topTrapWarning: 'Olvidar el signo negativo del coseno en los cuadrantes II y III.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'TRIG1_SIGNOS_CUADRANTES' }
+  },
 
-  // ---- CAMPAMENTO 16: TRIGONOMETRÍA 2 (IDENTIDADES Y LEYES) ----
+  // ---- CAMPAMENTO 17: TRIGONOMETRÍA 2 (4 LECCIONES) ----
   {
     id: 'tema-mat-trig2-identidad',
     campId: 'camp-mat-trig-2',
@@ -1728,12 +1788,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH_APPLIED', templateId: 'TRIG2_LEY_SENOS' }
   },
   {
-    id: 'tema-mat-trig2-alturas',
+    id: 'tema-mat-trig2-ley-cosenos',
     campId: 'camp-mat-trig-2',
     order: 3,
+    title: 'Ley de Cosenos (Pitágoras Generalizado)',
+    subtitle: 'Hallar el tercer lado conociendo 2 lados y el ángulo entre ellos',
+    prerequisiteTopicId: 'tema-mat-trig2-ley-senos',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Cuando conoces dos lados y el ángulo que forman entre sí (LAL), usa la Ley de Cosenos para hallar el lado opuesto.',
+    goldenRule: '$c^2 = a^2 + b^2 - 2ab\\cos C$ (si $C=90^\\circ$, vuelve a ser Pitágoras).',
+    mashalAnalogy: 'Es el Teorema de Pitágoras con un ajuste extra ($-2ab\\cos C$) cuando el ángulo no es de $90^\\circ$.',
+    workedExample: '$a=3, b=8, C=60^\\circ$: $c^2 = 9 + 64 - 2(3)(8)(0.5) = 49 \\Rightarrow c = 7$.',
+    topTrapWarning: 'Olvidar sacar la raíz cuadrada al final o equivocarse con el signo de $\\cos(120^\\circ) = -1/2$.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'TRIG2_LEY_COSENOS' }
+  },
+  {
+    id: 'tema-mat-trig2-alturas',
+    campId: 'camp-mat-trig-2',
+    order: 4,
     title: 'Problemas de Alturas y Elevación',
     subtitle: 'Medir edificios y árboles con tangente',
-    prerequisiteTopicId: 'tema-mat-trig2-ley-senos',
+    prerequisiteTopicId: 'tema-mat-trig2-ley-cosenos',
     unlockThresholdPct: 70,
     microLessonSummary: 'Cuando conoces la distancia horizontal al suelo y el ángulo de elevación hacia la cima, la tangente conecta directamente altura y distancia.',
     goldenRule: '$\\tan(\\theta) = \\frac{\\text{altura}}{\\text{distancia}} \\Rightarrow h = d \\cdot \\tan(\\theta)$.',

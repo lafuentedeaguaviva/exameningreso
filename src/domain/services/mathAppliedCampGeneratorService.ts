@@ -75,7 +75,13 @@ export type MathAppliedTemplateId =
   | 'EC_PARENTESIS_DISTRIBUTIVA'
   | 'EC_PLANTEO_INECUACIONES'
   | 'SIS_SUSTITUCION'
-  | 'SIS_IGUALACION';
+  | 'SIS_IGUALACION'
+  // Bloque C: Geometría Plana (Ángulos y Cuadriláteros), 3D (Esfera) y Trigonometría (Cuadrantes y Ley de Cosenos)
+  | 'GEO_ANGULOS_PARALELAS'
+  | 'GEO_CUADRILATEROS_POLIGONOS'
+  | 'GEO3D_ESFERA_AREA_TOTAL'
+  | 'TRIG1_SIGNOS_CUADRANTES'
+  | 'TRIG2_LEY_COSENOS';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -298,6 +304,16 @@ export class MathAppliedCampGeneratorService {
         return this.buildSisSustitucion(uid);
       case 'SIS_IGUALACION':
         return this.buildSisIgualacion(uid);
+      case 'GEO_ANGULOS_PARALELAS':
+        return this.buildGeoAngulosParalelas(uid);
+      case 'GEO_CUADRILATEROS_POLIGONOS':
+        return this.buildGeoCuadrilaterosPoligonos(uid);
+      case 'GEO3D_ESFERA_AREA_TOTAL':
+        return this.buildGeo3dEsferaAreaTotal(uid);
+      case 'TRIG1_SIGNOS_CUADRANTES':
+        return this.buildTrig1SignosCuadrantes(uid);
+      case 'TRIG2_LEY_COSENOS':
+        return this.buildTrig2LeyCosenos(uid);
     }
   }
 
@@ -2551,6 +2567,246 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Como ambas ecuaciones dicen "$y = \\dots$", las igualamos: $x + ${b1} = ${eq2.replace('y = ', '')}$.\n2. Despejamos $x = ${xVal}$ y verificamos $y = ${yVal}$.`,
       goldenRule: 'Método de Igualación: si las dos ecuaciones tienen la misma letra despejada, iguala sus lados derechos.',
       lifelineHint: `Escribe la ecuación de una sola letra: x + ${b1} = ${eq2.replace('y = ', '')} y despeja x.`
+    };
+  }
+
+  // ==================== BLOQUE C: GEOMETRÍA Y TRIGONOMETRÍA ====================
+
+  private static buildGeoAngulosParalelas(uid: string): GeneratedMathAppliedQuestion {
+    const mode = pickOne(['COMP', 'SUP', 'VERT'] as const);
+    if (mode === 'COMP') {
+      const a = pickOne([25, 30, 35, 42, 55, 65]);
+      const ans = 90 - a;
+      return {
+        id: uid,
+        templateId: 'GEO_ANGULOS_PARALELAS',
+        questionLatex: `Dos ángulos son **complementarios** (suman $90^\\circ$). Si uno mide **$${a}^\\circ$**, ¿cuánto mide su complemento?`,
+        options: shuffleChoices(
+          [
+            { text: `$${ans}^\\circ$`, isCorrect: true, explanation: `Correcto: $90^\\circ - ${a}^\\circ = ${ans}^\\circ$.` },
+            { text: `$${180 - a}^\\circ$`, isCorrect: false, explanation: `Restaste de $180^\\circ$ (eso es SUPLEMENTO). Complementarios suman $90^\\circ$.` },
+            { text: `$${ans + 10}^\\circ$`, isCorrect: false, explanation: `Revisa la resta $90 - ${a}$.` },
+            { text: `$${a}^\\circ$`, isCorrect: false, explanation: `Solo serían iguales si ambos midieran $45^\\circ$.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Ángulos complementarios suman $90^\\circ$.\n2. $90^\\circ - ${a}^\\circ = ${ans}^\\circ$.`,
+        goldenRule: 'Complementarios = $90^\\circ$ (C de 90°). Suplementarios = $180^\\circ$ (S de 180°).',
+        lifelineHint: `Resta 90° − ${a}°.`
+      };
+    }
+
+    if (mode === 'SUP') {
+      const a = pickOne([40, 55, 70, 110, 125, 135]);
+      const ans = 180 - a;
+      return {
+        id: uid,
+        templateId: 'GEO_ANGULOS_PARALELAS',
+        questionLatex: `Dos ángulos sobre una misma línea recta son **suplementarios** (suman $180^\\circ$). Si uno mide **$${a}^\\circ$**, ¿cuánto mide el otro?`,
+        options: shuffleChoices(
+          [
+            { text: `$${ans}^\\circ$`, isCorrect: true, explanation: `Correcto: $180^\\circ - ${a}^\\circ = ${ans}^\\circ$.` },
+            { text: `$${Math.abs(90 - a)}^\\circ$`, isCorrect: false, explanation: `Usaste $90^\\circ$ (complemento) en lugar de $180^\\circ$ (suplemento).` },
+            { text: `$${ans + 10}^\\circ$`, isCorrect: false, explanation: `Revisa la resta $180 - ${a}$.` },
+            { text: `$${360 - a}^\\circ$`, isCorrect: false, explanation: `Una línea recta mide media vuelta ($180^\\circ$), no una vuelta completa ($360^\\circ$).` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Ángulos suplementarios forman media vuelta ($180^\\circ$).\n2. $180^\\circ - ${a}^\\circ = ${ans}^\\circ$.`,
+        goldenRule: 'Ángulos sobre una recta suman $180^\\circ$ (Suplementarios).',
+        lifelineHint: `Resta 180° − ${a}°.`
+      };
+    }
+
+    const a = pickOne([48, 62, 75, 115, 130]);
+    return {
+      id: uid,
+      templateId: 'GEO_ANGULOS_PARALELAS',
+      questionLatex: `Al cruzarse dos rectas en forma de X, un ángulo mide **$${a}^\\circ$**. ¿Cuánto mide el ángulo **opuesto por el vértice**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${a}^\\circ$`, isCorrect: true, explanation: `Correcto: los ángulos opuestos por el vértice siempre son IGUALES ($${a}^\\circ$).` },
+          { text: `$${180 - a}^\\circ$`, isCorrect: false, explanation: `$${180 - a}^\\circ$ es el ángulo vecino (adyacente), no el opuesto.` },
+          { text: `$${Math.abs(90 - a)}^\\circ$`, isCorrect: false, explanation: `No son complementarios; los opuestos por el vértice son espejos idénticos.` },
+          { text: `$${a * 2}^\\circ$`, isCorrect: false, explanation: `No se duplica; mide exactamente igual.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Los ángulos opuestos por el vértice son siempre congruentes (iguales).\n2. Respuesta: $${a}^\\circ$.`,
+      goldenRule: 'Opuestos por el vértice = siempre IGUALES. Vecinos sobre la recta = suman $180^\\circ$.',
+      lifelineHint: 'Dos ángulos frente a frente en una X siempre miden exactamente lo mismo.'
+    };
+  }
+
+  private static buildGeoCuadrilaterosPoligonos(uid: string): GeneratedMathAppliedQuestion {
+    const mode = pickOne(['TRAPECIO', 'ROMBO', 'POLIGONO'] as const);
+    if (mode === 'TRAPECIO') {
+      const B = pickOne([10, 12, 14]);
+      const b = pickOne([4, 6, 8]);
+      const h = pickOne([4, 5, 6]);
+      const area = ((B + b) * h) / 2;
+      return {
+        id: uid,
+        templateId: 'GEO_CUADRILATEROS_POLIGONOS',
+        questionLatex: `Calcula el **área de un trapecio** con base mayor $B = ${B}\\text{ cm}$, base menor $b = ${b}\\text{ cm}$ y altura $h = ${h}\\text{ cm}$:`,
+        options: shuffleChoices(
+          [
+            { text: `$${area}\\text{ cm}^2$`, isCorrect: true, explanation: `Correcto: $A = \\frac{(${B} + ${b}) \\times ${h}}{2} = \\frac{${B + b} \\times ${h}}{2} = ${area}\\text{ cm}^2$.` },
+            { text: `$${(B + b) * h}\\text{ cm}^2$`, isCorrect: false, explanation: `Olvidaste dividir entre 2 la suma de las bases.` },
+            { text: `$${B * h}\\text{ cm}^2$`, isCorrect: false, explanation: `Usaste solo la base mayor como si fuera rectángulo.` },
+            { text: `$${B + b + h}\\text{ cm}^2$`, isCorrect: false, explanation: `Sumaste los lados en vez de aplicar la fórmula de área.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Fórmula del trapecio: $A = \\frac{(B + b) \\cdot h}{2}$.\n2. $A = \\frac{(${B} + ${b}) \\times ${h}}{2} = ${area}\\text{ cm}^2$.`,
+        goldenRule: 'Área del trapecio = promedio de sus bases por la altura: $A = \\frac{(B+b)\\cdot h}{2}$.',
+        lifelineHint: `Suma ${B} + ${b}, divide entre 2 y multiplica por ${h}.`
+      };
+    }
+
+    if (mode === 'ROMBO') {
+      const D = pickOne([8, 10, 12]);
+      const d = pickOne([4, 6]);
+      const area = (D * d) / 2;
+      return {
+        id: uid,
+        templateId: 'GEO_CUADRILATEROS_POLIGONOS',
+        questionLatex: `Calcula el **área de un rombo** cuyas diagonales miden $D = ${D}\\text{ cm}$ y $d = ${d}\\text{ cm}$:`,
+        options: shuffleChoices(
+          [
+            { text: `$${area}\\text{ cm}^2$`, isCorrect: true, explanation: `Correcto: $A = \\frac{D \\times d}{2} = \\frac{${D} \\times ${d}}{2} = ${area}\\text{ cm}^2$.` },
+            { text: `$${D * d}\\text{ cm}^2$`, isCorrect: false, explanation: `Olvidaste dividir entre 2.` },
+            { text: `$${D + d}\\text{ cm}^2$`, isCorrect: false, explanation: `Las diagonales se multiplican y se dividen entre 2, no se suman.` },
+            { text: `$${area + 4}\\text{ cm}^2$`, isCorrect: false, explanation: `Revisa la multiplicación $\\frac{${D} \\times ${d}}{2}$.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Fórmula del rombo: $A = \\frac{D \\cdot d}{2}$.\n2. $A = \\frac{${D} \\times ${d}}{2} = ${area}\\text{ cm}^2$.`,
+        goldenRule: 'Área del rombo = producto de diagonales dividido entre 2: $A = \\frac{D \\cdot d}{2}$.',
+        lifelineHint: `Multiplica ${D} × ${d} y divide entre 2.`
+      };
+    }
+
+    const poly = pickOne([
+      { name: 'pentágono (5 lados)', n: 5, ans: 540 },
+      { name: 'hexágono (6 lados)', n: 6, ans: 720 },
+      { name: 'octágono (8 lados)', n: 8, ans: 1080 }
+    ]);
+    return {
+      id: uid,
+      templateId: 'GEO_CUADRILATEROS_POLIGONOS',
+      questionLatex: `¿Cuánto suman todos los **ángulos internos** de un **${poly.name}**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${poly.ans}^\\circ$`, isCorrect: true, explanation: `Correcto: $S = (${poly.n} - 2) \\times 180^\\circ = ${poly.n - 2} \\times 180^\\circ = ${poly.ans}^\\circ$.` },
+          { text: `$${poly.n * 180}^\\circ$`, isCorrect: false, explanation: `Olvidaste restar 2 al número de lados antes de multiplicar por $180^\\circ$.` },
+          { text: `$${poly.ans - 180}^\\circ$`, isCorrect: false, explanation: `Te faltó sumar un triángulo de $180^\\circ$.` },
+          { text: `$360^\\circ$`, isCorrect: false, explanation: `$360^\\circ$ es la suma de los ángulos EXTERNOS (o internos de un cuadrilátero).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Fórmula de polígonos: $S = (n - 2) \\times 180^\\circ$.\n2. $S = (${poly.n} - 2) \\times 180^\\circ = ${poly.ans}^\\circ$.`,
+      goldenRule: 'Suma de ángulos internos de un polígono de $n$ lados: $(n - 2) \\times 180^\\circ$.',
+      lifelineHint: `Resta 2 a ${poly.n} y multiplica por 180°.`
+    };
+  }
+
+  private static buildGeo3dEsferaAreaTotal(uid: string): GeneratedMathAppliedQuestion {
+    const isSphere = randInt(0, 1) === 0;
+    if (isSphere) {
+      const r = pickOne([3, 6]);
+      const volCoeff = (4 * r * r * r) / 3;
+      return {
+        id: uid,
+        templateId: 'GEO3D_ESFERA_AREA_TOTAL',
+        questionLatex: `Calcula el **volumen de una esfera** de radio $r = ${r}\\text{ cm}$ (en términos de $\\pi$):`,
+        options: shuffleChoices(
+          [
+            { text: `$${volCoeff}\\pi\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V = \\frac{4}{3}\\pi (${r}^3) = \\frac{4}{3}\\pi (${r * r * r}) = ${volCoeff}\\pi\\text{ cm}^3$.` },
+            { text: `$${4 * r * r}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `$4\\pi r^2$ es el ÁREA superficial de la esfera, no su volumen.` },
+            { text: `$${r * r * r}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Olvidaste multiplicar por el factor $\\frac{4}{3}$.` },
+            { text: `$${volCoeff / 2}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa la fórmula: es $\\frac{4}{3}\\pi r^3$, no $\\frac{2}{3}\\pi r^3$.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Fórmula de la esfera: $V = \\frac{4}{3}\\pi r^3$.\n2. $V = \\frac{4}{3}\\pi(${r}^3) = ${volCoeff}\\pi\\text{ cm}^3$.`,
+        goldenRule: 'Esfera: Volumen = $\\frac{4}{3}\\pi r^3$ · Área Superficial = $4\\pi r^2$.',
+        lifelineHint: `Eleva ${r} al cubo (${r*r*r}), multiplica por 4 y divide entre 3.`
+      };
+    }
+
+    const a = pickOne([3, 4, 5, 6]);
+    const surf = 6 * a * a;
+    return {
+      id: uid,
+      templateId: 'GEO3D_ESFERA_AREA_TOTAL',
+      questionLatex: `Si quieres envolver con papel de regalo un **cubo** de arista $a = ${a}\\text{ cm}$, ¿cuál es su **área superficial total** (6 caras)?`,
+      options: shuffleChoices(
+        [
+          { text: `$${surf}\\text{ cm}^2$`, isCorrect: true, explanation: `Correcto: cada cara mide $${a}^2 = ${a * a}\\text{ cm}^2$ × 6 caras = $${surf}\\text{ cm}^2$.` },
+          { text: `$${a * a * a}\\text{ cm}^2$`, isCorrect: false, explanation: `$a^3$ es el VOLUMEN (lo de adentro), no el área de las 6 caras.` },
+          { text: `$${a * a}\\text{ cm}^2$`, isCorrect: false, explanation: `Esa es el área de 1 sola cara; un cubo tiene 6 caras.` },
+          { text: `$${4 * a * a}\\text{ cm}^2$`, isCorrect: false, explanation: `Te faltaron la tapa superior y la base (son 6 caras en total).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Área de 1 cara = $${a}^2 = ${a * a}\\text{ cm}^2$.\n2. Área total (6 caras) = $6 \\times ${a * a} = ${surf}\\text{ cm}^2$.`,
+      goldenRule: 'Área total de un cubo = $6 \\cdot a^2$ (6 caras cuadradas iguales).',
+      lifelineHint: `Calcula el área de 1 cara (${a}×${a}) y multiplícala por 6.`
+    };
+  }
+
+  private static buildTrig1SignosCuadrantes(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      { q: 'En el **Cuadrante II** ($90^\\circ < \\theta < 180^\\circ$), ¿cuál razón trigonométrica es **POSITIVA**?', ans: '$\\sin(\\theta)$', w1: '$\\cos(\\theta)$', w2: '$\\tan(\\theta)$', w3: 'Todas son negativas', exp: 'En el Cuadrante II, $y > 0$ (arriba) y $x < 0$ (izquierda), por eso solo $\\sin(\\theta)$ es positivo.' },
+      { q: 'En el **Cuadrante III** ($180^\\circ < \\theta < 270^\\circ$), ¿cuál razón trigonométrica es **POSITIVA**?', ans: '$\\tan(\\theta)$', w1: '$\\sin(\\theta)$', w2: '$\\cos(\\theta)$', w3: 'Ninguna', exp: 'En el Cuadrante III ambos son negativos ($- / - = +$), así que $\\tan(\\theta)$ es positiva.' },
+      { q: 'En el **Cuadrante IV** ($270^\\circ < \\theta < 360^\\circ$), ¿cuál razón trigonométrica es **POSITIVA**?', ans: '$\\cos(\\theta)$', w1: '$\\sin(\\theta)$', w2: '$\\tan(\\theta)$', w3: 'Todas son positivas', exp: 'En el Cuadrante IV, $x > 0$ (derecha) y $y < 0$ (abajo), por eso solo $\\cos(\\theta)$ es positivo.' },
+      { q: '¿Qué signo tiene **$\\cos(120^\\circ)$** (Cuadrante II)?', ans: 'Negativo ($-$)', w1: 'Positivo ($+$)', w2: 'Cero ($0$)', w3: 'Indefinido', exp: '$120^\\circ$ está en el Cuadrante II (a la izquierda del eje $y$), por tanto el coseno es negativo ($-1/2$).' }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'TRIG1_SIGNOS_CUADRANTES',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Recuerda la mnemotecnia "Todas Sin TaCos" (I: Todas, II: Seno, III: Tan, IV: Cos). ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Revisa el signo de $x$ (coseno) y $y$ (seno) en ese cuadrante.` },
+          { text: item.w3, isCorrect: false, explanation: `En cada cuadrante siempre hay al menos una razón positiva.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Mnemotecnia de positivos por cuadrante: **I: Todas · II: Seno · III: Tangente · IV: Coseno** ("Todas Sin TaCos").\n2. ${item.exp}`,
+      goldenRule: 'Positivos por cuadrante: I = Todas, II = Seno, III = Tangente, IV = Coseno ("Todas Sin TaCos").',
+      lifelineHint: 'Piensa en el plano cartesiano: Seno = altura (y), Coseno = horizontal (x).'
+    };
+  }
+
+  private static buildTrig2LeyCosenos(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      { a: 3, b: 8, angle: 60, cosVal: '1/2', cSq: 49, c: 7 },
+      { a: 5, b: 8, angle: 60, cosVal: '1/2', cSq: 49, c: 7 },
+      { a: 3, b: 5, angle: 120, cosVal: '-1/2', cSq: 49, c: 7 },
+      { a: 6, b: 8, angle: 90, cosVal: '0', cSq: 100, c: 10 }
+    ];
+    const s = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'TRIG2_LEY_COSENOS',
+      questionLatex: `Aplica la **Ley de Cosenos** ($c^2 = a^2 + b^2 - 2ab\\cos C$) si $a = ${s.a}$, $b = ${s.b}$ y el ángulo entre ellos es $C = ${s.angle}^\\circ$ ($\\cos ${s.angle}^\\circ = ${s.cosVal}$). ¿Cuánto mide el lado **$c$**?`,
+      options: shuffleChoices(
+        [
+          { text: `$c = ${s.c}$`, isCorrect: true, explanation: `Correcto: $c^2 = ${s.a}^2 + ${s.b}^2 - 2(${s.a})(${s.b})(${s.cosVal}) = ${s.cSq} \\Rightarrow c = \\sqrt{${s.cSq}} = ${s.c}$.` },
+          { text: `$c = ${s.cSq}$`, isCorrect: false, explanation: `Olvidaste sacar la raíz cuadrada al final ($\\sqrt{${s.cSq}} = ${s.c}$).` },
+          { text: `$c = ${s.a + s.b}$`, isCorrect: false, explanation: `No puedes sumar los lados directo; aplica $c^2 = a^2 + b^2 - 2ab\\cos C$.` },
+          { text: `$c = ${s.c + 2}$`, isCorrect: false, explanation: `Revisa el signo del término $-2ab\\cos C$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. $c^2 = ${s.a}^2 + ${s.b}^2 - 2(${s.a})(${s.b})(${s.cosVal}) = ${s.cSq}$.\n2. Sacamos raíz: $c = \\sqrt{${s.cSq}} = ${s.c}$.`,
+      goldenRule: 'Ley de Cosenos: $c^2 = a^2 + b^2 - 2ab\\cos C$ (es Pitágoras generalizado para cualquier ángulo).',
+      lifelineHint: `Sustituye a=${s.a}, b=${s.b}, cos C=${s.cosVal} y al final saca la raíz cuadrada.`
     };
   }
 }
