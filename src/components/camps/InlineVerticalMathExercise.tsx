@@ -277,15 +277,15 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
     op === 'DIV' ? quotientInput.length > 0 : Object.keys(enteredDigits).length > 0;
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-2">
       {/* Nivel progresivo */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-black">
+        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-black">
           {problem.levelLabel}
         </span>
         {op !== 'DIV' && (
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-            Resuelve de derecha (U) a izquierda
+            De derecha (U) a izquierda
           </span>
         )}
       </div>
@@ -295,7 +295,7 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
         <button
           type="button"
           onClick={() => setUseNinjaTrick(prev => !prev)}
-          className={`w-full py-2 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
+          className={`w-full py-1.5 px-3 rounded-xl border text-[11px] font-black flex items-center justify-center gap-1.5 transition-all ${
             useNinjaTrick
               ? 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300'
               : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200'
@@ -310,19 +310,19 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
         </button>
       )}
 
-      {/* HOJA VERTICAL INTERACTIVA */}
+      {/* HOJA VERTICAL INTERACTIVA (compacta para caber en 1 pantalla sin scroll) */}
       {op !== 'DIV' ? (
-        <div className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 space-y-1">
           {/* Cabeceras UM / C / D / U */}
           <div className="flex items-center justify-center gap-2">
-            <div className="w-7" />
+            <div className="w-6" />
             {colHeaders.map((h, i) => {
               const colFromRight = totalCols - 1 - i;
               const isActiveCol = activeColFromRight === colFromRight && resolvedState === 'IDLE';
               return (
                 <div
                   key={h}
-                  className={`w-12 py-1 rounded-lg text-center text-[10px] font-black ${
+                  className={`w-11 py-0.5 rounded-md text-center text-[10px] font-black ${
                     isActiveCol
                       ? 'bg-amber-400 text-slate-950'
                       : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500'
@@ -336,16 +336,16 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
 
           {/* Llevadas +1 en Suma */}
           {op === 'SUM' && totalCols > 1 && (
-            <div className="flex items-center justify-center gap-2 h-5">
-              <div className="w-7" />
+            <div className="flex items-center justify-center gap-2 h-4">
+              <div className="w-6" />
               {Array.from({ length: totalCols }).map((_, i) => {
                 const colFromRight = totalCols - 1 - i;
                 const carry = carryForCol(colFromRight);
                 const prevFilled = colFromRight > 0 && Boolean(enteredDigits[colFromRight - 1]);
                 return (
-                  <div key={i} className="w-12 flex justify-center">
+                  <div key={i} className="w-11 flex justify-center">
                     {carry > 0 && prevFilled && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">
+                      <span className="px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-black leading-4">
                         +{carry}
                       </span>
                     )}
@@ -357,9 +357,9 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
 
           {/* Fila superior */}
           <div className="flex items-center justify-center gap-2">
-            <div className="w-7" />
+            <div className="w-6" />
             {Array.from({ length: totalCols }).map((_, i) => (
-              <div key={i} className="w-12 text-center font-mono text-3xl font-black text-slate-900 dark:text-white">
+              <div key={i} className="w-11 text-center font-mono text-2xl font-black leading-tight text-slate-900 dark:text-white">
                 {aPadded[i] === ' ' ? '' : aPadded[i]}
               </div>
             ))}
@@ -367,21 +367,21 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
 
           {/* Signo + Fila inferior */}
           <div className="flex items-center justify-center gap-2">
-            <div className="w-7 text-center font-mono text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <div className="w-6 text-center font-mono text-xl font-black leading-tight text-emerald-600 dark:text-emerald-400">
               {op === 'SUM' ? '+' : op === 'SUB' ? '−' : '×'}
             </div>
             {Array.from({ length: totalCols }).map((_, i) => (
-              <div key={i} className="w-12 text-center font-mono text-3xl font-black text-slate-900 dark:text-white">
+              <div key={i} className="w-11 text-center font-mono text-2xl font-black leading-tight text-slate-900 dark:text-white">
                 {bPadded[i] === ' ' ? '' : bPadded[i]}
               </div>
             ))}
           </div>
 
-          <div className="max-w-[240px] mx-auto border-b-4 border-slate-800 dark:border-slate-200 my-1" />
+          <div className="max-w-[220px] mx-auto border-b-[3px] border-slate-800 dark:border-slate-200 my-0.5" />
 
           {/* Casillas de respuesta */}
-          <div className="flex items-center justify-center gap-2 pt-1">
-            <div className="w-7" />
+          <div className="flex items-center justify-center gap-2 pt-0.5">
+            <div className="w-6" />
             {Array.from({ length: totalCols }).map((_, i) => {
               const colFromRight = totalCols - 1 - i;
               const val = enteredDigits[colFromRight] ?? '';
@@ -392,7 +392,7 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
                   type="button"
                   disabled={resolvedState !== 'IDLE'}
                   onClick={() => setActiveColFromRight(colFromRight)}
-                  className={`w-12 h-14 rounded-2xl border-2 font-mono text-2xl font-black flex items-center justify-center transition-all ${
+                  className={`w-11 h-11 rounded-xl border-2 font-mono text-xl font-black flex items-center justify-center transition-all ${
                     resolvedState === 'CORRECT'
                       ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                       : resolvedState === 'WRONG'
@@ -409,23 +409,23 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
           </div>
         </div>
       ) : (
-        <div className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 space-y-3 text-center">
-          <div className="text-3xl font-mono font-black text-slate-900 dark:text-white">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 space-y-2 text-center">
+          <div className="text-2xl font-mono font-black text-slate-900 dark:text-white">
             {problem.a} <span className="text-emerald-500">÷</span> {problem.b}
           </div>
-          <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-w-xs mx-auto">
             <button
               type="button"
               disabled={resolvedState !== 'IDLE'}
               onClick={() => setDivFocus('QUOTIENT')}
-              className={`p-3 rounded-2xl border-2 text-center ${
+              className={`p-2 rounded-xl border-2 text-center ${
                 divFocus === 'QUOTIENT' && resolvedState === 'IDLE'
                   ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500'
                   : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
               }`}
             >
               <span className="text-[10px] font-black uppercase text-slate-500 block">Cociente</span>
-              <strong className="text-2xl font-mono font-black text-slate-900 dark:text-white">
+              <strong className="text-xl font-mono font-black text-slate-900 dark:text-white">
                 {quotientInput || '?'}
               </strong>
             </button>
@@ -433,14 +433,14 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
               type="button"
               disabled={resolvedState !== 'IDLE'}
               onClick={() => setDivFocus('REMAINDER')}
-              className={`p-3 rounded-2xl border-2 text-center ${
+              className={`p-2 rounded-xl border-2 text-center ${
                 divFocus === 'REMAINDER' && resolvedState === 'IDLE'
                   ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500'
                   : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
               }`}
             >
               <span className="text-[10px] font-black uppercase text-slate-500 block">Residuo</span>
-              <strong className="text-2xl font-mono font-black text-slate-900 dark:text-white">
+              <strong className="text-xl font-mono font-black text-slate-900 dark:text-white">
                 {remainderInput === '' ? '0' : remainderInput}
               </strong>
             </button>
@@ -451,7 +451,7 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
       {/* Reacción ilustrada de Mateo */}
       {resolvedState !== 'IDLE' && (
         <div
-          className={`p-3.5 rounded-2xl border-2 flex items-center gap-3 animate-fadeIn ${
+          className={`p-2.5 rounded-2xl border-2 flex items-center gap-2.5 animate-fadeIn ${
             resolvedState === 'CORRECT'
               ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-400 text-emerald-950 dark:text-emerald-200'
               : 'bg-rose-50 dark:bg-rose-950/35 border-rose-400 text-rose-950 dark:text-rose-200'
@@ -460,22 +460,22 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
           <img
             src={resolvedState === 'CORRECT' ? '/comic/mateo-aha.jpg' : '/comic/mateo-oops.jpg'}
             alt="Mateo"
-            className="w-12 h-12 rounded-xl object-cover bg-white border-2 border-white shrink-0"
+            className="w-10 h-10 rounded-xl object-cover bg-white border-2 border-white shrink-0"
           />
           <p className="text-xs font-bold flex-1">{feedbackMsg}</p>
         </div>
       )}
 
-      {/* Teclado numérico táctil mientras no está respondido */}
+      {/* Teclado numérico táctil compacto (cabe completo sin scroll) */}
       {resolvedState === 'IDLE' && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="grid grid-cols-5 gap-1.5">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(d => (
               <button
                 key={d}
                 type="button"
                 onClick={() => handleDigitTap(d)}
-                className="h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 active:scale-95 text-lg font-black text-slate-900 dark:text-white transition-all"
+                className="h-9 sm:h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 active:scale-95 text-base font-black text-slate-900 dark:text-white transition-all"
               >
                 {d}
               </button>
@@ -485,18 +485,18 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
             <button
               type="button"
               onClick={handleBackspace}
-              className="py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center gap-1.5"
+              className="py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center gap-1.5"
             >
-              <Delete className="w-4 h-4" />
+              <Delete className="w-3.5 h-3.5" />
               <span>Borrar</span>
             </button>
             <button
               type="button"
               disabled={!hasAnyInput}
               onClick={handleVerify}
-              className="py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 disabled:opacity-40 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-md"
+              className="py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 disabled:opacity-40 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-md"
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Comprobar respuesta</span>
             </button>
           </div>

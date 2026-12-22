@@ -71,7 +71,11 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   const [correctCount, setCorrectCount] = useState<number>(0);
   const [comboStreak, setComboStreak] = useState<number>(0);
   const [earnedXp, setEarnedXp] = useState<number>(0);
-  const [isWorksheetOpen, setIsWorksheetOpen] = useState<boolean>(false);
+  const [worksheetModalState, setWorksheetModalState] = useState<{
+    readonly open: boolean;
+    readonly tab: 'PRINT' | 'CHECK';
+    readonly count: number;
+  }>({ open: false, tab: 'PRINT', count: 10 });
   const [finalScorePct, setFinalScorePct] = useState<number>(0);
   const [didMaster, setDidMaster] = useState<boolean>(false);
 
@@ -149,9 +153,9 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
   const modalContent = (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full sm:max-w-xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-        {/* Header táctil móvil */}
-        <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div className="w-full sm:max-w-xl max-h-[96vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+        {/* Header táctil compacto */}
+        <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
             <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
               {isSufficiencyBypass
@@ -165,7 +169,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0"
             aria-label="Cerrar"
           >
             <X className="w-4 h-4" />
@@ -173,7 +177,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         </div>
 
         {/* Indicador visual simple de 3 pasos: 1. Aprende -> 2. Practica -> 3. ¡Listo! */}
-        <div className="px-4 py-2 bg-slate-50/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] font-black shrink-0">
+        <div className="px-4 py-1.5 bg-slate-50/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] font-black shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             <span
               className={`px-2 py-0.5 rounded-full ${
@@ -219,8 +223,12 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
           )}
         </div>
 
-        {/* Cuerpo scrollable */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        {/* Cuerpo compacto en modo práctica para caber en 1 pantalla sin scroll */}
+        <div
+          className={`flex-1 overflow-y-auto ${
+            phase === 'PRACTICE' ? 'p-3 sm:p-4 space-y-2.5' : 'p-4 sm:p-5 space-y-4'
+          }`}
+        >
           {phase === 'MICRO_LESSON' && (
             <div className="space-y-4">
               {/* Indicador de Tarjeta 1/3, 2/3, 3/3 */}
@@ -526,7 +534,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                       )}
                       <button
                         type="button"
-                        onClick={() => setIsWorksheetOpen(true)}
+                        onClick={() => setWorksheetModalState({ open: true, tab: 'PRINT', count: 10 })}
                         className="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-black inline-flex items-center justify-center gap-1.5"
                       >
                         <Printer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -540,7 +548,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
           )}
 
           {phase === 'PRACTICE' && currentQ && (
-            <div className="space-y-4">
+            <div className="space-y-2.5">
               {/* Barra de progreso + Combo XP */}
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                 <span>
@@ -563,7 +571,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
                   style={{ width: `${Math.round(((currentIdx + 1) / questions.length) * 100)}%` }}
@@ -584,8 +592,8 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 />
               ) : (
                 <>
-                  {/* Enunciado KaTeX + Audio Inglés + SVG responsivo */}
-                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                  {/* Enunciado KaTeX + Audio + SVG compacto */}
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                     <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed overflow-x-auto">
                       <MathRenderer text={currentQ.questionLatex} />
                     </div>
@@ -690,8 +698,8 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     </div>
                   )}
 
-                  {/* Opciones táctiles >= 48px */}
-                  <div className="space-y-2.5">
+                  {/* Opciones táctiles compactas en 1 pantalla */}
+                  <div className="space-y-1.5">
                     {currentQ.options.map(opt => {
                       const isPicked = selectedOptionId === opt.id;
                       const showState = Boolean(selectedOptionId);
@@ -716,7 +724,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                           type="button"
                           disabled={showState}
                           onClick={() => handleSelectOption(opt.id, opt.isCorrect)}
-                          className={`w-full min-h-[48px] px-3.5 py-3 rounded-2xl border-2 text-left flex items-center gap-3 transition-all active:scale-[0.99] ${styleClass}`}
+                          className={`w-full min-h-[42px] px-3 py-2 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all active:scale-[0.99] ${styleClass}`}
                         >
                           <span className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">
                             {opt.label}
@@ -771,58 +779,100 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
           )}
 
           {phase === 'SUMMARY' && (
-            <div className="py-4 text-center space-y-4">
+            <div className="py-2 text-center space-y-3.5">
               <div
-                className={`w-16 h-16 mx-auto rounded-3xl flex items-center justify-center shadow-lg ${
+                className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center shadow-lg ${
                   didMaster
                     ? 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950'
                     : 'bg-gradient-to-tr from-amber-400 to-orange-400 text-slate-950'
                 }`}
               >
-                {didMaster ? <Award className="w-8 h-8" /> : <Zap className="w-8 h-8" />}
+                {didMaster ? <Award className="w-7 h-7" /> : <Zap className="w-7 h-7" />}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {didMaster && (
-                  <div className="text-3xl tracking-widest">
+                  <div className="text-2xl tracking-widest">
                     {finalScorePct >= 100 ? '⭐⭐⭐' : finalScorePct >= 85 ? '⭐⭐' : '⭐'}
                   </div>
                 )}
-                <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                <h4 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
                   {didMaster ? '¡Tema Dominado y Siguiente Desbloqueado!' : '¡Buen intento! Sigue practicando'}
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                   Obtuviste <strong>{finalScorePct}%</strong> ({correctCount}/{questions.length} correctas). Meta: <strong>{thresholdPct}%</strong>.
                   {earnedXp > 0 && (
                     <span className="ml-1.5 inline-block px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-black text-xs">
-                      +{earnedXp} XP ganados
+                      +{earnedXp} XP
                     </span>
                   )}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsWorksheetOpen(true)}
-                className="w-full py-2.5 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-black text-xs inline-flex items-center justify-center gap-1.5"
-              >
-                <Printer className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Imprimir o Comprobar Hoja PDF de este tema</span>
-              </button>
+
               {!didMaster && (
                 <button
                   type="button"
                   onClick={handleRetryFreshTwins}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-md"
+                  className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-md"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Practicar 5 ejercicios nuevos (Gemelos)</span>
                 </button>
               )}
+
+              {/* Tarjeta final estándar en TODOS los temas: Ejercicios para Imprimir + Cómo Verificar */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-emerald-400/50 dark:border-emerald-800 text-left space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <Printer className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h5 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                    🖨️ Ejercicios de este tema para imprimir (lápiz y papel)
+                  </h5>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[5, 10, 20].map(qty => (
+                    <button
+                      key={qty}
+                      type="button"
+                      onClick={() => setWorksheetModalState({ open: true, tab: 'PRINT', count: qty })}
+                      className="py-2 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs font-black"
+                    >
+                      PDF {qty} ej.
+                    </button>
+                  ))}
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800/60 space-y-1 text-[11px] text-slate-700 dark:text-slate-200 leading-snug">
+                  <strong className="text-amber-900 dark:text-amber-200 block font-black">
+                    ✅ ¿Cómo verificar tu hoja impresa después?
+                  </strong>
+                  <p>1. Imprime tu hoja PDF: trae un código único (ej. <strong>HOJA-4821</strong>) arriba a la derecha.</p>
+                  <p>2. Resuélvela con lápiz y papel sin pantallas.</p>
+                  <p>3. Vuelve aquí o toca el botón <strong>🖨️</strong> del tema → pestaña <strong>Comprobar mi Hoja</strong>, escribe el código y te calificamos al instante.</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWorksheetModalState({ open: true, tab: 'PRINT', count: 15 })}
+                    className="py-2 px-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black"
+                  >
+                    Configurar PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWorksheetModalState({ open: true, tab: 'CHECK', count: 10 })}
+                    className="py-2 px-3 rounded-xl bg-amber-400 text-slate-950 text-xs font-black"
+                  >
+                    ✅ Comprobar mi Hoja
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Footer fijo para el pulgar */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
+        {/* Footer compacto fijo para el pulgar */}
+        <div className="p-2.5 sm:p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
           {phase === 'MICRO_LESSON' && (
             <div className="flex items-center gap-2">
               {lessonCardIdx > 0 && (
@@ -863,7 +913,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
               type="button"
               disabled={!selectedOptionId}
               onClick={handleNext}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 disabled:opacity-40 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+              className="w-full py-2.5 sm:py-3 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 disabled:opacity-40 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
             >
               <span>{currentIdx < questions.length - 1 ? 'Siguiente Ejercicio' : 'Ver Resultado y Desbloquear'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -881,11 +931,14 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         </div>
       </div>
       <CampWorksheetModal
-        isOpen={isWorksheetOpen}
+        key={`ws-${worksheetModalState.open}-${worksheetModalState.tab}-${worksheetModalState.count}`}
+        isOpen={worksheetModalState.open}
         topic={topic}
         campName={campName}
         studentName={studentName}
-        onClose={() => setIsWorksheetOpen(false)}
+        initialTab={worksheetModalState.tab}
+        initialCount={worksheetModalState.count}
+        onClose={() => setWorksheetModalState(prev => ({ ...prev, open: false }))}
       />
     </div>
   );

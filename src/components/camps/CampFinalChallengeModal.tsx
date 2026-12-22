@@ -181,7 +181,7 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="w-full sm:max-w-xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-xl max-h-[96vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
       >
         {/* Header */}
         <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-amber-500/10 via-transparent to-emerald-500/10">
@@ -209,7 +209,11 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div
+          className={`flex-1 overflow-y-auto ${
+            phase === 'EXAM' ? 'p-3 sm:p-4 space-y-2.5' : 'p-4 sm:p-5 space-y-4'
+          }`}
+        >
           {phase === 'COVER' && (
             <div className="space-y-4 text-center py-2">
               <div className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-tr from-amber-400 via-yellow-300 to-emerald-400 text-slate-950 flex items-center justify-center shadow-lg">
@@ -281,7 +285,7 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed overflow-x-auto">
                   <MathRenderer text={currentQ.questionLatex} />
                 </div>
@@ -292,7 +296,7 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
                 )}
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {currentQ.options.map(opt => {
                   const isPicked = selectedOptionId === opt.id;
                   const showState = Boolean(selectedOptionId);
@@ -316,7 +320,7 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
                       type="button"
                       disabled={showState}
                       onClick={() => handleSelectOption(opt.id, opt.isCorrect)}
-                      className={`w-full min-h-[46px] px-3.5 py-3 rounded-2xl border-2 text-left flex items-center gap-3 transition-all ${styleClass}`}
+                      className={`w-full min-h-[42px] px-3 py-2 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all ${styleClass}`}
                     >
                       <span className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">
                         {opt.label}
@@ -422,7 +426,7 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
+        <div className="p-2.5 sm:p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
           {phase === 'COVER' && (
             <button
               type="button"

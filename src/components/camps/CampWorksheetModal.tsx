@@ -21,6 +21,8 @@ interface CampWorksheetModalProps {
   readonly topic: ResolvedCampTopicNode | null;
   readonly campName: string;
   readonly studentName?: string;
+  readonly initialTab?: 'PRINT' | 'CHECK';
+  readonly initialCount?: number;
   readonly onClose: () => void;
 }
 
@@ -31,10 +33,12 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
   topic,
   campName,
   studentName,
+  initialTab = 'PRINT',
+  initialCount = 10,
   onClose
 }) => {
-  const [tab, setTab] = useState<'PRINT' | 'CHECK'>('PRINT');
-  const [count, setCount] = useState<number>(10);
+  const [tab, setTab] = useState<'PRINT' | 'CHECK'>(initialTab);
+  const [count, setCount] = useState<number>(initialCount);
   const [includeAnswerKey, setIncludeAnswerKey] = useState<boolean>(true);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [lastRecord, setLastRecord] = useState<SavedWorksheetRecord | null>(null);
