@@ -131,7 +131,7 @@ ON CONFLICT (id) DO UPDATE SET
 CREATE TABLE IF NOT EXISTS public.progreso_temas_usuario (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   usuario_id UUID NOT NULL REFERENCES public.perfiles_usuario(id) ON DELETE CASCADE,
-  tema_id TEXT NOT NULL REFERENCES public.temas_materia(id) ON DELETE CASCADE,
+  tema_id TEXT NOT NULL,
   estado TEXT NOT NULL DEFAULT 'BLOQUEADO' CHECK (estado IN ('BLOQUEADO', 'DISPONIBLE', 'EN_PROGRESO', 'DOMINADO')),
   mejor_puntaje_pct NUMERIC(5,2) NOT NULL DEFAULT 0,
   desbloqueado_por_suficiencia BOOLEAN NOT NULL DEFAULT false,
@@ -139,6 +139,10 @@ CREATE TABLE IF NOT EXISTS public.progreso_temas_usuario (
   fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT uq_progreso_usuario_tema UNIQUE (usuario_id, tema_id)
 );
+
+-- Si ya existía con FK estricta a temas_materia, la liberamos para permitir temas y laboratorios de Campamentos
+ALTER TABLE public.progreso_temas_usuario
+  DROP CONSTRAINT IF EXISTS progreso_temas_usuario_tema_id_fkey;
 
 -- ============================================================================
 -- 5. ENTITLEMENTS POR MÓDULO (AISLAMIENTO POR COMPRA: CAMPAMENTOS vs INGRESO)
