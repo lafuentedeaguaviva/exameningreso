@@ -10,6 +10,7 @@ import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
  */
 export const DEFAULT_SUBJECT_BRANCHES: ReadonlyArray<SubjectHierarchyNode> = [
   // Matemáticas ('mat')
+  { id: 'mat_basicas', name: 'Operaciones Básicas (+, −, ×, ÷)', code: 'MAT-BAS', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#FB923C', icon: 'PlusCircle', visualOrder: 5 },
   { id: 'mat_aritmetica', name: 'Aritmética', code: 'MAT-ARI', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#F59E0B', icon: 'Calculator', visualOrder: 10 },
   { id: 'mat_decimales', name: 'Decimales, Fracciones y Porcentajes', code: 'MAT-DEC', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#F97316', icon: 'Percent', visualOrder: 12 },
   { id: 'mat_unidades', name: 'Sistemas de Unidades y Conversiones', code: 'MAT-UNI', parentSubjectId: 'mat', hierarchyLevel: 2, availableInCamps: true, colorHex: '#EAB308', icon: 'Ruler', visualOrder: 14 },

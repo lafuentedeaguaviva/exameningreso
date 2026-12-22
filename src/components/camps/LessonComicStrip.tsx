@@ -20,6 +20,16 @@ interface LessonComicStripProps {
  * Guiones artesanales para los temas estrella (y generador inteligente para los 131 temas).
  */
 const CUSTOM_COMIC_SCRIPTS: Record<string, ComicPanelDialogue> = {
+  'tema-mat-bas-resta': {
+    mateoAsk: 'Profe, siempre me enredo prestando cuando resto 500 − 168 con tantos ceros…',
+    profeExplain: '¡Usa el truco ninja! Réstale 1 a ambos números: 499 − 167. ¡Ya no hay ningún cero y da exactamente lo mismo (332)!',
+    mateoAha: '¡Qué trucazo! Bajar 1 a ambos números elimina los ceros para siempre.'
+  },
+  'tema-mat-bas-div': {
+    mateoAsk: 'Repartí 26 caramelos entre 4 amigos: le di 5 a cada uno y me sobraron 6… ¿está bien?',
+    profeExplain: '¡Fíjate! Si te sobran 6 caramelos y son 4 amigos, ¡todavía puedes dar 1 caramelo más a cada uno! El residuo siempre debe ser menor que 4.',
+    mateoAha: '¡Cierto! Son 6 para cada uno (24) y solo sobran 2.'
+  },
   'tema-mat-dec-valor': {
     mateoAsk: 'Profe, ¿0.7 y 0.07 no son casi lo mismo? ¡Los dos tienen un 7!',
     profeExplain: '¡Buena pregunta! Imagina 1 boliviano en 100 centavos: 0.7 son 70 centavos, pero 0.07 son solo 7 centavos.',

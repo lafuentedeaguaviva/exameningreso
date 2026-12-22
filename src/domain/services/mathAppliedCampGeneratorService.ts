@@ -5,7 +5,13 @@ import {
 } from './svgDiagramResolver';
 
 export type MathAppliedTemplateId =
-  // Campamento: Decimales, Fracciones y Porcentajes
+  // Campamento 1: Operaciones Básicas (Suma, Resta, Multiplicación y División)
+  | 'BAS_SUMA_LLEVADAS'
+  | 'BAS_RESTA_PRESTAMO'
+  | 'BAS_MULTIPLICACION'
+  | 'BAS_DIVISION_RESIDUO'
+  | 'BAS_PROBLEMAS_4_OPS'
+  // Campamento 2: Decimales, Fracciones y Porcentajes
   | 'DEC_VALOR_POSICIONAL'
   | 'DEC_SUMA_RESTA'
   | 'DEC_MULT_DIV'
@@ -121,6 +127,16 @@ export class MathAppliedCampGeneratorService {
     const uid = `mat-app-${templateId.toLowerCase()}-${Date.now()}-${index}-${randInt(100, 999)}`;
 
     switch (templateId) {
+      case 'BAS_SUMA_LLEVADAS':
+        return this.buildBasSumaLlevadas(uid);
+      case 'BAS_RESTA_PRESTAMO':
+        return this.buildBasRestaPrestamo(uid);
+      case 'BAS_MULTIPLICACION':
+        return this.buildBasMultiplicacion(uid);
+      case 'BAS_DIVISION_RESIDUO':
+        return this.buildBasDivisionResiduo(uid);
+      case 'BAS_PROBLEMAS_4_OPS':
+        return this.buildBasProblemas4Ops(uid);
       case 'DEC_VALOR_POSICIONAL':
         return this.buildDecValorPosicional(uid);
       case 'DEC_SUMA_RESTA':
@@ -154,7 +170,257 @@ export class MathAppliedCampGeneratorService {
     }
   }
 
-  // ==================== CAMPAMENTO 5: DECIMALES, FRACCIONES Y PORCENTAJES ====================
+  // ==================== CAMPAMENTO 1: OPERACIONES BÁSICAS (+, −, ×, ÷) ====================
+
+  private static buildBasSumaLlevadas(uid: string): GeneratedMathAppliedQuestion {
+    const a = randInt(148, 489);
+    const b = randInt(157, 398);
+    const ans = a + b;
+    const trapNoCarry = ans - 10;
+    const trapExtraCarry = ans + 10;
+    const trapMinus = Math.abs(a - b);
+
+    return {
+      id: uid,
+      templateId: 'BAS_SUMA_LLEVADAS',
+      questionLatex: `Resuelve la suma con llevadas:\n$$${a} + ${b}$$`,
+      options: shuffleChoices(
+        [
+          {
+            text: `$${ans}$`,
+            isCorrect: true,
+            explanation: `Correcto: sumando unidades, decenas y centenas con sus llevadas obtenemos $${ans}$.`
+          },
+          {
+            text: `$${trapNoCarry}$`,
+            isCorrect: false,
+            explanation: `Olvidaste sumar 1 decena que llevabas de las unidades.`
+          },
+          {
+            text: `$${trapExtraCarry}$`,
+            isCorrect: false,
+            explanation: `Sumaste una decena de más en la columna del medio.`
+          },
+          {
+            text: `$${trapMinus}$`,
+            isCorrect: false,
+            explanation: `Restaste los números en lugar de sumarlos.`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Suma unidades con unidades (si pasa de 9, anota la unidad y lleva 1 a las decenas).\n2. Suma decenas + lo que llevabas.\n3. Suma centenas + lo que llevabas → $${a} + ${b} = ${ans}$.`,
+      goldenRule: 'Siempre empieza sumando por la derecha (unidades) y nunca olvides anotar el 1 que llevas arriba.',
+      lifelineHint: 'Abre el ✏️ Borrador y coloca los números uno debajo del otro alineados a la derecha.'
+    };
+  }
+
+  private static buildBasRestaPrestamo(uid: string): GeneratedMathAppliedQuestion {
+    const minuend = pickOne([400, 500, 600, 700, 800, 1000]);
+    const subtrahend = randInt(124, minuend - 115);
+    const ans = minuend - subtrahend;
+    const trapNoBorrow = ans + 10;
+    const trapWrongBorrow = ans + 100;
+    const trapAdd = minuend + subtrahend;
+
+    return {
+      id: uid,
+      templateId: 'BAS_RESTA_PRESTAMO',
+      questionLatex: `Calcula esta resta con ceros (préstamo):\n$$${minuend} - ${subtrahend}$$`,
+      options: shuffleChoices(
+        [
+          {
+            text: `$${ans}$`,
+            isCorrect: true,
+            explanation: `Correcto: $${ans} + ${subtrahend} = ${minuend}$.`
+          },
+          {
+            text: `$${trapNoBorrow}$`,
+            isCorrect: false,
+            explanation: `Trampa clásica con ceros: recuerda que el cero del medio se convierte en 9 al prestar 1.`
+          },
+          {
+            text: `$${trapWrongBorrow}$`,
+            isCorrect: false,
+            explanation: `Olvidaste descontar el 1 que prestó la centena.`
+          },
+          {
+            text: `$${trapAdd}$`,
+            isCorrect: false,
+            explanation: `Sumaste en lugar de restar.`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Truco rápido para restar a ceros: resta 1 a ambos números ($${minuend - 1} - ${subtrahend - 1}$) ¡y ya no hay que prestar!\n2. Resultado: $${ans}$.\n3. Verificación: $${ans} + ${subtrahend} = ${minuend}$.`,
+      goldenRule: 'Truco mágico para restar a 500 o 1000: réstale 1 a ambos números (ej. 500−168 = 499−167) y resta sin prestar.',
+      lifelineHint: `Prueba el truco: calcula ${minuend - 1} − ${subtrahend - 1} y te dará exactamente lo mismo.`
+    };
+  }
+
+  private static buildBasMultiplicacion(uid: string): GeneratedMathAppliedQuestion {
+    const a = randInt(12, 36);
+    const b = pickOne([4, 6, 7, 8, 9, 12]);
+    const ans = a * b;
+    const trapOff = ans + a;
+    const trapMinus = Math.max(1, ans - b);
+    const trapAdd = a + b;
+
+    return {
+      id: uid,
+      templateId: 'BAS_MULTIPLICACION',
+      questionLatex: `Resuelve la multiplicación:\n$$${a} \\times ${b}$$`,
+      options: shuffleChoices(
+        [
+          {
+            text: `$${ans}$`,
+            isCorrect: true,
+            explanation: `Correcto: $${a} \\times ${b} = ${ans}$.`
+          },
+          {
+            text: `$${trapOff}$`,
+            isCorrect: false,
+            explanation: `Multiplicaste por $${b + 1}$ en vez de $${b}$.`
+          },
+          {
+            text: `$${trapMinus}$`,
+            isCorrect: false,
+            explanation: `Revisa las llevadas al multiplicar las decenas.`
+          },
+          {
+            text: `$${trapAdd}$`,
+            isCorrect: false,
+            explanation: `Sumaste los factores en lugar de multiplicarlos.`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Descompón $${a} = ${Math.floor(a / 10) * 10} + ${a % 10}$.\n2. Multiplica cada parte por $${b}$: $${Math.floor(a / 10) * 10 * b} + ${(a % 10) * b} = ${ans}$.`,
+      goldenRule: 'Para multiplicar mentalmente, descompón en decenas y unidades: $24 \\times 6 = (20\\times 6) + (4\\times 6)$.',
+      lifelineHint: `Multiplica primero ${Math.floor(a / 10) * 10} × ${b} y súmale ${a % 10} × ${b}.`
+    };
+  }
+
+  private static buildBasDivisionResiduo(uid: string): GeneratedMathAppliedQuestion {
+    const divisor = pickOne([4, 5, 6, 7, 8, 9]);
+    const quotient = randInt(6, 15);
+    const remainder = randInt(0, divisor - 1);
+    const dividend = divisor * quotient + remainder;
+
+    if (remainder === 0) {
+      return {
+        id: uid,
+        templateId: 'BAS_DIVISION_RESIDUO',
+        questionLatex: `Resuelve la división exacta:\n$$${dividend} \\div ${divisor}$$`,
+        options: shuffleChoices(
+          [
+            {
+              text: `$${quotient}$`,
+              isCorrect: true,
+              explanation: `Correcto: $${quotient} \\times ${divisor} = ${dividend}$.`
+            },
+            {
+              text: `$${quotient + 1}$`,
+              isCorrect: false,
+              explanation: `$${quotient + 1} \\times ${divisor} = ${(quotient + 1) * divisor}$ (se pasa de $${dividend}$).`
+            },
+            {
+              text: `$${Math.max(1, quotient - 1)}$`,
+              isCorrect: false,
+              explanation: `$${Math.max(1, quotient - 1)} \\times ${divisor} = ${Math.max(1, quotient - 1) * divisor}$ (le falta).`
+            },
+            {
+              text: `$${quotient + 2}$`,
+              isCorrect: false,
+              explanation: `Revisa la tabla del $${divisor}$.`
+            }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Buscamos qué número multiplicado por $${divisor}$ da exactamente $${dividend}$.\n2. $${quotient} \\times ${divisor} = ${dividend}$ → resultado: $${quotient}$.`,
+        goldenRule: 'Prueba de la división: $\\text{Dividendo} = \\text{Divisor} \\times \\text{Cociente} + \\text{Residuo}$.',
+        lifelineHint: `Multiplica cada opción por ${divisor} hasta que te dé exactamente ${dividend}.`
+      };
+    }
+
+    return {
+      id: uid,
+      templateId: 'BAS_DIVISION_RESIDUO',
+      questionLatex: `Al repartir **${dividend} caramelos** en partes iguales entre **${divisor} niños**, ¿cuántos caramelos recibe cada niño y cuántos **sobran (residuo)**?`,
+      options: shuffleChoices(
+        [
+          {
+            text: `${quotient} cada uno y sobran ${remainder}`,
+            isCorrect: true,
+            explanation: `Correcto: $${divisor} \\times ${quotient} = ${divisor * quotient}$, y $${dividend} - ${divisor * quotient} = ${remainder}$ de residuo.`
+          },
+          {
+            text: `${quotient} cada uno y sobra ${remainder === 1 ? 2 : 1}`,
+            isCorrect: false,
+            explanation: `El cociente está bien, pero vuelve a restar $${dividend} - ${divisor * quotient}$.`
+          },
+          {
+            text: `${quotient + 1} cada uno y sobran ${remainder}`,
+            isCorrect: false,
+            explanation: `$${divisor} \\times ${quotient + 1} = ${divisor * (quotient + 1)}$, se pasa de ${dividend}.`
+          },
+          {
+            text: `${Math.max(1, quotient - 1)} cada uno y sobran ${remainder + divisor}`,
+            isCorrect: false,
+            explanation: `El residuo nunca puede ser mayor o igual que el divisor (${divisor}).`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Buscamos el múltiplo de $${divisor}$ más cercano a $${dividend}$ sin pasarse: $${divisor} \\times ${quotient} = ${divisor * quotient}$.\n2. Restamos para hallar el residuo: $${dividend} - ${divisor * quotient} = ${remainder}$.`,
+      goldenRule: 'El residuo SIEMPRE debe ser menor que el divisor ($r < d$).',
+      lifelineHint: `Calcula ${divisor} × ${quotient} y mira cuánto falta para llegar a ${dividend}.`
+    };
+  }
+
+  private static buildBasProblemas4Ops(uid: string): GeneratedMathAppliedQuestion {
+    const unitPrice = pickOne([12, 15, 18, 25]);
+    const qty = pickOne([3, 4, 5]);
+    const totalCost = unitPrice * qty;
+    const paidWith = totalCost < 100 ? 100 : 200;
+    const change = paidWith - totalCost;
+
+    return {
+      id: uid,
+      templateId: 'BAS_PROBLEMAS_4_OPS',
+      questionLatex: `Compras **${qty} libros** a **Bs. ${unitPrice}** cada uno y pagas con un billete de **Bs. ${paidWith}**. ¿Cuánto cambio te deben devolver?`,
+      options: shuffleChoices(
+        [
+          {
+            text: `Bs. $${change}$`,
+            isCorrect: true,
+            explanation: `Correcto: gastas $${qty} \\times ${unitPrice} = \\text{Bs. } ${totalCost}$, y tu cambio es $${paidWith} - ${totalCost} = \\text{Bs. } ${change}$.`
+          },
+          {
+            text: `Bs. $${totalCost}$`,
+            isCorrect: false,
+            explanation: `Bs. ${totalCost} es lo que cuesta tu compra, pero la pregunta pide cuánto CAMBIO te devuelven.`
+          },
+          {
+            text: `Bs. $${paidWith - unitPrice}$`,
+            isCorrect: false,
+            explanation: `Solo cobraste 1 libro en vez de multiplicar por ${qty} libros.`
+          },
+          {
+            text: `Bs. $${change + 10}$`,
+            isCorrect: false,
+            explanation: `Revisa la resta con préstamo: $${paidWith} - ${totalCost} = ${change}$.`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Paso 1 (Multiplicación): costo total = $${qty} \\times ${unitPrice} = ${totalCost}$ Bs.\n2. Paso 2 (Resta): cambio = $${paidWith} - ${totalCost} = ${change}$ Bs.`,
+      goldenRule: 'En problemas cotidianos: (1) multiplica para hallar el total gastado, (2) resta al billete con el que pagas.',
+      lifelineHint: `Primero calcula cuánto cuestan los ${qty} libros juntos (${qty} × ${unitPrice}) y réstalo de ${paidWith}.`
+    };
+  }
+
+  // ==================== CAMPAMENTO 2: DECIMALES, FRACCIONES Y PORCENTAJES ====================
 
   private static buildDecValorPosicional(uid: string): GeneratedMathAppliedQuestion {
     const filled = pickOne([7, 15, 24, 35, 42, 58, 63, 75, 84, 90]);

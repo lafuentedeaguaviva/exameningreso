@@ -64,6 +64,7 @@ const WEEKDAYS_ORDERED: ReadonlyArray<{
  */
 const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
   [
+    'camp-mat-basicas',
     'camp-mat-decimales',
     'camp-mat-aritmetica',
     'camp-mat-unidades',
@@ -122,7 +123,7 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
       prompt: 'Resuelve 2 niveles en la Balanza Interactiva de Ecuaciones'
     };
   }
-  if (campId === 'camp-mat-aritmetica' || campId === 'camp-mat-regla-tres') {
+  if (campId === 'camp-mat-basicas' || campId === 'camp-mat-aritmetica' || campId === 'camp-mat-regla-tres') {
     return {
       toolId: 'MATH_BLITZ_60_GAME',
       prompt: 'Juega 1 ronda de 60s en el Reto Relámpago de Combos'
