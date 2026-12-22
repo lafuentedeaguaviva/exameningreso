@@ -17,6 +17,18 @@ ALTER TABLE public.materias
 
 CREATE INDEX IF NOT EXISTS idx_materias_padre ON public.materias(materia_padre_id);
 
+-- Garantizar que las 5 Macro-Materias padre (nivel 1) existan antes de insertar sus ramas hijas
+INSERT INTO public.materias (
+  id, nombre, codigo, area_conocimiento, color_hex, icono,
+  materia_padre_id, nivel_jerarquia, disponible_campamentos, orden_visual
+) VALUES
+  ('mat', 'Matemáticas', 'MAT', 'CIENCIAS_EXACTAS', '#F59E0B', 'Calculator', NULL, 1, true, 1),
+  ('fis', 'Física', 'FIS', 'CIENCIAS_EXACTAS', '#8B5CF6', 'Zap', NULL, 1, true, 2),
+  ('qui', 'Química', 'QUI', 'CIENCIAS_SALUD', '#EC4899', 'FlaskConical', NULL, 1, true, 3),
+  ('bio', 'Biología', 'BIO', 'CIENCIAS_SALUD', '#10B981', 'Dna', NULL, 1, true, 4),
+  ('leng', 'Lenguaje y Comunicación', 'LEN', 'HUMANIDADES', '#3B82F6', 'BookOpen', NULL, 1, true, 5)
+ON CONFLICT (id) DO NOTHING;
+
 -- Semillas de Ramas Hoja (nivel_jerarquia = 2) vinculadas a sus Macro-Materias
 INSERT INTO public.materias (
   id, nombre, codigo, area_conocimiento, color_hex, icono,
