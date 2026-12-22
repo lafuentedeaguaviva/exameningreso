@@ -70,7 +70,7 @@ export const CAMP_GAME_LAB_BLUEPRINTS: ReadonlyArray<CampGameLabNodeBlueprint> =
   {
     id: 'lab-mat-fracciones-pintor',
     campId: 'camp-mat-fracciones',
-    insertAfterLessonOrder: 1,
+    insertAfterLessonOrder: 2,
     title: 'Laboratorio: Pinta la Fracción Exacta',
     subtitle: 'Toca las barras visuales hasta formar 3 fracciones',
     config: {
@@ -79,6 +79,20 @@ export const CAMP_GAME_LAB_BLUEPRINTS: ReadonlyArray<CampGameLabNodeBlueprint> =
       emoji: '🎨',
       goalPrompt: 'Pinta exactamente 3 fracciones objetivo en la barra',
       targetWins: 3
+    }
+  },
+  {
+    id: 'lab-mat-fracciones-blitz',
+    campId: 'camp-mat-fracciones',
+    insertAfterLessonOrder: 6,
+    title: 'Juego Relámpago: Desafío Final de Fracciones',
+    subtitle: 'Consolida fracciones antes de tu Examen de Certificación',
+    config: {
+      engine: 'FRACTION_PAINTER',
+      toolId: 'FRACTION_DECIMAL_PAINTER',
+      emoji: '⚡',
+      goalPrompt: 'Completa 4 retos rápidos de fracciones visuales',
+      targetWins: 4
     }
   },
   // 4. Decimales sin Errores

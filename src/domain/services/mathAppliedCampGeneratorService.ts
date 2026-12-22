@@ -56,7 +56,17 @@ export type MathAppliedTemplateId =
   | 'FUN_PARABOLA_VERTICE'
   | 'FIN_PRESUPUESTO_AHORRO'
   | 'FIN_COMPARAR_OFERTAS'
-  | 'FIN_INTERES_SIMPLE';
+  | 'FIN_INTERES_SIMPLE'
+  // Bloque A: Lecciones específicas de Mult/Div, Fracciones (MCM, Mixtas, Homogéneas) y Decimales
+  | 'BAS_MULT_DOS_CIFRAS'
+  | 'BAS_DIV_DOS_CIFRAS'
+  | 'FRAC_PROPIA_IMPROPIA_MIXTA'
+  | 'FRAC_HOMOGENEAS'
+  | 'FRAC_MCM_HETEROGENEAS'
+  | 'FRAC_MULTIPLICACION_SOLA'
+  | 'FRAC_DIVISION_PROBLEMAS'
+  | 'DEC_DIVISION_SOLA'
+  | 'DEC_REDONDEO_COMPARACION';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -245,6 +255,24 @@ export class MathAppliedCampGeneratorService {
         return this.buildFinCompararOfertas(uid);
       case 'FIN_INTERES_SIMPLE':
         return this.buildFinInteresSimple(uid);
+      case 'BAS_MULT_DOS_CIFRAS':
+        return this.buildBasMultDosCifras(uid);
+      case 'BAS_DIV_DOS_CIFRAS':
+        return this.buildBasDivDosCifras(uid);
+      case 'FRAC_PROPIA_IMPROPIA_MIXTA':
+        return this.buildFracPropiaImpropiaMixta(uid);
+      case 'FRAC_HOMOGENEAS':
+        return this.buildFracHomogeneas(uid);
+      case 'FRAC_MCM_HETEROGENEAS':
+        return this.buildFracMcmHeterogeneas(uid);
+      case 'FRAC_MULTIPLICACION_SOLA':
+        return this.buildFracMultiplicacionSola(uid);
+      case 'FRAC_DIVISION_PROBLEMAS':
+        return this.buildFracDivisionProblemas(uid);
+      case 'DEC_DIVISION_SOLA':
+        return this.buildDecDivisionSola(uid);
+      case 'DEC_REDONDEO_COMPARACION':
+        return this.buildDecRedondeoComparacion(uid);
     }
   }
 
@@ -1904,6 +1932,330 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Fórmula de interés simple: $I = C \\cdot r \\cdot t$.\n2. $I = ${capital} \\times \\frac{${rate}}{100} \\times ${years} = ${interest}$ Bs.`,
       goldenRule: 'Interés simple: $I = \\frac{\\text{Capital} \\times \\text{Tasa (\\%)} \\times \\text{Tiempo}}{100}$.',
       lifelineHint: `Calcula el ${rate}% de ${capital} (1 año) y multiplícalo por ${years} años.`
+    };
+  }
+
+  // ==================== BLOQUE A: LECCIONES ESPECÍFICAS ====================
+
+  private static buildBasMultDosCifras(uid: string): GeneratedMathAppliedQuestion {
+    const a = randInt(14, 48);
+    const b = randInt(12, 29);
+    const units = b % 10;
+    const tens = Math.floor(b / 10) * 10;
+    const p1 = a * units;
+    const p2 = a * tens;
+    const ans = a * b;
+    const forgotZero = p1 + a * Math.floor(b / 10);
+    return {
+      id: uid,
+      templateId: 'BAS_MULT_DOS_CIFRAS',
+      questionLatex: `Multiplica por 2 cifras (recuerda el cero escalera al pasar a las decenas): $$${a} \\times ${b}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$${ans}$`, isCorrect: true, explanation: `Correcto: $${a} \\times ${units} = ${p1}$ y $${a} \\times ${tens} = ${p2}$ → $${p1} + ${p2} = ${ans}$.` },
+          { text: `$${forgotZero}$`, isCorrect: false, explanation: `Olvidaste correr un lugar (poner el 0) al multiplicar por la decena $${tens}$.` },
+          { text: `$${ans + 10}$`, isCorrect: false, explanation: `Error de llevada en las decenas: revisa la suma parcial $${p1} + ${p2}$.` },
+          { text: `$${Math.max(10, ans - a)}$`, isCorrect: false, explanation: `Multiplicaste por ${b - 1} en lugar de ${b}.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Multiplicamos por las unidades: $${a} \\times ${units} = ${p1}$.\n2. Multiplicamos por las decenas (agregando un 0): $${a} \\times ${tens} = ${p2}$.\n3. Sumamos ambos resultados: $${p1} + ${p2} = ${ans}$.`,
+      goldenRule: 'Al multiplicar por la segunda cifra (decenas), SIEMPRE deja un espacio (o 0) a la derecha antes de sumar.',
+      lifelineHint: `Separa ${b} en ${tens} + ${units}: calcula ${a}×${tens} y súmale ${a}×${units}.`
+    };
+  }
+
+  private static buildBasDivDosCifras(uid: string): GeneratedMathAppliedQuestion {
+    const divisor = pickOne([12, 15, 16, 18, 24, 25]);
+    const quotient = randInt(6, 18);
+    const dividend = divisor * quotient;
+    return {
+      id: uid,
+      templateId: 'BAS_DIV_DOS_CIFRAS',
+      questionLatex: `Calcula la división exacta con divisor de 2 cifras: $$${dividend} \\div ${divisor}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$${quotient}$`, isCorrect: true, explanation: `Correcto: $${divisor} \\times ${quotient} = ${dividend}$.` },
+          { text: `$${quotient + 1}$`, isCorrect: false, explanation: `Comprueba: $${divisor} \\times ${quotient + 1} = ${divisor * (quotient + 1)}$ (se pasa de ${dividend}).` },
+          { text: `$${Math.max(2, quotient - 1)}$`, isCorrect: false, explanation: `Comprueba: $${divisor} \\times ${quotient - 1} = ${divisor * (quotient - 1)}$ (falta ${divisor}).` },
+          { text: `$${quotient + 2}$`, isCorrect: false, explanation: `Demasiado grande: $${divisor} \\times ${quotient + 2} = ${divisor * (quotient + 2)}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Estimamos cuántas veces cabe $${divisor}$ en $${dividend}$.\n2. Probamos $${divisor} \\times ${quotient} = ${dividend}$.\n3. Residuo = 0 → Cociente exacto = **${quotient}**.`,
+      goldenRule: 'Usa la prueba inversa para verificar al instante: Cociente × Divisor debe dar el Dividendo.',
+      lifelineHint: `Piensa: ¿qué número multiplicado por ${divisor} termina igual que ${dividend}?`
+    };
+  }
+
+  private static buildFracPropiaImpropiaMixta(uid: string): GeneratedMathAppliedQuestion {
+    const den = pickOne([3, 4, 5, 6, 7]);
+    const whole = randInt(1, 4);
+    const rem = randInt(1, den - 1);
+    const num = whole * den + rem;
+    const toMixed = randInt(0, 1) === 0;
+
+    if (toMixed) {
+      return {
+        id: uid,
+        templateId: 'FRAC_PROPIA_IMPROPIA_MIXTA',
+        questionLatex: `Convierte la fracción impropia a **número mixto** (entero + fracción): $$\\frac{${num}}{${den}}$$`,
+        options: shuffleChoices(
+          [
+            { text: `$${whole}\\frac{${rem}}{${den}}$`, isCorrect: true, explanation: `Correcto: $${num} \\div ${den} = ${whole}$ enteros y sobran $${rem}$ → $${whole}\\frac{${rem}}{${den}}$.` },
+            { text: `$${rem}\\frac{${whole}}{${den}}$`, isCorrect: false, explanation: `Invertiste el entero ($${whole}$) con el residuo ($${rem}$).` },
+            { text: `$${whole + 1}\\frac{${rem}}{${den}}$`, isCorrect: false, explanation: `Con ${whole + 1} enteros ya tendrías ${(whole + 1) * den} partes, que se pasa de ${num}.` },
+            { text: `$${whole}\\frac{${den - rem}}{${den}}$`, isCorrect: false, explanation: `El residuo es $${num} - ${whole * den} = ${rem}$, no $${den - rem}$.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Dividimos numerador entre denominador: $${num} \\div ${den} = ${whole}$ y sobra $${rem}$.\n2. El cociente ($${whole}$) es el entero, el residuo ($${rem}$) va arriba y el denominador ($${den}$) se mantiene → $${whole}\\frac{${rem}}{${den}}$.`,
+        goldenRule: 'Fracción impropia → Mixto: divide numerador ÷ denominador. Cociente = entero, Residuo = nuevo numerador.',
+        lifelineHint: `¿Cuántas veces completas cabe ${den} dentro de ${num}? Lo que sobra queda arriba.`
+      };
+    }
+
+    return {
+      id: uid,
+      templateId: 'FRAC_PROPIA_IMPROPIA_MIXTA',
+      questionLatex: `Convierte el número mixto a **fracción impropia**: $$${whole}\\frac{${rem}}{${den}}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$\\frac{${num}}{${den}}$`, isCorrect: true, explanation: `Correcto: $(${whole} \\times ${den}) + ${rem} = ${num}$ → $\\frac{${num}}{${den}}$.` },
+          { text: `$\\frac{${whole + rem}}{${den}}$`, isCorrect: false, explanation: `Sumaste el entero con el numerador sin multiplicar por el denominador $${den}$.` },
+          { text: `$\\frac{${whole * rem + den}}{${den}}$`, isCorrect: false, explanation: `Se multiplica entero × denominador (no entero × numerador).` },
+          { text: `$\\frac{${num}}{${whole}}$`, isCorrect: false, explanation: `El denominador SIEMPRE se mantiene igual ($${den}$).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Multiplicamos el entero por el denominador: $${whole} \\times ${den} = ${whole * den}$.\n2. Sumamos el numerador: $${whole * den} + ${rem} = ${num}$.\n3. Mantenemos el denominador $${den}$ → $\\frac{${num}}{${den}}$.`,
+      goldenRule: 'Mixto → Impropia: $(\\text{Entero} \\times \\text{Denominador}) + \\text{Numerador}$, manteniendo el mismo denominador.',
+      lifelineHint: `Multiplica ${whole} × ${den} y súmale ${rem}.`
+    };
+  }
+
+  private static buildFracHomogeneas(uid: string): GeneratedMathAppliedQuestion {
+    const den = pickOne([5, 7, 8, 9, 10, 12]);
+    const isAdd = randInt(0, 1) === 0;
+    const a = isAdd ? randInt(1, Math.floor(den / 2)) : randInt(Math.ceil(den / 2) + 1, den - 1);
+    const b = isAdd ? randInt(1, den - a - 1) : randInt(1, a - 1);
+    const resNum = isAdd ? a + b : a - b;
+    const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+    const g = gcd(resNum, den);
+    const simpNum = resNum / g;
+    const simpDen = den / g;
+    const correctLatex = `$\\frac{${simpNum}}{${simpDen}}$`;
+    const wrongSumDen = `$\\frac{${resNum}}{${isAdd ? den * 2 : 1}}$`;
+
+    return {
+      id: uid,
+      templateId: 'FRAC_HOMOGENEAS',
+      questionLatex: `Resuelve la operación con **fracciones homogéneas** (igual denominador) y simplifica si es posible: $$\\frac{${a}}{${den}} ${isAdd ? '+' : '-'} \\frac{${b}}{${den}}$$`,
+      options: shuffleChoices(
+        [
+          { text: correctLatex, isCorrect: true, explanation: `Correcto: se conserva el denominador $${den}$ y operamos arriba: $${a} ${isAdd ? '+' : '-'} ${b} = ${resNum}$${g > 1 ? `, simplificado = $\\frac{${simpNum}}{${simpDen}}$` : ''}.` },
+          { text: wrongSumDen, isCorrect: false, explanation: `¡Trampa clásica! NUNCA se suman ni se restan los denominadores cuando son iguales.` },
+          { text: `$\\frac{${resNum + 1}}{${den}}$`, isCorrect: false, explanation: `Revisa la cuenta de los numeradores: $${a} ${isAdd ? '+' : '-'} ${b} = ${resNum}$.` },
+          { text: `$\\frac{${Math.max(1, resNum - 1)}}{${den}}$`, isCorrect: false, explanation: `Te faltó o sobró 1 en el numerador.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Como ambas fracciones tienen el mismo denominador ($${den}$), lo copiamos igual.\n2. Operamos solo arriba: $${a} ${isAdd ? '+' : '-'} ${b} = ${resNum}$ → $\\frac{${resNum}}{${den}}$${g > 1 ? `.\n3. Simplificamos dividiendo entre ${g}: $\\frac{${simpNum}}{${simpDen}}$.` : '.'}`,
+      goldenRule: 'Fracciones homogéneas: conserva el MISMO denominador y solo suma o resta los numeradores.',
+      lifelineHint: `El número de abajo (${den}) NO cambia. Solo calcula ${a} ${isAdd ? '+' : '-'} ${b}.`
+    };
+  }
+
+  private static buildFracMcmHeterogeneas(uid: string): GeneratedMathAppliedQuestion {
+    const scenarios = [
+      { a: 1, b: 4, c: 1, d: 6, op: '+' as const, mcm: 12, num1: 3, num2: 2, resN: 5, resD: 12 },
+      { a: 5, b: 6, c: 1, d: 4, op: '-' as const, mcm: 12, num1: 10, num2: 3, resN: 7, resD: 12 },
+      { a: 1, b: 3, c: 1, d: 6, op: '+' as const, mcm: 6, num1: 2, num2: 1, resN: 1, resD: 2 },
+      { a: 3, b: 4, c: 1, d: 8, op: '-' as const, mcm: 8, num1: 6, num2: 1, resN: 5, resD: 8 },
+      { a: 2, b: 5, c: 3, d: 10, op: '+' as const, mcm: 10, num1: 4, num2: 3, resN: 7, resD: 10 },
+      { a: 5, b: 8, c: 1, d: 6, op: '-' as const, mcm: 24, num1: 15, num2: 4, resN: 11, resD: 24 }
+    ];
+    const s = pickOne(scenarios);
+    const wrongDirect = `$\\frac{${s.op === '+' ? s.a + s.c : Math.abs(s.a - s.c)}}{${s.op === '+' ? s.b + s.d : Math.abs(s.b - s.d)}}$`;
+
+    return {
+      id: uid,
+      templateId: 'FRAC_MCM_HETEROGENEAS',
+      questionLatex: `Resuelve usando el **Mínimo Común Múltiplo (MCM)** de los denominadores y simplifica: $$\\frac{${s.a}}{${s.b}} ${s.op} \\frac{${s.c}}{${s.d}}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$\\frac{${s.resN}}{${s.resD}}$`, isCorrect: true, explanation: `Correcto: $\\text{MCM}(${s.b}, ${s.d}) = ${s.mcm}$. Convertimos a $\\frac{${s.num1}}{${s.mcm}} ${s.op} \\frac{${s.num2}}{${s.mcm}} = \\frac{${s.op === '+' ? s.num1 + s.num2 : s.num1 - s.num2}}{${s.mcm}}$ = $\\frac{${s.resN}}{${s.resD}}$.` },
+          { text: wrongDirect, isCorrect: false, explanation: `¡Error clásico! No puedes sumar/restar denominadores directo sin hallar primero el MCM.` },
+          { text: `$\\frac{${s.resN + 1}}{${s.mcm}}$`, isCorrect: false, explanation: `Revisa el paso de dividir el MCM ($${s.mcm}$) entre cada denominador y multiplicar por su numerador.` },
+          { text: `$\\frac{${s.a + s.c}}{${s.mcm}}$`, isCorrect: false, explanation: `Hallaste bien el MCM ($${s.mcm}$), pero olvidaste multiplicar cada numerador por su factor.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Hallamos el $\\text{MCM}(${s.b}, ${s.d}) = ${s.mcm}$.\n2. Dividimos ${s.mcm} entre cada denominador y multiplicamos arriba: $\\frac{${s.num1}}{${s.mcm}} ${s.op} \\frac{${s.num2}}{${s.mcm}}$.\n3. Operamos arriba: $\\frac{${s.op === '+' ? s.num1 + s.num2 : s.num1 - s.num2}}{${s.mcm}}$${s.resD !== s.mcm ? ` = $\\frac{${s.resN}}{${s.resD}}$` : ''}.`,
+      goldenRule: 'Con MCM: 1) Halla MCM de denominadores, 2) Divide el MCM por el de abajo y multiplica por el de arriba, 3) Suma/resta.',
+      lifelineHint: `El MCM de ${s.b} y ${s.d} es ${s.mcm}. Convierte ambas fracciones a denominador ${s.mcm}.`
+    };
+  }
+
+  private static buildFracMultiplicacionSola(uid: string): GeneratedMathAppliedQuestion {
+    const isOfQuantity = randInt(0, 1) === 0;
+    if (isOfQuantity) {
+      const den = pickOne([4, 5, 6, 8]);
+      const num = randInt(2, den - 1);
+      const mult = randInt(3, 12);
+      const total = den * mult * 2;
+      const ans = (num * total) / den;
+      return {
+        id: uid,
+        templateId: 'FRAC_MULTIPLICACION_SOLA',
+        questionLatex: `Calcula la fracción de una cantidad (la palabra **"de"** significa multiplicar): $$\\frac{${num}}{${den}} \\text{ de } ${total}$$`,
+        options: shuffleChoices(
+          [
+            { text: `$${ans}$`, isCorrect: true, explanation: `Correcto: dividimos $${total} \\div ${den} = ${total / den}$ y multiplicamos por $${num}$ → $${ans}$.` },
+            { text: `$${total / den}$`, isCorrect: false, explanation: `Ese valor es solo $\\frac{1}{${den}}$ de ${total}; falta multiplicar por ${num}.` },
+            { text: `$${ans + den}$`, isCorrect: false, explanation: `Revisa la multiplicación $(${total} \\div ${den}) \\times ${num}$.` },
+            { text: `$${Math.round((den * total) / num)}$`, isCorrect: false, explanation: `Invertiste la fracción: se divide entre el de abajo (${den}) y se multiplica por el de arriba (${num}).` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Dividimos el total entre el denominador: $${total} \\div ${den} = ${total / den}$.\n2. Multiplicamos por el numerador: $${total / den} \\times ${num} = ${ans}$.`,
+        goldenRule: 'La palabra "DE" en fracciones significa MULTIPLICAR: divide por el de abajo y multiplica por el de arriba.',
+        lifelineHint: `Primero calcula ${total} ÷ ${den} y luego multiplica el resultado por ${num}.`
+      };
+    }
+
+    const a = pickOne([2, 3, 4]);
+    const b = pickOne([5, 7]);
+    const c = pickOne([3, 5]);
+    const d = pickOne([4, 8]);
+    const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+    const rawN = a * c;
+    const rawD = b * d;
+    const g = gcd(rawN, rawD);
+    return {
+      id: uid,
+      templateId: 'FRAC_MULTIPLICACION_SOLA',
+      questionLatex: `Multiplica las fracciones (recto: numerador×numerador y denominador×denominador) y simplifica: $$\\frac{${a}}{${b}} \\times \\frac{${c}}{${d}}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$\\frac{${rawN / g}}{${rawD / g}}$`, isCorrect: true, explanation: `Correcto: $\\frac{${a}\\times ${c}}{${b}\\times ${d}} = \\frac{${rawN}}{${rawD}}$${g > 1 ? ` = $\\frac{${rawN / g}}{${rawD / g}}$` : ''}.` },
+          { text: `$\\frac{${a * d}}{${b * c}}$`, isCorrect: false, explanation: `Multiplicaste en cruz (eso es solo para DIVISIÓN). En multiplicación se multiplica recto.` },
+          { text: `$\\frac{${a + c}}{${b + d}}$`, isCorrect: false, explanation: `Sumaste los números en lugar de multiplicarlos.` },
+          { text: `$\\frac{${rawN / g + 1}}{${rawD / g}}$`, isCorrect: false, explanation: `Revisa la multiplicación del numerador: $${a} \\times ${c} = ${rawN}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Multiplicamos recto: arriba $${a} \\times ${c} = ${rawN}$, abajo $${b} \\times ${d} = ${rawD}$.\n2. Simplificamos: $\\frac{${rawN / g}}{${rawD / g}}$.`,
+      goldenRule: 'Multiplicación de fracciones = RECTO (arriba × arriba y abajo × abajo).',
+      lifelineHint: `Multiplica ${a}×${c} arriba y ${b}×${d} abajo.`
+    };
+  }
+
+  private static buildFracDivisionProblemas(uid: string): GeneratedMathAppliedQuestion {
+    const a = pickOne([2, 3, 4]);
+    const b = pickOne([3, 5]);
+    const c = pickOne([1, 2]);
+    const d = pickOne([4, 5, 7]);
+    const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+    const rawN = a * d;
+    const rawD = b * c;
+    const g = gcd(rawN, rawD);
+    return {
+      id: uid,
+      templateId: 'FRAC_DIVISION_PROBLEMAS',
+      questionLatex: `Divide las fracciones (invierte la segunda fracción y multiplica recto) y simplifica: $$\\frac{${a}}{${b}} \\div \\frac{${c}}{${d}}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$\\frac{${rawN / g}}{${rawD / g}}$`, isCorrect: true, explanation: `Correcto: $\\frac{${a}}{${b}} \\times \\frac{${d}}{${c}} = \\frac{${rawN}}{${rawD}}$${g > 1 ? ` = $\\frac{${rawN / g}}{${rawD / g}}$` : ''}.` },
+          { text: `$\\frac{${a * c}}{${b * d}}$`, isCorrect: false, explanation: `Multiplicaste recto sin invertir la segunda fracción.` },
+          { text: `$\\frac{${rawD / g}}{${rawN / g}}$`, isCorrect: false, explanation: `Invertiste la primera fracción en vez de la segunda.` },
+          { text: `$\\frac{${rawN / g + 1}}{${rawD / g}}$`, isCorrect: false, explanation: `Revisa el producto cruzado $${a} \\times ${d} = ${rawN}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Conservamos la primera fracción ($\\frac{${a}}{${b}}$), cambiamos $\\div$ por $\\times$ e invertimos la segunda ($\\frac{${d}}{${c}}$).\n2. Multiplicamos recto: $\\frac{${rawN}}{${rawD}}$ = $\\frac{${rawN / g}}{${rawD / g}}$.`,
+      goldenRule: 'División de fracciones: "Conserva, Cambia a ×, Voltea la segunda" (o multiplica en cruz).',
+      lifelineHint: `Voltea la segunda fracción a ${d}/${c} y multiplica recto.`
+    };
+  }
+
+  private static buildDecDivisionSola(uid: string): GeneratedMathAppliedQuestion {
+    const cases = [
+      { a: '4.8', b: '0.4', ans: '12', wrong1: '1.2', wrong2: '0.12', wrong3: '24', step: '48 ÷ 4 = 12' },
+      { a: '6', b: '0.5', ans: '12', wrong1: '3', wrong2: '1.2', wrong3: '30', step: '60 ÷ 5 = 12' },
+      { a: '7.5', b: '1.5', ans: '5', wrong1: '0.5', wrong2: '50', wrong3: '4.5', step: '75 ÷ 15 = 5' },
+      { a: '3.6', b: '0.6', ans: '6', wrong1: '0.6', wrong2: '60', wrong3: '3', step: '36 ÷ 6 = 6' },
+      { a: '9.6', b: '0.8', ans: '12', wrong1: '1.2', wrong2: '8', wrong3: '14', step: '96 ÷ 8 = 12' }
+    ];
+    const item = pickOne(cases);
+    return {
+      id: uid,
+      templateId: 'DEC_DIVISION_SOLA',
+      questionLatex: `Divide los decimales (corre la coma igual en ambos números para quitar la coma del divisor): $$${item.a} \\div ${item.b}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$${item.ans}$`, isCorrect: true, explanation: `Correcto: al correr 1 lugar la coma en ambos números queda $${item.step}$.` },
+          { text: `$${item.wrong1}$`, isCorrect: false, explanation: `Corriste la coma solo en el divisor o pusiste una coma extra al resultado.` },
+          { text: `$${item.wrong2}$`, isCorrect: false, explanation: `Verifica cuántas veces cabe ${item.b} dentro de ${item.a}.` },
+          { text: `$${item.wrong3}$`, isCorrect: false, explanation: `Revisa la división entera equivalente: $${item.step}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Multiplicamos dividendo y divisor por 10 para eliminar la coma del divisor.\n2. Nos queda la división exacta: $${item.step}$.`,
+      goldenRule: 'Para dividir con coma en el divisor, corre la coma el MISMO número de lugares en ambos números.',
+      lifelineHint: `Multiplica los dos números por 10 para que desaparezca la coma: queda ${item.step.split('=')[0]}.`
+    };
+  }
+
+  private static buildDecRedondeoComparacion(uid: string): GeneratedMathAppliedQuestion {
+    const isCompare = randInt(0, 1) === 0;
+    if (isCompare) {
+      const pairs = [
+        { opts: ['0.6', '0.58', '0.09', '0.499'], ans: '0.6', exp: '$0.6 = 0.600$, que es mayor que $0.580$, $0.499$ y $0.090$.' },
+        { opts: ['0.5', '0.25', '0.45', '0.08'], ans: '0.5', exp: '$0.5 = 0.50$, que es mayor que $0.45$, $0.25$ y $0.08$.' },
+        { opts: ['1.2', '1.19', '1.08', '1.15'], ans: '1.2', exp: '$1.2 = 1.20$, que le gana a $1.19$, $1.15$ y $1.08$.' }
+      ];
+      const p = pickOne(pairs);
+      return {
+        id: uid,
+        templateId: 'DEC_REDONDEO_COMPARACION',
+        questionLatex: `¿Cuál de los siguientes números decimales es el **MAYOR**? *(Tip: rellena con ceros para compararlos con la misma cantidad de cifras)*`,
+        options: shuffleChoices(
+          p.opts.map(o => ({
+            text: `$${o}$`,
+            isCorrect: o === p.ans,
+            explanation: o === p.ans ? `Correcto: ${p.exp}` : `Cuidado con la trampa visual: tener más cifras no lo hace mayor. ${p.exp}`
+          })),
+          uid
+        ),
+        stepByStepSolution: `1. Igualamos la cantidad de decimales agregando ceros a la derecha.\n2. ${p.exp}`,
+        goldenRule: 'Para comparar decimales, agrega ceros a la derecha hasta que todos tengan el mismo largo (0.5 = 0.50 > 0.25).',
+        lifelineHint: 'Agrégale ceros a la derecha al número más corto (ej. 0.5 → 0.50) y compara.'
+      };
+    }
+
+    const rounds = [
+      { raw: '3.47', ans: '3.5', w1: '3.4', w2: '3.40', w3: '4.0', why: 'Como la centésima es 7 (≥ 5), el 4 sube a 5 → 3.5.' },
+      { raw: '6.82', ans: '6.8', w1: '6.9', w2: '7.0', w3: '6.0', why: 'Como la centésima es 2 (< 5), el 8 se queda igual → 6.8.' },
+      { raw: '2.36', ans: '2.4', w1: '2.3', w2: '2.0', w3: '3.0', why: 'Como la centésima es 6 (≥ 5), el 3 sube a 4 → 2.4.' }
+    ];
+    const r = pickOne(rounds);
+    return {
+      id: uid,
+      templateId: 'DEC_REDONDEO_COMPARACION',
+      questionLatex: `Redondea el número decimal **$${r.raw}$** a las **décimas** (1 cifra después de la coma):`,
+      options: shuffleChoices(
+        [
+          { text: `$${r.ans}$`, isCorrect: true, explanation: `Correcto: ${r.why}` },
+          { text: `$${r.w1}$`, isCorrect: false, explanation: `Revisa la cifra que sigue a las décimas: ${r.why}` },
+          { text: `$${r.w2}$`, isCorrect: false, explanation: `No redondees al entero; la pregunta pide a las DÉCIMAS (1 cifra tras la coma).` },
+          { text: `$${r.w3}$`, isCorrect: false, explanation: `Demasiado lejos de ${r.raw}.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Miramos la cifra siguiente (centésimas).\n2. ${r.why}`,
+      goldenRule: 'Regla del redondeo: si la cifra siguiente es 5 o más (5, 6, 7, 8, 9), sube +1; si es menor que 5, se queda igual.',
+      lifelineHint: 'Mira el segundo número después de la coma: ¿es 5 o mayor?'
     };
   }
 }
