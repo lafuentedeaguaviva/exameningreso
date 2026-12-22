@@ -1,8 +1,9 @@
 /**
- * Servicio persistente de Historial de Calificaciones y Evolución por Campamento.
- * Registra cada intento de lección (nota + ejercicios) y cada intento de Examen Final
- * para mostrar evolución real (nota anterior -> nota actual) al estudiante y a los papás.
+ * Servicio persistente (Supabase-First por usuario + caché local por usuario)
+ * de Historial de Calificaciones y Evolución por Campamento.
  */
+import { getActiveCloudUserId, scopedUserKey } from './userSessionScope';
+import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 
 export interface TopicAttemptHistoryEntry {
   readonly topicId: string;
@@ -29,7 +30,7 @@ const HISTORY_STORAGE_KEY = 'selah_camp_grades_history_v1';
 
 function readStore(): StoredCampHistory {
   try {
-    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    const raw = localStorage.getItem(scopedUserKey(HISTORY_STORAGE_KEY));
     if (!raw) return { topicAttempts: {}, examAttempts: {} };
     const parsed = JSON.parse(raw);
     return {
@@ -43,7 +44,7 @@ function readStore(): StoredCampHistory {
 
 function writeStore(store: StoredCampHistory): void {
   try {
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(store));
+    localStorage.setItem(scopedUserKey(HISTORY_STORAGE_KEY), JSON.stringify(store));
   } catch {
     // Ignorar errores de cuota
   }
@@ -53,18 +54,43 @@ export class CampProgressHistoryService {
   public static recordTopicAttempt(
     topicId: string,
     scorePct: number,
-    exerciseCount: number
+    exerciseCount: number,
+    campId: string = 'camp'
   ): void {
+    const nowIso = new Date().toISOString();
+    const cleanScore = Math.round(scorePct);
+    const cleanCount = Math.max(1, exerciseCount);
+
     const store = readStore();
     const list = store.topicAttempts[topicId] ? [...store.topicAttempts[topicId]] : [];
     list.push({
       topicId,
-      scorePct: Math.round(scorePct),
-      exerciseCount: Math.max(1, exerciseCount),
-      timestampIso: new Date().toISOString()
+      scorePct: cleanScore,
+      exerciseCount: cleanCount,
+      timestampIso: nowIso
     });
     store.topicAttempts[topicId] = list.slice(-20);
     writeStore(store);
+
+    const cloudUserId = getActiveCloudUserId();
+    if (!cloudUserId || !supabaseWrapper.hasActiveConnection()) return;
+    const client = supabaseWrapper.getClient();
+    if (!client) return;
+
+    void client
+      .from('campamentos_historial_notas')
+      .insert({
+        usuario_id: cloudUserId,
+        tipo: 'TEMA',
+        campamento_id: campId,
+        tema_id: topicId,
+        nota_pct: cleanScore,
+        aciertos: Math.round((cleanScore / 100) * cleanCount),
+        total_ejercicios: cleanCount,
+        aprobado: cleanScore >= 70,
+        fecha_creacion: nowIso
+      })
+      .then(() => undefined, () => undefined);
   }
 
   public static recordFinalExamAttempt(
@@ -74,18 +100,92 @@ export class CampProgressHistoryService {
     totalCount: number,
     passed: boolean
   ): void {
+    const nowIso = new Date().toISOString();
+    const cleanScore = Math.round(scorePct);
+
     const store = readStore();
     const list = store.examAttempts[campId] ? [...store.examAttempts[campId]] : [];
     list.push({
       campId,
-      scorePct: Math.round(scorePct),
+      scorePct: cleanScore,
       correctCount,
       totalCount,
       passed,
-      timestampIso: new Date().toISOString()
+      timestampIso: nowIso
     });
     store.examAttempts[campId] = list.slice(-15);
     writeStore(store);
+
+    const cloudUserId = getActiveCloudUserId();
+    if (!cloudUserId || !supabaseWrapper.hasActiveConnection()) return;
+    const client = supabaseWrapper.getClient();
+    if (!client) return;
+
+    void client
+      .from('campamentos_historial_notas')
+      .insert({
+        usuario_id: cloudUserId,
+        tipo: 'EXAMEN_FINAL',
+        campamento_id: campId,
+        tema_id: null,
+        nota_pct: cleanScore,
+        aciertos: correctCount,
+        total_ejercicios: totalCount,
+        aprobado: passed,
+        fecha_creacion: nowIso
+      })
+      .then(() => undefined, () => undefined);
+  }
+
+  public static async hydrateFromCloud(): Promise<boolean> {
+    const cloudUserId = getActiveCloudUserId();
+    if (!cloudUserId || !supabaseWrapper.hasActiveConnection()) return false;
+    const client = supabaseWrapper.getClient();
+    if (!client) return false;
+
+    try {
+      const { data, error } = await client
+        .from('campamentos_historial_notas')
+        .select('tipo, campamento_id, tema_id, nota_pct, aciertos, total_ejercicios, aprobado, fecha_creacion')
+        .eq('usuario_id', cloudUserId)
+        .order('fecha_creacion', { ascending: true })
+        .limit(300);
+
+      if (error || !Array.isArray(data) || data.length === 0) return false;
+
+      const topicAttempts: Record<string, TopicAttemptHistoryEntry[]> = {};
+      const examAttempts: Record<string, FinalExamAttemptEntry[]> = {};
+
+      for (const row of data) {
+        const ts = String(row.fecha_creacion || new Date().toISOString());
+        if (row.tipo === 'TEMA' && row.tema_id) {
+          const tid = String(row.tema_id);
+          if (!topicAttempts[tid]) topicAttempts[tid] = [];
+          topicAttempts[tid].push({
+            topicId: tid,
+            scorePct: Number(row.nota_pct || 0),
+            exerciseCount: Number(row.total_ejercicios || 5),
+            timestampIso: ts
+          });
+        } else if (row.tipo === 'EXAMEN_FINAL' && row.campamento_id) {
+          const cid = String(row.campamento_id);
+          if (!examAttempts[cid]) examAttempts[cid] = [];
+          examAttempts[cid].push({
+            campId: cid,
+            scorePct: Number(row.nota_pct || 0),
+            correctCount: Number(row.aciertos || 0),
+            totalCount: Number(row.total_ejercicios || 10),
+            passed: Boolean(row.aprobado),
+            timestampIso: ts
+          });
+        }
+      }
+
+      writeStore({ topicAttempts, examAttempts });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   public static getTopicAttempts(topicId: string): ReadonlyArray<TopicAttemptHistoryEntry> {

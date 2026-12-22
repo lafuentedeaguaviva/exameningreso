@@ -20,6 +20,7 @@ import { CampWorksheetModal } from './CampWorksheetModal';
 import { CampGameLabMissionModal } from './CampGameLabMissionModal';
 import { CampGradesEvolutionModal } from './CampGradesEvolutionModal';
 import { CampWorksheetPdfService } from '../../domain/services/campWorksheetPdfService';
+import { CampProgressHistoryService } from '../../domain/services/campProgressHistoryService';
 import {
   CheckCircle2,
   Lock,
@@ -98,7 +99,11 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
 
   useEffect(() => {
     let mounted = true;
-    CampsCurriculumService.hydrateTopicProgressFromDb().then(() => {
+    Promise.all([
+      CampsCurriculumService.hydrateTopicProgressFromDb(),
+      CampWorksheetPdfService.hydrateFromCloud(),
+      CampProgressHistoryService.hydrateFromCloud()
+    ]).then(() => {
       if (mounted) setRefreshNonce(prev => prev + 1);
     });
     return () => {

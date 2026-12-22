@@ -125,7 +125,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
     const total = Math.max(1, questions.length);
     const scorePct = Math.round((correctCount / total) * 100);
-    CampProgressHistoryService.recordTopicAttempt(topic.id, scorePct, total);
+    CampProgressHistoryService.recordTopicAttempt(topic.id, scorePct, total, topic.campId);
     const res = await CampsCurriculumService.recordTopicAttempt(topic.id, scorePct, {
       isSufficiencyBypass,
       unlockThresholdPct: topic.unlockThresholdPct

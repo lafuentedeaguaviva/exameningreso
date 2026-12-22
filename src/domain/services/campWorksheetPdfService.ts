@@ -8,6 +8,8 @@ import {
   CampsCurriculumService,
   ResolvedCampTopicNode
 } from './campsCurriculumService';
+import { getActiveCloudUserId, scopedUserKey } from './userSessionScope';
+import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 
 export type WorksheetItemKind = 'VERTICAL_NUMERIC' | 'MULTIPLE_CHOICE';
 
@@ -179,9 +181,13 @@ function generateVerticalArithmeticItems(
 }
 
 export class CampWorksheetPdfService {
+  private static getScopedKey(): string {
+    return scopedUserKey(WORKSHEET_STORAGE_KEY);
+  }
+
   private static readAllSaved(): SavedWorksheetRecord[] {
     try {
-      const raw = localStorage.getItem(WORKSHEET_STORAGE_KEY);
+      const raw = localStorage.getItem(this.getScopedKey());
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -190,14 +196,97 @@ export class CampWorksheetPdfService {
     }
   }
 
-  private static saveRecord(record: SavedWorksheetRecord): void {
+  private static writeAllSaved(records: ReadonlyArray<SavedWorksheetRecord>): void {
     try {
-      const existing = this.readAllSaved().filter(r => r.code !== record.code);
-      const next = [record, ...existing].slice(0, MAX_SAVED_WORKSHEETS);
-      localStorage.setItem(WORKSHEET_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(this.getScopedKey(), JSON.stringify(records.slice(0, MAX_SAVED_WORKSHEETS)));
     } catch {
       // Ignorar cuotas de almacenamiento
     }
+  }
+
+  private static syncWorksheetToCloud(record: SavedWorksheetRecord): void {
+    const cloudUserId = getActiveCloudUserId();
+    if (!cloudUserId || !supabaseWrapper.hasActiveConnection()) return;
+    const client = supabaseWrapper.getClient();
+    if (!client) return;
+
+    void client
+      .from('campamentos_hojas_pdf')
+      .upsert(
+        {
+          usuario_id: cloudUserId,
+          codigo: record.code,
+          tema_id: record.topicId,
+          tema_titulo: record.topicTitle,
+          campamento_nombre: record.campName,
+          items_json: record.items,
+          ultima_nota_pct: record.lastScorePct ?? null,
+          ultimos_aciertos: record.lastCorrectCount ?? null,
+          fecha_comprobacion: record.lastCheckedAtIso ?? null,
+          fecha_creacion: record.createdAtIso
+        },
+        { onConflict: 'usuario_id,codigo' }
+      )
+      .then(() => undefined, () => undefined);
+  }
+
+  public static async hydrateFromCloud(): Promise<boolean> {
+    const cloudUserId = getActiveCloudUserId();
+    if (!cloudUserId || !supabaseWrapper.hasActiveConnection()) return false;
+    const client = supabaseWrapper.getClient();
+    if (!client) return false;
+
+    try {
+      const { data, error } = await client
+        .from('campamentos_hojas_pdf')
+        .select(
+          'codigo, tema_id, tema_titulo, campamento_nombre, items_json, ultima_nota_pct, ultimos_aciertos, fecha_comprobacion, fecha_creacion'
+        )
+        .eq('usuario_id', cloudUserId)
+        .order('fecha_creacion', { ascending: false })
+        .limit(MAX_SAVED_WORKSHEETS);
+
+      if (error || !Array.isArray(data)) return false;
+
+      const byCode = new Map<string, SavedWorksheetRecord>();
+      this.readAllSaved().forEach(r => byCode.set(r.code.toUpperCase(), r));
+
+      for (const row of data) {
+        const code = String(row.codigo || '').toUpperCase();
+        if (!code) continue;
+        const cloudRec: SavedWorksheetRecord = {
+          code,
+          topicId: String(row.tema_id || ''),
+          topicTitle: String(row.tema_titulo || ''),
+          campName: String(row.campamento_nombre || ''),
+          createdAtIso: String(row.fecha_creacion || new Date().toISOString()),
+          items: Array.isArray(row.items_json) ? (row.items_json as WorksheetItem[]) : [],
+          lastScorePct: typeof row.ultima_nota_pct === 'number' ? row.ultima_nota_pct : undefined,
+          lastCorrectCount:
+            typeof row.ultimos_aciertos === 'number' ? row.ultimos_aciertos : undefined,
+          lastCheckedAtIso: row.fecha_comprobacion ? String(row.fecha_comprobacion) : undefined
+        };
+        const existing = byCode.get(code);
+        if (!existing || (cloudRec.lastScorePct !== undefined && existing.lastScorePct === undefined)) {
+          byCode.set(code, cloudRec);
+        }
+      }
+
+      const merged = Array.from(byCode.values()).sort(
+        (a, b) => new Date(b.createdAtIso).getTime() - new Date(a.createdAtIso).getTime()
+      );
+      this.writeAllSaved(merged);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private static saveRecord(record: SavedWorksheetRecord): void {
+    const existing = this.readAllSaved().filter(r => r.code !== record.code);
+    const next = [record, ...existing].slice(0, MAX_SAVED_WORKSHEETS);
+    this.writeAllSaved(next);
+    this.syncWorksheetToCloud(record);
   }
 
   public static findByCode(code: string): SavedWorksheetRecord | null {
@@ -207,7 +296,7 @@ export class CampWorksheetPdfService {
   }
 
   public static listRecentForTopic(topicId: string): ReadonlyArray<SavedWorksheetRecord> {
-    return this.readAllSaved().filter(r => r.topicId === topicId).slice(0, 10);
+    return this.readAllSaved().filter(r => r.topicId === topicId).slice(0, 15);
   }
 
   public static listAllHistory(): ReadonlyArray<SavedWorksheetRecord> {
@@ -217,20 +306,23 @@ export class CampWorksheetPdfService {
   public static recordCheckResult(code: string, correct: number, total: number): void {
     const clean = (code || '').trim().toUpperCase();
     const pct = Math.round((correct / Math.max(1, total)) * 100);
-    const updated = this.readAllSaved().map(r =>
-      r.code.toUpperCase() === clean
-        ? {
-            ...r,
-            lastScorePct: pct,
-            lastCorrectCount: correct,
-            lastCheckedAtIso: new Date().toISOString()
-          }
-        : r
-    );
-    try {
-      localStorage.setItem(WORKSHEET_STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignorar errores de almacenamiento
+    const checkedAt = new Date().toISOString();
+    let updatedTarget: SavedWorksheetRecord | null = null;
+    const updated = this.readAllSaved().map(r => {
+      if (r.code.toUpperCase() === clean) {
+        updatedTarget = {
+          ...r,
+          lastScorePct: pct,
+          lastCorrectCount: correct,
+          lastCheckedAtIso: checkedAt
+        };
+        return updatedTarget;
+      }
+      return r;
+    });
+    this.writeAllSaved(updated);
+    if (updatedTarget) {
+      this.syncWorksheetToCloud(updatedTarget);
     }
   }
 

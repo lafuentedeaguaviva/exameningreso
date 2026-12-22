@@ -326,7 +326,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                       ✅ ¡Hoja guardada y descargada! Código: {lastRecord.code}
                     </p>
                     <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
-                      {lastRecord.items.length} ejercicios • Puedes generar otra hoja nueva con ejercicios distintos.
+                      {lastRecord.items.length} ejercicios • Guardada con sus respuestas en tu cuenta.
                     </p>
                   </div>
                   <button
@@ -338,6 +338,66 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                   </button>
                 </div>
               )}
+
+              {/* Hojas anteriores generadas para este tema (siempre visibles al abrir Nueva Hoja) */}
+              {(() => {
+                const topicSheets = activeTopic
+                  ? allHistory.filter(s => s.topicId === activeTopic.id)
+                  : allHistory;
+                if (topicSheets.length === 0) return null;
+                return (
+                  <div className="space-y-1.5 pt-1">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                      📄 Hojas anteriores de este tema ({topicSheets.length}):
+                    </span>
+                    <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                      {topicSheets.map(sheet => (
+                        <div
+                          key={sheet.code}
+                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="px-1.5 py-0.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-[10px] font-black font-mono">
+                                {sheet.code}
+                              </span>
+                              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                                {sheet.items.length} ej.
+                              </span>
+                              {sheet.lastScorePct !== undefined ? (
+                                <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">
+                                  ✅ {sheet.lastScorePct}%
+                                </span>
+                              ) : (
+                                <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-800 dark:text-amber-200 text-[10px] font-bold">
+                                  ⏳ Sin verificar
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              disabled={isGenerating}
+                              onClick={() => handleRedownloadFromHistory(sheet)}
+                              className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[10px] font-black text-slate-700 dark:text-slate-200"
+                            >
+                              PDF
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleLoadWorksheetCode(sheet.code, true)}
+                              className="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-black"
+                            >
+                              Comprobar
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </>
           )}
 
