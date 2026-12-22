@@ -110,95 +110,95 @@ export const CAMP_SCHOOLS: ReadonlyArray<CampSchoolInfo> = [
 
 export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
   {
-    id: 'camp-mat-aritmetica',
-    schoolId: 'ESC_MATEMATICAS',
-    subjectId: 'mat_aritmetica',
-    name: 'Aritmética desde Cero',
-    description: 'Domina operaciones combinadas, fracciones, MCM/MCD, regla de tres y notación científica.',
-    suggestedGrade: '1° a 3° Sec.',
-    durationWeeks: 4,
-    isSequential: true,
-    icon: 'Calculator',
-    colorHex: '#F59E0B',
-    visualOrder: 10
-  },
-  {
     id: 'camp-mat-decimales',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_decimales',
-    name: 'Decimales, Fracciones y Porcentajes',
-    description: 'Cuadrículas decimales 10×10, suma/resta alineando la coma, multiplicación, división y descuentos reales.',
+    name: '1. Decimales, Fracciones y Porcentajes',
+    description: 'Base fundamental: cuadrículas decimales 10×10, operaciones alineando la coma, fracciones y descuentos.',
     suggestedGrade: '6° Prim. a 2° Sec.',
     durationWeeks: 4,
     isSequential: true,
     icon: 'Percent',
     colorHex: '#F97316',
-    visualOrder: 12
+    visualOrder: 10
+  },
+  {
+    id: 'camp-mat-aritmetica',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_aritmetica',
+    name: '2. Aritmética desde Cero',
+    description: 'Jerarquía PEMDAS, operaciones con fracciones, divisibilidad MCM/MCD y notación científica.',
+    suggestedGrade: '1° a 3° Sec.',
+    durationWeeks: 4,
+    isSequential: true,
+    icon: 'Calculator',
+    colorHex: '#F59E0B',
+    visualOrder: 20
   },
   {
     id: 'camp-mat-unidades',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_unidades',
-    name: 'Sistemas de Unidades y Conversiones',
-    description: 'Escalera métrica (km a mm), masa, litros, tiempo, áreas/volúmenes y velocidad (km/h ↔ m/s).',
+    name: '3. Sistemas de Unidades y Conversiones',
+    description: 'Escalera métrica (km a mm), masa, litros, tiempo en base 60, áreas/volúmenes y velocidad (km/h ↔ m/s).',
     suggestedGrade: '1° a 4° Sec.',
     durationWeeks: 4,
     isSequential: true,
     icon: 'Ruler',
     colorHex: '#EAB308',
-    visualOrder: 14
+    visualOrder: 30
   },
   {
     id: 'camp-mat-regla-tres',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_regla_tres',
-    name: 'Regla de Tres y Proporcionalidad',
+    name: '4. Regla de Tres y Proporcionalidad',
     description: 'Razones, regla de tres directa, inversa (obreros/días), compuesta, repartos proporcionales y escalas.',
     suggestedGrade: '1° a 4° Sec.',
     durationWeeks: 4,
     isSequential: true,
     icon: 'Scale',
     colorHex: '#D97706',
-    visualOrder: 16
+    visualOrder: 40
   },
   {
     id: 'camp-mat-algebra',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_algebra',
-    name: 'Álgebra y Factorización',
-    description: 'Ecuaciones lineales, factorización cuadrática, sistemas 2×2, exponentes, inecuaciones y logaritmos.',
+    name: '5. Álgebra y Factorización',
+    description: 'Ecuaciones lineales, leyes de exponentes, factorización cuadrática, sistemas 2×2 y logaritmos.',
     suggestedGrade: '2° a 5° Sec.',
     durationWeeks: 4,
     isSequential: true,
     icon: 'Variable',
     colorHex: '#EA580C',
-    visualOrder: 20
+    visualOrder: 50
   },
   {
     id: 'camp-mat-geometria',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_geometria',
-    name: 'Geometría Plana y del Espacio',
-    description: 'Áreas, ángulos, Pitágoras, circunferencia y volúmenes de sólidos.',
+    name: '6. Geometría Plana y del Espacio',
+    description: 'Áreas y ángulos de triángulos, Teorema de Pitágoras, circunferencia y volúmenes de sólidos.',
     suggestedGrade: '3° a 6° Sec.',
     durationWeeks: 4,
     isSequential: true,
     icon: 'Shapes',
-    colorHex: '#D97706',
-    visualOrder: 30
+    colorHex: '#C2410C',
+    visualOrder: 60
   },
   {
     id: 'camp-mat-trigonometria',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_trigonometria',
-    name: 'Trigonometría Paso a Paso',
-    description: 'Grados y radianes, razones SOHCAHTOA en triángulos rectángulos y ángulos notables.',
+    name: '7. Trigonometría Paso a Paso',
+    description: 'Grados y radianes, razones SOHCAHTOA en triángulos rectángulos y ángulos notables (30°, 45°, 60°).',
     suggestedGrade: '4° a 6° Sec.',
     durationWeeks: 4,
     isSequential: true,
     icon: 'Triangle',
     colorHex: '#B45309',
-    visualOrder: 40
+    visualOrder: 70
   },
   // ---- ESCUELA DE FÍSICA (3 Campamentos detallados) ----
   {
@@ -784,9 +784,11 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     subtitle: 'Jerarquía de signos, paréntesis y multiplicación',
     prerequisiteTopicId: null,
     unlockThresholdPct: 70,
-    microLessonSummary: 'Antes de sumar o restar, resuelve siempre multiplicaciones y divisiones. Así evitas el error #1 de secundaria.',
+    microLessonSummary: 'Antes de sumar o restar, resuelve siempre paréntesis, multiplicaciones y divisiones. Así evitas el error #1 de secundaria.',
     goldenRule: 'Paréntesis → Exponentes → Multiplicación/División → Suma/Resta.',
     mashalAnalogy: 'En una fila de prioridades, × y ÷ tienen pase VIP antes que + y −.',
+    workedExample: '$4 + 3 \\times 5$: primero multiplicas $3 \\times 5 = 15$, luego sumas $4 + 15 = 19$.',
+    topTrapWarning: 'Sumar $4 + 3 = 7$ antes de multiplicar por 5 (da 35 y es incorrecto).',
     generator: { engine: 'MATH', templateId: 'ARITMETICA_OPERACIONES_COMBINADAS' }
   },
   {
@@ -800,6 +802,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Nunca sumes denominadores directo. Usa el método mariposa (productos cruzados) y simplifica al final.',
     goldenRule: '$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$.',
     mashalAnalogy: 'Para sumar tercios y cuartos primero debes cortar ambas pizzas en porciones del mismo tamaño.',
+    workedExample: '$\\frac{1}{2} + \\frac{1}{3} = \\frac{1\\cdot 3 + 2\\cdot 1}{2\\cdot 3} = \\frac{5}{6}$.',
+    topTrapWarning: 'Sumar arriba y abajo directo: decir que $\\frac{1}{2} + \\frac{1}{3} = \\frac{2}{5}$ es falso.',
     generator: { engine: 'MATH', templateId: 'ARITMETICA_FRACCIONES_OPERACIONES' }
   },
   {
@@ -813,19 +817,23 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Usa MCM cuando dos eventos periódicos vuelven a coincidir; usa MCD cuando repartes en grupos máximos iguales.',
     goldenRule: '$\\text{MCM}(a,b) = \\frac{a \\cdot b}{\\text{MCD}(a,b)}$.',
     mashalAnalogy: 'El MCM es cuando dos relojes con distinto ritmo vuelven a sonar juntos.',
+    workedExample: 'Buses cada 6 min y 8 min coinciden en $\\text{MCM}(6,8) = 24$ min.',
+    topTrapWarning: 'Confundir MCM (siempre ≥ al mayor) con MCD (siempre ≤ al menor).',
     generator: { engine: 'MATH', templateId: 'ARITMETICA_MCM_MCD' }
   },
   {
     id: 'tema-mat-ari-regla-tres',
     campId: 'camp-mat-aritmetica',
     order: 4,
-    title: 'Regla de Tres (Directa e Inversa)',
-    subtitle: 'Proporcionalidad aplicada a problemas reales',
+    title: 'Regla de Tres Aplicada',
+    subtitle: 'Proporcionalidad rápida en problemas cotidianos',
     prerequisiteTopicId: 'tema-mat-ari-divisibilidad',
     unlockThresholdPct: 70,
     microLessonSummary: 'Si al aumentar una magnitud la otra disminuye (obreros vs. días), es inversa: multiplica en línea horizontal.',
     goldenRule: 'Inversa: $A_1 \\cdot B_1 = A_2 \\cdot B_2$.',
     mashalAnalogy: 'El doble de amigos ayudando termina el trabajo en la mitad del tiempo.',
+    workedExample: '3 pintores tardan 8 h → 6 pintores tardan $\\frac{3 \\times 8}{6} = 4$ h.',
+    topTrapWarning: 'Multiplicar en cruz cuando las magnitudes son inversas.',
     generator: { engine: 'MATH', templateId: 'ARITMETICA_REGLA_DE_TRES' }
   },
   {
@@ -839,6 +847,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Deja exactamente un dígito entre 1 y 9 antes de la coma y cuenta cuántos lugares la moviste.',
     goldenRule: '$a \\times 10^n$ con $1 \\le a < 10$.',
     mashalAnalogy: 'El exponente cuenta los pasos que dio la coma para ubicarse detrás del primer dígito.',
+    workedExample: '$45\\,000 = 4.5 \\times 10^4$ (la coma saltó 4 lugares a la izquierda).',
+    topTrapWarning: 'Dejar dos cifras antes de la coma (como $45 \\times 10^3$): en notación científica estricta debe ser $4.5 \\times 10^4$.',
     generator: { engine: 'MATH', templateId: 'ARITMETICA_NOTACION_CIENTIFICA' }
   },
 
@@ -851,9 +861,11 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     subtitle: 'Despeje seguro de la incógnita x',
     prerequisiteTopicId: null,
     unlockThresholdPct: 70,
-    microLessonSummary: 'Lo que suma pasa restando y lo que multiplica pasa dividiendo. Siempre verifica sustituyendo x.',
+    microLessonSummary: 'Para despejar x, haz la operación contraria en ambos lados de la balanza hasta dejar la x sola.',
     goldenRule: '$ax + b = c \\Rightarrow x = \\frac{c - b}{a}$.',
     mashalAnalogy: 'Una ecuación es una balanza: lo que haces en un platillo debes hacerlo en el otro.',
+    workedExample: '$3x - 7 = 14$ → sumas 7: $3x = 21$ → divides entre 3: $x = 7$.',
+    topTrapWarning: 'Olvidar cambiar el signo al trasladar un término al otro lado del igual.',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_ECUACIONES_LINEALES' }
   },
   {
@@ -867,6 +879,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Producto de bases iguales suma exponentes; cociente resta; potencia de potencia multiplica.',
     goldenRule: '$a^m \\cdot a^n = a^{m+n},\\; (a^m)^n = a^{m\\cdot n}$.',
     mashalAnalogy: 'Multiplicar potencias de la misma base solo junta sus contadores de factores.',
+    workedExample: '$x^3 \\cdot x^4 = x^{3+4} = x^7$ y $(x^3)^2 = x^{3\\cdot 2} = x^6$.',
+    topTrapWarning: 'Multiplicar los exponentes en $x^3 \\cdot x^4$ y escribir $x^{12}$ en vez de $x^7$.',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_POTENCIAS_EXPONENTES' }
   },
   {
@@ -880,6 +894,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Busca dos números que multiplicados den $c$ y sumados den $b$.',
     goldenRule: '$x^2 + (p+q)x + pq = (x+p)(x+q)$.',
     mashalAnalogy: 'Factorizar es desarmar un producto en sus dos piezas originales.',
+    workedExample: '$x^2 + 5x + 6$: buscamos 2 números que sumen 5 y multipliquen 6 → $2$ y $3$ → $(x+2)(x+3)$.',
+    topTrapWarning: 'Confundir los signos de las raíces: si $(x+2)(x+3)=0$, las soluciones son $x=-2$ y $x=-3$.',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_FACTORIZACION_CUADRATICA' }
   },
   {
@@ -893,6 +909,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Suma o resta las dos ecuaciones para eliminar una variable al instante y despeja la otra.',
     goldenRule: 'Elimina una incógnita primero, luego sustituye para hallar la segunda.',
     mashalAnalogy: 'Dos pistas independientes te revelan exactamente el precio de cada producto.',
+    workedExample: '$x + y = 10$ y $x - y = 2$ → sumamos ambas: $2x = 12 \\Rightarrow x = 6$, luego $y = 4$.',
+    topTrapWarning: 'Hallar solo $x$ y olvidar calcular $y$ (o no verificar en ambas ecuaciones).',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_SISTEMAS_2X2' }
   },
   {
@@ -906,6 +924,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'El logaritmo responde a una pregunta simple: ¿a qué exponente debo elevar la base para obtener el argumento?',
     goldenRule: '$\\log_b(N) = x \\iff b^x = N$.',
     mashalAnalogy: 'El logaritmo es el buscador de exponentes.',
+    workedExample: '$\\log_2(8) = 3$ porque $2^3 = 8$.',
+    topTrapWarning: 'Dividir $8 \\div 2 = 4$ en lugar de buscar el exponente ($2^3 = 8$).',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_LOGARITMOS_BASICOS' }
   },
 
@@ -921,6 +941,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Los ángulos internos de todo triángulo suman $180^\\circ$ y su área es base por altura dividido entre 2.',
     goldenRule: '$A_{\\triangle} = \\frac{b \\cdot h}{2},\\; \\alpha + \\beta + \\gamma = 180^\\circ$.',
     mashalAnalogy: 'Todo triángulo es exactamente la mitad de un rectángulo con la misma base y altura.',
+    workedExample: 'Triángulo de base $10\\text{ cm}$ y altura $6\\text{ cm}$: $A = \\frac{10 \\times 6}{2} = 30\\text{ cm}^2$.',
+    topTrapWarning: 'Olvidar dividir entre 2 al calcular el área de un triángulo.',
     generator: { engine: 'MATH', templateId: 'GEOMETRIA_AREAS_ANGULOS' }
   },
   {
@@ -934,6 +956,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'La hipotenusa siempre es el lado más largo (frente al ángulo de 90°).',
     goldenRule: '$a^2 + b^2 = c^2$.',
     mashalAnalogy: 'La escalera apoyada en la pared siempre es más larga que la altura o la distancia al piso.',
+    workedExample: 'Catetos $3$ y $4$ → $c = \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.',
+    topTrapWarning: 'Olvidar sacar la raíz cuadrada al final (responder 25 en vez de 5).',
     generator: { engine: 'MATH', templateId: 'GEOMETRIA_PITAGORAS' }
   },
   {
@@ -947,6 +971,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Si el problema te da el diámetro, divídelo entre 2 inmediatamente para hallar el radio.',
     goldenRule: '$r = D/2,\\; A = \\pi r^2,\\; P = 2\\pi r$.',
     mashalAnalogy: 'El radio es el largo de una porción de pizza desde el centro hasta el borde.',
+    workedExample: 'Círculo de radio $r = 5\\text{ cm}$ → Área = $\\pi(5)^2 = 25\\pi\\text{ cm}^2$.',
+    topTrapWarning: 'Usar el diámetro en vez del radio en $A = \\pi r^2$.',
     generator: { engine: 'MATH', templateId: 'GEOMETRIA_CIRCUNFERENCIA_AREAS' }
   },
   {
@@ -960,6 +986,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Para cualquier cilindro o prisma, calcula el área de la base y multiplícala por la altura.',
     goldenRule: '$V_{\\text{cilindro}} = \\pi r^2 h$.',
     mashalAnalogy: 'Es como apilar monedas iguales: el área de una moneda por la altura de la torre.',
+    workedExample: 'Cilindro con $r = 3$ y $h = 5$ → $V = \\pi (3^2)(5) = 45\\pi$.',
+    topTrapWarning: 'Multiplicar el radio por 2 ($2r$) en lugar de elevarlo al cuadrado ($r^2$).',
     generator: { engine: 'MATH', templateId: 'GEOMETRIA_VOLUMENES_SOLIDOS' }
   },
 
@@ -975,6 +1003,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Media vuelta son $180^\\circ$ y equivale exactamente a $\\pi$ radianes.',
     goldenRule: '$\\text{rad} = \\text{grados} \\cdot \\frac{\\pi}{180^\\circ}$.',
     mashalAnalogy: 'Grados y radianes son dos monedas para medir el mismo giro.',
+    workedExample: '$60^\\circ = 60 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{3}\\text{ rad}$.',
+    topTrapWarning: 'Pensar que $\\pi$ radianes son $360^\\circ$. ¡$360^\\circ$ es $2\\pi$; $\\pi$ es $180^\\circ$!',
     generator: { engine: 'MATH', templateId: 'TRIGONOMETRIA_GRADOS_RADIANES' }
   },
   {
@@ -988,6 +1018,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Identifica el cateto opuesto, el adyacente y la hipotenusa antes de dividir.',
     goldenRule: '$\\sin\\theta = \\frac{CO}{H},\\; \\cos\\theta = \\frac{CA}{H},\\; \\tan\\theta = \\frac{CO}{CA}$.',
     mashalAnalogy: 'El seno mira al frente (opuesto) y el coseno se apoya al costado (adyacente).',
+    workedExample: 'Si $CO = 3$ y $H = 5$, entonces $\\sin\\theta = \\frac{3}{5} = 0.6$.',
+    topTrapWarning: 'Intercambiar cateto opuesto con adyacente al cambiar el ángulo de referencia.',
     generator: { engine: 'MATH', templateId: 'TRIGONOMETRIA_RAZONES_TRIANGULO' }
   },
   {
@@ -1001,6 +1033,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     microLessonSummary: 'Domina la tabla de 30°, 45° y 60°: aparece en casi todos los exámenes de colegio y universidad.',
     goldenRule: '$\\sin 30^\\circ = \\frac{1}{2},\\; \\sin 45^\\circ = \\frac{\\sqrt{2}}{2},\\; \\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$.',
     mashalAnalogy: 'Son los tres ángulos estrella que resuelves de memoria sin tocar calculadora.',
+    workedExample: 'Truco de raíces para seno: $\\frac{\\sqrt{1}}{2}, \\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{3}}{2}$ para $30^\\circ, 45^\\circ, 60^\\circ$.',
+    topTrapWarning: 'Confundir $\\sin 30^\\circ = 1/2$ con $\\cos 30^\\circ = \\sqrt{3}/2$.',
     generator: { engine: 'MATH', templateId: 'TRIGONOMETRIA_ANGULOS_NOTABLES' }
   },
 

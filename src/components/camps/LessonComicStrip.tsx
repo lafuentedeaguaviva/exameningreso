@@ -45,10 +45,25 @@ const CUSTOM_COMIC_SCRIPTS: Record<string, ComicPanelDialogue> = {
     profeExplain: 'Pregúntate: si compro el DOBLE de cuadernos, ¿pago el DOBLE? ¡Sí! Ambos suben juntos → Directa (en cruz).',
     mateoAha: '¡Fácil! Más con más = en cruz. Más con menos = recto.'
   },
-  'tema-mat-alg-ecuaciones': {
+  'tema-mat-ecuaciones-lineales': {
     mateoAsk: '¿Por qué un número que suma "pasa restando" al otro lado?',
     profeExplain: 'Imagina una balanza equilibrada: para mantener el equilibrio, lo que quitas de un lado lo quitas del otro.',
     mateoAha: '¡Ahora sí tiene lógica! No es magia, es mantener la balanza en equilibrio.'
+  },
+  'tema-mat-ari-pemdas': {
+    mateoAsk: 'Profe, en 4 + 3 × 5 yo sumé 4 + 3 = 7 y luego × 5 = 35… ¿por qué salió mal?',
+    profeExplain: 'Porque × y ÷ tienen pase VIP antes que + y −. Primero haces 3 × 5 = 15, y recién sumas 4 = 19.',
+    mateoAha: '¡Anotado! Multiplicación y división siempre van antes que suma y resta.'
+  },
+  'tema-mat-pitagoras': {
+    mateoAsk: 'En un triángulo con lados 3 y 4, hice 3² + 4² = 25… ¿entonces la hipotenusa mide 25?',
+    profeExplain: '¡Casi! 25 es c² (al cuadrado). Falta el toque final: sacar la raíz √25 = 5.',
+    mateoAha: '¡Nunca más me olvido de la raíz cuadrada al final!'
+  },
+  'tema-mat-trigonometria': {
+    mateoAsk: '¿De verdad tengo que memorizar sen(30°), sen(45°) y sen(60°) sin calculadora?',
+    profeExplain: '¡Usa el truco de las raíces! Solo cuenta 1, 2, 3 con raíz arriba y divide entre 2: √1/2, √2/2 y √3/2.',
+    mateoAha: '¡Qué truco tan fácil! 30° = 1/2, 45° = √2/2, 60° = √3/2.'
   }
 };
 

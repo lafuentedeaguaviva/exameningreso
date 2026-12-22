@@ -65,9 +65,9 @@ const WEEKDAYS_ORDERED: ReadonlyArray<{
 const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
   [
     'camp-mat-decimales',
+    'camp-mat-aritmetica',
     'camp-mat-unidades',
     'camp-mat-regla-tres',
-    'camp-mat-aritmetica',
     'camp-mat-algebra',
     'camp-mat-geometria',
     'camp-mat-trigonometria'
