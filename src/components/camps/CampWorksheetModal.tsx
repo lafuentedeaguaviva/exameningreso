@@ -26,7 +26,9 @@ interface CampWorksheetModalProps {
   readonly studentName?: string;
   readonly initialTab?: 'PRINT' | 'CHECK' | 'HISTORY';
   readonly initialCount?: number;
+  readonly initialCheckCode?: string;
   readonly onClose: () => void;
+  readonly onHistoryChanged?: () => void;
 }
 
 const PRESET_COUNTS = [5, 10, 15, 20] as const;
@@ -39,7 +41,9 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
   studentName,
   initialTab = 'PRINT',
   initialCount = 10,
-  onClose
+  initialCheckCode,
+  onClose,
+  onHistoryChanged
 }) => {
   const lessonTopics = useMemo(
     () => availableTopics.filter(t => t.nodeKind !== 'GAME_LAB'),
@@ -57,8 +61,10 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
   const [historyNonce, setHistoryNonce] = useState<number>(0);
 
   // Estado del comprobador
-  const [lookupCode, setLookupCode] = useState<string>('');
-  const [activeCheckRecord, setActiveCheckRecord] = useState<SavedWorksheetRecord | null>(null);
+  const [lookupCode, setLookupCode] = useState<string>(() => (initialCheckCode || '').toUpperCase());
+  const [activeCheckRecord, setActiveCheckRecord] = useState<SavedWorksheetRecord | null>(() =>
+    initialCheckCode ? CampWorksheetPdfService.findByCode(initialCheckCode) : null
+  );
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [gradedResult, setGradedResult] = useState<{
@@ -97,6 +103,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
       setUserAnswers({});
       setGradedResult(null);
       setHistoryNonce(prev => prev + 1);
+      onHistoryChanged?.();
     } finally {
       setIsGenerating(false);
     }
@@ -146,6 +153,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     const pct = Math.round((correct / total) * 100);
     CampWorksheetPdfService.recordCheckResult(activeCheckRecord.code, correct, total);
     setHistoryNonce(prev => prev + 1);
+    onHistoryChanged?.();
     setGradedResult({ correct, total, pct });
   };
 

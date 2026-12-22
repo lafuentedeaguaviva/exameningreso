@@ -18,6 +18,7 @@ import {
   ResolvedCampTopicNode
 } from '../../domain/services/campsCurriculumService';
 import { CampScheduleService } from '../../domain/services/campScheduleService';
+import { CampProgressHistoryService } from '../../domain/services/campProgressHistoryService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 
@@ -163,9 +164,11 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
     }
     const total = Math.max(1, questions.length);
     const pct = Math.round((correctCount / total) * 100);
+    const didPass = pct >= PASSING_THRESHOLD_PCT;
+    CampProgressHistoryService.recordFinalExamAttempt(campId, pct, correctCount, total, didPass);
     setFinishedScorePct(pct);
     setPhase('RESULT');
-    if (pct >= PASSING_THRESHOLD_PCT) {
+    if (didPass) {
       CampScheduleService.recordFinalChallengePassed(campId, pct);
       onPassed(pct);
     }
