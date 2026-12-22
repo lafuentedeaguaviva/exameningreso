@@ -30,10 +30,13 @@ export interface SavedWorksheetRecord {
   readonly campName: string;
   readonly createdAtIso: string;
   readonly items: ReadonlyArray<WorksheetItem>;
+  readonly lastScorePct?: number;
+  readonly lastCorrectCount?: number;
+  readonly lastCheckedAtIso?: string;
 }
 
 const WORKSHEET_STORAGE_KEY = 'selah_camp_worksheets_v1';
-const MAX_SAVED_WORKSHEETS = 25;
+const MAX_SAVED_WORKSHEETS = 50;
 
 /** PRNG determinista Mulberry32 */
 function mulberry32(seed: number): () => number {
@@ -204,7 +207,31 @@ export class CampWorksheetPdfService {
   }
 
   public static listRecentForTopic(topicId: string): ReadonlyArray<SavedWorksheetRecord> {
-    return this.readAllSaved().filter(r => r.topicId === topicId).slice(0, 5);
+    return this.readAllSaved().filter(r => r.topicId === topicId).slice(0, 10);
+  }
+
+  public static listAllHistory(): ReadonlyArray<SavedWorksheetRecord> {
+    return this.readAllSaved();
+  }
+
+  public static recordCheckResult(code: string, correct: number, total: number): void {
+    const clean = (code || '').trim().toUpperCase();
+    const pct = Math.round((correct / Math.max(1, total)) * 100);
+    const updated = this.readAllSaved().map(r =>
+      r.code.toUpperCase() === clean
+        ? {
+            ...r,
+            lastScorePct: pct,
+            lastCorrectCount: correct,
+            lastCheckedAtIso: new Date().toISOString()
+          }
+        : r
+    );
+    try {
+      localStorage.setItem(WORKSHEET_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignorar errores de almacenamiento
+    }
   }
 
   public static buildWorksheet(
@@ -220,7 +247,7 @@ export class CampWorksheetPdfService {
 
     if (topic.id === 'tema-mat-bas-suma') {
       items = generateVerticalArithmeticItems('+', count, seedNum);
-    } else if (topic.id === 'tema-mat-bas-resta') {
+    } else if (topic.id === 'tema-mat-bas-resta' || topic.id === 'tema-mat-bas-resta-prestamo') {
       items = generateVerticalArithmeticItems('-', count, seedNum);
     } else if (topic.id === 'tema-mat-bas-mult') {
       items = generateVerticalArithmeticItems('×', count, seedNum);
@@ -275,12 +302,14 @@ export class CampWorksheetPdfService {
     const usableW = pageW - marginX * 2;
 
     const drawHeader = (isAnswerKey: boolean, pageNum: number) => {
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, pageW, 24, 'F');
+      // Diseño Eco-Impresión: 100% fondo blanco sin bloques negros (ahorra tinta en impresora casera)
+      doc.setDrawColor(71, 85, 105);
+      doc.setLineWidth(0.6);
+      doc.line(marginX, 23, pageW - marginX, 23);
 
-      doc.setTextColor(52, 211, 153);
+      doc.setTextColor(5, 120, 87);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
+      doc.setFontSize(8.8);
       doc.text(
         isAnswerKey
           ? 'PROYECTOEDU.CLOUD  •  CLAVE DE RESPUESTAS (PARA PAPAS / DOCENTE)'
@@ -289,23 +318,25 @@ export class CampWorksheetPdfService {
         9.5
       );
 
-      doc.setTextColor(255, 255, 255);
+      doc.setTextColor(15, 23, 42);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13);
       const safeTitle = latexToPlainPdfText(`${record.campName} — ${record.topicTitle}`);
-      doc.text(safeTitle.slice(0, 68), marginX, 18);
+      doc.text(safeTitle.slice(0, 62), marginX, 17.5);
 
-      // Caja del código HOJA-XXXX arriba a la derecha
-      doc.setFillColor(245, 158, 11);
-      doc.roundedRect(pageW - marginX - 38, 5, 38, 14, 2.5, 2.5, 'F');
-      doc.setTextColor(15, 23, 42);
+      // Caja limpia con borde fino (sin fondo negro/pesado) para el código HOJA-XXXX
+      doc.setDrawColor(15, 23, 42);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(pageW - marginX - 38, 5, 38, 14, 2, 2, 'S');
+      doc.setTextColor(71, 85, 105);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.text('CODIGO DE HOJA', pageW - marginX - 19, 9.5, { align: 'center' });
+      doc.setFontSize(6.8);
+      doc.text('CODIGO DE HOJA', pageW - marginX - 19, 9.2, { align: 'center' });
+      doc.setTextColor(15, 23, 42);
       doc.setFontSize(10.5);
       doc.text(record.code, pageW - marginX - 19, 15.8, { align: 'center' });
 
-      // Pie de página
+      // Pie de página limpio
       doc.setTextColor(100, 116, 139);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
@@ -358,9 +389,8 @@ export class CampWorksheetPdfService {
         }
 
         const x = marginX + col * colW;
-        doc.setDrawColor(226, 232, 240);
-        doc.setFillColor(248, 250, 252);
-        doc.roundedRect(x + 2, cursorY, colW - 4, boxH, 3, 3, 'FD');
+        doc.setDrawColor(180, 190, 200);
+        doc.roundedRect(x + 2, cursorY, colW - 4, boxH, 2.5, 2.5, 'S');
 
         // Número de ejercicio
         doc.setTextColor(100, 116, 139);
@@ -470,11 +500,10 @@ export class CampWorksheetPdfService {
           ansY = 34;
         }
         const x = marginX + col * ansColW;
-        doc.setFillColor(240, 253, 244);
-        doc.setDrawColor(167, 243, 208);
-        doc.roundedRect(x + 1, ansY - 5.5, ansColW - 4, 7.5, 1.5, 1.5, 'FD');
+        doc.setDrawColor(180, 190, 200);
+        doc.roundedRect(x + 1, ansY - 5.5, ansColW - 4, 7.5, 1.5, 1.5, 'S');
 
-        doc.setTextColor(6, 95, 70);
+        doc.setTextColor(15, 23, 42);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9);
         doc.text(

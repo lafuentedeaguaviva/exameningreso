@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   Download,
+  PlusCircle,
   Printer,
   Search,
   Sparkles,
@@ -19,9 +21,10 @@ import {
 interface CampWorksheetModalProps {
   readonly isOpen: boolean;
   readonly topic: ResolvedCampTopicNode | null;
+  readonly availableTopics?: ReadonlyArray<ResolvedCampTopicNode>;
   readonly campName: string;
   readonly studentName?: string;
-  readonly initialTab?: 'PRINT' | 'CHECK';
+  readonly initialTab?: 'PRINT' | 'CHECK' | 'HISTORY';
   readonly initialCount?: number;
   readonly onClose: () => void;
 }
@@ -31,17 +34,27 @@ const PRESET_COUNTS = [5, 10, 15, 20] as const;
 export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
   isOpen,
   topic,
+  availableTopics = [],
   campName,
   studentName,
   initialTab = 'PRINT',
   initialCount = 10,
   onClose
 }) => {
-  const [tab, setTab] = useState<'PRINT' | 'CHECK'>(initialTab);
+  const lessonTopics = useMemo(
+    () => availableTopics.filter(t => t.nodeKind !== 'GAME_LAB'),
+    [availableTopics]
+  );
+
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    () => topic?.id || lessonTopics[0]?.id || ''
+  );
+  const [tab, setTab] = useState<'PRINT' | 'CHECK' | 'HISTORY'>(initialTab);
   const [count, setCount] = useState<number>(initialCount);
   const [includeAnswerKey, setIncludeAnswerKey] = useState<boolean>(true);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [lastRecord, setLastRecord] = useState<SavedWorksheetRecord | null>(null);
+  const [historyNonce, setHistoryNonce] = useState<number>(0);
 
   // Estado del comprobador
   const [lookupCode, setLookupCode] = useState<string>('');
@@ -54,18 +67,26 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     readonly pct: number;
   } | null>(null);
 
-  const recentSheets = useMemo(
-    () => (topic ? CampWorksheetPdfService.listRecentForTopic(topic.id) : []),
-    [topic, lastRecord]
+  const activeTopic: ResolvedCampTopicNode | null = useMemo(() => {
+    if (selectedTopicId && lessonTopics.length > 0) {
+      return lessonTopics.find(t => t.id === selectedTopicId) || topic || lessonTopics[0] || null;
+    }
+    return topic || lessonTopics[0] || null;
+  }, [selectedTopicId, lessonTopics, topic]);
+
+  const allHistory = useMemo(
+    () => CampWorksheetPdfService.listAllHistory(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [historyNonce, lastRecord, isOpen]
   );
 
-  if (!isOpen || !topic) return null;
+  if (!isOpen) return null;
 
   const handleGenerateAndDownload = async () => {
-    if (isGenerating) return;
+    if (isGenerating || !activeTopic) return;
     setIsGenerating(true);
     try {
-      const record = CampWorksheetPdfService.buildWorksheet(topic, campName, count);
+      const record = CampWorksheetPdfService.buildWorksheet(activeTopic, campName, count);
       await CampWorksheetPdfService.downloadWorksheetPdf(record, {
         includeAnswerKey,
         studentName
@@ -75,17 +96,31 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
       setActiveCheckRecord(record);
       setUserAnswers({});
       setGradedResult(null);
+      setHistoryNonce(prev => prev + 1);
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const handleLoadWorksheetCode = (codeToLoad?: string) => {
+  const handleRedownloadFromHistory = async (record: SavedWorksheetRecord) => {
+    if (isGenerating) return;
+    setIsGenerating(true);
+    try {
+      await CampWorksheetPdfService.downloadWorksheetPdf(record, {
+        includeAnswerKey,
+        studentName
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleLoadWorksheetCode = (codeToLoad?: string, switchToCheck: boolean = false) => {
     const code = (codeToLoad ?? lookupCode).trim().toUpperCase();
     const found = CampWorksheetPdfService.findByCode(code);
     if (!found) {
       setLookupError(
-        `No encontramos el código "${code}" en este dispositivo. Imprime primero una hoja o revisa el código.`
+        `No encontramos el código "${code}" en este dispositivo. Genera primero una hoja o revisa tu Cuaderno.`
       );
       setActiveCheckRecord(null);
       return;
@@ -95,6 +130,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     setActiveCheckRecord(found);
     setUserAnswers({});
     setGradedResult(null);
+    if (switchToCheck) setTab('CHECK');
   };
 
   const handleGrade = () => {
@@ -107,11 +143,10 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
       }
     });
     const total = Math.max(1, activeCheckRecord.items.length);
-    setGradedResult({
-      correct,
-      total,
-      pct: Math.round((correct / total) * 100)
-    });
+    const pct = Math.round((correct / total) * 100);
+    CampWorksheetPdfService.recordCheckResult(activeCheckRecord.code, correct, total);
+    setHistoryNonce(prev => prev + 1);
+    setGradedResult({ correct, total, pct });
   };
 
   const content = (
@@ -121,67 +156,99 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="w-full sm:max-w-xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-xl max-h-[94vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <Printer className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
-                Hojas de Práctica PDF ($0 IA)
+                Cuaderno de Hojas PDF • Eco-Impresión (Sin fondo negro)
               </span>
               <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
-                {topic.title}
+                {activeTopic?.title || campName}
               </h2>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0"
             aria-label="Cerrar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Pestañas */}
-        <div className="px-4 pt-3 pb-2 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex gap-2 shrink-0">
+        {/* 3 Pestañas: Generar PDF · Comprobar · Mi Cuaderno */}
+        <div className="px-3 sm:px-4 pt-2.5 pb-2 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setTab('PRINT')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black inline-flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black inline-flex items-center justify-center gap-1 transition-all ${
               tab === 'PRINT'
                 ? 'bg-emerald-500 text-slate-950 shadow-sm'
                 : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
             }`}
           >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Imprimir Hoja PDF</span>
+            <Printer className="w-3.5 h-3.5 shrink-0" />
+            <span>Generar PDF</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('CHECK')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black inline-flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black inline-flex items-center justify-center gap-1 transition-all ${
               tab === 'CHECK'
                 ? 'bg-amber-400 text-slate-950 shadow-sm'
                 : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
             }`}
           >
-            <ClipboardCheck className="w-3.5 h-3.5" />
-            <span>Comprobar mi Hoja</span>
+            <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>Comprobar</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('HISTORY')}
+            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black inline-flex items-center justify-center gap-1 transition-all ${
+              tab === 'HISTORY'
+                ? 'bg-indigo-500 text-white shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>Cuaderno ({allHistory.length})</span>
           </button>
         </div>
 
         {/* Contenido */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {tab === 'PRINT' ? (
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+          {tab === 'PRINT' && (
             <>
+              {/* Selector de tema cuando se abre desde la pantalla principal */}
+              {lessonTopics.length > 1 && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                    Tema de la hoja de práctica:
+                  </label>
+                  <select
+                    value={activeTopic?.id || ''}
+                    onChange={e => setSelectedTopicId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm font-bold text-slate-900 dark:text-white"
+                  >
+                    {lessonTopics.map(t => (
+                      <option key={t.id} value={t.id}>
+                        Paso {t.order}: {t.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                   ¿Cuántos ejercicios quieres en tu hoja?
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -190,7 +257,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                       key={n}
                       type="button"
                       onClick={() => setCount(n)}
-                      className={`py-2.5 rounded-xl font-black text-sm border-2 transition-all ${
+                      className={`py-2 rounded-xl font-black text-sm border-2 transition-all ${
                         count === n
                           ? 'bg-emerald-500 text-slate-950 border-emerald-500 shadow-sm'
                           : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800'
@@ -217,13 +284,13 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                 </div>
               </div>
 
-              <label className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 cursor-pointer">
+              <label className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 cursor-pointer">
                 <div>
                   <p className="text-xs font-black text-slate-900 dark:text-white">
                     Incluir hoja de respuestas al final
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Agrega una página aparte con el solucionario para papás o docentes.
+                    Página aparte limpia (fondo blanco) para papás o docentes.
                   </p>
                 </div>
                 <input
@@ -234,24 +301,24 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                 />
               </label>
 
-              <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300/60 dark:border-amber-800/60 space-y-1">
+              <div className="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300/60 dark:border-amber-800/60 space-y-1">
                 <p className="text-xs font-black text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 shrink-0" />
-                  <span>Código automático de corrección</span>
+                  <span>Todas tus hojas se guardan en tu Cuaderno Historial</span>
                 </p>
                 <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
-                  Cada hoja impresa lleva un código único (ej. <strong>HOJA-4821</strong>). Cuando el estudiante termine con lápiz y papel, entra a la pestaña <strong>Comprobar mi Hoja</strong> y obtiene su nota al instante.
+                  Puedes generar cuantas hojas nuevas quieras (ej. <strong>HOJA-4821</strong>, <strong>HOJA-7310</strong>). Cada una queda guardada en la pestaña <strong>Cuaderno</strong> para volver a imprimirla o comprobar tus respuestas después.
                 </p>
               </div>
 
               {lastRecord && (
-                <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border-2 border-emerald-400/60 flex items-center justify-between gap-2">
+                <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border-2 border-emerald-400/60 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-black text-emerald-900 dark:text-emerald-200">
-                      ✅ ¡PDF generado! Código: {lastRecord.code}
+                      ✅ ¡Hoja guardada y descargada! Código: {lastRecord.code}
                     </p>
                     <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
-                      {lastRecord.items.length} ejercicios listos para imprimir.
+                      {lastRecord.items.length} ejercicios • Puedes generar otra hoja nueva con ejercicios distintos.
                     </p>
                   </div>
                   <button
@@ -264,15 +331,16 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                 </div>
               )}
             </>
-          ) : (
-            <div className="space-y-4">
-              {/* Buscador por código HOJA-XXXX */}
+          )}
+
+          {tab === 'CHECK' && (
+            <div className="space-y-3.5">
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={lookupCode}
                   onChange={e => setLookupCode(e.target.value.toUpperCase())}
-                  placeholder="Ej: HOJA-4821"
+                  placeholder="Escribe tu código (ej: HOJA-4821)"
                   className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-black text-sm text-slate-900 dark:text-white uppercase"
                 />
                 <button
@@ -285,20 +353,20 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                 </button>
               </div>
 
-              {recentSheets.length > 0 && !activeCheckRecord && (
+              {allHistory.length > 0 && !activeCheckRecord && (
                 <div className="space-y-1.5">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                    Hojas recientes de este tema:
+                    O toca una hoja de tu Cuaderno para comprobarla:
                   </span>
-                  <div className="flex flex-wrap gap-2">
-                    {recentSheets.map(sheet => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {allHistory.slice(0, 6).map(sheet => (
                       <button
                         key={sheet.code}
                         type="button"
                         onClick={() => handleLoadWorksheetCode(sheet.code)}
-                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-black"
+                        className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-black"
                       >
-                        {sheet.code} ({sheet.items.length} ej.)
+                        {sheet.code} · {sheet.topicTitle.slice(0, 22)}
                       </button>
                     ))}
                   </div>
@@ -312,10 +380,10 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
               )}
 
               {activeCheckRecord && (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-black text-slate-600 dark:text-slate-300">
                     <span>
-                      Hoja {activeCheckRecord.code} • {activeCheckRecord.items.length} ejercicios
+                      {activeCheckRecord.code} • {activeCheckRecord.items.length} ejercicios
                     </span>
                     {gradedResult && (
                       <span
@@ -330,7 +398,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                     )}
                   </div>
 
-                  <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  <div className="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
                     {activeCheckRecord.items.map(item => {
                       const val = userAnswers[item.number] || '';
                       const isRight =
@@ -341,7 +409,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                       return (
                         <div
                           key={item.number}
-                          className={`p-2.5 rounded-xl border-2 flex flex-wrap items-center justify-between gap-2 ${
+                          className={`p-2 rounded-xl border-2 flex flex-wrap items-center justify-between gap-2 ${
                             isRight
                               ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400'
                               : isWrong
@@ -419,33 +487,134 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
               )}
             </div>
           )}
+
+          {tab === 'HISTORY' && (
+            <div className="space-y-2.5">
+              {allHistory.length === 0 ? (
+                <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+                  <p className="text-sm font-black text-slate-700 dark:text-slate-200">
+                    📓 Tu Cuaderno de Hojas está vacío
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Genera tu primera hoja PDF y aquí quedará guardada para siempre con su código y su nota.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setTab('PRINT')}
+                    className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>Crear mi primera hoja PDF</span>
+                  </button>
+                </div>
+              ) : (
+                allHistory.map(sheet => {
+                  const dateTxt = new Date(sheet.createdAtIso).toLocaleDateString('es-BO', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  });
+                  return (
+                    <div
+                      key={sheet.code}
+                      className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-[10px] font-black font-mono">
+                            {sheet.code}
+                          </span>
+                          {sheet.lastScorePct !== undefined ? (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                                sheet.lastScorePct >= 80
+                                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                              }`}
+                            >
+                              ✅ Nota: {sheet.lastScorePct}% ({sheet.lastCorrectCount}/{sheet.items.length})
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                              ⏳ Pendiente de comprobar
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs font-black text-slate-900 dark:text-white truncate mt-1">
+                          {sheet.topicTitle}
+                        </p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                          {sheet.campName} • {sheet.items.length} ej. • {dateTxt}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          disabled={isGenerating}
+                          onClick={() => handleRedownloadFromHistory(sheet)}
+                          className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black inline-flex items-center gap-1"
+                          title="Volver a descargar este PDF"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleLoadWorksheetCode(sheet.code, true)}
+                          className="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-black inline-flex items-center gap-1"
+                        >
+                          <ClipboardCheck className="w-3.5 h-3.5" />
+                          <span>Comprobar</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
-          {tab === 'PRINT' ? (
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
+          {tab === 'PRINT' && (
             <button
               type="button"
-              disabled={isGenerating}
+              disabled={isGenerating || !activeTopic}
               onClick={handleGenerateAndDownload}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-60"
+              className="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
               <span>
                 {isGenerating
                   ? 'Generando Hoja PDF...'
-                  : `Descargar Hoja PDF (${count} ejercicios)`}
+                  : lastRecord
+                    ? `Generar OTRA hoja nueva (${count} ejercicios)`
+                    : `Descargar Hoja PDF (${count} ejercicios)`}
               </span>
             </button>
-          ) : (
+          )}
+          {tab === 'CHECK' && (
             <button
               type="button"
               disabled={!activeCheckRecord}
               onClick={handleGrade}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+              className="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
             >
               <ClipboardCheck className="w-4 h-4" />
-              <span>Calificar mi Hoja ahora</span>
+              <span>Calificar mi Hoja y guardar en Cuaderno</span>
+            </button>
+          )}
+          {tab === 'HISTORY' && (
+            <button
+              type="button"
+              onClick={() => setTab('PRINT')}
+              className="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Generar una nueva Hoja PDF</span>
             </button>
           )}
         </div>

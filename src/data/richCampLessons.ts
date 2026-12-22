@@ -78,6 +78,50 @@ export const RICH_CAMP_LESSONS: Record<string, RichCampLessonContent> = {
     ]
   },
 
+  'tema-mat-bas-resta-prestamo': {
+    topicId: 'tema-mat-bas-resta-prestamo',
+    comic: {
+      mateoAsk: 'Profe, en 432 − 158, ¿cómo le resto 8 al 2 si el 2 es más pequeño?',
+      profeExplain: '¡Le pides prestado 1 al vecino de la izquierda! El 3 baja a 2 y tu 2 recibe +10, volviéndose 12.',
+      mateoAha: '¡Ah! Ahora 12 − 8 = 4. Solo debo recordar que el vecino bajó en 1.'
+    },
+    visualDiagramUrl: buildColumnMathRecipe(432, 158, '-', { showAnswer: true }),
+    visualDiagramCaption: 'Cuando el número de arriba es menor, el vecino de la izquierda presta 1 (+10 a tu columna).',
+    detailedSteps: [
+      {
+        badge: '1️⃣ Unidades (Derecha)',
+        title: '$2 < 8 \\Rightarrow$ pide 1 al vecino $3$',
+        detail: 'El $3$ queda en **$2$** y el $2$ se vuelve **$12$**. Restas $12 - 8 = \\mathbf{4}$.'
+      },
+      {
+        badge: '2️⃣ Decenas (Centro)',
+        title: '$2 < 5 \\Rightarrow$ pide 1 al vecino $4$',
+        detail: 'El $4$ queda en **$3$** y el $2$ se vuelve **$12$**. Restas $12 - 5 = \\mathbf{7}$.'
+      },
+      {
+        badge: '3️⃣ Centenas (Izquierda)',
+        title: '$3 - 1 = 2$',
+        detail: '¡Listo! El resultado es **$274$**. Comprueba: $274 + 158 = 432$.'
+      }
+    ],
+    miniCheck: {
+      prompt: '⚡ Prueba rápida (sin nota): En $52 - 17$, el $5$ presta 1 al $2$. ¿En qué números se convierten?',
+      options: ['El 5 baja a 4 y el 2 sube a 12', 'El 5 sigue en 5 y el 2 sube a 12', 'Se resta 7 − 2 = 5'],
+      correctIndex: 0,
+      successFeedback: '¡Exacto! El vecino 5 baja a 4 y el 2 recibe +10 para volverse 12.',
+      retryFeedback: '¡Ojo! El vecino que presta SIEMPRE baja en 1 (5→4) y tu columna suma +10 (2→12).'
+    },
+    funSuccessMessages: [
+      '¡Préstamo perfecto! Ya dominas pedir prestado al vecino.',
+      '¡Genial! No olvidaste bajarle 1 al vecino.',
+      '¡Súper bien! Tu resta vertical está impecable.'
+    ],
+    funErrorMessages: [
+      '¡Casi! Revisa si le bajaste 1 al vecino que prestó:',
+      '¡No pasa nada! Recuerda: si el de arriba es menor, suma +10 y baja 1 al vecino:'
+    ]
+  },
+
   'tema-mat-bas-resta': {
     topicId: 'tema-mat-bas-resta',
     comic: {

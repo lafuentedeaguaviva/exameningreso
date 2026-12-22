@@ -80,7 +80,11 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     readonly isSufficiencyBypass: boolean;
   } | null>(null);
   const [gameLabTopic, setGameLabTopic] = useState<ResolvedCampTopicNode | null>(null);
-  const [worksheetTopic, setWorksheetTopic] = useState<ResolvedCampTopicNode | null>(null);
+  const [worksheetModal, setWorksheetModal] = useState<{
+    readonly open: boolean;
+    readonly topic: ResolvedCampTopicNode | null;
+    readonly tab: 'PRINT' | 'CHECK' | 'HISTORY';
+  }>({ open: false, topic: null, tab: 'PRINT' });
 
   useEffect(() => {
     setSubView(initialSubView);
@@ -373,6 +377,51 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                 )
               )}
 
+              {/* Accesos rápidos al inicio: Hojas PDF, Comprobar y Cuaderno Historial */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWorksheetModal({
+                      open: true,
+                      topic: nextActiveNode || sequentialNodes[0] || null,
+                      tab: 'PRINT'
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-800 dark:text-emerald-200 text-[11px] font-black inline-flex items-center gap-1.5"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Descargar Hoja PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWorksheetModal({
+                      open: true,
+                      topic: nextActiveNode || sequentialNodes[0] || null,
+                      tab: 'CHECK'
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-[11px] font-black inline-flex items-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Comprobar mi Hoja</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWorksheetModal({
+                      open: true,
+                      topic: nextActiveNode || sequentialNodes[0] || null,
+                      tab: 'HISTORY'
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-800 dark:text-indigo-200 text-[11px] font-black inline-flex items-center gap-1.5"
+                >
+                  <span>📓 Mi Cuaderno</span>
+                </button>
+              </div>
+
               {/* Extra lúdico discreto (no compite con el botón verde) */}
               {todaySlot.suggestedToolId && onOpenStudyTool && (
                 <div className="flex items-center justify-between gap-2 pt-1 text-xs">
@@ -509,7 +558,9 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                       {!isGameLab && (
                         <button
                           type="button"
-                          onClick={() => setWorksheetTopic(node)}
+                          onClick={() =>
+                            setWorksheetModal({ open: true, topic: node, tab: 'PRINT' })
+                          }
                           className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-center transition-colors"
                           title="Imprimir o comprobar hoja de ejercicios PDF"
                           aria-label="Imprimir hoja PDF"
@@ -972,13 +1023,16 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
         }}
       />
 
-      {/* Modal de Hojas PDF Imprimibles y Comprobador */}
+      {/* Modal de Hojas PDF Imprimibles, Comprobador y Cuaderno Historial */}
       <CampWorksheetModal
-        isOpen={Boolean(worksheetTopic)}
-        topic={worksheetTopic}
+        key={`main-ws-${worksheetModal.open}-${worksheetModal.tab}-${worksheetModal.topic?.id || 'any'}`}
+        isOpen={worksheetModal.open}
+        topic={worksheetModal.topic}
+        availableTopics={sequentialNodes}
         campName={activeCamp.name}
         studentName={studentName}
-        onClose={() => setWorksheetTopic(null)}
+        initialTab={worksheetModal.tab}
+        onClose={() => setWorksheetModal(prev => ({ ...prev, open: false }))}
       />
 
       {/* Modal de Paso Gamificado Intercalado (GAME_LAB) */}

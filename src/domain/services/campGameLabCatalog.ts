@@ -48,7 +48,7 @@ export const CAMP_GAME_LAB_BLUEPRINTS: ReadonlyArray<CampGameLabNodeBlueprint> =
   {
     id: 'lab-mat-bas-suma-resta',
     campId: 'camp-mat-basicas',
-    insertAfterLessonOrder: 2,
+    insertAfterLessonOrder: 3,
     title: 'Laboratorio: Desafío Cuaderno Vertical (+ y −)',
     subtitle: 'Supera 3 cuentas rápidas con llevadas y Truco Ninja',
     config: {

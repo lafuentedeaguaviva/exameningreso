@@ -17,7 +17,6 @@ import {
 import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import { StudyToolId } from '../../domain/services/studyToolsRegistryService';
-import { resolveInteractiveToolForCampTopic } from '../../domain/services/campTopicToolMapper';
 import { CampWorksheetModal } from './CampWorksheetModal';
 import {
   X,
@@ -34,7 +33,6 @@ import {
   PenTool,
   BookOpen,
   Printer,
-  Gamepad2,
   Flame
 } from 'lucide-react';
 
@@ -53,7 +51,7 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   campName = 'Campamento SELAH',
   studentName,
   isSufficiencyBypass,
-  onOpenStudyTool,
+  onOpenStudyTool: _onOpenStudyTool,
   onClose,
   onFinished
 }) => {
@@ -88,14 +86,10 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
   const currentQ = questions[currentIdx];
   const richLesson = RICH_CAMP_LESSONS[topic.id];
-  const recommendedTool = resolveInteractiveToolForCampTopic(
-    topic.id,
-    `${topic.campId} ${campName}`
-  );
   const inlineVerticalOp: InlineVerticalOp | null =
     topic.id === 'tema-mat-bas-suma'
       ? 'SUM'
-      : topic.id === 'tema-mat-bas-resta'
+      : topic.id === 'tema-mat-bas-resta' || topic.id === 'tema-mat-bas-resta-prestamo'
         ? 'SUB'
         : topic.id === 'tema-mat-bas-mult'
           ? 'MUL'
@@ -523,41 +517,6 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                       </div>
                     </div>
                   )}
-
-                  {/* LABORATORIO INTERACTIVO DEL TEMA + HOJA IMPRIMIBLE PDF */}
-                  <div className="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-emerald-500/10 to-amber-500/10 border-2 border-indigo-400/40 dark:border-indigo-700/50 space-y-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <span className="text-xl shrink-0">{recommendedTool.emoji}</span>
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">
-                          Herramienta interactiva de este tema
-                        </span>
-                        <p className="text-xs text-slate-700 dark:text-slate-200 leading-snug">
-                          {recommendedTool.subtitle}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {onOpenStudyTool && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenStudyTool(recommendedTool.toolId)}
-                          className="flex-1 min-w-[170px] py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shadow-sm"
-                        >
-                          <Gamepad2 className="w-3.5 h-3.5" />
-                          <span>{recommendedTool.buttonLabel}</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setWorksheetModalState({ open: true, tab: 'PRINT', count: 10 })}
-                        className="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-black inline-flex items-center justify-center gap-1.5"
-                      >
-                        <Printer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Hoja PDF Imprimible</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               )}
             </div>
