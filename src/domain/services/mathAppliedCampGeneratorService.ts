@@ -45,7 +45,18 @@ export type MathAppliedTemplateId =
   | 'GEO3D_CONO_ESFERA'
   | 'TRIG2_IDENTIDAD_PITAGORICA'
   | 'TRIG2_LEY_SENOS'
-  | 'TRIG2_APLICACIONES_ALTURAS';
+  | 'TRIG2_APLICACIONES_ALTURAS'
+  // Currículo Bolivia + Matific: Enteros, Polinomios, Estadística, Funciones y Educación Financiera
+  | 'ARI_ENTEROS_SIGNOS'
+  | 'ALG_VALOR_NUMERICO'
+  | 'EST_MEDIA_PROMEDIO'
+  | 'EST_MEDIANA_MODA'
+  | 'EST_PROBABILIDAD_BASICA'
+  | 'FUN_RECTA_PENDIENTE'
+  | 'FUN_PARABOLA_VERTICE'
+  | 'FIN_PRESUPUESTO_AHORRO'
+  | 'FIN_COMPARAR_OFERTAS'
+  | 'FIN_INTERES_SIMPLE';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -214,6 +225,26 @@ export class MathAppliedCampGeneratorService {
         return this.buildTrig2LeySenos(uid);
       case 'TRIG2_APLICACIONES_ALTURAS':
         return this.buildTrig2AplicacionesAlturas(uid);
+      case 'ARI_ENTEROS_SIGNOS':
+        return this.buildAriEnterosSignos(uid);
+      case 'ALG_VALOR_NUMERICO':
+        return this.buildAlgValorNumerico(uid);
+      case 'EST_MEDIA_PROMEDIO':
+        return this.buildEstMediaPromedio(uid);
+      case 'EST_MEDIANA_MODA':
+        return this.buildEstMedianaModa(uid);
+      case 'EST_PROBABILIDAD_BASICA':
+        return this.buildEstProbabilidadBasica(uid);
+      case 'FUN_RECTA_PENDIENTE':
+        return this.buildFunRectaPendiente(uid);
+      case 'FUN_PARABOLA_VERTICE':
+        return this.buildFunParabolaVertice(uid);
+      case 'FIN_PRESUPUESTO_AHORRO':
+        return this.buildFinPresupuestoAhorro(uid);
+      case 'FIN_COMPARAR_OFERTAS':
+        return this.buildFinCompararOfertas(uid);
+      case 'FIN_INTERES_SIMPLE':
+        return this.buildFinInteresSimple(uid);
     }
   }
 
@@ -1590,6 +1621,289 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Usamos tangente: $\\tan(45^\\circ) = \\frac{\\text{altura}}{\\text{distancia}}$.\n2. Como $\\tan(45^\\circ) = 1$, la altura es exactamente igual a la distancia: $${dist}\\text{ m}$.`,
       goldenRule: 'Para hallar alturas con distancia horizontal y ángulo de elevación: $h = d \\cdot \\tan(\\theta)$.',
       lifelineHint: 'En un ángulo de 45°, tan(45°) = 1.'
+    };
+  }
+
+  // ==================== CURRÍCULO BOLIVIA + MATIFIC ====================
+
+  private static buildAriEnterosSignos(uid: string): GeneratedMathAppliedQuestion {
+    const isMult = randInt(0, 1) === 1;
+    if (isMult) {
+      const a = -pickOne([3, 4, 5, 6]);
+      const b = -pickOne([2, 3, 4, 5]);
+      const ans = a * b;
+      return {
+        id: uid,
+        templateId: 'ARI_ENTEROS_SIGNOS',
+        questionLatex: `Aplica la ley de signos en la multiplicación:\n$$(${a}) \\times (${b})$$`,
+        options: shuffleChoices(
+          [
+            { text: `$+${ans}$`, isCorrect: true, explanation: `Correcto: menos por menos da MÁS → $(${a})(${b}) = +${ans}$.` },
+            { text: `$-${ans}$`, isCorrect: false, explanation: `¡Trampa clásica! Signos iguales multiplicados siempre dan POSITIVO ($-$ por $-$ = $+$).` },
+            { text: `$${a + b}$`, isCorrect: false, explanation: `Sumaste los números en lugar de multiplicarlos.` },
+            { text: `$+${Math.abs(a) + Math.abs(b)}$`, isCorrect: false, explanation: `Multiplica los valores absolutos ($${Math.abs(a)}\\times ${Math.abs(b)}$), no los sumes.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Ley de signos: $(-) \\times (-) = (+)$.\n2. Multiplicamos: $${Math.abs(a)} \\times ${Math.abs(b)} = ${ans}$ → $+${ans}$.`,
+        goldenRule: 'Multiplicación/División de signos: iguales = POSITIVO ($+$); distintos = NEGATIVO ($-$).',
+        lifelineHint: 'Recuerda: "el enemigo de mi enemigo es mi amigo" → (−) × (−) = (+).'
+      };
+    }
+
+    const debt = randInt(6, 12);
+    const pay = randInt(2, debt - 2);
+    const ans = -debt + pay;
+    return {
+      id: uid,
+      templateId: 'ARI_ENTEROS_SIGNOS',
+      questionLatex: `Resuelve la suma de números enteros (deudas y pagos):\n$$-${debt} + ${pay}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$${ans}$`, isCorrect: true, explanation: `Correcto: debes ${debt} y pagas ${pay}, todavía debes ${Math.abs(ans)} → $${ans}$.` },
+          { text: `$+${Math.abs(ans)}$`, isCorrect: false, explanation: `El resultado lleva el signo del número con mayor valor absoluto ($-${debt}$).` },
+          { text: `$-${debt + pay}$`, isCorrect: false, explanation: `Como tienen signos distintos, se RESTAN sus valores, no se suman.` },
+          { text: `$+${debt + pay}$`, isCorrect: false, explanation: `Error de signo y operación: resta ${debt} − ${pay} y conserva el signo del mayor.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Signos distintos se restan: $${debt} - ${pay} = ${Math.abs(ans)}$.\n2. Gana el signo del mayor ($-${debt}$) → $${ans}$.`,
+      goldenRule: 'Suma de enteros: signos distintos se RESTAN y queda el signo del número más grande.',
+      lifelineHint: `Piensa en dinero: debes Bs. ${debt} y pagas Bs. ${pay}. ¿Sigues debiendo?`
+    };
+  }
+
+  private static buildAlgValorNumerico(uid: string): GeneratedMathAppliedQuestion {
+    const a = pickOne([2, 3, 4]);
+    const b = pickOne([3, 5, 7]);
+    const x = pickOne([2, 3, 4]);
+    const ans = a * x * x + b;
+    return {
+      id: uid,
+      templateId: 'ALG_VALOR_NUMERICO',
+      questionLatex: `Halla el valor numérico del polinomio $P(x) = ${a}x^2 + ${b}$ cuando **$x = ${x}$**:`,
+      options: shuffleChoices(
+        [
+          { text: `$${ans}$`, isCorrect: true, explanation: `Correcto: primero la potencia $${x}^2 = ${x * x}$, luego $${a}(${x * x}) + ${b} = ${ans}$.` },
+          { text: `$${(a * x) * (a * x) + b}$`, isCorrect: false, explanation: `¡Trampa clásica! Multiplicaste $${a}\\times ${x}$ antes de elevar al cuadrado. Primero siempre va el exponente.` },
+          { text: `$${a * x + b}$`, isCorrect: false, explanation: `Olvidaste elevar $x$ al cuadrado ($${x}^2 = ${x * x}$).` },
+          { text: `$${a * x * x}$`, isCorrect: false, explanation: `Olvidaste sumar el término $+${b}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Sustituimos $x = ${x}$: $P(${x}) = ${a}(${x})^2 + ${b}$.\n2. Primero potencia: $${x}^2 = ${x * x}$.\n3. Multiplicamos y sumamos: $${a} \\times ${x * x} + ${b} = ${ans}$.`,
+      goldenRule: 'En valor numérico, el exponente SIEMPRE se calcula antes que la multiplicación.',
+      lifelineHint: `Calcula primero ${x}² = ${x * x}, luego multiplica por ${a} y suma ${b}.`
+    };
+  }
+
+  private static buildEstMediaPromedio(uid: string): GeneratedMathAppliedQuestion {
+    const sets = [
+      { nums: [60, 70, 80, 90], avg: 75 },
+      { nums: [50, 70, 80, 100], avg: 75 },
+      { nums: [65, 75, 85, 95], avg: 80 },
+      { nums: [70, 80, 90, 100], avg: 85 }
+    ];
+    const s = pickOne(sets);
+    const sum = s.nums.reduce((acc, v) => acc + v, 0);
+    return {
+      id: uid,
+      templateId: 'EST_MEDIA_PROMEDIO',
+      questionLatex: `Un estudiante obtuvo las notas **${s.nums.join(', ')}** en 4 exámenes. ¿Cuál es su **promedio (media aritmética)**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${s.avg}$`, isCorrect: true, explanation: `Correcto: suma = $${sum}$, dividido entre 4 exámenes = $${s.avg}$.` },
+          { text: `$${s.avg + 5}$`, isCorrect: false, explanation: `Revisa la división: $${sum} \\div 4 = ${s.avg}$.` },
+          { text: `$${s.avg - 5}$`, isCorrect: false, explanation: `Revisa la suma de las 4 notas ($${sum}$).` },
+          { text: `$${sum}$`, isCorrect: false, explanation: `$${sum}$ es la suma total; falta dividir entre la cantidad de datos (4).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Sumamos las 4 notas: $${s.nums.join(' + ')} = ${sum}$.\n2. Dividimos entre 4: $${sum} \\div 4 = ${s.avg}$.`,
+      goldenRule: 'Media (Promedio) = $\\frac{\\text{Suma de todos los datos}}{\\text{Cantidad de datos}}$.',
+      lifelineHint: `Suma los 4 números y divide el resultado entre 4.`
+    };
+  }
+
+  private static buildEstMedianaModa(uid: string): GeneratedMathAppliedQuestion {
+    const isModa = randInt(0, 1) === 1;
+    if (isModa) {
+      return {
+        id: uid,
+        templateId: 'EST_MEDIANA_MODA',
+        questionLatex: `En las edades de un grupo de amigos: **12, 14, 13, 14, 15, 14, 12**, ¿cuál es la **Moda**?`,
+        options: shuffleChoices(
+          [
+            { text: `$14$`, isCorrect: true, explanation: `Correcto: el número 14 es el que MÁS veces se repite (3 veces).` },
+            { text: `$12$`, isCorrect: false, explanation: `El 12 se repite 2 veces, pero hay otro valor que se repite 3 veces.` },
+            { text: `$13$`, isCorrect: false, explanation: `El 13 solo aparece una vez.` },
+            { text: `$15$`, isCorrect: false, explanation: `15 es el valor máximo, no el más repetido.` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Contamos repeticiones: 14 aparece 3 veces (ganador).\n2. Moda = $14$.`,
+        goldenRule: 'Moda = el dato que está "de moda" (el que MÁS se repite).',
+        lifelineHint: 'Cuenta cuál número aparece más veces en la lista.'
+      };
+    }
+
+    return {
+      id: uid,
+      templateId: 'EST_MEDIANA_MODA',
+      questionLatex: `Halla la **Mediana** de los datos: **18, 12, 25, 14, 20** (¡recuerda ordenarlos primero!):`,
+      options: shuffleChoices(
+        [
+          { text: `$18$`, isCorrect: true, explanation: `Correcto: ordenados son 12, 14, **18**, 20, 25 → el valor justo al medio es 18.` },
+          { text: `$25$`, isCorrect: false, explanation: `¡Trampa clásica! Elegiste el que estaba al medio SIN ordenar la lista primero.` },
+          { text: `$14$`, isCorrect: false, explanation: `14 queda en segundo lugar al ordenar de menor a mayor.` },
+          { text: `$20$`, isCorrect: false, explanation: `20 queda en cuarto lugar al ordenar de menor a mayor.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Ordenamos de menor a mayor: $12, 14, 18, 20, 25$.\n2. El dato central (posición 3 de 5) es $18$.`,
+      goldenRule: 'Mediana = el dato del MEDIO después de ordenar de menor a mayor.',
+      lifelineHint: 'Ordena los 5 números de menor a mayor y toma el tercero.'
+    };
+  }
+
+  private static buildEstProbabilidadBasica(uid: string): GeneratedMathAppliedQuestion {
+    const scenarios = [
+      { q: 'Lanzas un dado normal (caras 1 al 6). ¿Cuál es la probabilidad de sacar un número **par** (2, 4 o 6)?', ans: '1/2 (50%)', t1: '1/6', t2: '1/3', t3: '2/3', step: 'Hay 3 casos favorables (2, 4, 6) de 6 totales: 3/6 = 1/2 = 50%.' },
+      { q: 'En una bolsa hay **3 pelotas rojas** y **5 azules**. Si sacas 1 sin mirar, ¿cuál es la probabilidad de que sea **roja**?', ans: '3/8', t1: '3/5', t2: '5/8', t3: '1/3', step: 'Total de pelotas = 3 + 5 = 8. Probabilidad de roja = 3/8.' }
+    ];
+    const s = pickOne(scenarios);
+    return {
+      id: uid,
+      templateId: 'EST_PROBABILIDAD_BASICA',
+      questionLatex: s.q,
+      options: shuffleChoices(
+        [
+          { text: s.ans, isCorrect: true, explanation: `Correcto: ${s.step}` },
+          { text: s.t1, isCorrect: false, explanation: `Revisa el denominador: siempre va el TOTAL de casos posibles.` },
+          { text: s.t2, isCorrect: false, explanation: `Cuenta los casos favorables (los que pide la pregunta).` },
+          { text: s.t3, isCorrect: false, explanation: `Divide casos favorables entre casos totales.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: s.step,
+      goldenRule: 'Regla de Laplace: $P = \\frac{\\text{Casos Favorables}}{\\text{Casos Totales}}$.',
+      lifelineHint: 'Divide lo que quieres que salga entre el total de posibilidades.'
+    };
+  }
+
+  private static buildFunRectaPendiente(uid: string): GeneratedMathAppliedQuestion {
+    const m = pickOne([2, 3, -2, 4]);
+    const b = pickOne([1, -3, 5, -1]);
+    const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+    return {
+      id: uid,
+      templateId: 'FUN_RECTA_PENDIENTE',
+      questionLatex: `En la función lineal $y = ${m}x ${bStr}$, ¿cuál es la **pendiente ($m$)** y el **corte con el eje Y ($b$)**?`,
+      options: shuffleChoices(
+        [
+          { text: `$m = ${m},\\; b = ${b}$`, isCorrect: true, explanation: `Correcto: en $y = mx + b$, el número con $x$ es la pendiente ($${m}$) y el número suelto es el corte ($${b}$).` },
+          { text: `$m = ${b},\\; b = ${m}$`, isCorrect: false, explanation: `Los invertiste: la pendiente $m$ SIEMPRE es el coeficiente que multiplica a $x$.` },
+          { text: `$m = ${-m},\\; b = ${b}$`, isCorrect: false, explanation: `Cambiaste el signo de la pendiente.` },
+          { text: `$m = ${m},\\; b = ${-b}$`, isCorrect: false, explanation: `Conserva el signo del término independiente $${b}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Comparamos con $y = mx + b$.\n2. $m = ${m}$ (inclinación) y $b = ${b}$ (corte vertical).`,
+      goldenRule: 'En $y = mx + b$: $m$ es la pendiente (acompaña a $x$) y $b$ es donde corta al eje vertical $Y$.',
+      lifelineHint: 'La pendiente m es siempre el número pegado a la x.'
+    };
+  }
+
+  private static buildFunParabolaVertice(uid: string): GeneratedMathAppliedQuestion {
+    const h = pickOne([1, 2, 3, -2]);
+    const k = pickOne([-4, -1, 2, 5]);
+    const hExpr = h >= 0 ? `x - ${h}` : `x + ${Math.abs(h)}`;
+    const kExpr = k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`;
+    return {
+      id: uid,
+      templateId: 'FUN_PARABOLA_VERTICE',
+      questionLatex: `¿Cuál es el vértice $V(h, k)$ de la parábola $y = (${hExpr})^2 ${kExpr}$?`,
+      options: shuffleChoices(
+        [
+          { text: `$V(${h}, ${k})$`, isCorrect: true, explanation: `Correcto: en $y = (x-h)^2 + k$, a $h$ se le cambia el signo y $k$ conserva su signo → $(${h}, ${k})$.` },
+          { text: `$V(${-h}, ${k})$`, isCorrect: false, explanation: `¡Trampa clásica! Dentro del paréntesis el signo de $h$ se invierte.` },
+          { text: `$V(${h}, ${-k})$`, isCorrect: false, explanation: `A $k$ (el número de afuera) NO se le cambia el signo.` },
+          { text: `$V(${k}, ${h})$`, isCorrect: false, explanation: `Invertiste las coordenadas $(x, y)$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Igualamos el paréntesis a 0: $${hExpr} = 0 \\Rightarrow h = ${h}$.\n2. El valor afuera es $k = ${k}$ → $V(${h}, ${k})$.`,
+      goldenRule: 'Vértice de $y = a(x - h)^2 + k$: dentro del paréntesis cambia signo ($h$), afuera mantiene signo ($k$).',
+      lifelineHint: '¿Qué valor de x hace que el paréntesis valga 0? Ese es h.'
+    };
+  }
+
+  private static buildFinPresupuestoAhorro(uid: string): GeneratedMathAppliedQuestion {
+    const allowance = pickOne([50, 80, 100, 120]);
+    const spend = pickOne([20, 30, 40]);
+    const savePerWeek = allowance - spend;
+    const weeks = pickOne([3, 4, 5]);
+    const totalSaved = savePerWeek * weeks;
+    return {
+      id: uid,
+      templateId: 'FIN_PRESUPUESTO_AHORRO',
+      questionLatex: `Recibes **Bs. ${allowance}** por semana para tus gastos. Si gastas **Bs. ${spend}** cada semana y ahorras el resto, ¿cuánto tendrás ahorrado en **${weeks} semanas**?`,
+      options: shuffleChoices(
+        [
+          { text: `Bs. $${totalSaved}$`, isCorrect: true, explanation: `Correcto: ahorras $${allowance} - ${spend} = \\text{Bs. } ${savePerWeek}$ por semana × ${weeks} semanas = Bs. $${totalSaved}$.` },
+          { text: `Bs. $${savePerWeek}$`, isCorrect: false, explanation: `Bs. ${savePerWeek} es lo que ahorras en 1 sola semana; falta multiplicar por ${weeks} semanas.` },
+          { text: `Bs. $${allowance * weeks}$`, isCorrect: false, explanation: `Olvidaste restar los Bs. ${spend} que gastas cada semana.` },
+          { text: `Bs. $${spend * weeks}$`, isCorrect: false, explanation: `Eso es lo que GASTASTE en ${weeks} semanas, no lo que ahorraste.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Ahorro semanal = $${allowance} - ${spend} = ${savePerWeek}$ Bs.\n2. En ${weeks} semanas = $${savePerWeek} \\times ${weeks} = ${totalSaved}$ Bs.`,
+      goldenRule: 'Ahorro = Ingresos − Gastos. Multiplica tu ahorro semanal por el número de semanas para planear metas.',
+      lifelineHint: `Calcula primero cuánto te sobra en 1 semana (${allowance} − ${spend}) y multiplícalo por ${weeks}.`
+    };
+  }
+
+  private static buildFinCompararOfertas(uid: string): GeneratedMathAppliedQuestion {
+    return {
+      id: uid,
+      templateId: 'FIN_COMPARAR_OFERTAS',
+      questionLatex: `En el mercado hay 2 ofertas del mismo jugo:\n- **Oferta A:** 3 jugos por **Bs. 24**\n- **Oferta B:** 5 jugos por **Bs. 35**\n¿Cuál oferta conviene más (es más barata por cada jugo)?`,
+      options: shuffleChoices(
+        [
+          { text: 'Oferta B (Bs. 7 c/u)', isCorrect: true, explanation: `Correcto: Oferta A cuesta $24 \\div 3 = \\text{Bs. } 8$ c/u; Oferta B cuesta $35 \\div 5 = \\text{Bs. } 7$ c/u. ¡Conviene la B!` },
+          { text: 'Oferta A (Bs. 8 c/u)', isCorrect: false, explanation: `Aunque pagas menos en total (Bs. 24), cada jugo sale a Bs. 8 (más caro que los Bs. 7 de la B).` },
+          { text: 'Cuestan exactamente igual', isCorrect: false, explanation: `Divide el precio entre la cantidad de jugos en cada oferta: 8 Bs vs. 7 Bs.` },
+          { text: 'No se puede saber', isCorrect: false, explanation: `Sí se puede: calcula el precio unitario dividiendo precio ÷ cantidad.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Precio unitario A = $24 \\div 3 = 8$ Bs/jugo.\n2. Precio unitario B = $35 \\div 5 = 7$ Bs/jugo.\n3. Conviene la **Oferta B** porque ahorras Bs. 1 en cada jugo.`,
+      goldenRule: 'Para saber qué oferta conviene más, calcula siempre el PRECIO UNITARIO = Precio Total ÷ Cantidad.',
+      lifelineHint: 'Divide 24 ÷ 3 y compáralo con 35 ÷ 5.'
+    };
+  }
+
+  private static buildFinInteresSimple(uid: string): GeneratedMathAppliedQuestion {
+    const capital = pickOne([200, 400, 500, 1000]);
+    const rate = pickOne([5, 10]);
+    const years = pickOne([2, 3]);
+    const interest = (capital * rate * years) / 100;
+    return {
+      id: uid,
+      templateId: 'FIN_INTERES_SIMPLE',
+      questionLatex: `Depositas **Bs. ${capital}** en una cuenta de ahorro escolar que paga **${rate}% de interés simple anual**. ¿Cuánto dinero extra (interés) ganarás en **${years} años**?`,
+      options: shuffleChoices(
+        [
+          { text: `Bs. $${interest}$`, isCorrect: true, explanation: `Correcto: $I = \\frac{${capital} \\times ${rate} \\times ${years}}{100} = \\text{Bs. } ${interest}$.` },
+          { text: `Bs. $${interest / years}$`, isCorrect: false, explanation: `Ese es el interés de 1 solo año; falta multiplicar por ${years} años.` },
+          { text: `Bs. $${capital + interest}$`, isCorrect: false, explanation: `Ese es el monto TOTAL (capital + interés); la pregunta solo pide el dinero EXTRA ganado.` },
+          { text: `Bs. $${interest * 10}$`, isCorrect: false, explanation: `Olvidaste dividir el porcentaje entre 100.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Fórmula de interés simple: $I = C \\cdot r \\cdot t$.\n2. $I = ${capital} \\times \\frac{${rate}}{100} \\times ${years} = ${interest}$ Bs.`,
+      goldenRule: 'Interés simple: $I = \\frac{\\text{Capital} \\times \\text{Tasa (\\%)} \\times \\text{Tiempo}}{100}$.',
+      lifelineHint: `Calcula el ${rate}% de ${capital} (1 año) y multiplícalo por ${years} años.`
     };
   }
 }

@@ -205,9 +205,9 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_aritmetica',
     name: '8. Aritmética de Secundaria',
-    description: 'Jerarquía de operaciones (PEMDAS), divisibilidad MCM/MCD y notación científica.',
-    suggestedGrade: '1° a 3° Sec.',
-    durationWeeks: 2,
+    description: 'Números enteros y ley de signos (+/−), jerarquía PEMDAS, MCM/MCD y notación científica.',
+    suggestedGrade: '1° a 2° Sec.',
+    durationWeeks: 3,
     isSequential: true,
     icon: 'Calculator',
     colorHex: '#B45309',
@@ -217,9 +217,9 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     id: 'camp-mat-algebra',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_algebra',
-    name: '9. Álgebra Básica y Exponentes',
-    description: 'Términos semejantes, leyes de exponentes y logaritmos básicos paso a paso.',
-    suggestedGrade: '2° a 4° Sec.',
+    name: '9. Álgebra Básica y Polinomios',
+    description: 'Términos semejantes, valor numérico de polinomios y leyes de exponentes.',
+    suggestedGrade: '2° a 3° Sec.',
     durationWeeks: 2,
     isSequential: true,
     icon: 'Variable',
@@ -279,10 +279,23 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     visualOrder: 55
   },
   {
+    id: 'camp-mat-estadistica',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_razonamiento',
+    name: '14. Estadística y Probabilidad',
+    description: 'Promedio (media), mediana, moda y probabilidad clásica con dados y eventos reales.',
+    suggestedGrade: '3° a 6° Sec.',
+    durationWeeks: 2,
+    isSequential: true,
+    icon: 'BarChart3',
+    colorHex: '#EAB308',
+    visualOrder: 58
+  },
+  {
     id: 'camp-mat-geo-espacio',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_geometria',
-    name: '14. Geometría del Espacio (3D)',
+    name: '15. Geometría del Espacio (3D)',
     description: 'Volumen de cubos y prismas, cilindros y cuerpos en punta (conos y pirámides).',
     suggestedGrade: '4° a 6° Sec.',
     durationWeeks: 2,
@@ -295,7 +308,7 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     id: 'camp-mat-trigonometria',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_trigonometria',
-    name: '15. Trigonometría 1: Fundamentos',
+    name: '16. Trigonometría 1: Fundamentos',
     description: 'Grados y radianes (π = 180°), razones SOHCAHTOA y ángulos notables (30°, 45°, 60°).',
     suggestedGrade: '4° a 5° Sec.',
     durationWeeks: 2,
@@ -308,7 +321,7 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     id: 'camp-mat-trig-2',
     schoolId: 'ESC_MATEMATICAS',
     subjectId: 'mat_trigonometria',
-    name: '16. Trigonometría 2: Identidades y Leyes',
+    name: '17. Trigonometría 2: Identidades y Leyes',
     description: 'Identidad pitagórica (sen² + cos² = 1), Ley de Senos y cálculo de alturas con ángulos.',
     suggestedGrade: '5° a 6° Sec.',
     durationWeeks: 2,
@@ -316,6 +329,32 @@ export const DEFAULT_CAMP_ROUTES: ReadonlyArray<CampRouteDefinition> = [
     icon: 'Compass',
     colorHex: '#78350F',
     visualOrder: 70
+  },
+  {
+    id: 'camp-mat-funciones-log',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_funciones',
+    name: '18. Funciones y Logaritmos',
+    description: 'Recta en el plano (y = mx + b), vértice de parábolas y logaritmos básicos (pre-universitario).',
+    suggestedGrade: '5° a 6° Sec.',
+    durationWeeks: 2,
+    isSequential: true,
+    icon: 'TrendingUp',
+    colorHex: '#CA8A04',
+    visualOrder: 75
+  },
+  {
+    id: 'camp-mat-finanzas',
+    schoolId: 'ESC_MATEMATICAS',
+    subjectId: 'mat_decimales',
+    name: '19. Educación Financiera Escolar',
+    description: 'Estilo Matific: presupuesto y ahorro en Bs., comparar ofertas por precio unitario e interés simple.',
+    suggestedGrade: '5° Prim. a 4° Sec.',
+    durationWeeks: 2,
+    isSequential: true,
+    icon: 'Wallet',
+    colorHex: '#10B981',
+    visualOrder: 80
   },
   // ---- ESCUELA DE FÍSICA (3 Campamentos detallados) ----
   {
@@ -1052,12 +1091,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
 
   // ---- CAMPAMENTO 8: ARITMÉTICA DE SECUNDARIA ----
   {
-    id: 'tema-mat-ari-pemdas',
+    id: 'tema-mat-ari-enteros',
     campId: 'camp-mat-aritmetica',
     order: 1,
+    title: 'Números Enteros y Ley de Signos (+ / −)',
+    subtitle: 'Suma de negativos (deudas) y multiplicación de signos',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En secundaria aparecen los números negativos. Al sumar, signos distintos se restan y gana el mayor. Al multiplicar o dividir, signos iguales dan positivo (+) y distintos dan negativo (−).',
+    goldenRule: 'Suma: distintos se restan. Producto: $(-)\\times(-) = (+)$ y $(+)\\times(-) = (-)$.',
+    mashalAnalogy: 'Un negativo es una deuda: si debes Bs. 8 y pagas Bs. 5, todavía debes Bs. 3 ($-8 + 5 = -3$).',
+    workedExample: '$(-4)\\times(-3) = +12$ · $-10 + 4 = -6$.',
+    topTrapWarning: 'Confundir la regla de suma con la de multiplicación (decir que $-5 - 3 = +8$ es falso; debes 5 y debes 3 = debes 8, es $-8$).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'ARI_ENTEROS_SIGNOS' }
+  },
+  {
+    id: 'tema-mat-ari-pemdas',
+    campId: 'camp-mat-aritmetica',
+    order: 2,
     title: 'Operaciones Combinadas (PEMDAS)',
     subtitle: 'Jerarquía de signos, paréntesis y multiplicación',
-    prerequisiteTopicId: null,
+    prerequisiteTopicId: 'tema-mat-ari-enteros',
     unlockThresholdPct: 70,
     microLessonSummary: 'Antes de sumar o restar, resuelve siempre paréntesis, multiplicaciones y divisiones. Así evitas el error #1 de secundaria.',
     goldenRule: 'Paréntesis → Exponentes → Multiplicación/División → Suma/Resta.',
@@ -1069,7 +1123,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-ari-divisibilidad',
     campId: 'camp-mat-aritmetica',
-    order: 2,
+    order: 3,
     title: 'Divisibilidad, MCM y MCD',
     subtitle: 'Problemas de coincidencias y repartos',
     prerequisiteTopicId: 'tema-mat-ari-pemdas',
@@ -1084,7 +1138,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-ari-notacion',
     campId: 'camp-mat-aritmetica',
-    order: 3,
+    order: 4,
     title: 'Notación Científica',
     subtitle: 'Potencias de 10 y lectura rápida',
     prerequisiteTopicId: 'tema-mat-ari-divisibilidad',
@@ -1097,7 +1151,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'ARITMETICA_NOTACION_CIENTIFICA' }
   },
 
-  // ---- CAMPAMENTO 9: ÁLGEBRA BÁSICA Y EXPONENTES ----
+  // ---- CAMPAMENTO 9: ÁLGEBRA BÁSICA Y POLINOMIOS ----
   {
     id: 'tema-mat-alg-semejantes',
     campId: 'camp-mat-algebra',
@@ -1114,12 +1168,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH_APPLIED', templateId: 'ALG_TERMINOS_SEMEJANTES' }
   },
   {
-    id: 'tema-mat-exponentes',
+    id: 'tema-mat-alg-valor-num',
     campId: 'camp-mat-algebra',
     order: 2,
+    title: 'Valor Numérico de Polinomios',
+    subtitle: 'Sustituir x respetando exponentes primero',
+    prerequisiteTopicId: 'tema-mat-alg-semejantes',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Reemplaza la letra $x$ por el número dado entre paréntesis y resuelve primero las potencias antes de multiplicar.',
+    goldenRule: 'En $ax^2 + b$: primero elevas $x^2$, después multiplicas por $a$ y al final sumas $b$.',
+    mashalAnalogy: 'Un polinomio es una máquina: metes un número por la ranura $x$ y sale el resultado procesado.',
+    workedExample: 'Para $P(x) = 3x^2 + 5$ con $x = 2$: $3(2^2) + 5 = 3(4) + 5 = 17$.',
+    topTrapWarning: 'Multiplicar $3 \\times 2 = 6$ y luego elevar $6^2 = 36$. ¡La potencia afecta solo a la $x$!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'ALG_VALOR_NUMERICO' }
+  },
+  {
+    id: 'tema-mat-exponentes',
+    campId: 'camp-mat-algebra',
+    order: 3,
     title: 'Leyes de Exponentes',
     subtitle: 'Potencias con igual base y simplificación',
-    prerequisiteTopicId: 'tema-mat-alg-semejantes',
+    prerequisiteTopicId: 'tema-mat-alg-valor-num',
     unlockThresholdPct: 70,
     microLessonSummary: 'Producto de bases iguales suma exponentes; cociente resta; potencia de potencia multiplica.',
     goldenRule: '$a^m \\cdot a^n = a^{m+n},\\; (a^m)^n = a^{m\\cdot n}$.',
@@ -1127,21 +1196,6 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     workedExample: '$x^3 \\cdot x^4 = x^{3+4} = x^7$ y $(x^3)^2 = x^{3\\cdot 2} = x^6$.',
     topTrapWarning: 'Multiplicar los exponentes en $x^3 \\cdot x^4$ y escribir $x^{12}$ en vez de $x^7$.',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_POTENCIAS_EXPONENTES' }
-  },
-  {
-    id: 'tema-mat-logaritmos',
-    campId: 'camp-mat-algebra',
-    order: 3,
-    title: 'Logaritmos Básicos',
-    subtitle: 'Definición exponencial inversa',
-    prerequisiteTopicId: 'tema-mat-exponentes',
-    unlockThresholdPct: 70,
-    microLessonSummary: 'El logaritmo responde a una pregunta simple: ¿a qué exponente debo elevar la base para obtener el argumento?',
-    goldenRule: '$\\log_b(N) = x \\iff b^x = N$.',
-    mashalAnalogy: 'El logaritmo es el buscador de exponentes.',
-    workedExample: '$\\log_2(8) = 3$ porque $2^3 = 8$.',
-    topTrapWarning: 'Dividir $8 \\div 2 = 4$ en lugar de buscar el exponente ($2^3 = 8$).',
-    generator: { engine: 'MATH', templateId: 'ALGEBRA_LOGARITMOS_BASICOS' }
   },
 
   // ---- CAMPAMENTO 10: FACTORIZACIÓN Y PRODUCTOS NOTABLES ----
@@ -1456,6 +1510,147 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     workedExample: 'Distancia $15\\text{ m}$ y ángulo $45^\\circ$: $h = 15 \\cdot \\tan(45^\\circ) = 15\\text{ m}$.',
     topTrapWarning: 'Usar seno o coseno cuando los datos son los dos catetos (horizontal y vertical = tangente).',
     generator: { engine: 'MATH_APPLIED', templateId: 'TRIG2_APLICACIONES_ALTURAS' }
+  },
+
+  // ---- CAMPAMENTO 14: ESTADÍSTICA Y PROBABILIDAD ----
+  {
+    id: 'tema-mat-est-media',
+    campId: 'camp-mat-estadistica',
+    order: 1,
+    title: 'Media Aritmética (Promedio)',
+    subtitle: 'Cómo calcular tu nota promedio en 2 pasos',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El promedio reparte la suma total en partes iguales entre todos los datos.',
+    goldenRule: '$\\bar{x} = \\frac{\\text{Suma de datos}}{\\text{Cantidad de datos}}$.',
+    mashalAnalogy: 'Si 4 amigos ponen sus monedas en una bolsa y las reparten en partes iguales, eso es el promedio.',
+    workedExample: 'Notas $70, 80, 90, 100$: suma = $340$, entre 4 = $85$.',
+    topTrapWarning: 'Sumar todas las notas y olvidar dividir entre la cantidad de exámenes.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'EST_MEDIA_PROMEDIO' }
+  },
+  {
+    id: 'tema-mat-est-mediana-moda',
+    campId: 'camp-mat-estadistica',
+    order: 2,
+    title: 'Mediana y Moda',
+    subtitle: 'Dato central ordenado vs. dato más repetido',
+    prerequisiteTopicId: 'tema-mat-est-media',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'La Moda es el valor que más se repite. La Mediana es el valor que queda justo al medio DESPUÉS de ordenar la lista de menor a mayor.',
+    goldenRule: 'Moda = más repetido · Mediana = centro de la lista ordenada.',
+    mashalAnalogy: 'Para saber quién tiene la estatura mediana del curso, primero los formas en fila del más bajo al más alto.',
+    workedExample: 'Datos $18, 12, 25, 14, 20$ → ordenados $12, 14, \\mathbf{18}, 20, 25$ → Mediana = $18$.',
+    topTrapWarning: 'Elegir el número del medio SIN haber ordenado la lista primero.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'EST_MEDIANA_MODA' }
+  },
+  {
+    id: 'tema-mat-est-prob',
+    campId: 'camp-mat-estadistica',
+    order: 3,
+    title: 'Probabilidad Clásica (Laplace)',
+    subtitle: 'Dados, monedas y extracción sin mirar',
+    prerequisiteTopicId: 'tema-mat-est-mediana-moda',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'La probabilidad mide qué tan posible es un evento dividiendo los casos favorables entre todos los casos posibles.',
+    goldenRule: '$P(A) = \\frac{\\text{Casos Favorables}}{\\text{Casos Totales}}$ (siempre entre 0 y 1).',
+    mashalAnalogy: 'Si en una bolsa hay 3 bolitas rojas y 5 azules (8 en total), tu chance de sacar roja es 3 de 8 ($3/8$).',
+    workedExample: 'Dado de 6 caras, sacar par (2, 4, 6): $P = 3/6 = 1/2 = 50\\%$.',
+    topTrapWarning: 'Poner en el denominador solo los otros colores (3/5) en vez del TOTAL (3/8).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'EST_PROBABILIDAD_BASICA' }
+  },
+
+  // ---- CAMPAMENTO 18: FUNCIONES Y LOGARITMOS ----
+  {
+    id: 'tema-mat-fun-recta',
+    campId: 'camp-mat-funciones-log',
+    order: 1,
+    title: 'Función Lineal y Pendiente (y = mx + b)',
+    subtitle: 'Lectura rápida de inclinación y corte vertical',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Toda línea recta se escribe como $y = mx + b$. El número $m$ indica qué tan empinada sube o baja, y $b$ indica dónde cruza el eje vertical $Y$.',
+    goldenRule: '$y = mx + b$: $m$ = pendiente · $b$ = corte con el eje $Y$.',
+    mashalAnalogy: 'En un taxi, $b$ es la tarifa base al subir y $m$ es lo que sube por cada kilómetro.',
+    workedExample: 'En $y = 3x - 2$: pendiente $m = 3$, corte vertical $b = -2$.',
+    topTrapWarning: 'Intercambiar $m$ y $b$ cuando la ecuación está escrita al revés ($y = 5 - 2x \\Rightarrow m = -2$).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FUN_RECTA_PENDIENTE' }
+  },
+  {
+    id: 'tema-mat-fun-parabola',
+    campId: 'camp-mat-funciones-log',
+    order: 2,
+    title: 'Parábola y Vértice V(h, k)',
+    subtitle: 'Punto máximo o mínimo de una cuadrática',
+    prerequisiteTopicId: 'tema-mat-fun-recta',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'En forma canónica $y = a(x - h)^2 + k$, el vértice se lee al instante: cambias el signo al número dentro del paréntesis ($h$) y mantienes el de afuera ($k$).',
+    goldenRule: '$y = (x - h)^2 + k \\Rightarrow V(h, k)$.',
+    mashalAnalogy: 'El vértice es el punto más alto de un tiro de básquet o el punto más bajo de una hamaca.',
+    workedExample: '$y = (x - 2)^2 - 4 \\Rightarrow V(2, -4)$.',
+    topTrapWarning: 'No cambiar el signo de $h$ dentro del paréntesis.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FUN_PARABOLA_VERTICE' }
+  },
+  {
+    id: 'tema-mat-logaritmos',
+    campId: 'camp-mat-funciones-log',
+    order: 3,
+    title: 'Logaritmos Básicos',
+    subtitle: 'Definición exponencial inversa (5°–6° Sec.)',
+    prerequisiteTopicId: 'tema-mat-fun-parabola',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El logaritmo responde a una pregunta simple: ¿a qué exponente debo elevar la base para obtener el argumento?',
+    goldenRule: '$\\log_b(N) = x \\iff b^x = N$.',
+    mashalAnalogy: 'El logaritmo es el buscador de exponentes.',
+    workedExample: '$\\log_2(8) = 3$ porque $2^3 = 8$.',
+    topTrapWarning: 'Dividir $8 \\div 2 = 4$ en lugar de buscar el exponente ($2^3 = 8$).',
+    generator: { engine: 'MATH', templateId: 'ALGEBRA_LOGARITMOS_BASICOS' }
+  },
+
+  // ---- CAMPAMENTO 19: EDUCACIÓN FINANCIERA ESCOLAR (ESTILO MATIFIC) ----
+  {
+    id: 'tema-mat-fin-ahorro',
+    campId: 'camp-mat-finanzas',
+    order: 1,
+    title: 'Presupuesto y Ahorro Semanal (Bs.)',
+    subtitle: 'Ingresos, gastos y metas de ahorro',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Ahorrar no es guardar lo que sobra por suerte: es calcular Ingresos − Gastos cada semana y multiplicarlo para alcanzar una meta.',
+    goldenRule: 'Ahorro = Ingresos − Gastos · Meta = Ahorro semanal × Semanas.',
+    mashalAnalogy: 'Tu alcancía crece rápido cuando separas tu ahorro apenas recibes tu mesada.',
+    workedExample: 'Recibes Bs. 100, gastas Bs. 40 → ahorras Bs. 60/sem → en 4 semanas tienes Bs. 240.',
+    topTrapWarning: 'Multiplicar todo el ingreso sin restar primero los gastos semanales.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FIN_PRESUPUESTO_AHORRO' }
+  },
+  {
+    id: 'tema-mat-fin-ofertas',
+    campId: 'camp-mat-finanzas',
+    order: 2,
+    title: 'Comparar Ofertas (Precio Unitario)',
+    subtitle: 'Cómo saber qué paquete conviene más en el mercado',
+    prerequisiteTopicId: 'tema-mat-fin-ahorro',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'El paquete más barato en total no siempre es la mejor oferta. Divide el precio entre la cantidad para ver cuánto cuesta 1 unidad.',
+    goldenRule: '$\\text{Precio Unitario} = \\frac{\\text{Precio Total}}{\\text{Cantidad}}$.',
+    mashalAnalogy: 'Si 3 jugos cuestan Bs. 24 (Bs. 8 c/u) y 5 jugos cuestan Bs. 35 (Bs. 7 c/u), el pack de 5 es más inteligente.',
+    workedExample: '$24 \\div 3 = 8$ Bs vs. $35 \\div 5 = 7$ Bs → conviene la oferta de Bs. 7 c/u.',
+    topTrapWarning: 'Elegir solo por el precio más bajo sin dividir entre la cantidad de unidades.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FIN_COMPARAR_OFERTAS' }
+  },
+  {
+    id: 'tema-mat-fin-interes',
+    campId: 'camp-mat-finanzas',
+    order: 3,
+    title: 'Interés Simple Escolar',
+    subtitle: 'Cómo crece el dinero ahorrado con el tiempo',
+    prerequisiteTopicId: 'tema-mat-fin-ofertas',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Cuando ahorras dinero en una cuenta que paga interés anual, ganas un porcentaje extra cada año sobre tu capital inicial.',
+    goldenRule: '$I = \\frac{C \\cdot r \\cdot t}{100}$ (Capital × Tasa% × Años ÷ 100).',
+    mashalAnalogy: 'El interés es como la "renta" que el banco te paga por guardar tu dinero con ellos.',
+    workedExample: 'Bs. 500 al $10\\%$ anual durante 2 años → $I = \\frac{500 \\times 10 \\times 2}{100} = 100$ Bs extra.',
+    topTrapWarning: 'Responder el capital + interés cuando la pregunta pide solo el interés ganado.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FIN_INTERES_SIMPLE' }
   },
 
   // ---- FÍSICA CAMPAMENTO 1: MAGNITUDES, VECTORES Y CINEMÁTICA ----

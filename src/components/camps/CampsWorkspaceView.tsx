@@ -399,7 +399,13 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                         </h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {isMastered
-                            ? `✓ Dominado (${node.bestScorePct}%)`
+                            ? `${
+                                node.bestScorePct >= 100
+                                  ? '⭐⭐⭐'
+                                  : node.bestScorePct >= 85
+                                    ? '⭐⭐'
+                                    : '⭐'
+                              } Dominado (${node.bestScorePct}%)`
                             : isAvailable
                               ? 'Listo para hoy • 15 min'
                               : `Se abre al completar el paso ${node.order - 1}`}

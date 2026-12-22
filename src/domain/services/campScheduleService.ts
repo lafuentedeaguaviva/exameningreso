@@ -77,9 +77,12 @@ const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
     'camp-mat-ecuaciones',
     'camp-mat-sistemas',
     'camp-mat-geometria',
+    'camp-mat-estadistica',
     'camp-mat-geo-espacio',
     'camp-mat-trigonometria',
-    'camp-mat-trig-2'
+    'camp-mat-trig-2',
+    'camp-mat-funciones-log',
+    'camp-mat-finanzas'
   ],
   ['camp-fis-cinematica', 'camp-fis-dinamica', 'camp-fis-fluidos-elec'],
   ['camp-qui-inorganica', 'camp-qui-estequiometria', 'camp-qui-organica-fisico'],

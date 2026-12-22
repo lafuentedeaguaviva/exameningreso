@@ -705,7 +705,12 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
               >
                 {didMaster ? <Award className="w-8 h-8" /> : <Zap className="w-8 h-8" />}
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
+                {didMaster && (
+                  <div className="text-3xl tracking-widest">
+                    {finalScorePct >= 100 ? '⭐⭐⭐' : finalScorePct >= 85 ? '⭐⭐' : '⭐'}
+                  </div>
+                )}
                 <h4 className="text-xl font-black text-slate-900 dark:text-white">
                   {didMaster ? '¡Tema Dominado y Siguiente Desbloqueado!' : '¡Buen intento! Sigue practicando'}
                 </h4>
