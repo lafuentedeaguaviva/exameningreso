@@ -15,7 +15,8 @@ export type StudyToolId =
   | 'METRIC_STAIRS_INTERACTIVE'
   | 'SCRATCHPAD_WHITEBOARD'
   | 'EQUATION_BALANCE_GAME'
-  | 'MATH_BLITZ_60_GAME';
+  | 'MATH_BLITZ_60_GAME'
+  | 'VERTICAL_MATH_TRAINER';
 
 export interface StudyToolDefinition {
   readonly id: StudyToolId;
@@ -28,6 +29,15 @@ export interface StudyToolDefinition {
 }
 
 export const STUDY_TOOLS_CATALOG: ReadonlyArray<StudyToolDefinition> = [
+  {
+    id: 'VERTICAL_MATH_TRAINER',
+    title: 'Cuaderno Vertical Interactivo (+, −, ×, ÷)',
+    shortSubtitle: 'Resuelve sumas con llevadas, restas con Truco Ninja, multiplicación y división columna por columna',
+    areaBadge: 'Juego de Operaciones',
+    emoji: '📓',
+    accentClass: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+    matchKeywords: ['matematic', 'aritmetic', 'basica', 'esfm', 'logico', 'exacta']
+  },
   {
     id: 'SCRATCHPAD_WHITEBOARD',
     title: 'Cuaderno Borrador Táctil (Pizarra)',

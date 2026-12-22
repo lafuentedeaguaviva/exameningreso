@@ -95,6 +95,11 @@ const MathBlitz60GameModal = lazy(() =>
     default: m.MathBlitz60GameModal
   }))
 );
+const VerticalMathTrainerModal = lazy(() =>
+  import('./components/tools/VerticalMathTrainerModal').then(m => ({
+    default: m.VerticalMathTrainerModal
+  }))
+);
 import {
   PocketStudyToolId,
   StudyToolId,
@@ -164,6 +169,7 @@ export function App() {
   const [isMetricStairsOpen, setIsMetricStairsOpen] = useState<boolean>(false);
   const [isEquationBalanceOpen, setIsEquationBalanceOpen] = useState<boolean>(false);
   const [isMathBlitzOpen, setIsMathBlitzOpen] = useState<boolean>(false);
+  const [isVerticalMathOpen, setIsVerticalMathOpen] = useState<boolean>(false);
   const [activePocketToolId, setActivePocketToolId] = useState<PocketStudyToolId | null>(null);
   const [isCareerSwitcherOpen, setIsCareerSwitcherOpen] = useState<boolean>(false);
   const [careerPendingDelete, setCareerPendingDelete] = useState<SelectedCareerTarget | null>(null);
@@ -363,6 +369,10 @@ export function App() {
     }
     if (toolId === 'MATH_BLITZ_60_GAME') {
       setIsMathBlitzOpen(true);
+      return;
+    }
+    if (toolId === 'VERTICAL_MATH_TRAINER') {
+      setIsVerticalMathOpen(true);
       return;
     }
     setActivePocketToolId(toolId);
@@ -1114,6 +1124,19 @@ export function App() {
             onClose={() => setIsMathBlitzOpen(false)}
             onBackToHub={() => {
               setIsMathBlitzOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {isVerticalMathOpen && (
+        <Suspense fallback={null}>
+          <VerticalMathTrainerModal
+            isOpen={isVerticalMathOpen}
+            onClose={() => setIsVerticalMathOpen(false)}
+            onBackToHub={() => {
+              setIsVerticalMathOpen(false);
               setIsToolkitHubOpen(true);
             }}
           />

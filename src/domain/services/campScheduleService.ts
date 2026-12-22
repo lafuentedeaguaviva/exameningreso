@@ -140,9 +140,13 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
       prompt: 'Resuelve 2 niveles en la Balanza Interactiva de Ecuaciones'
     };
   }
+  if (campId === 'camp-mat-basicas' || campId === 'camp-mat-mult-div') {
+    return {
+      toolId: 'VERTICAL_MATH_TRAINER',
+      prompt: 'Resuelve 3 cuentas en el Cuaderno Vertical Interactivo (+, −, ×, ÷)'
+    };
+  }
   if (
-    campId === 'camp-mat-basicas' ||
-    campId === 'camp-mat-mult-div' ||
     campId === 'camp-mat-aritmetica' ||
     campId === 'camp-mat-regla-tres'
   ) {
