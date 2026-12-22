@@ -1,4 +1,5 @@
 import {
+  buildColumnMathRecipe,
   buildDecimalGridRecipe,
   buildMetricStairsRecipe,
   buildRuleOfThreeRecipe
@@ -229,7 +230,8 @@ export class MathAppliedCampGeneratorService {
     return {
       id: uid,
       templateId: 'BAS_SUMA_LLEVADAS',
-      questionLatex: `Resuelve la suma con llevadas:\n$$${a} + ${b}$$`,
+      questionLatex: `Resuelve esta **suma vertical** empezando por la derecha (columna **U**):`,
+      diagramImageUrl: buildColumnMathRecipe(a, b, '+', { showAnswer: false }),
       options: shuffleChoices(
         [
           {
@@ -272,7 +274,8 @@ export class MathAppliedCampGeneratorService {
     return {
       id: uid,
       templateId: 'BAS_RESTA_PRESTAMO',
-      questionLatex: `Calcula esta resta con ceros (préstamo):\n$$${minuend} - ${subtrahend}$$`,
+      questionLatex: `Resuelve esta **resta vertical** (usa el Truco Ninja: resta 1 a ambos números):`,
+      diagramImageUrl: buildColumnMathRecipe(minuend, subtrahend, '-', { showAnswer: false }),
       options: shuffleChoices(
         [
           {

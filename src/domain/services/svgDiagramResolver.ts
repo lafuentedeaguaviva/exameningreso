@@ -1756,7 +1756,7 @@ function renderColumnMathSvg(
     .join('');
 
   const carryMarks =
-    op === '+'
+    op === '+' && showAnswer
       ? `${carryToC ? `<circle cx="${colX[0]}" cy="65" r="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/><text x="${colX[0]}" y="69" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#dc2626">+1</text>` : ''}
          ${carryToD ? `<circle cx="${colX[1]}" cy="65" r="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/><text x="${colX[1]}" y="69" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#dc2626">+1</text>` : ''}`
       : '';
@@ -1764,9 +1764,9 @@ function renderColumnMathSvg(
   const digitTexts = [0, 1, 2]
     .map(
       i => `
-      <text x="${colX[i]}" y="102" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#0f172a">${aStr[i] || ''}</text>
-      <text x="${colX[i]}" y="134" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#0f172a">${bStr[i] || ''}</text>
-      <text x="${colX[i]}" y="172" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="${showAnswer ? '#059669' : '#94a3b8'}">${showAnswer ? resStr[i] || '' : '?'}</text>`
+      <text x="${colX[i]}" y="102" text-anchor="middle" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">${aStr[i] || ''}</text>
+      <text x="${colX[i]}" y="136" text-anchor="middle" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">${bStr[i] || ''}</text>
+      <text x="${colX[i]}" y="174" text-anchor="middle" font-family="monospace" font-size="28" font-weight="900" fill="${showAnswer ? '#059669' : '#94a3b8'}">${showAnswer ? resStr[i] || '' : '?'}</text>`
     )
     .join('');
 

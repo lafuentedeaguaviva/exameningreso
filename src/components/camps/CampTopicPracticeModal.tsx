@@ -340,8 +340,8 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                             <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 block">
                               {st.badge}
                             </span>
-                            <strong className="text-xs sm:text-sm font-black text-slate-900 dark:text-white block">
-                              {st.title}
+                            <strong className="text-xs sm:text-sm font-black text-slate-900 dark:text-white block overflow-x-auto">
+                              <MathRenderer text={st.title} />
                             </strong>
                             <div className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed overflow-x-auto">
                               <MathRenderer text={st.detail} />
