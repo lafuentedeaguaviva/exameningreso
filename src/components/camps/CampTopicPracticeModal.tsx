@@ -10,6 +10,10 @@ import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { TouchScratchpadCanvas } from '../tools/TouchScratchpadCanvas';
 import { LessonComicStrip } from './LessonComicStrip';
 import { StepByStepRevealExample } from './StepByStepRevealExample';
+import {
+  InlineVerticalMathExercise,
+  InlineVerticalOp
+} from './InlineVerticalMathExercise';
 import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import {
@@ -65,6 +69,16 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
   const currentQ = questions[currentIdx];
   const richLesson = RICH_CAMP_LESSONS[topic.id];
+  const inlineVerticalOp: InlineVerticalOp | null =
+    topic.id === 'tema-mat-bas-suma'
+      ? 'SUM'
+      : topic.id === 'tema-mat-bas-resta'
+        ? 'SUB'
+        : topic.id === 'tema-mat-bas-mult'
+          ? 'MUL'
+          : topic.id === 'tema-mat-bas-div'
+            ? 'DIV'
+            : null;
   const thresholdPct = isSufficiencyBypass ? 80 : topic.unlockThresholdPct;
   const selectedOpt = currentQ?.options.find(o => o.id === selectedOptionId) || null;
 
@@ -418,13 +432,24 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
               {/* TARJETA 3: EJEMPLO DESTAPABLE PASO A PASO + LA TRAMPA #1 */}
               {lessonCardIdx === 2 && (
                 <div className="space-y-3.5 animate-fadeIn">
+                  {inlineVerticalOp && richLesson?.visualDiagramUrl && (
+                    <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                      <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block text-center">
+                        📓 Ejemplo Vertical Completo
+                      </span>
+                      <div className="max-w-[330px] mx-auto">
+                        <QuestionDiagramImage src={richLesson.visualDiagramUrl} alt={topic.title} />
+                      </div>
+                    </div>
+                  )}
+
                   <StepByStepRevealExample
                     key={`worked-${topic.id}`}
                     title="🧩 Ejemplo Resuelto (destapa paso a paso)"
                     solutionText={topic.workedExample || questions[0]?.stepByStepSolution || topic.goldenRule}
                   />
 
-                  {questions[0] && (
+                  {!inlineVerticalOp && questions[0] && (
                     <StepByStepRevealExample
                       key={`live-${questions[0].id}`}
                       title="🔎 Cómo se resuelve un ejercicio real"
@@ -469,186 +494,202 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                 />
               </div>
 
-              {/* Enunciado KaTeX + Audio Inglés + SVG responsivo */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed overflow-x-auto">
-                  <MathRenderer text={currentQ.questionLatex} />
-                </div>
-                {currentQ.audioTextEn && speechSynthesisWrapper.isSupported() && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speechSynthesisWrapper.toggleSpeakEnglish(`camp-en-${currentQ.id}`, currentQ.audioTextEn!)
-                    }
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-800 dark:text-sky-300 text-xs font-black transition-all active:scale-95"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>🔊 Escuchar pronunciación en Inglés</span>
-                  </button>
-                )}
-                {currentQ.audioTextHe && speechSynthesisWrapper.isSupported() && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speechSynthesisWrapper.toggleSpeakHebrew(`camp-he-${currentQ.id}`, currentQ.audioTextHe!)
-                    }
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-800 dark:text-indigo-300 text-xs font-black transition-all active:scale-95"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>🔊 Escuchar pronunciación en Hebreo</span>
-                  </button>
-                )}
-                {currentQ.diagramImageUrl && (
-                  <div className="max-w-[320px] mx-auto">
-                    <QuestionDiagramImage
-                      src={currentQ.diagramImageUrl}
-                      alt={topic.title}
-                    />
+              {/* MODO CUADERNO VERTICAL INTERACTIVO DIRECTO (para Suma, Resta, Mult y Div) */}
+              {inlineVerticalOp ? (
+                <InlineVerticalMathExercise
+                  key={`${topic.id}-${currentIdx}-${seedNonce}`}
+                  op={inlineVerticalOp}
+                  levelIndex={currentIdx}
+                  seedNonce={seedNonce}
+                  onResolved={isCorrect => {
+                    setSelectedOptionId(isCorrect ? 'vertical-ok' : 'vertical-wrong');
+                    if (isCorrect) setCorrectCount(prev => prev + 1);
+                  }}
+                />
+              ) : (
+                <>
+                  {/* Enunciado KaTeX + Audio Inglés + SVG responsivo */}
+                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed overflow-x-auto">
+                      <MathRenderer text={currentQ.questionLatex} />
+                    </div>
+                    {currentQ.audioTextEn && speechSynthesisWrapper.isSupported() && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          speechSynthesisWrapper.toggleSpeakEnglish(`camp-en-${currentQ.id}`, currentQ.audioTextEn!)
+                        }
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-800 dark:text-sky-300 text-xs font-black transition-all active:scale-95"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        <span>🔊 Escuchar pronunciación en Inglés</span>
+                      </button>
+                    )}
+                    {currentQ.audioTextHe && speechSynthesisWrapper.isSupported() && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          speechSynthesisWrapper.toggleSpeakHebrew(`camp-he-${currentQ.id}`, currentQ.audioTextHe!)
+                        }
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-800 dark:text-indigo-300 text-xs font-black transition-all active:scale-95"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        <span>🔊 Escuchar pronunciación en Hebreo</span>
+                      </button>
+                    )}
+                    {currentQ.diagramImageUrl && (
+                      <div className="max-w-[320px] mx-auto">
+                        <QuestionDiagramImage
+                          src={currentQ.diagramImageUrl}
+                          alt={topic.title}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
 
-              {/* Pista opcional + Cuaderno Borrador táctil para hacer cuentas con el dedo */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {!selectedOptionId ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowHint(prev => !prev)}
-                    className="text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5"
-                  >
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    <span>{showHint ? 'Ocultar pista' : 'Ver pista rápida'}</span>
-                  </button>
-                ) : (
-                  <span />
-                )}
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowLessonCheatSheet(prev => !prev)}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
-                      showLessonCheatSheet
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                    }`}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>{showLessonCheatSheet ? 'Ocultar Lección' : '📖 Ver lección'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowScratchpad(prev => !prev)}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
-                      showScratchpad
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-                    }`}
-                  >
-                    <PenTool className="w-3.5 h-3.5" />
-                    <span>{showScratchpad ? 'Ocultar Borrador' : '✏️ Borrador'}</span>
-                  </button>
-                </div>
-              </div>
-              {showLessonCheatSheet && (
-                <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300 dark:border-emerald-800 space-y-2 text-xs">
-                  <strong className="text-emerald-800 dark:text-emerald-300 block font-black uppercase text-[10px]">
-                    ⭐ Regla de Oro y Ejemplo rápido
-                  </strong>
-                  <div className="font-bold text-slate-900 dark:text-white overflow-x-auto">
-                    <MathRenderer text={topic.goldenRule} />
+                  {/* Pista opcional + Ver lección + Cuaderno Borrador táctil */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {!selectedOptionId ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowHint(prev => !prev)}
+                        className="text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5"
+                      >
+                        <Lightbulb className="w-3.5 h-3.5" />
+                        <span>{showHint ? 'Ocultar pista' : 'Ver pista rápida'}</span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowLessonCheatSheet(prev => !prev)}
+                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
+                          showLessonCheatSheet
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                        }`}
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>{showLessonCheatSheet ? 'Ocultar Lección' : '📖 Ver lección'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowScratchpad(prev => !prev)}
+                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border inline-flex items-center gap-1.5 transition-all ${
+                          showScratchpad
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                        }`}
+                      >
+                        <PenTool className="w-3.5 h-3.5" />
+                        <span>{showScratchpad ? 'Ocultar Borrador' : '✏️ Borrador'}</span>
+                      </button>
+                    </div>
                   </div>
-                  {topic.workedExample && (
-                    <div className="text-slate-700 dark:text-slate-200 overflow-x-auto whitespace-pre-line">
-                      <MathRenderer text={topic.workedExample} />
+                  {showLessonCheatSheet && (
+                    <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300 dark:border-emerald-800 space-y-2 text-xs">
+                      <strong className="text-emerald-800 dark:text-emerald-300 block font-black uppercase text-[10px]">
+                        ⭐ Regla de Oro y Ejemplo rápido
+                      </strong>
+                      <div className="font-bold text-slate-900 dark:text-white overflow-x-auto">
+                        <MathRenderer text={topic.goldenRule} />
+                      </div>
+                      {topic.workedExample && (
+                        <div className="text-slate-700 dark:text-slate-200 overflow-x-auto whitespace-pre-line">
+                          <MathRenderer text={topic.workedExample} />
+                        </div>
+                      )}
                     </div>
                   )}
-                </div>
-              )}
-              {showHint && !selectedOptionId && (
-                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
-                  {currentQ.lifelineHint}
-                </div>
-              )}
-              {showScratchpad && (
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-blue-200 dark:border-blue-800/60">
-                  <TouchScratchpadCanvas heightClass="h-44 sm:h-52" compact />
-                </div>
-              )}
-
-              {/* Opciones táctiles >= 48px */}
-              <div className="space-y-2.5">
-                {currentQ.options.map(opt => {
-                  const isPicked = selectedOptionId === opt.id;
-                  const showState = Boolean(selectedOptionId);
-                  let styleClass =
-                    'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-slate-900 dark:text-white';
-                  if (showState) {
-                    if (opt.isCorrect) {
-                      styleClass =
-                        'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-200';
-                    } else if (isPicked) {
-                      styleClass =
-                        'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-200';
-                    } else {
-                      styleClass =
-                        'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 opacity-55';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={showState}
-                      onClick={() => handleSelectOption(opt.id, opt.isCorrect)}
-                      className={`w-full min-h-[48px] px-3.5 py-3 rounded-2xl border-2 text-left flex items-center gap-3 transition-all active:scale-[0.99] ${styleClass}`}
-                    >
-                      <span className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">
-                        {opt.label}
-                      </span>
-                      <div className="flex-1 text-sm font-semibold overflow-x-auto">
-                        <MathRenderer text={opt.textLatex} />
-                      </div>
-                      {showState && opt.isCorrect && (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-                      )}
-                      {showState && isPicked && !opt.isCorrect && (
-                        <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Explicación inmediata divertida con Mateo celebrando o Mateo Oops */}
-              {selectedOpt && (
-                <div
-                  className={`p-3.5 rounded-2xl border-2 text-xs flex items-start gap-3 animate-fadeIn ${
-                    selectedOpt.isCorrect
-                      ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-400 text-emerald-950 dark:text-emerald-200'
-                      : 'bg-rose-50 dark:bg-rose-950/35 border-rose-400 text-rose-950 dark:text-rose-200'
-                  }`}
-                >
-                  <img
-                    src={selectedOpt.isCorrect ? '/comic/mateo-aha.jpg' : '/comic/mateo-oops.jpg'}
-                    alt={selectedOpt.isCorrect ? 'Mateo celebrando' : 'Mateo sorprendido'}
-                    className={`w-14 h-14 rounded-2xl object-cover bg-white border-2 shrink-0 ${
-                      selectedOpt.isCorrect ? 'border-emerald-400' : 'border-rose-400'
-                    }`}
-                  />
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <strong className="block font-black text-sm">
-                      {selectedOpt.isCorrect
-                        ? richLesson?.funSuccessMessages[currentIdx % (richLesson.funSuccessMessages.length || 1)] ||
-                          '¡Excelente! ¡Lo clavaste!'
-                        : richLesson?.funErrorMessages[currentIdx % (richLesson.funErrorMessages.length || 1)] ||
-                          '¡Ups! ¡Ojo con esta trampa!'}
-                    </strong>
-                    <div className="leading-relaxed overflow-x-auto">
-                      <MathRenderer text={selectedOpt.explanationLatex} />
+                  {showHint && !selectedOptionId && (
+                    <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+                      {currentQ.lifelineHint}
                     </div>
+                  )}
+                  {showScratchpad && (
+                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-blue-200 dark:border-blue-800/60">
+                      <TouchScratchpadCanvas heightClass="h-44 sm:h-52" compact />
+                    </div>
+                  )}
+
+                  {/* Opciones táctiles >= 48px */}
+                  <div className="space-y-2.5">
+                    {currentQ.options.map(opt => {
+                      const isPicked = selectedOptionId === opt.id;
+                      const showState = Boolean(selectedOptionId);
+                      let styleClass =
+                        'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-slate-900 dark:text-white';
+                      if (showState) {
+                        if (opt.isCorrect) {
+                          styleClass =
+                            'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-200';
+                        } else if (isPicked) {
+                          styleClass =
+                            'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-200';
+                        } else {
+                          styleClass =
+                            'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 opacity-55';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={showState}
+                          onClick={() => handleSelectOption(opt.id, opt.isCorrect)}
+                          className={`w-full min-h-[48px] px-3.5 py-3 rounded-2xl border-2 text-left flex items-center gap-3 transition-all active:scale-[0.99] ${styleClass}`}
+                        >
+                          <span className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">
+                            {opt.label}
+                          </span>
+                          <div className="flex-1 text-sm font-semibold overflow-x-auto">
+                            <MathRenderer text={opt.textLatex} />
+                          </div>
+                          {showState && opt.isCorrect && (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                          )}
+                          {showState && isPicked && !opt.isCorrect && (
+                            <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
+
+                  {/* Explicación inmediata divertida con Mateo celebrando o Mateo Oops */}
+                  {selectedOpt && (
+                    <div
+                      className={`p-3.5 rounded-2xl border-2 text-xs flex items-start gap-3 animate-fadeIn ${
+                        selectedOpt.isCorrect
+                          ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-400 text-emerald-950 dark:text-emerald-200'
+                          : 'bg-rose-50 dark:bg-rose-950/35 border-rose-400 text-rose-950 dark:text-rose-200'
+                      }`}
+                    >
+                      <img
+                        src={selectedOpt.isCorrect ? '/comic/mateo-aha.jpg' : '/comic/mateo-oops.jpg'}
+                        alt={selectedOpt.isCorrect ? 'Mateo celebrando' : 'Mateo sorprendido'}
+                        className={`w-14 h-14 rounded-2xl object-cover bg-white border-2 shrink-0 ${
+                          selectedOpt.isCorrect ? 'border-emerald-400' : 'border-rose-400'
+                        }`}
+                      />
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <strong className="block font-black text-sm">
+                          {selectedOpt.isCorrect
+                            ? richLesson?.funSuccessMessages[currentIdx % (richLesson.funSuccessMessages.length || 1)] ||
+                              '¡Excelente! ¡Lo clavaste!'
+                            : richLesson?.funErrorMessages[currentIdx % (richLesson.funErrorMessages.length || 1)] ||
+                              '¡Ups! ¡Ojo con esta trampa!'}
+                        </strong>
+                        <div className="leading-relaxed overflow-x-auto">
+                          <MathRenderer text={selectedOpt.explanationLatex} />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
