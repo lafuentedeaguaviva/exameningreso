@@ -1200,7 +1200,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH_APPLIED', templateId: 'R3_REPARTO_ESCALAS' }
   },
 
-  // ---- CAMPAMENTO 8: ARITMÉTICA DE SECUNDARIA ----
+  // ---- CAMPAMENTO 8: ARITMÉTICA DE SECUNDARIA (6 LECCIONES ESPECÍFICAS) ----
   {
     id: 'tema-mat-ari-enteros',
     campId: 'camp-mat-aritmetica',
@@ -1232,12 +1232,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'ARITMETICA_OPERACIONES_COMBINADAS' }
   },
   {
-    id: 'tema-mat-ari-divisibilidad',
+    id: 'tema-mat-ari-primos',
     campId: 'camp-mat-aritmetica',
     order: 3,
-    title: 'Divisibilidad, MCM y MCD',
-    subtitle: 'Problemas de coincidencias y repartos',
+    title: 'Números Primos y Criterios de Divisibilidad',
+    subtitle: 'Reglas del 2, 3, 5 y descomposición en factores primos',
     prerequisiteTopicId: 'tema-mat-ari-pemdas',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Todo número compuesto puede desarmarse en un producto único de números primos (2, 3, 5, 7, 11...). Esta es la llave maestra para el MCM, MCD y fracciones.',
+    goldenRule: 'Divisible por 2 (par), por 3 (suma de cifras múltiplo de 3), por 5 (termina en 0 o 5).',
+    mashalAnalogy: 'Los números primos son los ladrillos Lego indivisibles con los que se construyen todos los demás números.',
+    workedExample: '$36 = 2 \\times 18 = 2 \\times 2 \\times 9 = 2^2 \\times 3^2$.',
+    topTrapWarning: 'Dejar números compuestos como $4 \\times 9$ en la descomposición prima (4 y 9 aún se pueden factorizar).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'ARI_PRIMOS_DIVISIBILIDAD' }
+  },
+  {
+    id: 'tema-mat-ari-divisibilidad',
+    campId: 'camp-mat-aritmetica',
+    order: 4,
+    title: 'MCM y MCD (Coincidencias y Repartos)',
+    subtitle: 'Cómo hallar MCM y MCD y cuándo usar cada uno',
+    prerequisiteTopicId: 'tema-mat-ari-primos',
     unlockThresholdPct: 70,
     microLessonSummary: 'Usa MCM cuando dos eventos periódicos vuelven a coincidir; usa MCD cuando repartes en grupos máximos iguales.',
     goldenRule: '$\\text{MCM}(a,b) = \\frac{a \\cdot b}{\\text{MCD}(a,b)}$.',
@@ -1247,12 +1262,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'ARITMETICA_MCM_MCD' }
   },
   {
+    id: 'tema-mat-ari-potencias',
+    campId: 'camp-mat-aritmetica',
+    order: 5,
+    title: 'Potencias y Raíces Exactas',
+    subtitle: 'Cuadrados, cubos, raíz cuadrada y raíz cúbica',
+    prerequisiteTopicId: 'tema-mat-ari-divisibilidad',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Una potencia multiplica la base por sí misma tantas veces como indique el exponente. La raíz hace exactamente el camino de regreso.',
+    goldenRule: '$2^3 = 2\\cdot 2\\cdot 2 = 8$ (NO $2\\times 3$). $\\sqrt{144} = 12$ porque $12^2 = 144$.',
+    mashalAnalogy: 'Elevar al cuadrado es armar un cuadrado con lado $n$; sacar raíz es preguntar cuánto mide el lado.',
+    workedExample: '$\\sqrt{81} + 2^3 = 9 + 8 = 17$.',
+    topTrapWarning: 'Multiplicar base por exponente (decir $3^2 = 6$ o $2^3 = 6$). ¡Es multiplicación repetida!',
+    generator: { engine: 'MATH_APPLIED', templateId: 'ARI_POTENCIAS_RAICES' }
+  },
+  {
     id: 'tema-mat-ari-notacion',
     campId: 'camp-mat-aritmetica',
-    order: 4,
+    order: 6,
     title: 'Notación Científica',
     subtitle: 'Potencias de 10 y lectura rápida',
-    prerequisiteTopicId: 'tema-mat-ari-divisibilidad',
+    prerequisiteTopicId: 'tema-mat-ari-potencias',
     unlockThresholdPct: 70,
     microLessonSummary: 'Deja exactamente un dígito entre 1 y 9 antes de la coma y cuenta cuántos lugares la moviste.',
     goldenRule: '$a \\times 10^n$ con $1 \\le a < 10$.',
@@ -1309,14 +1339,29 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'ALGEBRA_POTENCIAS_EXPONENTES' }
   },
 
-  // ---- CAMPAMENTO 10: FACTORIZACIÓN Y PRODUCTOS NOTABLES ----
+  // ---- CAMPAMENTO 10: FACTORIZACIÓN Y PRODUCTOS NOTABLES (5 CASOS CLÁSICOS) ----
+  {
+    id: 'tema-mat-fac-comun',
+    campId: 'camp-mat-factorizacion',
+    order: 1,
+    title: 'Caso I: Factor Común Monomio y Polinomio',
+    subtitle: 'El primer paso obligatorio antes de cualquier otro caso',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Antes de probar cualquier fórmula, mira si todos los términos comparten un número divisor (MCD) o una letra repetida con menor exponente.',
+    goldenRule: 'Saca afuera el MCD de los coeficientes y las letras repetidas con MENOR exponente.',
+    mashalAnalogy: 'Si todos tus amigos llevan la misma mochila, la ponen en una sola caja común afuera del paréntesis.',
+    workedExample: '$6x^2 + 9x = 3x(2x + 3)$.',
+    topTrapWarning: 'Sacar un factor demasiado pequeño (como $3$ sin sacar la $x$) dejando la factorización incompleta.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FAC_FACTOR_COMUN' }
+  },
   {
     id: 'tema-mat-prod-notables',
     campId: 'camp-mat-factorizacion',
-    order: 1,
+    order: 2,
     title: 'Productos Notables (Binomio al Cuadrado)',
     subtitle: 'Expansión rápida de (x + a)² sin olvidar el término central',
-    prerequisiteTopicId: null,
+    prerequisiteTopicId: 'tema-mat-fac-comun',
     unlockThresholdPct: 70,
     microLessonSummary: 'Elevar un binomio al cuadrado siempre produce 3 términos: el primero al cuadrado, el DOBLE del primero por el segundo, y el segundo al cuadrado.',
     goldenRule: '$(a + b)^2 = a^2 + 2ab + b^2$.',
@@ -1328,9 +1373,9 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-dif-cuadrados',
     campId: 'camp-mat-factorizacion',
-    order: 2,
-    title: 'Diferencia de Cuadrados',
-    subtitle: 'Factorización relámpago de a² − b²',
+    order: 3,
+    title: 'Caso IV: Diferencia de Cuadrados (a² − b²)',
+    subtitle: 'Factorización relámpago en suma por diferencia',
     prerequisiteTopicId: 'tema-mat-prod-notables',
     unlockThresholdPct: 70,
     microLessonSummary: 'Cuando ves dos cuadrados separados por un signo MENOS, sacas ambas raíces y escribes suma por diferencia.',
@@ -1343,8 +1388,8 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-factorizacion',
     campId: 'camp-mat-factorizacion',
-    order: 3,
-    title: 'Factorización de Trinomios (x² + bx + c)',
+    order: 4,
+    title: 'Caso VI: Trinomio x² + bx + c',
     subtitle: 'Dos números que sumen b y multipliquen c',
     prerequisiteTopicId: 'tema-mat-dif-cuadrados',
     unlockThresholdPct: 70,
@@ -1355,8 +1400,23 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     topTrapWarning: 'Confundir los signos de las raíces: si $(x+2)(x+3)=0$, las soluciones son $x=-2$ y $x=-3$.',
     generator: { engine: 'MATH', templateId: 'ALGEBRA_FACTORIZACION_CUADRATICA' }
   },
+  {
+    id: 'tema-mat-fac-aspa',
+    campId: 'camp-mat-factorizacion',
+    order: 5,
+    title: 'Caso VII: Trinomio ax² + bx + c (Aspa Simple)',
+    subtitle: 'Cuando x² tiene un coeficiente distinto de 1',
+    prerequisiteTopicId: 'tema-mat-factorizacion',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Descompones el primer término ($ax^2$) y el último ($c$) en columnas, multiplicas en aspa (cruz) y verificas que la suma dé exactamente el término central $bx$.',
+    goldenRule: 'Producto en cruz de los extremos = término central $bx$.',
+    mashalAnalogy: 'Es como armar una X: si las dos diagonales suman el número del medio, encontraste los paréntesis.',
+    workedExample: '$2x^2 + 5x + 2 = (2x + 1)(x + 2)$ porque $(2x)(2) + (x)(1) = 5x$.',
+    topTrapWarning: 'Leer los paréntesis en diagonal en vez de leerlos en línea recta horizontal.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'FAC_ASPA_SIMPLE' }
+  },
 
-  // ---- CAMPAMENTO 11: ECUACIONES (1° Y 2° GRADO) ----
+  // ---- CAMPAMENTO 11: ECUACIONES (1° Y 2° GRADO — 5 LECCIONES) ----
   {
     id: 'tema-mat-ecuaciones-lineales',
     campId: 'camp-mat-ecuaciones',
@@ -1373,12 +1433,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH', templateId: 'ALGEBRA_ECUACIONES_LINEALES' }
   },
   {
-    id: 'tema-mat-ec-fracc',
+    id: 'tema-mat-ec-parentesis',
     campId: 'camp-mat-ecuaciones',
     order: 2,
+    title: 'Ecuaciones con Paréntesis (Propiedad Distributiva)',
+    subtitle: 'Multiplica el número de afuera por todo lo de adentro',
+    prerequisiteTopicId: 'tema-mat-ecuaciones-lineales',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Antes de mover términos, elimina los paréntesis multiplicando el factor externo por CADA término interno (o dividiendo ambos lados).',
+    goldenRule: '$k(x + a) = kx + ka$ (no olvides multiplicar el segundo término).',
+    mashalAnalogy: 'Si compras 3 combos iguales de (hamburguesa + soda), recibes 3 hamburguesas Y 3 sodas.',
+    workedExample: '$3(x + 2) = 21 \\Rightarrow 3x + 6 = 21 \\Rightarrow 3x = 15 \\Rightarrow x = 5$.',
+    topTrapWarning: 'Escribir $3(x + 2) = 3x + 2$ olvidando multiplicar $3 \\times 2 = 6$.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'EC_PARENTESIS_DISTRIBUTIVA' }
+  },
+  {
+    id: 'tema-mat-ec-fracc',
+    campId: 'camp-mat-ecuaciones',
+    order: 3,
     title: 'Ecuaciones con Fracciones',
     subtitle: 'Cómo eliminar denominadores limpiamente',
-    prerequisiteTopicId: 'tema-mat-ecuaciones-lineales',
+    prerequisiteTopicId: 'tema-mat-ec-parentesis',
     unlockThresholdPct: 70,
     microLessonSummary: 'Primero despeja sumas o restas sueltas; luego el número que está dividiendo a la $x$ pasa multiplicando al otro lado.',
     goldenRule: '$\\frac{x}{d} + b = c \\Rightarrow x = (c - b) \\cdot d$.',
@@ -1388,12 +1463,27 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH_APPLIED', templateId: 'ALG_ECUACIONES_FRACC' }
   },
   {
+    id: 'tema-mat-ec-planteo',
+    campId: 'camp-mat-ecuaciones',
+    order: 4,
+    title: 'Problemas de Planteo e Inecuaciones (>, <)',
+    subtitle: 'Traduce lenguaje verbal a ecuaciones y resuelve desigualdades',
+    prerequisiteTopicId: 'tema-mat-ec-fracc',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Traduce palabra por palabra: "doble" es $2x$, "triple" es $3x$, "aumentado" es $+$. En inecuaciones se despeja igual que una ecuación.',
+    goldenRule: 'Doble $= 2x$, aumentado $= +$, disminuido $= -$. En $2x - 3 > 7 \\Rightarrow x > 5$.',
+    mashalAnalogy: 'Plantear una ecuación es traducir una historia del español al idioma matemático.',
+    workedExample: '"El doble de un número más 5 es 19": $2x + 5 = 19 \\Rightarrow x = 7$.',
+    topTrapWarning: 'Voltear el signo de la inecuación cuando el coeficiente de $x$ es positivo.',
+    generator: { engine: 'MATH_APPLIED', templateId: 'EC_PLANTEO_INECUACIONES' }
+  },
+  {
     id: 'tema-mat-ec-cuadraticas',
     campId: 'camp-mat-ecuaciones',
-    order: 3,
+    order: 5,
     title: 'Ecuaciones Cuadráticas (2° Grado)',
     subtitle: 'Raíces por factorización y fórmula general',
-    prerequisiteTopicId: 'tema-mat-ec-fracc',
+    prerequisiteTopicId: 'tema-mat-ec-planteo',
     unlockThresholdPct: 70,
     microLessonSummary: 'Una ecuación cuadrática tiene hasta 2 soluciones. Factorízala como $(x - r_1)(x - r_2) = 0$ o usa la fórmula general.',
     goldenRule: '$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.',
@@ -1403,14 +1493,44 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
     generator: { engine: 'MATH_APPLIED', templateId: 'ALG_CUADRATICA_FORMULA' }
   },
 
-  // ---- CAMPAMENTO 12: SISTEMAS DE ECUACIONES 2×2 ----
+  // ---- CAMPAMENTO 12: SISTEMAS DE ECUACIONES 2×2 (3 MÉTODOS + PROBLEMAS) ----
+  {
+    id: 'tema-mat-sistemas-sustitucion',
+    campId: 'camp-mat-sistemas',
+    order: 1,
+    title: 'Método de Sustitución',
+    subtitle: 'Ideal cuando una letra ya está despejada (ej. y = 2x)',
+    prerequisiteTopicId: null,
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Si ya conoces a qué equivale una letra (ej. $y = 2x$), sustitúyela en la segunda ecuación para quedarte con una sola incógnita.',
+    goldenRule: 'Despeja una variable → Sustitúyela en la otra ecuación → Resuelve.',
+    mashalAnalogy: 'Es como cambiar un billete de Bs. 20 por dos de Bs. 10 para poder pagar exacto.',
+    workedExample: '$y = 2x$ y $x + y = 15 \\Rightarrow x + 2x = 15 \\Rightarrow 3x = 15 \\Rightarrow x = 5$.',
+    topTrapWarning: 'Olvidar sumar la $x$ original al reemplazar ($x + 2x = 3x$, no $2x$).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'SIS_SUSTITUCION' }
+  },
+  {
+    id: 'tema-mat-sistemas-igualacion',
+    campId: 'camp-mat-sistemas',
+    order: 2,
+    title: 'Método de Igualación',
+    subtitle: 'Despeja la misma letra en ambas ecuaciones e iguálalas',
+    prerequisiteTopicId: 'tema-mat-sistemas-sustitucion',
+    unlockThresholdPct: 70,
+    microLessonSummary: 'Si ambas ecuaciones tienen despejada la misma letra ($y = \\dots$ y $y = \\dots$), entonces sus dos lados derechos deben ser iguales.',
+    goldenRule: 'Si $y = A$ y $y = B$, entonces $A = B$.',
+    mashalAnalogy: 'Si dos caminos distintos miden lo mismo que el puente $y$, entonces ambos caminos miden igual entre sí.',
+    workedExample: '$y = x + 3$ y $y = 2x - 1 \\Rightarrow x + 3 = 2x - 1 \\Rightarrow x = 4$.',
+    topTrapWarning: 'Despejar $y$ en una ecuación y $x$ en la otra (para igualar debe ser la MISMA letra).',
+    generator: { engine: 'MATH_APPLIED', templateId: 'SIS_IGUALACION' }
+  },
   {
     id: 'tema-mat-sistemas',
     campId: 'camp-mat-sistemas',
-    order: 1,
+    order: 3,
     title: 'Método de Reducción (Eliminación)',
     subtitle: 'Suma o resta ecuaciones para eliminar una letra',
-    prerequisiteTopicId: null,
+    prerequisiteTopicId: 'tema-mat-sistemas-igualacion',
     unlockThresholdPct: 70,
     microLessonSummary: 'Suma o resta las dos ecuaciones para eliminar una variable al instante y despeja la otra.',
     goldenRule: 'Elimina una incógnita primero, luego sustituye para hallar la segunda.',
@@ -1422,7 +1542,7 @@ const CAMP_TOPICS_CATALOG: ReadonlyArray<CampTopicDefinition> = [
   {
     id: 'tema-mat-sistemas-problemas',
     campId: 'camp-mat-sistemas',
-    order: 2,
+    order: 4,
     title: 'Problemas Reales con 2 Incógnitas',
     subtitle: 'Traduce enunciados de suma y diferencia a ecuaciones',
     prerequisiteTopicId: 'tema-mat-sistemas',

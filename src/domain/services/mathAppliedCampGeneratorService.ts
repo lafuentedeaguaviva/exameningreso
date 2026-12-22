@@ -66,7 +66,16 @@ export type MathAppliedTemplateId =
   | 'FRAC_MULTIPLICACION_SOLA'
   | 'FRAC_DIVISION_PROBLEMAS'
   | 'DEC_DIVISION_SOLA'
-  | 'DEC_REDONDEO_COMPARACION';
+  | 'DEC_REDONDEO_COMPARACION'
+  // Bloque B: Aritmética Secundaria, Factorización Casos I-VII, Ecuaciones y Sistemas 2x2
+  | 'ARI_PRIMOS_DIVISIBILIDAD'
+  | 'ARI_POTENCIAS_RAICES'
+  | 'FAC_FACTOR_COMUN'
+  | 'FAC_ASPA_SIMPLE'
+  | 'EC_PARENTESIS_DISTRIBUTIVA'
+  | 'EC_PLANTEO_INECUACIONES'
+  | 'SIS_SUSTITUCION'
+  | 'SIS_IGUALACION';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -273,6 +282,22 @@ export class MathAppliedCampGeneratorService {
         return this.buildDecDivisionSola(uid);
       case 'DEC_REDONDEO_COMPARACION':
         return this.buildDecRedondeoComparacion(uid);
+      case 'ARI_PRIMOS_DIVISIBILIDAD':
+        return this.buildAriPrimosDivisibilidad(uid);
+      case 'ARI_POTENCIAS_RAICES':
+        return this.buildAriPotenciasRaices(uid);
+      case 'FAC_FACTOR_COMUN':
+        return this.buildFacFactorComun(uid);
+      case 'FAC_ASPA_SIMPLE':
+        return this.buildFacAspaSimple(uid);
+      case 'EC_PARENTESIS_DISTRIBUTIVA':
+        return this.buildEcParentesisDistributiva(uid);
+      case 'EC_PLANTEO_INECUACIONES':
+        return this.buildEcPlanteoInecuaciones(uid);
+      case 'SIS_SUSTITUCION':
+        return this.buildSisSustitucion(uid);
+      case 'SIS_IGUALACION':
+        return this.buildSisIgualacion(uid);
     }
   }
 
@@ -2256,6 +2281,276 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Miramos la cifra siguiente (centésimas).\n2. ${r.why}`,
       goldenRule: 'Regla del redondeo: si la cifra siguiente es 5 o más (5, 6, 7, 8, 9), sube +1; si es menor que 5, se queda igual.',
       lifelineHint: 'Mira el segundo número después de la coma: ¿es 5 o mayor?'
+    };
+  }
+
+  // ==================== BLOQUE B: SECUNDARIA MEDIA ====================
+
+  private static buildAriPrimosDivisibilidad(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: '¿Cuál es la **descomposición en factores primos** de **$36$**?',
+        ans: '$2^2 \\times 3^2$',
+        w1: '$4 \\times 9$',
+        w2: '$2 \\times 3^3$',
+        w3: '$2^3 \\times 3$',
+        exp: '$36 = 2 \\times 18 = 2 \\times 2 \\times 9 = 2^2 \\times 3^2$. (4 y 9 no son primos).'
+      },
+      {
+        q: '¿Cuál es la **descomposición en factores primos** de **$60$**?',
+        ans: '$2^2 \\times 3 \\times 5$',
+        w1: '$4 \\times 15$',
+        w2: '$2 \\times 3^2 \\times 5$',
+        w3: '$2^3 \\times 3 \\times 5$',
+        exp: '$60 = 2 \\times 30 = 2^2 \\times 15 = 2^2 \\times 3 \\times 5$.'
+      },
+      {
+        q: 'Según los criterios de divisibilidad, ¿cuál número es divisible por **3** y por **5** al mismo tiempo?',
+        ans: '$135$',
+        w1: '$125$',
+        w2: '$123$',
+        w3: '$140$',
+        exp: '$135$ termina en 5 (divisible por 5) y la suma de sus cifras es $1+3+5=9$ (múltiplo de 3).'
+      },
+      {
+        q: '¿Cuál de los siguientes números es **primo** (solo divisible por 1 y por sí mismo)?',
+        ans: '$29$',
+        w1: '$27$',
+        w2: '$21$',
+        w3: '$33$',
+        exp: '$29$ solo se divide por 1 y 29 ($27=3\\times 9$, $21=3\\times 7$, $33=3\\times 11$).'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'ARI_PRIMOS_DIVISIBILIDAD',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Revisa: ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `No cumple el criterio: ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Comprueba multiplicando los factores: ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Aplicamos divisibilidad (2: par, 3: suma de cifras múltiplo de 3, 5: termina en 0 o 5).\n2. ${item.exp}`,
+      goldenRule: 'Número primo = solo tiene 2 divisores (1 y él mismo). Divisible por 3 si la suma de sus cifras es múltiplo de 3.',
+      lifelineHint: 'Recuerda: un factor primo NO puede dividirse más (2, 3, 5, 7, 11...).'
+    };
+  }
+
+  private static buildAriPotenciasRaices(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      { q: 'Calcula: $$\\sqrt{144} + 2^3$$', ans: '$20$', w1: '$18$', w2: '$22$', w3: '$78$', exp: '$\\sqrt{144} = 12$ y $2^3 = 8$ → $12 + 8 = 20$.' },
+      { q: 'Calcula: $$\\sqrt{81} + 3^2$$', ans: '$18$', w1: '$15$', w2: '$12$', w3: '$90$', exp: '$\\sqrt{81} = 9$ y $3^2 = 9$ → $9 + 9 = 18$.' },
+      { q: 'Calcula: $$\\sqrt[3]{27} + 5^2$$', ans: '$28$', w1: '$34$', w2: '$13$', w3: '$19$', exp: '$\\sqrt[3]{27} = 3$ (porque $3^3=27$) y $5^2 = 25$ → $3 + 25 = 28$.' },
+      { q: 'Calcula: $$\\sqrt{64} \\times 2^2$$', ans: '$32$', w1: '$16$', w2: '$12$', w3: '$64$', exp: '$\\sqrt{64} = 8$ y $2^2 = 4$ → $8 \\times 4 = 32$.' }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'ARI_POTENCIAS_RAICES',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Cuidado: $2^3$ es $2\\times 2\\times 2 = 8$, NO $2\\times 3$. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Revisa cada raíz y potencia por separado: ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `La raíz cuadrada busca un número que multiplicado por sí mismo dé el radicando. ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Resolvemos primero raíces y potencias por separado.\n2. ${item.exp}`,
+      goldenRule: 'Potencia = multiplicar la base por sí misma ($2^3 = 2\\cdot 2\\cdot 2 = 8$). Raíz = operación inversa.',
+      lifelineHint: 'Calcula primero la raíz y la potencia por separado, y al final opera los resultados.'
+    };
+  }
+
+  private static buildFacFactorComun(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      { q: 'Factoriza sacando el **Factor Común (Caso I)**: $$6x^2 + 9x$$', ans: '$3x(2x + 3)$', w1: '$3(2x^2 + 3x)$', w2: '$6x(x + 3)$', w3: '$3x(2x + 9)$', exp: 'El MCD de 6 y 9 es 3; la letra repetida de menor exponente es $x$ → $3x(2x + 3)$.' },
+      { q: 'Factoriza sacando el **Factor Común (Caso I)**: $$8a^2 - 12a$$', ans: '$4a(2a - 3)$', w1: '$2a(4a - 6)$', w2: '$4a(2a - 12)$', w3: '$4(2a^2 - 3a)$', exp: 'El MCD de 8 y 12 es 4 y la letra común es $a$ → $4a(2a - 3)$.' },
+      { q: 'Factoriza sacando el **Factor Común (Caso I)**: $$5x^3 + 10x^2$$', ans: '$5x^2(x + 2)$', w1: '$5x(x^2 + 2x)$', w2: '$5x^2(x + 10)$', w3: '$10x^2(x + 1)$', exp: 'MCD(5,10) = 5 y menor exponente $x^2$ → $5x^2(x + 2)$.' },
+      { q: 'Factoriza sacando el **Factor Común (Caso I)**: $$12y^2 + 18y$$', ans: '$6y(2y + 3)$', w1: '$3y(4y + 6)$', w2: '$6y(2y + 18)$', w3: '$6(2y^2 + 3y)$', exp: 'MCD(12,18) = 6 y letra común $y$ → $6y(2y + 3)$.' }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'FAC_FACTOR_COMUN',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Factorización incompleta: aún puedes sacar un divisor o letra más grande. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Olvidaste dividir el segundo término entre el factor común.` },
+          { text: item.w3, isCorrect: false, explanation: `Te faltó sacar la letra común fuera del paréntesis.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Hallamos el MCD de los números y la letra repetida con MENOR exponente.\n2. ${item.exp}`,
+      goldenRule: 'Caso I (Factor Común): saca el MCD de los números + letras repetidas con su MENOR exponente.',
+      lifelineHint: 'Comprueba multiplicando el término de afuera por cada término del paréntesis.'
+    };
+  }
+
+  private static buildFacAspaSimple(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      { q: 'Factoriza el trinomio **$ax^2 + bx + c$** (Aspa Simple): $$2x^2 + 5x + 2$$', ans: '$(2x + 1)(x + 2)$', w1: '$(2x + 2)(x + 1)$', w2: '$(2x - 1)(x - 2)$', w3: '$(x + 1)(x + 2)$', exp: 'Aspa: $(2x)(2) + (x)(1) = 4x + x = 5x$ → $(2x + 1)(x + 2)$.' },
+      { q: 'Factoriza el trinomio **$ax^2 + bx + c$** (Aspa Simple): $$3x^2 + 7x + 2$$', ans: '$(3x + 1)(x + 2)$', w1: '$(3x + 2)(x + 1)$', w2: '$(3x - 1)(x - 2)$', w3: '$(x + 3)(x + 2)$', exp: 'Aspa: $(3x)(2) + (x)(1) = 6x + x = 7x$ → $(3x + 1)(x + 2)$.' },
+      { q: 'Factoriza el trinomio **$ax^2 + bx + c$** (Aspa Simple): $$2x^2 + 7x + 3$$', ans: '$(2x + 1)(x + 3)$', w1: '$(2x + 3)(x + 1)$', w2: '$(2x - 1)(x - 3)$', w3: '$(x + 2)(x + 3)$', exp: 'Aspa: $(2x)(3) + (x)(1) = 6x + x = 7x$ → $(2x + 1)(x + 3)$.' },
+      { q: 'Factoriza el trinomio **$ax^2 + bx + c$** (Aspa Simple): $$3x^2 + 8x + 4$$', ans: '$(3x + 2)(x + 2)$', w1: '$(3x + 4)(x + 1)$', w2: '$(3x - 2)(x - 2)$', w3: '$(x + 3)(x + 4)$', exp: 'Aspa: $(3x)(2) + (x)(2) = 6x + 2x = 8x$ → $(3x + 2)(x + 2)$.' }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'FAC_ASPA_SIMPLE',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Si multiplicas en aspa esa opción, NO te da el término central. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Los signos negativos darían término central negativo.` },
+          { text: item.w3, isCorrect: false, explanation: `El primer término debe multiplicar $a x^2$, no $x^2$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Descomponemos el primer término ($ax^2$) y el último ($c$).\n2. ${item.exp}`,
+      goldenRule: 'Aspa Simple: el producto en cruz de los extremos debe sumar exactamente el término central $bx$.',
+      lifelineHint: 'Prueba multiplicar los extremos en cruz y verifica cuál suma el término del medio.'
+    };
+  }
+
+  private static buildEcParentesisDistributiva(uid: string): GeneratedMathAppliedQuestion {
+    const k = pickOne([2, 3, 4]);
+    const xVal = randInt(2, 8);
+    const inner = randInt(1, 5);
+    const isPlus = randInt(0, 1) === 0;
+    const rhs = isPlus ? k * (xVal + inner) : k * (xVal - inner);
+    const expr = `${k}(x ${isPlus ? '+' : '-'} ${inner}) = ${rhs}`;
+    const forgotDist = isPlus ? Math.round((rhs - inner) / k) : Math.round((rhs + inner) / k);
+
+    return {
+      id: uid,
+      templateId: 'EC_PARENTESIS_DISTRIBUTIVA',
+      questionLatex: `Resuelve la ecuación con paréntesis aplicando propiedad distributiva: $$${expr}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: $${k}x ${isPlus ? '+' : '-'} ${k * inner} = ${rhs} \\Rightarrow ${k}x = ${k * xVal} \\Rightarrow x = ${xVal}$.` },
+          { text: `$x = ${forgotDist === xVal ? xVal + 2 : forgotDist}$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste multiplicar el $${k}$ también por el $${inner}$ dentro del paréntesis.` },
+          { text: `$x = ${xVal + 1}$`, isCorrect: false, explanation: `Reemplaza $x=${xVal + 1}$ en la ecuación y verás que no da ${rhs}.` },
+          { text: `$x = ${Math.max(1, xVal - 1)}$`, isCorrect: false, explanation: `Revisa el despeje final dividiendo entre $${k}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Aplicamos distributiva (o dividimos ambos lados entre ${k}): $x ${isPlus ? '+' : '-'} ${inner} = ${rhs / k}$.\n2. Despejamos $x = ${xVal}$.`,
+      goldenRule: 'En $k(x + a) = c$: el número de afuera multiplica a TODOS los términos de adentro (o pasa dividiendo a $c$).',
+      lifelineHint: `Divide primero ${rhs} ÷ ${k} para quitar el paréntesis de golpe.`
+    };
+  }
+
+  private static buildEcPlanteoInecuaciones(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Traduce y resuelve: *"El doble de un número aumentado en 5 es igual a 19"*. ¿Cuál es el número?',
+        ans: '$7$',
+        w1: '$12$',
+        w2: '$9$',
+        w3: '$6$',
+        exp: '$2x + 5 = 19 \\Rightarrow 2x = 14 \\Rightarrow x = 7$.'
+      },
+      {
+        q: 'Traduce y resuelve: *"El triple de la edad de Ana menos 4 es 26"*. ¿Cuántos años tiene Ana?',
+        ans: '$10$',
+        w1: '$8$',
+        w2: '$12$',
+        w3: '$7$',
+        exp: '$3x - 4 = 26 \\Rightarrow 3x = 30 \\Rightarrow x = 10$.'
+      },
+      {
+        q: 'Resuelve la inecuación lineal: $$2x - 3 > 7$$',
+        ans: '$x > 5$',
+        w1: '$x > 2$',
+        w2: '$x < 5$',
+        w3: '$x > 10$',
+        exp: '$2x > 7 + 3 \\Rightarrow 2x > 10 \\Rightarrow x > 5$.'
+      },
+      {
+        q: 'Resuelve la inecuación lineal: $$3x + 2 \\le 17$$',
+        ans: '$x \\le 5$',
+        w1: '$x \\le 6$',
+        w2: '$x \\ge 5$',
+        w3: '$x \\le 15$',
+        exp: '$3x \\le 17 - 2 \\Rightarrow 3x \\le 15 \\Rightarrow x \\le 5$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'EC_PLANTEO_INECUACIONES',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Revisa el signo al pasar el número al otro lado: ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Cuidado con el sentido de la desigualdad o la división final: ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Olvidaste dividir entre el coeficiente de $x$: ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Planteamos la expresión algebraica.\n2. ${item.exp}`,
+      goldenRule: 'Doble = $2x$, Triple = $3x$, Aumentado = $+$, Disminuido = $-$. En inecuaciones se despeja igual que en ecuaciones.',
+      lifelineHint: 'Pasa el número suelto al otro lado con signo contrario y luego divide.'
+    };
+  }
+
+  private static buildSisSustitucion(uid: string): GeneratedMathAppliedQuestion {
+    const k = pickOne([2, 3, 4]);
+    const xVal = randInt(2, 7);
+    const yVal = k * xVal;
+    const sum = xVal + yVal;
+    return {
+      id: uid,
+      templateId: 'SIS_SUSTITUCION',
+      questionLatex: `Resuelve por el **Método de Sustitución** (reemplaza $y$ en la segunda ecuación): $$\\begin{cases} y = ${k}x \\\\ x + y = ${sum} \\end{cases}$$ ¿Cuánto vale **$x$**?`,
+      options: shuffleChoices(
+        [
+          { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: sustituimos $y = ${k}x$ → $x + ${k}x = ${sum} \\Rightarrow ${k + 1}x = ${sum} \\Rightarrow x = ${xVal}$.` },
+          { text: `$x = ${yVal}$`, isCorrect: false, explanation: `${yVal} es el valor de $y$, no de $x$.` },
+          { text: `$x = ${Math.round(sum / k)}$`, isCorrect: false, explanation: `Al sumar $x + ${k}x$ obtienes $${k + 1}x$ (no $${k}x$).` },
+          { text: `$x = ${xVal + 1}$`, isCorrect: false, explanation: `Comprueba: si $x=${xVal + 1}$, $y=${k * (xVal + 1)}$ y sumarían ${(k + 1) * (xVal + 1)}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Reemplazamos $y = ${k}x$ dentro de $x + y = ${sum}$.\n2. Queda $x + ${k}x = ${sum} \\Rightarrow ${k + 1}x = ${sum} \\Rightarrow x = ${xVal}$ (y $y = ${yVal}$).`,
+      goldenRule: 'Método de Sustitución: ideal cuando una letra YA está despejada. Reemplázala en la otra ecuación.',
+      lifelineHint: `Cambia la letra y por ${k}x en la segunda ecuación: te queda x + ${k}x = ${sum}.`
+    };
+  }
+
+  private static buildSisIgualacion(uid: string): GeneratedMathAppliedQuestion {
+    const xVal = randInt(2, 7);
+    const b1 = randInt(2, 6);
+    const yVal = xVal + b1;
+    const b2 = 2 * xVal - yVal; // so y = 2x - b2
+    const eq2 = b2 >= 0 ? `y = 2x - ${b2}` : `y = 2x + ${Math.abs(b2)}`;
+    return {
+      id: uid,
+      templateId: 'SIS_IGUALACION',
+      questionLatex: `Resuelve por el **Método de Igualación** (iguala ambas expresiones de $y$): $$\\begin{cases} y = x + ${b1} \\\\ ${eq2} \\end{cases}$$ ¿Cuánto vale **$x$**?`,
+      options: shuffleChoices(
+        [
+          { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: igualamos $x + ${b1} = ${eq2.replace('y = ', '')} \\Rightarrow x = ${xVal}$ (y $y = ${yVal}$).` },
+          { text: `$x = ${yVal}$`, isCorrect: false, explanation: `${yVal} es el valor de $y$; la pregunta pide $x$.` },
+          { text: `$x = ${xVal + 2}$`, isCorrect: false, explanation: `Reemplaza en ambas ecuaciones para comprobar que den el mismo $y$.` },
+          { text: `$x = ${Math.max(1, xVal - 1)}$`, isCorrect: false, explanation: `Revisa los signos al juntar las $x$ en un lado y los números en el otro.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Como ambas ecuaciones dicen "$y = \\dots$", las igualamos: $x + ${b1} = ${eq2.replace('y = ', '')}$.\n2. Despejamos $x = ${xVal}$ y verificamos $y = ${yVal}$.`,
+      goldenRule: 'Método de Igualación: si las dos ecuaciones tienen la misma letra despejada, iguala sus lados derechos.',
+      lifelineHint: `Escribe la ecuación de una sola letra: x + ${b1} = ${eq2.replace('y = ', '')} y despeja x.`
     };
   }
 }
