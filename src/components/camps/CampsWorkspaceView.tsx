@@ -19,6 +19,7 @@ import { CampFinalChallengeModal } from './CampFinalChallengeModal';
 import {
   CheckCircle2,
   Lock,
+  Unlock,
   Play,
   Sparkles,
   Compass,
@@ -33,6 +34,8 @@ import {
 } from 'lucide-react';
 
 export type CampsSubView = 'CAMINO' | 'HORARIO' | 'ESCUELAS';
+
+const REVIEW_UNLOCK_STORAGE_KEY = 'selah_camps_review_unlock_all';
 
 interface CampsWorkspaceViewProps {
   readonly initialSubView?: CampsSubView;
@@ -61,6 +64,14 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
   const [isFinalChallengeOpen, setIsFinalChallengeOpen] = useState<boolean>(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
   const [isDownloadingSchedulePdf, setIsDownloadingSchedulePdf] = useState<boolean>(false);
+  const [reviewUnlockAll, setReviewUnlockAll] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(REVIEW_UNLOCK_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [practiceModal, setPracticeModal] = useState<{
     readonly topic: ResolvedCampTopicNode;
     readonly isSufficiencyBypass: boolean;
@@ -195,6 +206,18 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     CampsCurriculumService.setActiveCampId(campId);
     setActiveCampId(campId);
     switchSubView('CAMINO');
+  };
+
+  const toggleReviewUnlockAll = () => {
+    setReviewUnlockAll(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem(REVIEW_UNLOCK_STORAGE_KEY, String(next));
+      } catch {
+        // Ignorar errores de almacenamiento local
+      }
+      return next;
+    });
   };
 
   return (
@@ -346,14 +369,39 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
 
           {/* LISTA LIMPIA DE TEMAS SECUENCIALES */}
           <div className="space-y-2.5">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
-              Tus {sequentialNodes.length} pasos en este campamento
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Tus {sequentialNodes.length} pasos en este campamento
+              </h2>
+              <button
+                type="button"
+                onClick={toggleReviewUnlockAll}
+                className={`px-3 py-1 rounded-full text-[11px] font-black inline-flex items-center gap-1.5 border transition-colors ${
+                  reviewUnlockAll
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+                title="Alterna entre modo revisión (todos los temas abiertos) y modo secuencial normal"
+              >
+                {reviewUnlockAll ? (
+                  <>
+                    <Unlock className="w-3.5 h-3.5" />
+                    <span>Modo Revisión: Todo habilitado</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Modo Secuencial normal</span>
+                  </>
+                )}
+              </button>
+            </div>
 
             {sequentialNodes.map((node, index) => {
               const isMastered = node.status === 'DOMINADO';
               const isAvailable = node.status === 'DISPONIBLE' || node.status === 'EN_PROGRESO';
               const isLocked = node.status === 'BLOQUEADO';
+              const isEffectivelyLocked = isLocked && !reviewUnlockAll;
 
               return (
                 <div key={node.id} className="relative">
@@ -371,7 +419,9 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                         ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-400/60 dark:border-emerald-800'
                         : isAvailable
                           ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-sm'
-                          : 'bg-slate-50/70 dark:bg-slate-950/50 border-slate-200/80 dark:border-slate-800/80 opacity-75'
+                          : !isEffectivelyLocked
+                            ? 'bg-white dark:bg-slate-900 border-amber-300/70 dark:border-amber-700/60'
+                            : 'bg-slate-50/70 dark:bg-slate-950/50 border-slate-200/80 dark:border-slate-800/80 opacity-75'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -381,12 +431,14 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                             ? 'bg-emerald-500 text-slate-950'
                             : isAvailable
                               ? 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950'
-                              : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                              : !isEffectivelyLocked
+                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                                : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                         }`}
                       >
                         {isMastered ? (
                           <CheckCircle2 className="w-5 h-5" />
-                        ) : isLocked ? (
+                        ) : isEffectivelyLocked ? (
                           <Lock className="w-4 h-4" />
                         ) : (
                           node.order
@@ -408,13 +460,15 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                               } Dominado (${node.bestScorePct}%)`
                             : isAvailable
                               ? 'Listo para hoy • 15 min'
-                              : `Se abre al completar el paso ${node.order - 1}`}
+                              : !isEffectivelyLocked
+                                ? '🔓 Abierto para revisión • 15 min'
+                                : `Se abre al completar el paso ${node.order - 1}`}
                         </p>
                       </div>
                     </div>
 
                     <div className="shrink-0">
-                      {!isLocked ? (
+                      {!isEffectivelyLocked ? (
                         <button
                           type="button"
                           onClick={() =>
@@ -426,11 +480,13 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                           className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 ${
                             isMastered
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-emerald-500 text-slate-950 shadow-sm'
+                              : isAvailable
+                                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                                : 'bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/40'
                           }`}
                         >
                           {isMastered ? <Award className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                          <span>{isMastered ? 'Repasar' : 'Ir'}</span>
+                          <span>{isMastered ? 'Repasar' : isAvailable ? 'Ir' : 'Revisar'}</span>
                         </button>
                       ) : (
                         <button
@@ -453,6 +509,34 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                 </div>
               );
             })}
+
+            {/* Acceso directo de revisión para Examen Final y Diploma PDF */}
+            {reviewUnlockAll && completion.percent < 100 && (
+              <div className="p-3.5 rounded-2xl border-2 border-dashed border-amber-400/60 bg-amber-50/50 dark:bg-amber-950/20 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                  🔓 Accesos de revisión rápida para este campamento:
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsFinalChallengeOpen(true)}
+                    className="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Trophy className="w-3.5 h-3.5" />
+                    <span>Probar Examen Final</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDownloadingPdf}
+                    onClick={handleDownloadDiploma}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-black inline-flex items-center gap-1.5 disabled:opacity-60"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isDownloadingPdf ? 'Generando...' : 'Ver Diploma PDF'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
