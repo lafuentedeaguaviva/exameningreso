@@ -17,6 +17,7 @@ import { CampTopicPracticeModal } from './CampTopicPracticeModal';
 import { CampPlacementQuizModal } from './CampPlacementQuizModal';
 import { CampFinalChallengeModal } from './CampFinalChallengeModal';
 import { CampWorksheetModal } from './CampWorksheetModal';
+import { CampGameLabMissionModal } from './CampGameLabMissionModal';
 import {
   CheckCircle2,
   Lock,
@@ -78,6 +79,7 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
     readonly topic: ResolvedCampTopicNode;
     readonly isSufficiencyBypass: boolean;
   } | null>(null);
+  const [gameLabTopic, setGameLabTopic] = useState<ResolvedCampTopicNode | null>(null);
   const [worksheetTopic, setWorksheetTopic] = useState<ResolvedCampTopicNode | null>(null);
 
   useEffect(() => {
@@ -341,16 +343,32 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                 nextActiveNode && (
                   <button
                     type="button"
-                    onClick={() =>
-                      setPracticeModal({
-                        topic: nextActiveNode,
-                        isSufficiencyBypass: false
-                      })
-                    }
-                    className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-105 text-slate-950 font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-all"
+                    onClick={() => {
+                      if (nextActiveNode.nodeKind === 'GAME_LAB') {
+                        setGameLabTopic(nextActiveNode);
+                      } else {
+                        setPracticeModal({
+                          topic: nextActiveNode,
+                          isSufficiencyBypass: false
+                        });
+                      }
+                    }}
+                    className={`w-full py-4 px-5 rounded-2xl hover:brightness-105 font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition-all ${
+                      nextActiveNode.nodeKind === 'GAME_LAB'
+                        ? 'bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400 text-white shadow-indigo-500/20'
+                        : 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-emerald-500/20'
+                    }`}
                   >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Empezar Paso {nextActiveNode.order}: {nextActiveNode.title}</span>
+                    {nextActiveNode.nodeKind === 'GAME_LAB' ? (
+                      <Gamepad2 className="w-4 h-4" />
+                    ) : (
+                      <Play className="w-4 h-4 fill-current" />
+                    )}
+                    <span>
+                      {nextActiveNode.nodeKind === 'GAME_LAB'
+                        ? `🎮 Jugar Paso ${nextActiveNode.order}: ${nextActiveNode.title}`
+                        : `Empezar Paso ${nextActiveNode.order}: ${nextActiveNode.title}`}
+                    </span>
                   </button>
                 )
               )}
@@ -401,31 +419,32 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
               </button>
             </div>
 
-            {sequentialNodes.map((node, index) => {
+            {sequentialNodes.map(node => {
               const isMastered = node.status === 'DOMINADO';
               const isAvailable = node.status === 'DISPONIBLE' || node.status === 'EN_PROGRESO';
               const isLocked = node.status === 'BLOQUEADO';
               const isEffectivelyLocked = isLocked && !reviewUnlockAll;
+              const isGameLab = node.nodeKind === 'GAME_LAB';
 
               return (
                 <div key={node.id} className="relative">
-                  {index < sequentialNodes.length - 1 && (
-                    <div
-                      className={`absolute left-6 top-12 bottom-[-12px] w-0.5 ${
-                        isMastered ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-800'
-                      }`}
-                    />
-                  )}
+                  <div
+                    className={`absolute left-6 top-12 bottom-[-12px] w-0.5 ${
+                      isMastered ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-800'
+                    }`}
+                  />
 
                   <div
                     className={`relative p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${
                       isMastered
                         ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-400/60 dark:border-emerald-800'
-                        : isAvailable
-                          ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-sm'
-                          : !isEffectivelyLocked
-                            ? 'bg-white dark:bg-slate-900 border-amber-300/70 dark:border-amber-700/60'
-                            : 'bg-slate-50/70 dark:bg-slate-950/50 border-slate-200/80 dark:border-slate-800/80 opacity-75'
+                        : isGameLab && !isEffectivelyLocked
+                          ? 'bg-gradient-to-r from-indigo-50/80 via-violet-50/60 to-white dark:from-indigo-950/35 dark:via-violet-950/20 dark:to-slate-900 border-indigo-400 dark:border-indigo-700 shadow-sm'
+                          : isAvailable
+                            ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-sm'
+                            : !isEffectivelyLocked
+                              ? 'bg-white dark:bg-slate-900 border-amber-300/70 dark:border-amber-700/60'
+                              : 'bg-slate-50/70 dark:bg-slate-950/50 border-slate-200/80 dark:border-slate-800/80 opacity-75'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -433,26 +452,37 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                         className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
                           isMastered
                             ? 'bg-emerald-500 text-slate-950'
-                            : isAvailable
-                              ? 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950'
-                              : !isEffectivelyLocked
-                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                                : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                            : isGameLab && !isEffectivelyLocked
+                              ? 'bg-gradient-to-tr from-indigo-500 to-violet-500 text-white'
+                              : isAvailable
+                                ? 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950'
+                                : !isEffectivelyLocked
+                                  ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                         }`}
                       >
                         {isMastered ? (
                           <CheckCircle2 className="w-5 h-5" />
                         ) : isEffectivelyLocked ? (
                           <Lock className="w-4 h-4" />
+                        ) : isGameLab ? (
+                          <Gamepad2 className="w-5 h-5" />
                         ) : (
                           node.order
                         )}
                       </div>
 
                       <div className="min-w-0">
-                        <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug truncate">
-                          {node.title}
-                        </h3>
+                        <div className="flex items-center gap-1.5">
+                          {isGameLab && (
+                            <span className="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[9px] font-black uppercase shrink-0">
+                              🎮 Juego
+                            </span>
+                          )}
+                          <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug truncate">
+                            {node.title}
+                          </h3>
+                        </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {isMastered
                             ? `${
@@ -462,54 +492,78 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
                                     ? '⭐⭐'
                                     : '⭐'
                               } Dominado (${node.bestScorePct}%)`
-                            : isAvailable
-                              ? 'Listo para hoy • 15 min'
-                              : !isEffectivelyLocked
-                                ? '🔓 Abierto para revisión • 15 min'
-                                : `Se abre al completar el paso ${node.order - 1}`}
+                            : isGameLab
+                              ? isEffectivelyLocked
+                                ? `Se abre al completar el paso ${node.order - 1}`
+                                : `Misión interactiva • ${node.gameLabConfig?.targetWins ?? 3} retos • 3 min`
+                              : isAvailable
+                                ? 'Listo para hoy • 15 min'
+                                : !isEffectivelyLocked
+                                  ? '🔓 Abierto para revisión • 15 min'
+                                  : `Se abre al completar el paso ${node.order - 1}`}
                         </p>
                       </div>
                     </div>
 
                     <div className="shrink-0 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setWorksheetTopic(node)}
-                        className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-center transition-colors"
-                        title="Imprimir o comprobar hoja de ejercicios PDF"
-                        aria-label="Imprimir hoja PDF"
-                      >
-                        <Printer className="w-4 h-4" />
-                      </button>
+                      {!isGameLab && (
+                        <button
+                          type="button"
+                          onClick={() => setWorksheetTopic(node)}
+                          className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-center transition-colors"
+                          title="Imprimir o comprobar hoja de ejercicios PDF"
+                          aria-label="Imprimir hoja PDF"
+                        >
+                          <Printer className="w-4 h-4" />
+                        </button>
+                      )}
                       {!isEffectivelyLocked ? (
                         <button
                           type="button"
-                          onClick={() =>
-                            setPracticeModal({
-                              topic: node,
-                              isSufficiencyBypass: false
-                            })
-                          }
+                          onClick={() => {
+                            if (isGameLab) {
+                              setGameLabTopic(node);
+                            } else {
+                              setPracticeModal({
+                                topic: node,
+                                isSufficiencyBypass: false
+                              });
+                            }
+                          }}
                           className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 ${
                             isMastered
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                              : isAvailable
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                                : 'bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/40'
+                              : isGameLab
+                                ? 'bg-indigo-500 text-white shadow-sm'
+                                : isAvailable
+                                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                                  : 'bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/40'
                           }`}
                         >
-                          {isMastered ? <Award className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                          <span>{isMastered ? 'Repasar' : isAvailable ? 'Ir' : 'Revisar'}</span>
+                          {isMastered ? (
+                            <Award className="w-3.5 h-3.5" />
+                          ) : isGameLab ? (
+                            <Gamepad2 className="w-3.5 h-3.5" />
+                          ) : (
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                          )}
+                          <span>
+                            {isMastered ? 'Repasar' : isGameLab ? 'Jugar' : isAvailable ? 'Ir' : 'Revisar'}
+                          </span>
                         </button>
                       ) : (
                         <button
                           type="button"
-                          onClick={() =>
-                            setPracticeModal({
-                              topic: node,
-                              isSufficiencyBypass: true
-                            })
-                          }
+                          onClick={() => {
+                            if (isGameLab) {
+                              setGameLabTopic(node);
+                            } else {
+                              setPracticeModal({
+                                topic: node,
+                                isSufficiencyBypass: true
+                              });
+                            }
+                          }}
                           className="text-[11px] font-bold text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 inline-flex items-center gap-1 px-2 py-1.5"
                           title="Rinde 5 preguntas (≥80%) para saltar este tema"
                         >
@@ -523,33 +577,69 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
               );
             })}
 
-            {/* Acceso directo de revisión para Examen Final y Diploma PDF */}
-            {reviewUnlockAll && completion.percent < 100 && (
-              <div className="p-3.5 rounded-2xl border-2 border-dashed border-amber-400/60 bg-amber-50/50 dark:bg-amber-950/20 flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                  🔓 Accesos de revisión rápida para este campamento:
+            {/* PELDAÑO FINAL VISIBLE: EXAMEN DE CERTIFICACIÓN + DIPLOMA PDF */}
+            <div className="relative">
+              <div
+                className={`p-4 rounded-2xl border-2 transition-all flex flex-wrap items-center justify-between gap-3 ${
+                  finalChallengePassed
+                    ? 'bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 dark:from-amber-950/30 dark:to-emerald-950/30 border-amber-400'
+                    : completion.percent === 100 || reviewUnlockAll
+                      ? 'bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-emerald-500/10 border-amber-400/70'
+                      : 'bg-slate-50/70 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 opacity-75'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      finalChallengePassed || completion.percent === 100 || reviewUnlockAll
+                        ? 'bg-gradient-to-tr from-amber-400 to-orange-400 text-slate-950 shadow-sm'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                    }`}
+                  >
+                    <Trophy className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 block">
+                      🏆 Meta Final del Campamento
+                    </span>
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug">
+                      Examen Final de Certificación + Diploma PDF
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      {finalChallengePassed
+                        ? '✅ Certificado — Ya puedes descargar tu Diploma PDF oficial'
+                        : completion.percent === 100 || reviewUnlockAll
+                          ? '10 preguntas integradoras • Medalla 🥉 Plata 🥈 Oro 🥇'
+                          : 'Se desbloquea al completar todos los pasos anteriores'}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsFinalChallengeOpen(true)}
-                    className="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
-                  >
-                    <Trophy className="w-3.5 h-3.5" />
-                    <span>Probar Examen Final</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isDownloadingPdf}
-                    onClick={() => handleDownloadDiploma()}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-black inline-flex items-center gap-1.5 disabled:opacity-60"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{isDownloadingPdf ? 'Generando...' : 'Ver Diploma PDF'}</span>
-                  </button>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {(completion.percent === 100 || reviewUnlockAll) && (
+                    <button
+                      type="button"
+                      onClick={() => setIsFinalChallengeOpen(true)}
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
+                    >
+                      <Trophy className="w-3.5 h-3.5" />
+                      <span>{finalChallengePassed ? 'Mejorar Nota' : 'Rendir Examen'}</span>
+                    </button>
+                  )}
+                  {(finalChallengePassed || reviewUnlockAll) && (
+                    <button
+                      type="button"
+                      disabled={isDownloadingPdf}
+                      onClick={() => handleDownloadDiploma()}
+                      className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-black inline-flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{isDownloadingPdf ? '...' : 'Diploma'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       )}
@@ -889,6 +979,15 @@ export const CampsWorkspaceView: React.FC<CampsWorkspaceViewProps> = ({
         campName={activeCamp.name}
         studentName={studentName}
         onClose={() => setWorksheetTopic(null)}
+      />
+
+      {/* Modal de Paso Gamificado Intercalado (GAME_LAB) */}
+      <CampGameLabMissionModal
+        key={gameLabTopic ? gameLabTopic.id : 'no-lab'}
+        topic={gameLabTopic}
+        onOpenStudyTool={onOpenStudyTool}
+        onClose={() => setGameLabTopic(null)}
+        onCompleted={() => setRefreshNonce(prev => prev + 1)}
       />
     </div>
   );

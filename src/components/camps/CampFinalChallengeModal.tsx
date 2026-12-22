@@ -91,11 +91,17 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
   >([]);
   const [finishedScorePct, setFinishedScorePct] = useState<number | null>(null);
 
+  const lessonTopics = useMemo(
+    () => topics.filter(t => t.nodeKind !== 'GAME_LAB'),
+    [topics]
+  );
+
   const questions: ReadonlyArray<TaggedFinalQuestion> = useMemo(() => {
-    if (!isOpen || topics.length === 0) return [];
+    const sourceTopics = lessonTopics.length > 0 ? lessonTopics : topics;
+    if (!isOpen || sourceTopics.length === 0) return [];
     const mixed: TaggedFinalQuestion[] = [];
     for (let i = 0; i < TOTAL_FINAL_QUESTIONS; i++) {
-      const topic = topics[i % topics.length];
+      const topic = sourceTopics[i % sourceTopics.length];
       const batch = CampsCurriculumService.generatePracticeQuestions(topic, 1);
       if (batch[0]) {
         mixed.push({
@@ -109,7 +115,7 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
       }
     }
     return mixed;
-  }, [isOpen, topics, seedNonce]);
+  }, [isOpen, lessonTopics, topics, seedNonce]);
 
   const topicBreakdown = useMemo(() => {
     const map = new Map<string, { title: string; correct: number; total: number }>();

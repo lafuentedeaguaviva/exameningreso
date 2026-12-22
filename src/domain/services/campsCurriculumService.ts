@@ -4,6 +4,10 @@ import {
   SequentialTopicProgress,
   SequentialTopicStatus
 } from '../../types/camps';
+import {
+  CampGameLabConfig,
+  getGameLabBlueprintsForCamp
+} from './campGameLabCatalog';
 import { getActiveCloudUserId, scopedUserKey } from './userSessionScope';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import {
@@ -669,6 +673,8 @@ export interface CampTopicDefinition {
   readonly workedExample?: string;
   readonly topTrapWarning?: string;
   readonly parashaMeta?: ParashaEntry;
+  readonly nodeKind?: 'LESSON' | 'GAME_LAB';
+  readonly gameLabConfig?: CampGameLabConfig;
   readonly generator: CampGeneratorEngine;
 }
 
@@ -2402,12 +2408,45 @@ export class CampsCurriculumService {
   }
 
   public static getSequentialNodesForCamp(campId: string): ReadonlyArray<ResolvedCampTopicNode> {
-    const defs = ALL_CAMP_TOPICS.filter(t => t.campId === campId).sort(
+    const lessonDefs = ALL_CAMP_TOPICS.filter(t => t.campId === campId).sort(
       (a, b) => a.order - b.order
     );
+    const labBlueprints = getGameLabBlueprintsForCamp(campId);
+
+    // Intercalar nodos GAME_LAB después del orden de lección indicado sin alterar IDs existentes
+    const mergedDefs: CampTopicDefinition[] = [];
+    lessonDefs.forEach(lesson => {
+      mergedDefs.push({ ...lesson, nodeKind: 'LESSON' });
+      const matchingLabs = labBlueprints.filter(b => b.insertAfterLessonOrder === lesson.order);
+      matchingLabs.forEach(lab => {
+        mergedDefs.push({
+          id: lab.id,
+          campId: lab.campId,
+          order: lesson.order,
+          title: lab.title,
+          subtitle: lab.subtitle,
+          prerequisiteTopicId: lesson.id,
+          unlockThresholdPct: 70,
+          microLessonSummary: lab.config.goalPrompt,
+          goldenRule: lab.config.goalPrompt,
+          mashalAnalogy: lab.subtitle,
+          nodeKind: 'GAME_LAB',
+          gameLabConfig: lab.config,
+          generator: lesson.generator
+        });
+      });
+    });
+
+    // Renumerar orden secuencial limpio (1, 2, 3...) y encadenar prerrequisitos
+    const normalizedDefs: CampTopicDefinition[] = mergedDefs.map((def, idx) => ({
+      ...def,
+      order: idx + 1,
+      prerequisiteTopicId: idx === 0 ? null : mergedDefs[idx - 1].id
+    }));
+
     const progressMap = this.getProgressMap();
 
-    return defs.map(def => {
+    return normalizedDefs.map(def => {
       const saved = progressMap[def.id];
       if (saved && saved.status === 'DOMINADO') {
         return {
