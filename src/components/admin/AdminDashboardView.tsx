@@ -96,8 +96,10 @@ const BiologyLevelingFactorySection = lazy(() =>
 );
 import { SupabaseDatabaseInspector, InspectorTabId } from './SupabaseDatabaseInspector';
 import { AdminDoubtInboxSection } from './AdminDoubtInboxSection';
+import { AdminJoyfulClosingsSection } from './AdminJoyfulClosingsSection';
 import { AdminFamiliesInspectorSection } from './AdminFamiliesInspectorSection';
 import { AdminQrPaymentsSection } from './AdminQrPaymentsSection';
+import { AdminCrmWhatsAppSection } from './AdminCrmWhatsAppSection';
 import { AdminUsersSection } from './AdminUsersSection';
 import { AdminFinanceSection } from './AdminFinanceSection';
 import { ReadingBaseRecord } from '../../domain/services/questionReviewService';
@@ -117,9 +119,11 @@ export type AdminTab =
   | 'fabrica_logica'
   | 'fabrica_biologia'
   | 'buzon_dudas'
+  | 'versos_cierre'
   | 'usuarios'
   | 'finanzas'
   | 'pagos_qr'
+  | 'crm_whatsapp'
   | 'supabase_db';
 
 const REVISOR_ALLOWED_TABS: ReadonlyArray<AdminTab> = [
@@ -849,6 +853,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         icon: MessageSquare
       },
       {
+        id: 'versos_cierre',
+        step: 'Versos',
+        title: 'Versos Gozosos',
+        subtitle: 'Frases bíblicas de cierre',
+        count: 0,
+        icon: Sparkles
+      },
+      {
         id: 'usuarios',
         step: 'Usuarios',
         title: 'Usuarios y Soporte',
@@ -871,6 +883,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         subtitle: 'Webhook Android & Aprobación',
         count: 0,
         icon: QrCode
+      },
+      {
+        id: 'crm_whatsapp',
+        step: 'CRM IA',
+        title: 'CRM WhatsApp + DeepSeek',
+        subtitle: 'Bot 24/7, PDF & Rebajas',
+        count: 0,
+        icon: MessageSquare
       },
       {
         id: 'supabase_db',
@@ -1072,9 +1092,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 {activeTab === 'fabrica_logica' && '7.8. Fábrica Determinística de Razonamiento Lógico y Series ($0 Tokens)'}
                 {activeTab === 'fabrica_biologia' && '7.9. Fábrica Determinística de Biología y Genética ($0 Tokens)'}
                 {activeTab === 'buzon_dudas' && '8. Buzón de Dudas de Estudiantes (Curación para Azriel)'}
+                {activeTab === 'versos_cierre' && '8.5. Versos Bíblicos Gozosos de Cierre (8 Escuelas SELAH)'}
                 {activeTab === 'usuarios' && '9. Gestión de Usuarios, Roles y Modo Soporte'}
                 {activeTab === 'finanzas' && '10. Módulo de Ingresos y Finanzas Mensuales (QR)'}
                 {activeTab === 'pagos_qr' && '11. Configuración de QR y Verificación de Pagos'}
+                {activeTab === 'crm_whatsapp' && '11.5. CRM WhatsApp + Contestador IA DeepSeek (PDF & Rebajas)'}
                 {activeTab === 'supabase_db' && '12. Estado en Vivo de Tablas en Supabase'}
               </h2>
             </div>
@@ -2077,6 +2099,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 />
               )}
 
+              {activeTab === 'versos_cierre' && !isRevisor && (
+                <AdminJoyfulClosingsSection
+                  isCloudConnected={isCloudConnected}
+                  onNotify={(message, type) => setToast({ message, type })}
+                />
+              )}
+
               {activeTab === 'usuarios' && !isRevisor && (
                 <AdminUsersSection onImpersonateUser={onImpersonateUser} />
               )}
@@ -2084,6 +2113,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               {activeTab === 'finanzas' && !isRevisor && <AdminFinanceSection />}
 
               {activeTab === 'pagos_qr' && !isRevisor && <AdminQrPaymentsSection />}
+
+              {activeTab === 'crm_whatsapp' && !isRevisor && (
+                <AdminCrmWhatsAppSection onNotify={(message, type) => setToast({ message, type })} />
+              )}
 
               {/* ============================================================= */}
               {/* PASO 7: DIAGNÓSTICO SUPABASE & CONTEO REAL DE TABLAS          */}
