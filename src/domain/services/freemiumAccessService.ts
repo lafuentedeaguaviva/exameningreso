@@ -3,7 +3,9 @@ import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { scopedUserKey } from './userSessionScope';
 
 export const FREE_CAMP_LESSONS_LIMIT = 2;
+export const FREE_TRIAL_DAYS = 3;
 const FREE_CAMP_LESSONS_KEY = 'selah_camp_free_lessons_used_v1';
+const LOCAL_TRIAL_START_KEY = 'selah_trial_3days_start_v1';
 
 export type PaywallTriggerReason =
   | 'SIMULADOR_OFICIAL'
@@ -12,11 +14,14 @@ export type PaywallTriggerReason =
   | 'REVANCHA'
   | 'CAMPAMENTO_LIMITE_2_LECCIONES';
 
-function toLocalDateKey(iso: string): string {
+function toLocalDayStartMs(iso: string): number {
   const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate()
-  ).padStart(2, '0')}`;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+function getDiffCalendarDays(startIso: string, nowIso: string): number {
+  const msPerDay = 86_400_000;
+  return Math.floor((toLocalDayStartMs(nowIso) - toLocalDayStartMs(startIso)) / msPerDay);
 }
 
 export const FreemiumAccessService = {
@@ -39,16 +44,50 @@ export const FreemiumAccessService = {
     return !user?.diagnosticoGratisUsado;
   },
 
+  ensureLocalTrialStarted(): string {
+    try {
+      const key = scopedUserKey(LOCAL_TRIAL_START_KEY);
+      const existing = localStorage.getItem(key);
+      if (existing) return existing;
+      const nowIso = new Date().toISOString();
+      localStorage.setItem(key, nowIso);
+      return nowIso;
+    } catch {
+      return new Date().toISOString();
+    }
+  },
+
+  getTrialStartIso(user: AuthenticatedUser | null): string | null {
+    if (user?.pruebaDia1Inicio) return user.pruebaDia1Inicio;
+    try {
+      return localStorage.getItem(scopedUserKey(LOCAL_TRIAL_START_KEY));
+    } catch {
+      return null;
+    }
+  },
+
+  getRemainingTrialDays(
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): number {
+    if (this.hasPremiumAccess(user, isImpersonating)) return 0;
+    const startIso = this.getTrialStartIso(user);
+    if (!startIso) return 0;
+    const diffDays = getDiffCalendarDays(startIso, new Date().toISOString());
+    if (diffDays < 0 || diffDays >= FREE_TRIAL_DAYS) return 0;
+    return FREE_TRIAL_DAYS - diffDays;
+  },
+
   isDayOneTrialActive(user: AuthenticatedUser | null, isImpersonating: boolean = false): boolean {
     if (this.hasPremiumAccess(user, isImpersonating)) return false;
-    if (!user?.diagnosticoGratisUsado || !user.pruebaDia1Inicio) return false;
-    return toLocalDateKey(user.pruebaDia1Inicio) === toLocalDateKey(new Date().toISOString());
+    return this.getRemainingTrialDays(user, isImpersonating) > 0;
   },
 
   isDayOneTrialExpired(user: AuthenticatedUser | null, isImpersonating: boolean = false): boolean {
     if (this.hasPremiumAccess(user, isImpersonating)) return false;
-    if (!user?.diagnosticoGratisUsado || !user.pruebaDia1Inicio) return false;
-    return toLocalDateKey(user.pruebaDia1Inicio) !== toLocalDateKey(new Date().toISOString());
+    const startIso = this.getTrialStartIso(user);
+    if (!startIso) return false;
+    return getDiffCalendarDays(startIso, new Date().toISOString()) >= FREE_TRIAL_DAYS;
   },
 
   canAccessOfficialSimulator(
@@ -153,7 +192,10 @@ export const FreemiumAccessService = {
     user: AuthenticatedUser | null,
     isImpersonating: boolean = false
   ): number {
-    if (this.hasCampamentosAccess(user, isImpersonating)) {
+    if (
+      this.hasCampamentosAccess(user, isImpersonating) ||
+      this.isDayOneTrialActive(user, isImpersonating)
+    ) {
       return Infinity;
     }
     const used = this.getUsedFreeCampLessonIds().length;
@@ -165,7 +207,12 @@ export const FreemiumAccessService = {
     user: AuthenticatedUser | null,
     isImpersonating: boolean = false
   ): boolean {
-    if (this.hasCampamentosAccess(user, isImpersonating)) return true;
+    if (
+      this.hasCampamentosAccess(user, isImpersonating) ||
+      this.isDayOneTrialActive(user, isImpersonating)
+    ) {
+      return true;
+    }
     const used = this.getUsedFreeCampLessonIds();
     if (used.includes(topicId)) return true;
     return used.length < FREE_CAMP_LESSONS_LIMIT;
@@ -242,7 +289,7 @@ export const FreemiumAccessService = {
         return {
           title: 'Desbloquea los Simulacros Oficiales ilimitados',
           subtitle:
-            'Tu cuenta gratuita incluye 1 diagnóstico + las actividades del Día 1. Activa tu plan por QR para rendir simulacros cronometrados ilimitados.'
+            'Tu cuenta gratuita incluye 1 diagnóstico + 3 días de prueba gratis. Activa tu plan por QR para rendir simulacros cronometrados ilimitados.'
         };
       case 'SEGUNDO_DIAGNOSTICO':
         return {

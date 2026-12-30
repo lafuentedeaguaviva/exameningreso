@@ -4,7 +4,7 @@ import { UserProfileModal } from './components/profile/UserProfileModal';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { SettingsService } from './domain/services/settingsService';
 import { UserProfileService } from './domain/services/userProfileService';
-import { setActiveScopeUserName } from './domain/services/userSessionScope';
+import { scopedUserKey, setActiveScopeUserName } from './domain/services/userSessionScope';
 import { UserProfile } from './types/user';
 import { SelectedCareerTarget } from './types/admissions';
 import { AcademicSearchService } from './domain/services/academicSearchService';
@@ -110,6 +110,11 @@ const TrigUnitCircleModal = lazy(() =>
     default: m.TrigUnitCircleModal
   }))
 );
+const StudentOnboardingWizard = lazy(() =>
+  import('./components/onboarding/StudentOnboardingWizard').then(m => ({
+    default: m.StudentOnboardingWizard
+  }))
+);
 import {
   PocketStudyToolId,
   StudyToolId,
@@ -170,6 +175,7 @@ export function App() {
   const [activeModule, setActiveModule] = useState<AppModuleId>('INGRESO_UNIVERSITARIO');
   const [campsSubView, setCampsSubView] = useState<CampsSubView>('CAMINO');
   const [campsDataNonce, setCampsDataNonce] = useState<number>(0);
+  const [onboardingNonce, setOnboardingNonce] = useState<number>(0);
   const [cloudEntitlements, setCloudEntitlements] = useState<ReadonlyArray<ModuleEntitlement>>([]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
@@ -637,6 +643,60 @@ export function App() {
     effectiveActiveModule === 'CAMPAMENTOS' && campsSidebarData
       ? StudyToolsRegistryService.resolveToolsForCamp(campsSidebarData.campContext).recommended.length
       : recommendedToolsCount;
+
+  void onboardingNonce;
+  const isStaffNoImpersonate =
+    !impersonatedUser && (authUser?.role === 'ADMIN' || authUser?.role === 'REVISOR');
+  const hasCompletedOnboarding = (() => {
+    if (!authUser || isStaffNoImpersonate || savedCareersList.length > 0) return true;
+    try {
+      return localStorage.getItem(scopedUserKey('selah_onboarding_done_v1')) === '1';
+    } catch {
+      return true;
+    }
+  })();
+
+  if (authUser && !hasCompletedOnboarding) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-sm">
+            Preparando tu bienvenida...
+          </div>
+        }
+      >
+        <StudentOnboardingWizard
+          defaultName={userProfile.fullName !== 'Postulante' ? userProfile.fullName : authUser.fullName}
+          onComplete={result => {
+            try {
+              localStorage.setItem(scopedUserKey('selah_onboarding_done_v1'), '1');
+            } catch {
+              // ignore storage errors
+            }
+            FreemiumAccessService.ensureLocalTrialStarted();
+            const updatedProfile = {
+              ...userProfile,
+              fullName: result.studentName,
+              highSchoolName:
+                result.track === 'NORMAL'
+                  ? userProfile.highSchoolName
+                  : result.gradeLabel
+            };
+            UserProfileService.updateProfile(updatedProfile);
+            setUserProfile(updatedProfile);
+            if (result.selectedCampId) {
+              CampsCurriculumService.setActiveCampId(result.selectedCampId);
+              setCampsDataNonce(prev => prev + 1);
+            }
+            setActiveModule(result.initialModule);
+            setCampsSubView(result.campsAction);
+            setActiveView(result.initialModule === 'CAMPAMENTOS' ? 'campamentos' : 'journey');
+            setOnboardingNonce(prev => prev + 1);
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
