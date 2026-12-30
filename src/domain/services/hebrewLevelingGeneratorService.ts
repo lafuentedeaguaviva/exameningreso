@@ -1541,6 +1541,20 @@ const HEB_BANKS: Record<HebrewLevelingTemplateId, ReadonlyArray<HebItem>> = {
   ]
 };
 
+interface HebrewBankItem {
+  readonly prompt: string;
+  readonly audioTextHe: string;
+  readonly correct: string;
+  readonly why: string;
+  readonly wrongs: ReadonlyArray<{
+    readonly text: string;
+    readonly trap: string;
+    readonly why: string;
+  }>;
+  readonly rule: string;
+  readonly hint: string;
+}
+
 export const HebrewLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
@@ -1550,15 +1564,48 @@ export const HebrewLevelingGeneratorService = {
     const pool = params.templateIds.length > 0 ? params.templateIds : (['HEB_ALEFBET_LETRAS'] as const);
     const safeCount = Math.max(1, Math.min(30, params.count));
     const results: GeneratedHebrewQuestion[] = [];
+    const usedPrompts = new Set<string>();
+
+    const shuffledByTemplate = new Map<HebrewLevelingTemplateId, HebrewBankItem[]>();
+    for (const tplId of pool) {
+      if (!shuffledByTemplate.has(tplId)) {
+        shuffledByTemplate.set(tplId, shuffle(HEB_BANKS[tplId] || HEB_BANKS.HEB_ALEFBET_LETRAS));
+      }
+    }
+
+    const fallbackPool = shuffle(
+      (Object.keys(HEB_BANKS) as Array<HebrewLevelingTemplateId>).flatMap(tplId =>
+        HEB_BANKS[tplId].map(item => ({ tplId, item }))
+      )
+    );
+    let fallbackIdx = 0;
 
     for (let i = 0; i < safeCount; i++) {
-      const tplId = pool[i % pool.length];
-      const bank = HEB_BANKS[tplId] || HEB_BANKS.HEB_ALEFBET_LETRAS;
-      const item = bank[i % bank.length];
+      let chosenTplId = pool[i % pool.length];
+      const tplQueue = shuffledByTemplate.get(chosenTplId) ?? [];
+      let item: HebrewBankItem | undefined = tplQueue.find(c => !usedPrompts.has(c.prompt));
+
+      if (!item) {
+        while (fallbackIdx < fallbackPool.length) {
+          const candidate = fallbackPool[fallbackIdx++];
+          if (!usedPrompts.has(candidate.item.prompt)) {
+            item = candidate.item;
+            chosenTplId = candidate.tplId;
+            break;
+          }
+        }
+      }
+
+      if (!item) {
+        const bank = HEB_BANKS[chosenTplId] || HEB_BANKS.HEB_ALEFBET_LETRAS;
+        item = bank[i % bank.length];
+      }
+
+      usedPrompts.add(item.prompt);
       const qId = makeUid('niv-heb');
       results.push({
         id: qId,
-        templateId: tplId,
+        templateId: chosenTplId,
         subjectId: params.subjectId,
         questionLatex: item.prompt,
         audioTextHe: item.audioTextHe,

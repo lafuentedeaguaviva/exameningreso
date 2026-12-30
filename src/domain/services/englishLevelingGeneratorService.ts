@@ -1646,6 +1646,20 @@ const ENG_BANKS: Record<EnglishLevelingTemplateId, ReadonlyArray<EngItem>> = {
   ]
 };
 
+interface EnglishBankItem {
+  readonly prompt: string;
+  readonly audioTextEn: string;
+  readonly correct: string;
+  readonly why: string;
+  readonly wrongs: ReadonlyArray<{
+    readonly text: string;
+    readonly trap: string;
+    readonly why: string;
+  }>;
+  readonly rule: string;
+  readonly hint: string;
+}
+
 export const EnglishLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
@@ -1655,15 +1669,48 @@ export const EnglishLevelingGeneratorService = {
     const pool = params.templateIds.length > 0 ? params.templateIds : (['ENG_A1_VERB_TO_BE'] as const);
     const safeCount = Math.max(1, Math.min(30, params.count));
     const results: GeneratedEnglishQuestion[] = [];
+    const usedPrompts = new Set<string>();
+
+    const shuffledByTemplate = new Map<EnglishLevelingTemplateId, EnglishBankItem[]>();
+    for (const tplId of pool) {
+      if (!shuffledByTemplate.has(tplId)) {
+        shuffledByTemplate.set(tplId, shuffle(ENG_BANKS[tplId] || ENG_BANKS.ENG_A1_VERB_TO_BE));
+      }
+    }
+
+    const fallbackPool = shuffle(
+      (Object.keys(ENG_BANKS) as Array<EnglishLevelingTemplateId>).flatMap(tplId =>
+        ENG_BANKS[tplId].map(item => ({ tplId, item }))
+      )
+    );
+    let fallbackIdx = 0;
 
     for (let i = 0; i < safeCount; i++) {
-      const tplId = pool[i % pool.length];
-      const bank = ENG_BANKS[tplId] || ENG_BANKS.ENG_A1_VERB_TO_BE;
-      const item = bank[i % bank.length];
+      let chosenTplId = pool[i % pool.length];
+      const tplQueue = shuffledByTemplate.get(chosenTplId) ?? [];
+      let item: EnglishBankItem | undefined = tplQueue.find(c => !usedPrompts.has(c.prompt));
+
+      if (!item) {
+        while (fallbackIdx < fallbackPool.length) {
+          const candidate = fallbackPool[fallbackIdx++];
+          if (!usedPrompts.has(candidate.item.prompt)) {
+            item = candidate.item;
+            chosenTplId = candidate.tplId;
+            break;
+          }
+        }
+      }
+
+      if (!item) {
+        const bank = ENG_BANKS[chosenTplId] || ENG_BANKS.ENG_A1_VERB_TO_BE;
+        item = bank[i % bank.length];
+      }
+
+      usedPrompts.add(item.prompt);
       const qId = makeUid('niv-eng');
       results.push({
         id: qId,
-        templateId: tplId,
+        templateId: chosenTplId,
         subjectId: params.subjectId,
         questionLatex: item.prompt,
         audioTextEn: item.audioTextEn,

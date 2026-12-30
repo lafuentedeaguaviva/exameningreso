@@ -6281,6 +6281,39 @@ export class CampsCurriculumService {
     topic: CampTopicDefinition,
     count: number = 5
   ): ReadonlyArray<CampPracticeQuestion> {
+    const targetCount = Math.max(1, count);
+    const unique: CampPracticeQuestion[] = [];
+    const seenPrompts = new Set<string>();
+    const maxAttempts = targetCount > 5 ? 4 : 3;
+
+    for (let attempt = 0; attempt < maxAttempts && unique.length < targetCount; attempt++) {
+      const askCount = Math.min(40, Math.max(targetCount, (targetCount - unique.length) * 2));
+      const rawBatch = this.generateRawPracticeBatch(topic, askCount);
+      for (const q of rawBatch) {
+        const norm = q.questionLatex.trim();
+        if (!seenPrompts.has(norm)) {
+          seenPrompts.add(norm);
+          unique.push(q);
+          if (unique.length >= targetCount) break;
+        }
+      }
+    }
+
+    if (unique.length < targetCount) {
+      const fallback = this.generateRawPracticeBatch(topic, targetCount - unique.length);
+      for (const q of fallback) {
+        unique.push(q);
+        if (unique.length >= targetCount) break;
+      }
+    }
+
+    return unique;
+  }
+
+  private static generateRawPracticeBatch(
+    topic: CampTopicDefinition,
+    count: number = 5
+  ): ReadonlyArray<CampPracticeQuestion> {
     const gen = topic.generator;
     if (gen.engine === 'MATH') {
       return MathLevelingGeneratorService.generateBatch({
