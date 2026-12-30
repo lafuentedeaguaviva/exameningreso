@@ -682,7 +682,21 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
             />
             <span>proyectoedu.cloud · ESFM Normales y Campamentos Escolares</span>
           </div>
-          <span>© {new Date().getFullYear()} proyectoedu.cloud · {APP_VERSION} · Optimizada para celular.</span>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="/privacidad"
+              className="hover:text-emerald-600 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors"
+            >
+              Política de Privacidad
+            </a>
+            <a
+              href="/terminos"
+              className="hover:text-emerald-600 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors"
+            >
+              Términos del Servicio
+            </a>
+            <span>© {new Date().getFullYear()} proyectoedu.cloud · {APP_VERSION} · Optimizada para celular.</span>
+          </div>
         </div>
       </footer>
 
