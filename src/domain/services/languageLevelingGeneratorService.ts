@@ -923,6 +923,67 @@ const EXTRA_LENG_BANKS: Record<string, ReadonlyArray<{
   ]
 };
 
+interface LanguageBankItem {
+  readonly prompt: string;
+  readonly correct: string;
+  readonly why: string;
+  readonly wrongs: ReadonlyArray<{
+    readonly text: string;
+    readonly trap: string;
+    readonly why: string;
+  }>;
+  readonly rule: string;
+  readonly hint: string;
+}
+
+function resolveBankForTemplate(
+  tplId: LanguageLevelingTemplateId
+): ReadonlyArray<LanguageBankItem> {
+  if (tplId in EXTRA_LENG_BANKS) {
+    return EXTRA_LENG_BANKS[tplId];
+  }
+  switch (tplId) {
+    case 'LENG_ACENTUACION_REGLAS':
+      return ACCENT_BANK;
+    case 'LENG_TILDE_DIACRITICA':
+      return DIACRITIC_BANK;
+    case 'LENG_HOMOFONOS_TRAMPA':
+      return HOMOPHONES_BANK;
+    case 'LENG_GRAFEMAS_BV_CSZ':
+      return GRAPHEME_BANK;
+    case 'LENG_CONECTORES_LOGICOS':
+      return CONNECTOR_BANK;
+    default:
+      return ANALOGY_BANK;
+  }
+}
+
+function getAllLanguageItemsShuffled(): ReadonlyArray<{
+  readonly tplId: LanguageLevelingTemplateId;
+  readonly item: LanguageBankItem;
+}> {
+  const all: Array<{ readonly tplId: LanguageLevelingTemplateId; readonly item: LanguageBankItem }> = [];
+  const core: ReadonlyArray<LanguageLevelingTemplateId> = [
+    'LENG_ACENTUACION_REGLAS',
+    'LENG_TILDE_DIACRITICA',
+    'LENG_HOMOFONOS_TRAMPA',
+    'LENG_GRAFEMAS_BV_CSZ',
+    'LENG_CONECTORES_LOGICOS',
+    'LENG_SINONIMOS_ANALOGIAS'
+  ];
+  for (const tplId of core) {
+    for (const item of resolveBankForTemplate(tplId)) {
+      all.push({ tplId, item });
+    }
+  }
+  for (const tplId of Object.keys(EXTRA_LENG_BANKS) as Array<LanguageLevelingTemplateId>) {
+    for (const item of EXTRA_LENG_BANKS[tplId]) {
+      all.push({ tplId, item });
+    }
+  }
+  return shuffle(all);
+}
+
 export const LanguageLevelingGeneratorService = {
   generateBatch(params: {
     readonly subjectId: string;
@@ -932,30 +993,46 @@ export const LanguageLevelingGeneratorService = {
     const pool = params.templateIds.length > 0 ? params.templateIds : (['LENG_ACENTUACION_REGLAS'] as const);
     const safeCount = Math.max(1, Math.min(30, params.count));
     const results: GeneratedLanguageQuestion[] = [];
-    const offset = Math.floor(Math.random() * 10);
+    const usedPrompts = new Set<string>();
+
+    // Barajar una copia independiente por plantilla para no repetir cada 4 preguntas
+    const shuffledByTemplate = new Map<LanguageLevelingTemplateId, LanguageBankItem[]>();
+    for (const tplId of pool) {
+      if (!shuffledByTemplate.has(tplId)) {
+        shuffledByTemplate.set(tplId, shuffle(resolveBankForTemplate(tplId)));
+      }
+    }
+    const fallbackPool = getAllLanguageItemsShuffled();
+    let fallbackIdx = 0;
 
     for (let i = 0; i < safeCount; i++) {
-      const tplId = pool[i % pool.length];
-      const qId = makeUid('niv-leng');
-      const bank =
-        tplId in EXTRA_LENG_BANKS
-          ? EXTRA_LENG_BANKS[tplId]
-          : tplId === 'LENG_ACENTUACION_REGLAS'
-          ? ACCENT_BANK
-          : tplId === 'LENG_TILDE_DIACRITICA'
-          ? DIACRITIC_BANK
-          : tplId === 'LENG_HOMOFONOS_TRAMPA'
-          ? HOMOPHONES_BANK
-          : tplId === 'LENG_GRAFEMAS_BV_CSZ'
-          ? GRAPHEME_BANK
-          : tplId === 'LENG_CONECTORES_LOGICOS'
-          ? CONNECTOR_BANK
-          : ANALOGY_BANK;
+      let chosenTplId = pool[i % pool.length];
+      const tplQueue = shuffledByTemplate.get(chosenTplId) ?? [];
+      let item = tplQueue.find(candidate => !usedPrompts.has(candidate.prompt));
 
-      const item = bank[(i + offset) % bank.length];
+      // Si se agotaron las preguntas únicas de esta plantilla, tomar otra de Lenguaje sin repetir
+      if (!item) {
+        while (fallbackIdx < fallbackPool.length) {
+          const candidate = fallbackPool[fallbackIdx++];
+          if (!usedPrompts.has(candidate.item.prompt)) {
+            item = candidate.item;
+            chosenTplId = candidate.tplId;
+            break;
+          }
+        }
+      }
+
+      // Último recurso si safeCount supera todo el banco global
+      if (!item) {
+        const bank = resolveBankForTemplate(chosenTplId);
+        item = bank[i % bank.length];
+      }
+
+      usedPrompts.add(item.prompt);
+      const qId = makeUid('niv-leng');
       results.push({
         id: qId,
-        templateId: tplId,
+        templateId: chosenTplId,
         subjectId: params.subjectId,
         questionLatex: item.prompt,
         options: buildOptions(qId, { text: item.correct, why: item.why }, item.wrongs),
