@@ -284,7 +284,11 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
     setOtherAnswers({});
     if (hasMath) {
       const startFloor: 1 | 2 | 3 | 4 | 5 =
-        gradeBand === '6_PRIM' || gradeBand === '1_2_SEC' ? 2 : 3;
+        gradeBand === '4_5_PRIM'
+          ? 1
+          : gradeBand === '6_PRIM' || gradeBand === '1_2_SEC'
+            ? 2
+            : 3;
       setMathFloor(startFloor);
       setStep('MATH_STAIRCASE');
     } else if (otherQuestions.length > 0) {
@@ -362,8 +366,11 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
       if (lowestFailed === 1) {
         decisions.push({
           schoolId: 'ESC_MATEMATICAS',
-          campId: 'camp-mat-decimales',
-          reason: 'Escalera Matemática → Piso 1: fortalecemos Decimales y Porcentajes desde la base.',
+          campId: gradeBand === '4_5_PRIM' ? 'camp-mat-basicas' : 'camp-mat-decimales',
+          reason:
+            gradeBand === '4_5_PRIM'
+              ? 'Escalera Matemática → Base Primaria: consolidamos Suma, Resta y operaciones fundamentales.'
+              : 'Escalera Matemática → Piso 1: fortalecemos Decimales sin Errores desde la base.',
           hadGap: true
         });
       } else if (lowestFailed === 2) {
@@ -376,23 +383,37 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
       } else if (lowestFailed === 3) {
         decisions.push({
           schoolId: 'ESC_MATEMATICAS',
-          campId: 'camp-mat-algebra',
-          reason: 'Escalera Matemática → Piso 3: tu mayor salto será dominar Álgebra y Factorización.',
+          campId: 'camp-mat-ecuaciones',
+          reason: 'Escalera Matemática → Piso 3: tu mayor salto será dominar Ecuaciones (1° y 2° Grado).',
           hadGap: true
         });
       } else if (lowestFailed === 4) {
         decisions.push({
           schoolId: 'ESC_MATEMATICAS',
           campId: 'camp-mat-geometria',
-          reason: 'Escalera Matemática → Piso 4: ya dominas Álgebra; avanzamos a Geometría y Pitágoras.',
+          reason: 'Escalera Matemática → Piso 4: ya dominas Ecuaciones; avanzamos a Geometría Plana y Pitágoras.',
           hadGap: true
         });
-      } else if (lowestFailed === 5 || highestPassed >= 4) {
+      } else if (lowestFailed === 5) {
         decisions.push({
           schoolId: 'ESC_MATEMATICAS',
           campId: 'camp-mat-trigonometria',
-          reason: 'Escalera Matemática → Piso 5: gran nivel base, listo para Trigonometría Paso a Paso.',
-          hadGap: lowestFailed === 5
+          reason: 'Escalera Matemática → Piso 5: gran nivel base, listo para Trigonometría 1: Fundamentos.',
+          hadGap: true
+        });
+      } else if (highestPassed >= 5) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-funciones-log',
+          reason: 'Escalera Matemática → Nivel Preuniversitario: superaste todos los pisos, listo para Funciones y Logaritmos.',
+          hadGap: false
+        });
+      } else if (highestPassed >= 4) {
+        decisions.push({
+          schoolId: 'ESC_MATEMATICAS',
+          campId: 'camp-mat-trigonometria',
+          reason: 'Escalera Matemática → Piso 5: gran nivel base, listo para Trigonometría 1: Fundamentos.',
+          hadGap: false
         });
       } else {
         decisions.push({
@@ -424,7 +445,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
         strengths.push('Buena ortografía base');
         decisions.push({
           schoolId: 'ESC_LENGUAJE',
-          campId: 'camp-leng-razonamiento',
+          campId: 'camp-leng-conectores',
           reason: okCon
             ? 'Gran nivel verbal; seguimos potenciando comprensión crítica.'
             : 'Buena ortografía; perfeccionamos conectores y lectura.',
@@ -439,7 +460,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
       if (!okA1) {
         decisions.push({
           schoolId: 'ESC_IDIOMAS',
-          campId: 'camp-eng-a1-fundamentos',
+          campId: 'camp-eng-a1',
           reason: 'Arrancamos en Inglés A1 desde cero con pronunciación en audio.',
           hadGap: true
         });
@@ -447,7 +468,7 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
         strengths.push('Base de Inglés A1');
         decisions.push({
           schoolId: 'ESC_IDIOMAS',
-          campId: 'camp-eng-a2-comunicacion',
+          campId: 'camp-eng-a2',
           reason: 'Ya dominas A1; te ubicamos directo en Inglés A2.',
           hadGap: true
         });
@@ -455,8 +476,8 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
         strengths.push('Inglés A1 y A2 consolidados');
         decisions.push({
           schoolId: 'ESC_IDIOMAS',
-          campId: 'camp-eng-b1-fluidez',
-          reason: 'Excelente inglés; te ubicamos en nivel B1 Fluidez.',
+          campId: 'camp-eng-b1',
+          reason: 'Excelente inglés; te ubicamos en nivel B1 Modales y Listening.',
           hadGap: false
         });
       }
@@ -526,10 +547,10 @@ export const CampPlacementQuizModal: React.FC<CampPlacementQuizModalProps> = ({
       const choice = otherAnswers['heb-self'] ?? 0;
       const hebCamp =
         choice === 2
-          ? 'camp-hebreo-biblico-moderno'
+          ? 'camp-heb-vocab'
           : choice === 1
-            ? 'camp-hebreo-niqqud'
-            : 'camp-hebreo-alefbet';
+            ? 'camp-heb-niqqud'
+            : 'camp-heb-alefbet';
       decisions.push({
         schoolId: 'ESC_HEBREO',
         campId: hebCamp,

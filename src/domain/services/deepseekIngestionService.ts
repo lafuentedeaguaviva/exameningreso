@@ -5,6 +5,7 @@ import {
 } from '../../data/esfmReadingPassages';
 import { SubjectRecord } from '../../types/adminSchema';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { callDeepSeekChatCompletion } from '../../infrastructure/llm/deepseekProxyClient';
 import {
   READING_COMPREHENSION_PEDAGOGY_PROMPT_GUIDE,
   ReadingComprehensionHelperService
@@ -29,7 +30,7 @@ export interface DeepSeekConfig {
 }
 
 export const DEFAULT_DEEPSEEK_CONFIG: DeepSeekConfig = {
-  apiKey: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_DEEPSEEK_API_KEY) || '',
+  apiKey: '',
   model: 'deepseek-chat',
   baseUrl: 'https://api.deepseek.com'
 };
@@ -205,28 +206,20 @@ export class DeepSeekIngestionService {
     readonly message: string;
     readonly latencyMs: number;
   }> {
-    if (!config.apiKey.trim()) {
+    if (!config.apiKey.trim() && !supabaseWrapper.hasActiveConnection()) {
       return { success: false, message: 'La API Key de DeepSeek está vacía.', latencyMs: 0 };
     }
 
     const t0 = performance.now();
     try {
-      const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`
-        },
-        body: JSON.stringify({
-          model: config.model,
-          messages: [
-            { role: 'system', content: 'Responde únicamente con la palabra OK.' },
-            { role: 'user', content: 'ping' }
-          ],
-          max_tokens: 5,
-          temperature: 0.1
-        })
+      const resp = await callDeepSeekChatCompletion(config, {
+        model: config.model,
+        messages: [
+          { role: 'system', content: 'Responde únicamente con la palabra OK.' },
+          { role: 'user', content: 'ping' }
+        ],
+        max_tokens: 5,
+        temperature: 0.1
       });
 
       const elapsed = Math.round(performance.now() - t0);
@@ -474,10 +467,19 @@ export class DeepSeekIngestionService {
       topicName: raw.subcomponente || 'General',
       subtopicId: `subtema-${slugTopic || 'general'}-1`,
       subtopicName: raw.subcomponente || 'Conceptos Fundamentales',
-      readingContextTitle: raw.contextoLectura || undefined,
-      readingContextId: raw.contextoLectura
-        ? this.buildReadingContextId(raw.contextoLectura)
+      readingContextTitle: ReadingComprehensionHelperService.supportsReadingPassages({
+        subjectId,
+        subjectName
+      })
+        ? raw.contextoLectura || undefined
         : undefined,
+      readingContextId:
+        ReadingComprehensionHelperService.supportsReadingPassages({
+          subjectId,
+          subjectName
+        }) && raw.contextoLectura
+          ? this.buildReadingContextId(raw.contextoLectura)
+          : undefined,
       originalNumber: raw.numeroOriginal,
       pageReference: raw.pagina || undefined,
       conceptFamilyId: `fam-${slugTopic || 'general'}-01`,
@@ -644,6 +646,15 @@ export class DeepSeekIngestionService {
             ? map.existingSubjectId
             : `materia-${r.componente.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
+        if (
+          !ReadingComprehensionHelperService.supportsReadingPassages({
+            subjectId: subId,
+            subjectName: r.componente
+          })
+        ) {
+          return;
+        }
+
         const officialPassage = findOfficialReadingPassage(r.contextoLectura);
         readingContexts.push({
           id: this.buildReadingContextId(r.contextoLectura),
@@ -782,27 +793,19 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`
 }
 Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio ni markdown adicional.`;
 
-    const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
     let tokens = 0;
     let cost = 0;
     let parsedList: any[] = [];
 
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`
-        },
-        body: JSON.stringify({
-          model: config.model,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: JSON.stringify(userContentPayload) }
-          ],
-          temperature: 0.2,
-          max_tokens: 6000
-        })
+      const response = await callDeepSeekChatCompletion(config, {
+        model: config.model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: JSON.stringify(userContentPayload) }
+        ],
+        temperature: 0.2,
+        max_tokens: 6000
       });
 
       if (!response.ok) {
@@ -951,9 +954,8 @@ Responde ÚNICAMENTE con un array JSON de estos objetos. Sin texto introductorio
       subjectName: params.subjectName
     });
 
-    if (params.config.apiKey.trim()) {
+    if (params.config.apiKey.trim() || supabaseWrapper.hasActiveConnection()) {
       try {
-        const endpoint = `${params.config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
         const prompt = `Genera ${count} preguntas oficiales de opción múltiple para examen de admisión.
 Materia: "${params.subjectName}" (${params.subjectCode})
 Tema: "${params.topicName}"
@@ -999,25 +1001,18 @@ ${
 ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`
 }`;
 
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${params.config.apiKey.trim()}`
-          },
-          body: JSON.stringify({
-            model: params.config.model,
-            messages: [
-              {
-                role: 'system',
-                content:
-                  'Eres un docente y psicómetra oficial de exámenes de admisión. Generas preguntas calibradas con distractores clasificados y balanceo estricto 25% A-B-C-D. Devuelve solo el array JSON.'
-              },
-              { role: 'user', content: prompt }
-            ],
-            temperature: 0.3,
-            max_tokens: 3500
-          })
+        const resp = await callDeepSeekChatCompletion(params.config, {
+          model: params.config.model,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Eres un docente y psicómetra oficial de exámenes de admisión. Generas preguntas calibradas con distractores clasificados y balanceo estricto 25% A-B-C-D. Devuelve solo el array JSON.'
+            },
+            { role: 'user', content: prompt }
+          ],
+          temperature: 0.3,
+          max_tokens: 3500
         });
 
         if (resp.ok) {
@@ -1167,7 +1162,6 @@ ${SVG_DIAGRAM_RECIPES_PROMPT_GUIDE}`
       hasReadingContext: Boolean(source.readingContextId || source.readingContextTitle)
     });
 
-    const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
     const prompt = `A partir de la siguiente pregunta oficial de "${source.subjectName}" (tema "${source.topicName}"), genera EXACTAMENTE 3 ejercicios gemelos isomórficos con dificultad progresiva dentro de la misma familia conceptual:
 1) Gemelo 1 (nivel 2): números/caso más accesible para practicar la mecánica sin perder rigor.
 2) Gemelo 2 (nivel 4): espejo fiel de examen oficial de admisión con otros datos.
@@ -1209,25 +1203,18 @@ ${
   }
 ]`;
 
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey.trim()}`
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'Eres un psicómetra experto en exámenes de admisión de Bolivia (ESFM, UMSA, UMSS, UAGRM). Generas 3 gemelos progresivos calibrados en niveles 2, 4 y 5. Responde únicamente con un array JSON válido.'
-          },
-          { role: 'user', content: prompt }
-        ],
-        temperature: 0.35,
-        max_tokens: 3500
-      })
+    const resp = await callDeepSeekChatCompletion(config, {
+      model: config.model,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Eres un psicómetra experto en exámenes de admisión de Bolivia (ESFM, UMSA, UMSS, UAGRM). Generas 3 gemelos progresivos calibrados en niveles 2, 4 y 5. Responde únicamente con un array JSON válido.'
+        },
+        { role: 'user', content: prompt }
+      ],
+      temperature: 0.35,
+      max_tokens: 3500
     });
 
     if (!resp.ok) {
@@ -1322,7 +1309,6 @@ ${
     }
 
     try {
-      const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
       const esfmGuidance = isEsfmContext
         ? `
 IMPORTANTE (ESFM / NORMALES DE BOLIVIA):
@@ -1351,21 +1337,14 @@ Texto a analizar:
 ${sample}
 """`;
 
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`
-        },
-        body: JSON.stringify({
-          model: config.model,
-          messages: [
-            { role: 'system', content: 'Eres un analista curricular experto. Devuelve estrictamente el JSON sin texto introductorio ni formato markdown extra.' },
-            { role: 'user', content: prompt }
-          ],
-          temperature: 0.1,
-          max_tokens: 1500
-        })
+      const resp = await callDeepSeekChatCompletion(config, {
+        model: config.model,
+        messages: [
+          { role: 'system', content: 'Eres un analista curricular experto. Devuelve estrictamente el JSON sin texto introductorio ni formato markdown extra.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.1,
+        max_tokens: 1500
       });
 
       if (!resp.ok) {
@@ -1512,7 +1491,6 @@ ${sample}
     }
 
     try {
-      const endpoint = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
       const prompt = `Diseña la malla curricular oficial de TEMAS y SUBTEMAS para la materia "${subjectName}" (${subjectCode}) con base en el siguiente contexto/material:
 """
 ${contextSnippet.slice(0, 8000)}
@@ -1571,25 +1549,18 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
   }
 ]`;
 
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`
-        },
-        body: JSON.stringify({
-          model: config.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'Eres un experto diseñador curricular oficial preuniversitario y de escuelas de maestros. Generas estructuras curriculares exhaustivas y de alta granularidad con múltiples subtemas por tema. Devuelve únicamente el array JSON sin formato markdown ni explicaciones.'
-            },
-            { role: 'user', content: prompt }
-          ],
-          temperature: 0.25,
-          max_tokens: 4500
-        })
+      const resp = await callDeepSeekChatCompletion(config, {
+        model: config.model,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Eres un experto diseñador curricular oficial preuniversitario y de escuelas de maestros. Generas estructuras curriculares exhaustivas y de alta granularidad con múltiples subtemas por tema. Devuelve únicamente el array JSON sin formato markdown ni explicaciones.'
+          },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.25,
+        max_tokens: 4500
       });
 
       if (resp.ok) {
@@ -2800,16 +2771,26 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         ? `${params.officialBook.title.trim()}${params.officialBook.authorOrEditorial ? ` — ${params.officialBook.authorOrEditorial.trim()}` : ''}${params.officialBook.editionYear ? ` (${params.officialBook.editionYear.trim()})` : ''}`
         : null;
 
-    // 3.5. Lecturas y Textos Extensos de Contexto (lecturas_base) — Formato compacto en el SQL principal
+    // 3.5. Lecturas y Textos Extensos de Contexto (lecturas_base) — SOLO para Comprensión Lectora
     // (El texto completo de lectura se exporta aparte en LECTURAS_<lote>.sql para mantener liviano este archivo)
     if (params.readingContexts && params.readingContexts.length > 0) {
       const referencedReadingIds = new Set(
-        params.questions.map(q => q.readingContextId).filter((id): id is string => Boolean(id))
+        params.questions
+          .filter(q =>
+            ReadingComprehensionHelperService.supportsReadingPassages({
+              subjectId: q.subjectId,
+              subjectName: q.subjectName
+            })
+          )
+          .map(q => q.readingContextId)
+          .filter((id): id is string => Boolean(id))
       );
-      const scopedReadings =
-        referencedReadingIds.size > 0
-          ? params.readingContexts.filter(lb => referencedReadingIds.has(lb.id))
-          : params.readingContexts;
+      const scopedReadings = params.readingContexts.filter(
+        lb =>
+          ReadingComprehensionHelperService.supportsReadingPassages({
+            subjectId: lb.subjectId
+          }) && referencedReadingIds.has(lb.id)
+      );
 
       if (scopedReadings.length > 0) {
         lines.push('-- 3.5. LECTURAS BASE (REGISTRO COMPACTO — ACTUALIZAR TEXTO COMPLETO CON LECTURAS_*.sql)');
@@ -2886,7 +2867,12 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
       const escapedRegla = escapeSql(q.goldenRule);
       const escapedPista = escapeSql(q.lifelineHint);
       const pag = q.pageReference ? `'${escapeSql(q.pageReference)}'` : 'NULL';
-      const lecturaVal = q.readingContextId ? `'${escapeSql(q.readingContextId)}'` : 'NULL';
+      const allowsReading = ReadingComprehensionHelperService.supportsReadingPassages({
+        subjectId: q.subjectId,
+        subjectName: q.subjectName
+      });
+      const lecturaVal =
+        allowsReading && q.readingContextId ? `'${escapeSql(q.readingContextId)}'` : 'NULL';
       const imgVal = q.imageUrl ? `'${escapeSql(q.imageUrl)}'` : 'NULL';
       const famIdVal = resolvedFamId ? `'${escapeSql(resolvedFamId)}'` : 'NULL';
       const nextVarNum = resolvedFamId ? (familyVariantCounter.get(resolvedFamId) || 0) + 1 : (q.variantNumber || 1);
@@ -3010,12 +2996,22 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
     const nowIso = new Date().toISOString();
 
     const referencedIds = new Set(
-      params.questions.map(q => q.readingContextId).filter((id): id is string => Boolean(id))
+      params.questions
+        .filter(q =>
+          ReadingComprehensionHelperService.supportsReadingPassages({
+            subjectId: q.subjectId,
+            subjectName: q.subjectName
+          })
+        )
+        .map(q => q.readingContextId)
+        .filter((id): id is string => Boolean(id))
     );
-    const scopedReadings =
-      referencedIds.size > 0
-        ? params.readingContexts.filter(r => referencedIds.has(r.id))
-        : params.readingContexts;
+    const scopedReadings = params.readingContexts.filter(
+      r =>
+        ReadingComprehensionHelperService.supportsReadingPassages({
+          subjectId: r.subjectId
+        }) && referencedIds.has(r.id)
+    );
 
     const officialBookId =
       params.officialBook?.isOfficial && params.officialBook.title.trim()
@@ -3408,9 +3404,14 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
         }
       }
 
-      // 3.5. Lecturas Base Extensas (lecturas_base) con referencia bibliográfica oficial
+      // 3.5. Lecturas Base Extensas (lecturas_base) — SOLO para Comprensión Lectora
       if (params.readingContexts && params.readingContexts.length > 0) {
-        for (const r of params.readingContexts) {
+        const eligibleReadings = params.readingContexts.filter(r =>
+          ReadingComprehensionHelperService.supportsReadingPassages({
+            subjectId: r.subjectId
+          })
+        );
+        for (const r of eligibleReadings) {
           await client.from('lecturas_base').upsert(
             {
               id: r.id,
@@ -3492,7 +3493,12 @@ Devuelve ÚNICAMENTE un JSON válido (array de temas) con esta estructura:
             materia_id: q.subjectId,
             tema_id: q.topicId,
             subtema_id: q.subtopicId || `${q.topicId}-sub1`,
-            lectura_id: q.readingContextId || null,
+            lectura_id: ReadingComprehensionHelperService.supportsReadingPassages({
+              subjectId: q.subjectId,
+              subjectName: q.subjectName
+            })
+              ? q.readingContextId || null
+              : null,
             libro_id: activeBookId,
             familia_concepto_id: resolvedFamId,
             es_pregunta_principal: isPrimaryResolved,

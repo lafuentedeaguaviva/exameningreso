@@ -382,14 +382,18 @@ export const QrPaymentVerificationService = {
     writeLocalOrders(updated);
   },
 
-  buildWhatsAppProofUrl(config: QrPaymentConfig, order: QrPaymentOrder): string {
+  buildWhatsAppSupportUrl(config: QrPaymentConfig, message: string): string {
     const cleanPhone = config.whatsappSupportE164.replace(/[^\d]/g, '');
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  },
+
+  buildWhatsAppProofUrl(config: QrPaymentConfig, order: QrPaymentOrder): string {
     const msg =
       `Hola proyectoedu.cloud, acabo de pagar por QR:\n` +
       `• Código: ${order.referenceCode}\n` +
       `• Monto exacto: Bs. ${order.expectedAmountBob.toFixed(2)}\n` +
       `• Correo: ${order.userEmail}\n` +
       `Adjunto mi comprobante para activar mi plan.`;
-    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+    return this.buildWhatsAppSupportUrl(config, msg);
   }
 };

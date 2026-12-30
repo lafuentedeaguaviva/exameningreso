@@ -182,7 +182,7 @@ export const PedagogicalGeneratorsPanel: React.FC<PedagogicalGeneratorsPanelProp
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0 self-end sm:self-center">
-            {onToggleForceReprocessAll && explainedQuestionsCount > 0 && (
+            {onToggleForceReprocessAll && totalQuestionsInScope > 0 && (
               <label
                 onClick={e => e.stopPropagation()}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-bold cursor-pointer transition-colors ${

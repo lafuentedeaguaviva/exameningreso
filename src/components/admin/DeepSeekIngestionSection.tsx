@@ -75,19 +75,7 @@ interface DeepSeekIngestionSectionProps {
   readonly onSubjectsChanged?: () => void;
 }
 
-export const COGNITIVE_TRAP_OPTIONS = [
-  'LECTURA_APRESURADA',
-  'ERROR_SIGNO',
-  'CONVERSION_UNIDADES',
-  'FORMULA_INVERTIDA',
-  'CONCEPTO_CRUZADO',
-  'EXTRAPOLACION',
-  'ERROR_CALCULO',
-  'DEFINICION_INCOMPLETA',
-  'REACCION_PUNITIVA_O_EVASIVA',
-  'FALSA_CAUSALIDAD',
-  'DISTRACTOR_PLAUSIBLE'
-];
+import { COGNITIVE_TRAP_OPTIONS } from './cognitiveTrapOptions';
 
 export type IngestionWizardStep =
   | 'PASO_1_FUENTE'
@@ -362,7 +350,6 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
     setPdfExtractionProgress(null);
     try {
       const result = await PdfExtractionService.extractTextFromPdf(file, {
-        maxPages: 40,
         onProgress: (current, total) => setPdfExtractionProgress({ current, total })
       });
       const cleanTitle = file.name.replace(/\.pdf$/i, '');
@@ -1332,6 +1319,11 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
     });
   }, [selectedInstitutionId, institutionName, questionsToExport, readingContexts, effectiveOfficialBook, folderName, readingsSqlFileName, creatorUser, reviewerUser, sourceDocumentTitle]);
 
+  const hasReadingsInCurrentExport = useMemo(
+    () => generatedReadingsSqlScript.includes('INSERT INTO public.lecturas_base'),
+    [generatedReadingsSqlScript]
+  );
+
   const generatedRollbackSqlScript = useMemo(() => {
     return DeepSeekIngestionService.generateRollbackPostgreSqlScript({
       institutionId: selectedInstitutionId,
@@ -1637,10 +1629,10 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
               type="button"
               onClick={handleLoadEsfmDataset}
               className="px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1.5 transition-all shrink-0"
-              title="Cargar las 359 preguntas oficiales del CSV de Normales"
+              title="Cargar las 721 preguntas oficiales del Repositorio ESFM (incluye 300 de Razonamiento Lógico)"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>Cargar Normales ESFM (359)</span>
+              <span>Cargar Normales ESFM (721)</span>
             </button>
           </div>
 
@@ -1925,7 +1917,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                     onClick={handleLoadEsfmDataset}
                     className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-xs font-black shadow-xs"
                   >
-                    Cargar Repositorio Normales (359 Preguntas)
+                    Cargar Repositorio Normales (721 Preguntas)
                   </button>
                 </div>
               )}
@@ -3348,7 +3340,7 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
                   Script de Inserción Atómica compacto (materias, temas, subtemas, preguntas y opciones)
                 </span>
               </div>
-              {readingContexts.length > 0 && (
+              {hasReadingsInCurrentExport && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sky-400">
                   <span className="flex items-center gap-2 font-bold">
                     <span>├── 📖</span>
@@ -3474,9 +3466,13 @@ export const DeepSeekIngestionSection: React.FC<DeepSeekIngestionSectionProps> =
               <button
                 type="button"
                 onClick={handleDownloadReadingsSqlScript}
-                disabled={readingContexts.length === 0}
+                disabled={!hasReadingsInCurrentExport}
                 className="px-3.5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 font-black text-xs shadow-xs flex items-center justify-center gap-1.5 transition-all"
-                title="Descarga el script SQL dedicado para actualizar los textos completos en public.lecturas_base"
+                title={
+                  hasReadingsInCurrentExport
+                    ? 'Descarga el script SQL dedicado para actualizar los textos completos en public.lecturas_base'
+                    : 'Solo disponible para Comprensión Lectora'
+                }
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>2. Lecturas (.sql)</span>

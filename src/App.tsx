@@ -123,6 +123,8 @@ import { AuthService } from './infrastructure/supabase/authService';
 import { AppModuleId, AuthenticatedUser, ModuleEntitlement, PlanCode, UserRole } from './types/auth';
 import { SubjectHierarchyService } from './domain/services/subjectHierarchyService';
 import { CampsCurriculumService } from './domain/services/campsCurriculumService';
+import { CampWorksheetPdfService } from './domain/services/campWorksheetPdfService';
+import { CampsSubView } from './types/camps';
 import {
   CareerSwitcherModal,
   ConfirmDeleteCareerModal
@@ -166,7 +168,8 @@ export function App() {
 
   const [activeView, setActiveView] = useState<ActiveNavView>('journey');
   const [activeModule, setActiveModule] = useState<AppModuleId>('INGRESO_UNIVERSITARIO');
-  const [campsSubView, setCampsSubView] = useState<'CAMINO' | 'HORARIO' | 'ESCUELAS'>('CAMINO');
+  const [campsSubView, setCampsSubView] = useState<CampsSubView>('CAMINO');
+  const [campsDataNonce, setCampsDataNonce] = useState<number>(0);
   const [cloudEntitlements, setCloudEntitlements] = useState<ReadonlyArray<ModuleEntitlement>>([]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
@@ -253,10 +256,18 @@ export function App() {
   const activeSessionUser = impersonatedUser || authUser;
   const activeSessionUserId = activeSessionUser?.id || null;
   const activeSessionUserName = activeSessionUser?.fullName || null;
+
+  // Sincronizar el scope de usuario ANTES de renderizar hijos (evita que Campamentos lea '::guest' al montar)
+  if (AcademicSearchService.getCurrentUserId() !== activeSessionUserId) {
+    AcademicSearchService.setCurrentUserId(activeSessionUserId);
+  }
+  setActiveScopeUserName(activeSessionUserName);
+
   useEffect(() => {
     let mounted = true;
     AcademicSearchService.setCurrentUserId(activeSessionUserId);
     setActiveScopeUserName(activeSessionUserName);
+    setCampsDataNonce(prev => prev + 1);
 
     // Mostrar al instante el estado limpio/aislado de este usuario antes de esperar la red
     setUserProfile(UserProfileService.getProfile());
@@ -596,6 +607,37 @@ export function App() {
     setActiveView(mod === 'CAMPAMENTOS' ? 'campamentos' : 'journey');
   };
 
+  const campsSidebarData =
+    effectiveActiveModule === 'CAMPAMENTOS'
+      ? (() => {
+          void campsDataNonce;
+          const activeCampId = CampsCurriculumService.getActiveCampId();
+          const camp = CampsCurriculumService.getCampById(activeCampId);
+          const stats = CampsCurriculumService.getCampCompletionStats(activeCampId);
+          const school = CampsCurriculumService.getSchools().find(s => s.id === camp.schoolId);
+          return {
+            pendingCount: CampWorksheetPdfService.getPendingCount(),
+            campContext: {
+              name: camp.name,
+              subjectId: camp.subjectId,
+              schoolId: camp.schoolId
+            },
+            summary: {
+              name: camp.name,
+              percent: stats.percent,
+              masteredCount: stats.masteredCount,
+              totalCount: stats.totalCount,
+              emoji: school?.emoji || '⛺'
+            }
+          };
+        })()
+      : null;
+
+  const effectiveRecommendedToolsCount =
+    effectiveActiveModule === 'CAMPAMENTOS' && campsSidebarData
+      ? StudyToolsRegistryService.resolveToolsForCamp(campsSidebarData.campContext).recommended.length
+      : recommendedToolsCount;
+
   return (
     <div className="min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
       <Sidebar
@@ -612,12 +654,14 @@ export function App() {
         planCode={authUser.planCode}
         onSignOut={handleSignOut}
         onOpenStudyTools={() => setIsToolkitHubOpen(true)}
-        recommendedToolsCount={recommendedToolsCount}
+        recommendedToolsCount={effectiveRecommendedToolsCount}
         activeModule={effectiveActiveModule}
         enabledModules={enabledModules}
         onSelectModule={handleSelectModule}
         campsSubView={campsSubView}
         onSelectCampsSubView={setCampsSubView}
+        pendingWorksheetsCount={campsSidebarData?.pendingCount ?? 0}
+        activeCampSummary={campsSidebarData?.summary}
       />
 
       <div
@@ -763,10 +807,16 @@ export function App() {
           >
           {effectiveActiveView === 'campamentos' && (
             <CampsWorkspaceView
+              key={activeSessionUserId || 'guest'}
               initialSubView={campsSubView}
               onSubViewChange={setCampsSubView}
               studentName={effectiveUser?.fullName || userProfile.fullName}
               onOpenStudyTool={handleOpenStudyTool}
+              onDataChanged={() => setCampsDataNonce(prev => prev + 1)}
+              currentUser={effectiveUser}
+              isImpersonating={isImpersonating}
+              onRequirePaywall={handleOpenPaywall}
+              onOpenPlansAndQr={handleOpenPlansAndQr}
             />
           )}
 
@@ -992,6 +1042,7 @@ export function App() {
         campsSubView={campsSubView}
         onSelectCampsSubView={setCampsSubView}
         onOpenStudyTools={() => setIsToolkitHubOpen(true)}
+        pendingWorksheetsCount={campsSidebarData?.pendingCount ?? 0}
       />
 
       {/* Modal de Recuperación de Contraseña (al volver desde el enlace del correo) */}
@@ -1051,7 +1102,7 @@ export function App() {
         >
           <Wrench className="w-4 h-4" />
           <span className="text-[10px] font-black [writing-mode:vertical-rl] rotate-180 tracking-wide">
-            Herramientas ({recommendedToolsCount})
+            Herramientas ({effectiveRecommendedToolsCount})
           </span>
         </button>
       )}
@@ -1060,7 +1111,10 @@ export function App() {
         <Suspense fallback={null}>
           <StudyToolkitHubModal
             isOpen={isToolkitHubOpen}
-            activeCareer={resolvedActiveCareerTarget}
+            activeCareer={effectiveActiveModule === 'CAMPAMENTOS' ? null : resolvedActiveCareerTarget}
+            activeCampContext={
+              effectiveActiveModule === 'CAMPAMENTOS' ? campsSidebarData?.campContext ?? null : null
+            }
             onClose={() => setIsToolkitHubOpen(false)}
             onSelectTool={handleOpenStudyTool}
           />
@@ -1072,6 +1126,10 @@ export function App() {
           <PeriodicTableModal
             isOpen={isPeriodicTableOpen}
             onClose={() => setIsPeriodicTableOpen(false)}
+            onBackToHub={() => {
+              setIsPeriodicTableOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
           />
         </Suspense>
       )}
@@ -1081,6 +1139,10 @@ export function App() {
           <AnatomyAtlasModal
             isOpen={isAnatomyAtlasOpen}
             onClose={() => setIsAnatomyAtlasOpen(false)}
+            onBackToHub={() => {
+              setIsAnatomyAtlasOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
           />
         </Suspense>
       )}
@@ -1168,6 +1230,10 @@ export function App() {
           <GeometryVisualCalculatorModal
             isOpen={isGeometryCalcOpen}
             onClose={() => setIsGeometryCalcOpen(false)}
+            onBackToHub={() => {
+              setIsGeometryCalcOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
           />
         </Suspense>
       )}
@@ -1177,6 +1243,10 @@ export function App() {
           <TrigUnitCircleModal
             isOpen={isTrigCircleOpen}
             onClose={() => setIsTrigCircleOpen(false)}
+            onBackToHub={() => {
+              setIsTrigCircleOpen(false);
+              setIsToolkitHubOpen(true);
+            }}
           />
         </Suspense>
       )}

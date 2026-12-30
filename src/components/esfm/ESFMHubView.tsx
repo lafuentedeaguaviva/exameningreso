@@ -51,7 +51,7 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
 
   // Estado del Simulador Oficial
   const [simulatorMode, setSimulatorMode] = useState<'SETUP' | 'TESTING' | 'RESULTS'>('SETUP');
-  const [testTimeLeftSeconds, setTestTimeLeftSeconds] = useState<number>(90 * 60);
+  const [testTimeLeftSeconds, setTestTimeLeftSeconds] = useState<number>(120 * 60);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const officialQuestions: ReadonlyArray<ESFMQuestion> = useMemo(() => ESFMService.getOfficialQuestions(), []);
@@ -90,7 +90,7 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
   // Iniciar Simulador
   const handleStartExam = () => {
     setSimulatorMode('TESTING');
-    setTestTimeLeftSeconds(90 * 60);
+    setTestTimeLeftSeconds(120 * 60);
     setCurrentQuestionIndex(0);
     setUserAnswers({});
   };
@@ -170,7 +170,7 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
               </span>
             </div>
             <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-              <span>50 Preguntas • 90 min</span>
+              <span>100 Preguntas • 120 min</span>
               <span className="text-amber-700 dark:text-amber-400 font-bold">ÚNICO EXAMEN</span>
             </div>
           </div>
@@ -201,7 +201,7 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>Simulador Oficial MinEdu (90 min)</span>
+            <span>Simulador Oficial MinEdu (120 min)</span>
           </button>
 
           <button
@@ -362,23 +362,23 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
                 </p>
               </div>
 
-              {/* Ponderaciones Oficiales */}
+              {/* Ponderaciones Oficiales (Convocatoria N° 001/2025: 30/30/20/20) */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left pt-2">
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">30%</span>
+                  <span className="text-[10px] text-amber-700 dark:text-amber-400 block font-bold">30% • 30 preg.</span>
                   <span className="font-bold text-slate-900 dark:text-white block">Comprensión Lectora</span>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-                  <span className="text-[10px] text-amber-700 dark:text-amber-400 block">25%</span>
-                  <span className="font-bold text-amber-800 dark:text-amber-300 block">Ley 070 Avelino Siñani</span>
-                </div>
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">20%</span>
+                  <span className="text-[10px] text-amber-700 dark:text-amber-400 block font-bold">30% • 30 preg.</span>
                   <span className="font-bold text-slate-900 dark:text-white block">Razonamiento Lógico</span>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">25%</span>
-                  <span className="font-bold text-slate-900 dark:text-white block">{activeSpecialty.name.split(' ')[0]}</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">20% • 20 preg.</span>
+                  <span className="font-bold text-slate-900 dark:text-white block">Conocimientos Generales</span>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">20% • 20 preg.</span>
+                  <span className="font-bold text-slate-900 dark:text-white block">Habilidades Socioemocionales</span>
                 </div>
               </div>
 
@@ -386,7 +386,7 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
                 onClick={handleStartExam}
                 className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/20 hover:brightness-110 transition-all"
               >
-                Comenzar Simulador Oficial (90 min) &rarr;
+                Comenzar Simulador Oficial (120 min) &rarr;
               </button>
             </div>
           )}
@@ -760,7 +760,7 @@ export const ESFMHubView: React.FC<ESFMHubViewProps> = ({ onOpenCareerExplorer }
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Mediados de Febrero</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Examen presencial de <strong>50 preguntas</strong> (90 minutos) simultáneo en los 9 departamentos con Cédula de Identidad vigente.
+                    Examen presencial de <strong>100 preguntas</strong> (120 minutos) simultáneo en los 9 departamentos con Cédula de Identidad vigente.
                   </p>
                 </div>
 

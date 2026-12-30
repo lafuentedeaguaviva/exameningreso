@@ -2,6 +2,14 @@ import { StudyChallenge } from '../../types/challenges';
 import { QuestionCanonical, QuestionOption } from '../../types/questions';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { getActiveCloudUserId } from './userSessionScope';
+import { getLocalMathCampAzrielFaqs } from '../../data/mathCampAzrielFaqs';
+import { getLocalPhysicsCampAzrielFaqs } from '../../data/physicsCampAzrielFaqs';
+import { getLocalChemistryCampAzrielFaqs } from '../../data/chemistryCampAzrielFaqs';
+import { getLocalBiologyCampAzrielFaqs } from '../../data/biologyCampAzrielFaqs';
+import { getLocalLanguageCampAzrielFaqs } from '../../data/languageCampAzrielFaqs';
+import { getLocalEnglishCampAzrielFaqs } from '../../data/englishCampAzrielFaqs';
+import { getLocalHebrewCampAzrielFaqs } from '../../data/hebrewCampAzrielFaqs';
+import { getLocalParashaCampAzrielFaqs } from '../../data/parashaCampAzrielFaqs';
 
 export interface PredefinedTutorQuestion {
   readonly id: string;
@@ -247,7 +255,7 @@ export class SocraticFaqTutorService {
       }
     }
 
-    // 2. Complementar con preguntas contextuales directas de los campos reales de esta pregunta en BD
+    // 2. Complementar con FAQs locales curadas de Campamentos ($0 tokens, funciona incluso sin conexión)
     const pushIfNew = (item: PredefinedTutorQuestion) => {
       const key = item.label.toLowerCase();
       if (!seenLabels.has(key)) {
@@ -255,6 +263,23 @@ export class SocraticFaqTutorService {
         items.push(item);
       }
     };
+
+    if (question.institutionId === 'CAMPAMENTOS_SELAH') {
+      const targetKey = question.topicId || challenge.familyConceptId || '';
+      const localCampFaqs = [
+        ...getLocalMathCampAzrielFaqs(targetKey),
+        ...getLocalPhysicsCampAzrielFaqs(targetKey),
+        ...getLocalChemistryCampAzrielFaqs(targetKey),
+        ...getLocalBiologyCampAzrielFaqs(targetKey),
+        ...getLocalLanguageCampAzrielFaqs(targetKey),
+        ...getLocalEnglishCampAzrielFaqs(targetKey),
+        ...getLocalHebrewCampAzrielFaqs(targetKey),
+        ...getLocalParashaCampAzrielFaqs(targetKey)
+      ];
+      for (const faq of localCampFaqs) {
+        pushIfNew(faq);
+      }
+    }
 
     if (selectedOption && !selectedOption.isCorrect) {
       const trapBody =

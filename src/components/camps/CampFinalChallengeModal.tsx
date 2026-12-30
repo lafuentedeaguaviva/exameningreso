@@ -21,6 +21,7 @@ import { CampScheduleService } from '../../domain/services/campScheduleService';
 import { CampProgressHistoryService } from '../../domain/services/campProgressHistoryService';
 import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
+import { JoyfulBiblicalBlessingCard } from './JoyfulBiblicalBlessingCard';
 
 interface CampFinalChallengeModalProps {
   readonly isOpen: boolean;
@@ -375,6 +376,8 @@ export const CampFinalChallengeModal: React.FC<CampFinalChallengeModalProps> = (
                   Nota Final: <strong>{finishedScorePct}%</strong> ({correctCount}/{questions.length} correctas). Meta: <strong>{PASSING_THRESHOLD_PCT}%</strong>.
                 </p>
               </div>
+
+              <JoyfulBiblicalBlessingCard seedKey={`${campId}-${finishedScorePct ?? 0}`} />
 
               {/* Desglose por tema */}
               {topicBreakdown.length > 0 && (

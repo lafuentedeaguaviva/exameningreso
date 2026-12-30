@@ -1,5 +1,6 @@
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { inferDiagramRecipeFromQuestionText } from './svgDiagramResolver';
+import { ReadingComprehensionHelperService } from './readingComprehensionHelperService';
 import { QuestionCanonical, QuestionOption } from '../../types/questions';
 import { AuthenticatedUser } from '../../types/auth';
 
@@ -140,8 +141,13 @@ export class QuestionReviewService {
       };
     }
 
-    // 1. Guardar/crear primero public.lecturas_base para garantizar la FK lectura_id antes de actualizar la pregunta
-    if (q.readingId && q.readingContentMarkdown !== undefined) {
+    const subjectSupportsReadings = ReadingComprehensionHelperService.supportsReadingPassages({
+      subjectId: q.subjectCode,
+      subjectName: q.subjectName
+    });
+
+    // 1. Guardar/crear primero public.lecturas_base (SOLO para Comprensión Lectora)
+    if (subjectSupportsReadings && q.readingId && q.readingContentMarkdown !== undefined) {
       const readingSave = await this.saveReadingBase({
         id: q.readingId,
         materia_id: q.subjectCode,
@@ -164,7 +170,7 @@ export class QuestionReviewService {
     const basePayload = {
       tema_id: q.topicId || null,
       subtema_id: q.subtopicId || null,
-      lectura_id: q.readingId?.trim() || null,
+      lectura_id: subjectSupportsReadings ? q.readingId?.trim() || null : null,
       institucion_origen_id:
         q.institutionId && q.institutionId !== 'general' ? q.institutionId : null,
       gestion_examen_origen: q.examSessionOrigin?.trim() || null,

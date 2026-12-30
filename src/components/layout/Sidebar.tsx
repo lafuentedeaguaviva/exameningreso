@@ -18,9 +18,12 @@ import {
   LogOut,
   FileCheck2,
   LineChart,
-  Wrench
+  Wrench,
+  BookOpen,
+  BarChart3
 } from 'lucide-react';
 import { AppModuleId, PlanCode, UserRole } from '../../types/auth';
+import { CampsSubView } from '../../types/camps';
 import { APP_VERSION } from '../../config/appVersion';
 
 export type ActiveNavView =
@@ -59,8 +62,16 @@ interface SidebarProps {
   readonly activeModule?: AppModuleId;
   readonly enabledModules?: ReadonlyArray<AppModuleId>;
   readonly onSelectModule?: (mod: AppModuleId) => void;
-  readonly campsSubView?: 'CAMINO' | 'HORARIO' | 'ESCUELAS';
-  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'HORARIO' | 'ESCUELAS') => void;
+  readonly campsSubView?: CampsSubView;
+  readonly onSelectCampsSubView?: (sub: CampsSubView) => void;
+  readonly pendingWorksheetsCount?: number;
+  readonly activeCampSummary?: {
+    readonly name: string;
+    readonly percent: number;
+    readonly masteredCount: number;
+    readonly totalCount: number;
+    readonly emoji?: string;
+  };
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -82,7 +93,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   enabledModules = ['INGRESO_UNIVERSITARIO'],
   onSelectModule,
   campsSubView = 'CAMINO',
-  onSelectCampsSubView
+  onSelectCampsSubView,
+  pendingWorksheetsCount = 0,
+  activeCampSummary
 }) => {
   const canSwitchModules = enabledModules.length > 1;
   const isCampsMode = activeModule === 'CAMPAMENTOS';
@@ -190,68 +203,183 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* MODO CAMPAMENTOS (100% AISLADO SIN CARRERAS UNIVERSITARIAS) */}
           {isCampsMode ? (
-            <div className="space-y-1.5 pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectCampsSubView?.('CAMINO');
-                  handleNavClick('campamentos');
-                }}
-                className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
-                  activeView === 'campamentos' && campsSubView === 'CAMINO'
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
-                }`}
-              >
-                <Compass className="w-4 h-4 shrink-0" />
-                {!isCollapsed && <span className="text-xs truncate">🎯 Hoy</span>}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectCampsSubView?.('HORARIO');
-                  handleNavClick('campamentos');
-                }}
-                className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
-                  activeView === 'campamentos' && campsSubView === 'HORARIO'
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
-                }`}
-              >
-                <Calendar className="w-4 h-4 shrink-0" />
-                {!isCollapsed && <span className="text-xs truncate">📅 Mi Horario</span>}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectCampsSubView?.('ESCUELAS');
-                  handleNavClick('campamentos');
-                }}
-                className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
-                  activeView === 'campamentos' && campsSubView === 'ESCUELAS'
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
-                }`}
-              >
-                <Layers className="w-4 h-4 shrink-0" />
-                {!isCollapsed && <span className="text-xs truncate">📚 Escuelas</span>}
-              </button>
-
-              {onOpenStudyTools && (
+            <div className="space-y-2 pt-0.5">
+              {/* Tarjeta compacta de Escuela / Campamento Activo */}
+              {activeCampSummary && !isCollapsed && (
                 <button
                   type="button"
                   onClick={() => {
-                    onOpenStudyTools();
-                    onCloseMobile();
+                    onSelectCampsSubView?.('CAMINO');
+                    handleNavClick('campamentos');
                   }}
-                  className="w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all hover:bg-emerald-500/10 text-slate-700 dark:text-slate-200 font-bold"
+                  className="w-full p-3 rounded-2xl text-left bg-gradient-to-br from-emerald-500/12 via-teal-500/8 to-transparent border border-emerald-500/30 hover:border-emerald-500/55 transition-all space-y-2"
                 >
-                  <Wrench className="w-4 h-4 text-emerald-500 shrink-0" />
-                  {!isCollapsed && <span className="text-xs truncate">🛠️ Herramientas</span>}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      {activeCampSummary.emoji || '⛺'} En Curso
+                    </span>
+                    <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300">
+                      {activeCampSummary.percent}%
+                    </span>
+                  </div>
+                  <p className="text-xs font-black text-slate-900 dark:text-white leading-snug line-clamp-2">
+                    {activeCampSummary.name}
+                  </p>
+                  <div className="space-y-1">
+                    <div className="w-full h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                        style={{ width: `${activeCampSummary.percent}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">
+                      {activeCampSummary.masteredCount}/{activeCampSummary.totalCount} pasos dominados
+                    </span>
+                  </div>
                 </button>
               )}
+
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCampsSubView?.('CAMINO');
+                    handleNavClick('campamentos');
+                  }}
+                  title="Hoy y Camino Secuencial"
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                    activeView === 'campamentos' && campsSubView === 'CAMINO'
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Compass className="w-4 h-4 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">🎯 Hoy</span>}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCampsSubView?.('CUADERNO');
+                    handleNavClick('campamentos');
+                  }}
+                  title={
+                    pendingWorksheetsCount > 0
+                      ? `Mi Cuaderno (${pendingWorksheetsCount} por verificar)`
+                      : 'Mi Cuaderno de Ejercicios'
+                  }
+                  className={`relative w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                    activeView === 'campamentos' && campsSubView === 'CUADERNO'
+                      ? 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black shadow-xs'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <BookOpen className="w-4 h-4 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">📓 Mi Cuaderno</span>}
+                  </div>
+                  {pendingWorksheetsCount > 0 &&
+                    (!isCollapsed ? (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black shrink-0">
+                        {pendingWorksheetsCount}
+                      </span>
+                    ) : (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500" />
+                    ))}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCampsSubView?.('HISTORIAL');
+                    handleNavClick('campamentos');
+                  }}
+                  title="Historial y Boletín de Notas"
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                    activeView === 'campamentos' && campsSubView === 'HISTORIAL'
+                      ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-black shadow-xs'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <BarChart3 className="w-4 h-4 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">📊 Historial y Notas</span>}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCampsSubView?.('HORARIO');
+                    handleNavClick('campamentos');
+                  }}
+                  title="Mi Horario Semanal"
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                    activeView === 'campamentos' && campsSubView === 'HORARIO'
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Calendar className="w-4 h-4 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">📅 Mi Horario</span>}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCampsSubView?.('ESCUELAS');
+                    handleNavClick('campamentos');
+                  }}
+                  title="Explorar Escuelas y Campamentos"
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                    activeView === 'campamentos' && campsSubView === 'ESCUELAS'
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-xs'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Layers className="w-4 h-4 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">📚 Escuelas</span>}
+                  </div>
+                </button>
+              </div>
+
+              <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-1">
+                {onOpenStudyTools && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenStudyTools();
+                      onCloseMobile();
+                    }}
+                    title="Herramientas interactivas"
+                    className={`w-full flex items-center ${isCollapsed ? 'justify-center' : ''} gap-2.5 p-2.5 rounded-xl text-left transition-all hover:bg-emerald-500/10 text-slate-700 dark:text-slate-200 font-bold`}
+                  >
+                    <Wrench className="w-4 h-4 text-emerald-500 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">🛠️ Herramientas</span>}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('plans')}
+                  title="Planes y suscripción"
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} gap-2.5 p-2.5 rounded-xl text-left transition-all ${
+                    activeView === 'plans'
+                      ? 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 font-black border border-cyan-500/40'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <QrCode className="w-4 h-4 text-cyan-500 shrink-0" />
+                    {!isCollapsed && <span className="text-xs truncate">💳 Planes</span>}
+                  </div>
+                </button>
+              </div>
             </div>
           ) : (
             <>

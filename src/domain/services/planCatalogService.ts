@@ -97,10 +97,10 @@ export const SELAH_PLANS: ReadonlyArray<SubscriptionPlanDefinition> = [
     isFeatured: false,
     ctaLabel: 'Activar 1 Mes por QR',
     features: [
-      'Acceso total a las 8 Escuelas y 28 Campamentos secuenciales',
+      'Acceso total a las 7 Escuelas y Campamentos secuenciales',
       'Horario Semanal Liviano (15 min/día) + Radiografía Rápida',
       'Herramientas Visuales: Pintador 10×10, Escalera Métrica y Pizarra táctil',
-      'Audio nativo en Inglés y Hebreo + 54 Parashot con 7 Aliyot',
+      'Audio nativo en Inglés y Hebreo',
       'Diploma PDF Verificable al completar cada campamento'
     ]
   },
@@ -118,8 +118,8 @@ export const SELAH_PLANS: ReadonlyArray<SubscriptionPlanDefinition> = [
     isFeatured: false,
     ctaLabel: 'Activar Pase 90 días por QR',
     features: [
-      '90 días de acceso total a las 8 Escuelas y 131 temas secuenciales',
-      'Decimales, Unidades, Regla de Tres, Álgebra, Física, Química, Ortografía, Inglés, Hebreo y Parashá',
+      '90 días de acceso total a las 7 Escuelas y más de 100 temas secuenciales',
+      'Decimales, Unidades, Regla de Tres, Álgebra, Física, Química, Ortografía, Inglés y Hebreo',
       'Todas las Herramientas Visuales interactivas sin límites',
       'Reporte de avance por WhatsApp para padres + Diplomas PDF'
     ]
@@ -150,7 +150,7 @@ export const SELAH_PLANS: ReadonlyArray<SubscriptionPlanDefinition> = [
     category: 'CAMPAMENTOS',
     name: 'Combo Total (Campamentos + Ingreso)',
     badge: 'Todo en 1 · Hasta 28 Feb',
-    tagline: 'Une las 8 Escuelas de Campamentos + todo Ingreso Universitario.',
+    tagline: 'Une las 7 Escuelas de Campamentos + todo Ingreso Universitario.',
     priceBob: 119,
     billingLabel: 'Pago único · Ambos módulos',
     billingMode: 'PAGO_UNICO_FECHA_FIJA',
@@ -159,7 +159,7 @@ export const SELAH_PLANS: ReadonlyArray<SubscriptionPlanDefinition> = [
     isFeatured: false,
     ctaLabel: 'Activar Combo Total por QR',
     features: [
-      'Módulo Campamentos completo (8 Escuelas + 28 rutas + Diplomas PDF)',
+      'Módulo Campamentos completo (7 Escuelas + rutas secuenciales + Diplomas PDF)',
       'Módulo Ingreso Universitario completo (UAGRM, UMSA, ESFM, ANAPOL, COLMIL)',
       'Simulacros ilimitados + Tutor IA + todas las Herramientas Visuales'
     ]

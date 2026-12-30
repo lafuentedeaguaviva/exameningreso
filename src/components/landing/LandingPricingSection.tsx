@@ -1,31 +1,72 @@
-import React from 'react';
-import { Check, Sparkles, QrCode, CalendarClock } from 'lucide-react';
-import { PlanCatalogService, SubscriptionPlanDefinition } from '../../domain/services/planCatalogService';
+import React, { useState } from 'react';
+import { Check, Sparkles, QrCode, CalendarClock, GraduationCap, Compass } from 'lucide-react';
+import { PlanCatalogService, PlanCategory, SubscriptionPlanDefinition } from '../../domain/services/planCatalogService';
 import { PlanCode } from '../../types/auth';
 import { DesignTokens } from '../../styles/designTokens';
 
 interface LandingPricingSectionProps {
   readonly onSelectPlan: (planCode: PlanCode) => void;
+  readonly activeCategory?: PlanCategory;
+  readonly onCategoryChange?: (category: PlanCategory) => void;
 }
 
-export const LandingPricingSection: React.FC<LandingPricingSectionProps> = ({ onSelectPlan }) => {
-  const plans = PlanCatalogService.getAllPlans();
+export const LandingPricingSection: React.FC<LandingPricingSectionProps> = ({
+  onSelectPlan,
+  activeCategory,
+  onCategoryChange
+}) => {
+  const [internalCategory, setInternalCategory] = useState<PlanCategory>('CAMPAMENTOS');
+  const selectedCategory = activeCategory ?? internalCategory;
+  const handleCategoryChange = (cat: PlanCategory) => {
+    setInternalCategory(cat);
+    onCategoryChange?.(cat);
+  };
+  const plans = PlanCatalogService.getPlansByCategory(selectedCategory);
   const daysLeft = PlanCatalogService.getDaysRemainingUntilFebruaryEnd();
 
   return (
     <section id="planes" className="py-14 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
-      <div className="text-center max-w-2xl mx-auto space-y-3 mb-10 sm:mb-12">
+      <div className="text-center max-w-2xl mx-auto space-y-3 mb-8 sm:mb-10">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
           <QrCode className="w-3.5 h-3.5" />
           <span>Pago por QR en Bolivia · Activación inmediata</span>
         </span>
         <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-          Planes simples, hechos para la temporada de ingreso
+          Planes accesibles para cada meta
         </h2>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-          Empieza gratis o asegura tu preparación completa hasta los exámenes de febrero con un solo pago único.
+          Elige si buscas refuerzo escolar en <strong>Campamentos (7 Escuelas)</strong> o preparación intensiva para la <strong>ESFM (Normales)</strong>. Pago único por QR sin tarjeta.
         </p>
-        {daysLeft > 0 && (
+
+        {/* Selector de categoría */}
+        <div className="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/70 dark:border-slate-800 gap-1">
+          <button
+            type="button"
+            onClick={() => handleCategoryChange('CAMPAMENTOS')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 transition-all ${
+              selectedCategory === 'CAMPAMENTOS'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Compass className="w-4 h-4 text-cyan-500" />
+            <span>Campamentos (Colegio)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCategoryChange('INGRESO')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 transition-all ${
+              selectedCategory === 'INGRESO'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4 text-emerald-500" />
+            <span>Ingreso ESFM (Normales)</span>
+          </button>
+        </div>
+
+        {selectedCategory === 'INGRESO' && daysLeft > 0 && (
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold">
             <CalendarClock className="w-4 h-4 shrink-0" />
             <span>Te quedan {daysLeft} días de acceso cubiertos hasta el 28 de febrero</span>
@@ -33,7 +74,7 @@ export const LandingPricingSection: React.FC<LandingPricingSectionProps> = ({ on
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+      <div className={`grid grid-cols-1 gap-5 sm:gap-6 items-stretch ${plans.length >= 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {plans.map((plan: SubscriptionPlanDefinition) => (
           <div
             key={plan.code}

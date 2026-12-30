@@ -361,7 +361,7 @@ CREATE TABLE IF NOT EXISTS public.catalogo_retos_socraticos (
   familia_concepto_id TEXT NOT NULL,
   reto_padre_id TEXT REFERENCES public.catalogo_retos_socraticos(id) ON DELETE CASCADE,
   es_reto_principal BOOLEAN NOT NULL DEFAULT true,
-  orden_en_familia INTEGER NOT NULL DEFAULT 1 CHECK (orden_en_familia BETWEEN 1 AND 5),
+  orden_en_familia INTEGER NOT NULL DEFAULT 1 CHECK (orden_en_familia >= 1),
   titulo TEXT NOT NULL,
   enunciado_problema TEXT NOT NULL,
   opciones JSONB NOT NULL DEFAULT '[]'::jsonb,

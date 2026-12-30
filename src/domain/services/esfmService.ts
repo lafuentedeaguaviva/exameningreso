@@ -117,21 +117,21 @@ export class ESFMService {
     const logicoScore = userScorePerArea?.logico ?? 62;
     const especialidadScore = userScorePerArea?.especialidad ?? 58;
 
-    // Ponderación global
+    // Ponderación global oficial ESFM (Convocatoria N° 001/2025: 30% / 30% / 20% / 20%)
     const currentOverallScore = Math.round(
       (verbalScore * 0.30) +
-      (ley070Score * 0.25) +
-      (logicoScore * 0.20) +
-      (especialidadScore * 0.25)
+      (logicoScore * 0.30) +
+      (ley070Score * 0.20) +
+      (especialidadScore * 0.20)
     );
 
     const netGap = Math.round((cutoff - currentOverallScore) * 10) / 10;
 
-    // Desglose área por área
+    // Desglose área por área (estructura oficial de 100 preguntas)
     const areas: ESFMAreaGapDetail[] = [
       {
         areaId: 'verbal',
-        areaName: 'Comprensión Lectora y Razonamiento Verbal',
+        areaName: 'Comprensión Lectora',
         weightPercentage: 30,
         currentScorePercent: verbalScore,
         targetScorePercent: 82,
@@ -141,37 +141,37 @@ export class ESFMService {
         recommendedAction: 'Practica la "Regla del Detective": evita marcar suposiciones no escritas.'
       },
       {
-        areaId: 'ley070',
-        areaName: 'Ley 070 Avelino Siñani y Realidad Nacional',
-        weightPercentage: 25,
-        currentScorePercent: ley070Score,
-        targetScorePercent: 80,
-        questionsGap: Math.max(0, Math.ceil((80 - ley070Score) / 7)),
-        status: ley070Score >= 75 ? 'SEGURO' : ley070Score >= 55 ? 'ALERTA' : 'CRITICO',
-        recommendedMissionDay: 13,
-        recommendedAction: '⚠️ ZONA CRÍTICA: Aquí pierdes el cupo. Repasa los 4 Campos y los Fundamentos de Warisata.'
-      },
-      {
         areaId: 'logico',
-        areaName: 'Razonamiento Lógico y Numérico',
-        weightPercentage: 20,
+        areaName: 'Razonamiento Lógico',
+        weightPercentage: 30,
         currentScorePercent: logicoScore,
-        targetScorePercent: 75,
-        questionsGap: Math.max(0, Math.ceil((75 - logicoScore) / 8)),
+        targetScorePercent: 78,
+        questionsGap: Math.max(0, Math.ceil((78 - logicoScore) / 6)),
         status: logicoScore >= 75 ? 'SEGURO' : logicoScore >= 60 ? 'ALERTA' : 'CRITICO',
         recommendedMissionDay: 2,
         recommendedAction: 'Usa el método visual de "La Fila del Cine" para ordenamiento sin marearte.'
       },
       {
+        areaId: 'ley070',
+        areaName: 'Conocimientos Generales (Realidad Nacional y Ciencias)',
+        weightPercentage: 20,
+        currentScorePercent: ley070Score,
+        targetScorePercent: 80,
+        questionsGap: Math.max(0, Math.ceil((80 - ley070Score) / 7)),
+        status: ley070Score >= 75 ? 'SEGURO' : ley070Score >= 55 ? 'ALERTA' : 'CRITICO',
+        recommendedMissionDay: 13,
+        recommendedAction: '⚠️ ZONA CRÍTICA: Repasa Ley 070, Historia de Bolivia, Geografía y Ciencias.'
+      },
+      {
         areaId: 'especialidad',
-        areaName: specialty.name,
-        weightPercentage: 25,
+        areaName: 'Habilidades Socioemocionales y Juicio Situacional',
+        weightPercentage: 20,
         currentScorePercent: especialidadScore,
         targetScorePercent: 78,
         questionsGap: Math.max(0, Math.ceil((78 - especialidadScore) / 7)),
         status: especialidadScore >= 75 ? 'SEGURO' : especialidadScore >= 55 ? 'ALERTA' : 'CRITICO',
         recommendedMissionDay: 19,
-        recommendedAction: 'Domina los 4 Momentos Metodológicos del MESCP (Práctica, Teoría, Valoración y Producción).'
+        recommendedAction: 'Aplica empatía docente, mediación pacífica y principios del MESCP en casos de aula.'
       }
     ];
 
@@ -185,7 +185,7 @@ export class ESFMService {
       netGap,
       admissionProbability: probability,
       areas,
-      urgentPriorityArea: 'Ley 070 Avelino Siñani y Realidad Nacional'
+      urgentPriorityArea: 'Conocimientos Generales (Realidad Nacional y Ciencias)'
     };
   }
 

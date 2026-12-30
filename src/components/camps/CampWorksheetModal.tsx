@@ -66,12 +66,25 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     initialCheckCode ? CampWorksheetPdfService.findByCode(initialCheckCode) : null
   );
   const [lookupError, setLookupError] = useState<string | null>(null);
-  const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
+  const [userAnswers, setUserAnswers] = useState<Record<number, string>>(() => {
+    const rec = initialCheckCode ? CampWorksheetPdfService.findByCode(initialCheckCode) : null;
+    return rec?.userAnswers ? { ...rec.userAnswers } : {};
+  });
   const [gradedResult, setGradedResult] = useState<{
     readonly correct: number;
     readonly total: number;
     readonly pct: number;
-  } | null>(null);
+  } | null>(() => {
+    const rec = initialCheckCode ? CampWorksheetPdfService.findByCode(initialCheckCode) : null;
+    if (rec && rec.lastScorePct !== undefined) {
+      return {
+        correct: rec.lastCorrectCount ?? 0,
+        total: Math.max(1, rec.items.length),
+        pct: rec.lastScorePct
+      };
+    }
+    return null;
+  });
 
   const activeTopic: ResolvedCampTopicNode | null = useMemo(() => {
     if (selectedTopicId && lessonTopics.length > 0) {
@@ -135,8 +148,16 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     setLookupError(null);
     setLookupCode(found.code);
     setActiveCheckRecord(found);
-    setUserAnswers({});
-    setGradedResult(null);
+    setUserAnswers(found.userAnswers ? { ...found.userAnswers } : {});
+    setGradedResult(
+      found.lastScorePct !== undefined
+        ? {
+            correct: found.lastCorrectCount ?? 0,
+            total: Math.max(1, found.items.length),
+            pct: found.lastScorePct
+          }
+        : null
+    );
     if (switchToCheck) setTab('CHECK');
   };
 
@@ -151,7 +172,7 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
     });
     const total = Math.max(1, activeCheckRecord.items.length);
     const pct = Math.round((correct / total) * 100);
-    CampWorksheetPdfService.recordCheckResult(activeCheckRecord.code, correct, total);
+    CampWorksheetPdfService.recordCheckResult(activeCheckRecord.code, correct, total, userAnswers);
     setHistoryNonce(prev => prev + 1);
     onHistoryChanged?.();
     setGradedResult({ correct, total, pct });
@@ -485,8 +506,8 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                                 : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'
                           }`}
                         >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-black flex items-center justify-center shrink-0">
+                          <div className="flex items-start gap-2 min-w-0 flex-1">
+                            <span className="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">
                               {item.number}
                             </span>
                             {item.kind === 'VERTICAL_NUMERIC' ? (
@@ -494,8 +515,8 @@ export const CampWorksheetModal: React.FC<CampWorksheetModalProps> = ({
                                 {item.promptPlain}
                               </span>
                             ) : (
-                              <span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate max-w-[180px]">
-                                Pregunta #{item.number}
+                              <span className="text-xs font-bold text-slate-700 dark:text-slate-200 leading-snug">
+                                {item.promptPlain || `Pregunta #${item.number}`}
                               </span>
                             )}
                           </div>

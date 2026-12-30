@@ -37,7 +37,7 @@ const MATH_CAMPS = [
     num: '04',
     sym: '0.1',
     name: 'Decimales sin Errores',
-    desc: 'Valor posicional 10×10, comparación/redondeo, suma/resta alineando la coma, multiplicación y división.',
+    desc: 'Valor posicional (base 10), comparación/redondeo, suma/resta alineando la coma, multiplicación y división.',
     grade: '5° Prim. - 1° Sec.',
     weeks: '4 sem.',
     rgb: [249, 115, 22]
@@ -46,7 +46,7 @@ const MATH_CAMPS = [
     num: '05',
     sym: '%',
     name: 'Porcentajes y Vida Real',
-    desc: 'Fracción <-> Decimal <-> %, atajos mentales, descuentos/IVA y variación porcentual.',
+    desc: 'Conversión Fracción, Decimal y %, atajos mentales, descuentos/IVA y variación porcentual.',
     grade: '6° Prim. - 2° Sec.',
     weeks: '3 sem.',
     rgb: [251, 146, 60]
@@ -55,7 +55,7 @@ const MATH_CAMPS = [
     num: '06',
     sym: 'km',
     name: 'Sistemas de Unidades',
-    desc: 'Escalera métrica (km-mm), masa, litros, tiempo, áreas/volúmenes y velocidad (km/h <-> m/s).',
+    desc: 'Escalera métrica (km-mm), masa, litros, tiempo, áreas/volúmenes y velocidad (km/h a m/s).',
     grade: '6° Prim. - 3° Sec.',
     weeks: '4 sem.',
     rgb: [234, 179, 8]
@@ -399,7 +399,7 @@ function drawPageOne(doc) {
       step: 'ETAPA 1',
       title: 'Bases Sólidas',
       range: 'Camp. 01 al 05',
-      desc: 'Suma, resta, mult/div, fracciones, decimales y %.',
+      desc: 'Suma, resta, multiplicación, división, fracciones, decimales y %.',
       rgb: [16, 185, 129]
     },
     {
@@ -419,8 +419,8 @@ function drawPageOne(doc) {
     {
       step: 'ETAPA 4',
       title: 'Nivel Pre-U',
-      range: 'Camp. 17 al 21',
-      desc: 'Trigonometría, funciones, logaritmos y finanzas.',
+      range: 'Camp. 17 al 20 (+21)',
+      desc: 'Trigonometría, funciones, logaritmos y finanzas escolares.',
       rgb: [79, 70, 229]
     }
   ];
@@ -622,11 +622,12 @@ function drawPageThree(doc) {
   doc.roundedRect(14, 263, 182, 13, 2, 2, 'FD');
   doc.setTextColor(146, 64, 14);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.2);
+  doc.setFontSize(7.8);
   doc.text('EJEMPLO TRUCO NINJA (-1):', 18, 271);
   doc.setTextColor(120, 53, 15);
   doc.setFont('helvetica', 'normal');
-  doc.text('Restar 1000 - 347 sin prestarse? Resta 1 a ambos: 999 - 346 = 653 (instantaneo y cero errores).', 62, 271);
+  doc.setFontSize(7.6);
+  doc.text('¿Restar 1000 - 347 sin prestarse? Resta 1 a ambos: 999 - 346 = 653 (instantáneo y cero errores).', 60, 271);
 
   drawPageFooter(doc, 3, 4);
 }
@@ -715,8 +716,8 @@ function drawPageFour(doc) {
   const bonuses = [
     {
       tag: 'BONO 1',
-      title: 'Diagnóstico Inicial de Brechas',
-      desc: 'Evaluación rápida al ingresar para ubicar el campamento exacto según lo que ya domina.',
+      title: 'Reporte de Brechas para Padres',
+      desc: 'Diagnóstico inicial de 10 min con mapa claro de fortalezas y campamento exacto a reforzar.',
       rgb: [16, 185, 129]
     },
     {
@@ -784,7 +785,7 @@ function drawPageFour(doc) {
     },
     {
       q: '¿Cómo realizo el pago y cuándo inicia?',
-      a: 'Por transferencia QR sin necesidad de NIT. Apenas envías el pago, el acceso queda activo el mismo día.'
+      a: 'Por transferencia QR sin necesidad de NIT. Apenas envías el pago, el acceso queda activo de inmediato (en segundos).'
     }
   ];
 
@@ -817,21 +818,25 @@ function drawPageFour(doc) {
   doc.setFontSize(9.2);
   doc.text('1. Responde a este chat indicando el grado escolar del estudiante.', 24, 252);
   doc.text('2. Escribe "QUIERO MI CUPO" para aplicar el 20% con el cupón CAMP20.', 24, 259);
-  doc.text('3. Recibe tu QR de inscripción y comienza su nivelación hoy mismo.', 24, 266);
+  doc.text('3. Recibe tu QR de inscripción y comienza su nivelación en segundos.', 24, 266);
 
-  // Tarjeta visual QR a la derecha del CTA
-  doc.setFillColor(255, 255, 255);
-  doc.roundedRect(160, 238, 28, 30, 2, 2, 'F');
-  doc.setFillColor(15, 23, 42);
-  doc.rect(164, 241, 7, 7, 'F');
-  doc.rect(177, 241, 7, 7, 'F');
-  doc.rect(164, 254, 7, 7, 'F');
-  doc.rect(173, 250, 4, 4, 'F');
-  doc.rect(179, 256, 5, 5, 'F');
-  doc.setTextColor(5, 150, 105);
+  // Tarjeta de beneficio rápido a la derecha del CTA (evita QR decorativo no escaneable)
+  doc.setFillColor(30, 41, 59);
+  doc.setDrawColor(16, 185, 129);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(154, 238, 36, 30, 2.5, 2.5, 'FD');
+  doc.setTextColor(52, 211, 153);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6.5);
-  doc.text('PAGO QR 24/7', 164.5, 266);
+  doc.setFontSize(11);
+  doc.text('20% OFF', 162.5, 248);
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(7.5);
+  doc.text('CUPÓN: CAMP20', 159.5, 254.5);
+  doc.setTextColor(148, 163, 184);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.8);
+  doc.text('Pago QR 24/7', 163.5, 261);
+  doc.textWithLink('proyectoedu.cloud', 160.5, 265.5, { url: 'https://proyectoedu.cloud' });
 
   drawPageFooter(doc, 4, 4);
 }

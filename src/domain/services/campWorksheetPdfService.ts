@@ -20,6 +20,8 @@ export interface WorksheetItem {
   readonly verticalTop?: number;
   readonly verticalBottom?: number;
   readonly verticalOp?: '+' | '-' | '×' | '÷';
+  readonly audioTextEn?: string;
+  readonly audioTextHe?: string;
   readonly options?: ReadonlyArray<{ readonly label: string; readonly textPlain: string }>;
   readonly correctAnswer: string; // Número exacto para VERTICAL_NUMERIC, o letra A/B/C/D para MULTIPLE_CHOICE
   readonly correctDisplay: string; // Texto legible de la respuesta correcta
@@ -35,10 +37,12 @@ export interface SavedWorksheetRecord {
   readonly lastScorePct?: number;
   readonly lastCorrectCount?: number;
   readonly lastCheckedAtIso?: string;
+  readonly userAnswers?: Record<number, string>;
 }
 
 const WORKSHEET_STORAGE_KEY = 'selah_camp_worksheets_v1';
 const MAX_SAVED_WORKSHEETS = 50;
+const memoryWorksheetsCache = new Map<string, SavedWorksheetRecord[]>();
 
 /** PRNG determinista Mulberry32 */
 function mulberry32(seed: number): () => number {
@@ -56,10 +60,20 @@ function randInt(rng: () => number, min: number, max: number): number {
   return Math.floor(rng() * (max - min + 1)) + min;
 }
 
-/** Limpia expresiones LaTeX simples a texto legible para impresión PDF Helvetica */
+const HEBREW_TO_LATIN_MAP: Record<string, string> = {
+  'א': 'Alef', 'ב': 'Bet', 'ג': 'Guimel', 'ד': 'Dalet', 'ה': 'He', 'ו': 'Vav',
+  'ז': 'Zayin', 'ח': 'Jet', 'ט': 'Tet', 'י': 'Yod', 'כ': 'Kaf', 'ך': 'Kaf-Sofit',
+  'ל': 'Lamed', 'מ': 'Mem', 'ם': 'Mem-Sofit', 'נ': 'Nun', 'ן': 'Nun-Sofit',
+  'ס': 'Samej', 'ע': 'Ayin', 'פ': 'Pe', 'ף': 'Pe-Sofit', 'צ': 'Tsadi', 'ץ': 'Tsadi-Sofit',
+  'ק': 'Qof', 'ר': 'Resh', 'ש': 'Shin', 'ת': 'Tav'
+};
+
+/** Limpia LaTeX y Markdown a texto legible para el Cuaderno interactivo (conserva hebreo nativo en HTML) */
 export function latexToPlainPdfText(input: string): string {
   if (!input) return '';
   let text = input
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
     .replace(/\$\$/g, '')
     .replace(/\$/g, '')
     .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
@@ -75,7 +89,14 @@ export function latexToPlainPdfText(input: string): string {
     .replace(/\\theta/g, 'theta')
     .replace(/\\alpha/g, 'alfa')
     .replace(/\\beta/g, 'beta')
+    .replace(/\\rho/g, 'rho')
+    .replace(/\\Delta/g, 'Delta')
+    .replace(/\\Sigma|\\sum/g, 'Suma')
+    .replace(/\\Omega/g, 'Ohm')
+    .replace(/\\lambda/g, 'lambda')
     .replace(/\\circ/g, '°')
+    .replace(/\\rightarrow|\\Rightarrow/g, ' -> ')
+    .replace(/\\leftrightarrow/g, ' <-> ')
     .replace(/\^2/g, '²')
     .replace(/\^3/g, '³')
     .replace(/\\text\{([^}]+)\}/g, '$1')
@@ -89,7 +110,7 @@ export function latexToPlainPdfText(input: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Reemplazar caracteres Unicode no soportados por Helvetica estándar de jsPDF
+  // Normalizar símbolos científicos Unicode
   text = text
     .replace(/−/g, '-')
     .replace(/×/g, 'x')
@@ -98,19 +119,58 @@ export function latexToPlainPdfText(input: string): string {
     .replace(/≥/g, '>=')
     .replace(/≠/g, '!=')
     .replace(/→/g, '->')
+    .replace(/↔/g, '<->')
     .replace(/≈/g, '~=')
     .replace(/√/g, 'raiz')
     .replace(/π/g, 'pi')
+    .replace(/Σ/g, 'Suma')
+    .replace(/Δ/g, 'Delta')
+    .replace(/ρ/g, 'rho')
+    .replace(/Ω/g, 'Ohm')
+    .replace(/₀/g, '0')
+    .replace(/₁/g, '1')
+    .replace(/₂/g, '2')
+    .replace(/₃/g, '3')
+    .replace(/₄/g, '4')
+    .replace(/₅/g, '5')
+    .replace(/₆/g, '6')
+    .replace(/₇/g, '7')
+    .replace(/₈/g, '8')
+    .replace(/₉/g, '9')
     .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
     .trim();
 
   return text;
 }
 
+/** Convierte caracteres no-WinAnsi (como hebreo) a transliteración segura para jsPDF Helvetica */
+function sanitizeForJsPdfHelvetica(input: string): string {
+  const plain = latexToPlainPdfText(input);
+  // Eliminar marcas de niqqud/cantilación hebrea y transliterar consonantes hebreas si existen
+  const noNiqqud = plain.replace(/[\u0591-\u05C7]/g, '');
+  const withHebrewSafe = noNiqqud.replace(/[\u05D0-\u05EA]+/g, match => {
+    if (match.length === 1) {
+      return `[${HEBREW_TO_LATIN_MAP[match] || 'Heb'}]`;
+    }
+    return `[Heb:${match
+      .split('')
+      .map(ch => (HEBREW_TO_LATIN_MAP[ch] || '').slice(0, 3))
+      .filter(Boolean)
+      .join('-')}]`;
+  });
+  return withHebrewSafe
+    .replace(/—|–/g, '-')
+    .replace(/•/g, '*')
+    .replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function generateVerticalArithmeticItems(
   op: '+' | '-' | '×' | '÷',
   count: number,
-  seed: number
+  seed: number,
+  variant?: 'ZEROS' | 'TWO_DIGITS'
 ): WorksheetItem[] {
   const rng = mulberry32(seed);
   const items: WorksheetItem[] = [];
@@ -134,19 +194,26 @@ function generateVerticalArithmeticItems(
       }
       answer = top + bottom;
     } else if (op === '-') {
-      if (progress < 0.25) {
+      if (variant === 'ZEROS') {
+        const zeroTops = [300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000];
+        top = zeroTops[randInt(rng, 0, progress < 0.5 ? 6 : zeroTops.length - 1)];
+        bottom = randInt(rng, 114, top - 105);
+      } else if (progress < 0.25) {
         top = randInt(rng, 35, 98);
         bottom = randInt(rng, 12, top - 5);
       } else if (progress < 0.65) {
-        top = randInt(rng, 300, 950);
+        top = randInt(rng, 312, 954);
         bottom = randInt(rng, 115, top - 45);
       } else {
-        top = randInt(rng, 1500, 6000);
+        top = randInt(rng, 1524, 6432);
         bottom = randInt(rng, 425, top - 180);
       }
       answer = top - bottom;
     } else if (op === '×') {
-      if (progress < 0.35) {
+      if (variant === 'TWO_DIGITS') {
+        top = progress < 0.5 ? randInt(rng, 21, 68) : randInt(rng, 112, 285);
+        bottom = randInt(rng, 12, 39);
+      } else if (progress < 0.35) {
         top = randInt(rng, 12, 49);
         bottom = randInt(rng, 3, 9);
       } else if (progress < 0.75) {
@@ -158,8 +225,18 @@ function generateVerticalArithmeticItems(
       }
       answer = top * bottom;
     } else {
-      const divisor = progress < 0.4 ? randInt(rng, 3, 8) : randInt(rng, 4, 12);
-      const quotient = progress < 0.4 ? randInt(rng, 5, 19) : randInt(rng, 12, 48);
+      const divisor =
+        variant === 'TWO_DIGITS'
+          ? randInt(rng, 12, 25)
+          : progress < 0.4
+            ? randInt(rng, 3, 8)
+            : randInt(rng, 4, 12);
+      const quotient =
+        variant === 'TWO_DIGITS'
+          ? randInt(rng, 8, 28)
+          : progress < 0.4
+            ? randInt(rng, 5, 19)
+            : randInt(rng, 12, 48);
       top = divisor * quotient;
       bottom = divisor;
       answer = quotient;
@@ -186,21 +263,35 @@ export class CampWorksheetPdfService {
   }
 
   private static readAllSaved(): SavedWorksheetRecord[] {
+    const key = this.getScopedKey();
     try {
-      const raw = localStorage.getItem(this.getScopedKey());
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          memoryWorksheetsCache.set(key, parsed);
+          return parsed;
+        }
+      }
     } catch {
-      return [];
+      // fallback a memoria
     }
+    return memoryWorksheetsCache.get(key) || [];
   }
 
   private static writeAllSaved(records: ReadonlyArray<SavedWorksheetRecord>): void {
+    const key = this.getScopedKey();
+    const trimmed = records.slice(0, MAX_SAVED_WORKSHEETS);
+    memoryWorksheetsCache.set(key, trimmed);
     try {
-      localStorage.setItem(this.getScopedKey(), JSON.stringify(records.slice(0, MAX_SAVED_WORKSHEETS)));
+      localStorage.setItem(key, JSON.stringify(trimmed));
     } catch {
-      // Ignorar cuotas de almacenamiento
+      // Si el almacenamiento está lleno, conservar las 20 hojas más recientes
+      try {
+        localStorage.setItem(key, JSON.stringify(trimmed.slice(0, 20)));
+      } catch (err) {
+        console.warn('[CampWorksheetPdfService] No se pudo escribir en localStorage:', err);
+      }
     }
   }
 
@@ -210,24 +301,46 @@ export class CampWorksheetPdfService {
     const client = supabaseWrapper.getClient();
     if (!client) return;
 
+    const basePayload = {
+      usuario_id: cloudUserId,
+      codigo: record.code,
+      tema_id: record.topicId,
+      tema_titulo: record.topicTitle,
+      campamento_nombre: record.campName,
+      items_json: record.items,
+      ultima_nota_pct: record.lastScorePct ?? null,
+      ultimos_aciertos: record.lastCorrectCount ?? null,
+      fecha_comprobacion: record.lastCheckedAtIso ?? null,
+      fecha_creacion: record.createdAtIso
+    };
+
     void client
       .from('campamentos_hojas_pdf')
       .upsert(
-        {
-          usuario_id: cloudUserId,
-          codigo: record.code,
-          tema_id: record.topicId,
-          tema_titulo: record.topicTitle,
-          campamento_nombre: record.campName,
-          items_json: record.items,
-          ultima_nota_pct: record.lastScorePct ?? null,
-          ultimos_aciertos: record.lastCorrectCount ?? null,
-          fecha_comprobacion: record.lastCheckedAtIso ?? null,
-          fecha_creacion: record.createdAtIso
-        },
+        { ...basePayload, respuestas_json: record.userAnswers ?? {} },
         { onConflict: 'usuario_id,codigo' }
       )
-      .then(() => undefined, () => undefined);
+      .then(
+        res => {
+          if (res?.error) {
+            if (String(res.error.message || '').includes('respuestas_json')) {
+              return client
+                .from('campamentos_hojas_pdf')
+                .upsert(basePayload, { onConflict: 'usuario_id,codigo' })
+                .then(fb => {
+                  if (fb?.error) {
+                    console.warn('[CampWorksheetPdfService] Error guardando hoja en Supabase:', fb.error.message);
+                  }
+                });
+            }
+            console.warn('[CampWorksheetPdfService] Error guardando hoja en Supabase:', res.error.message);
+          }
+          return undefined;
+        },
+        err => {
+          console.warn('[CampWorksheetPdfService] Fallo de red al guardar hoja en Supabase:', err);
+        }
+      );
   }
 
   public static async hydrateFromCloud(): Promise<boolean> {
@@ -237,23 +350,57 @@ export class CampWorksheetPdfService {
     if (!client) return false;
 
     try {
-      const { data, error } = await client
+      const primaryRes = await client
         .from('campamentos_hojas_pdf')
         .select(
-          'codigo, tema_id, tema_titulo, campamento_nombre, items_json, ultima_nota_pct, ultimos_aciertos, fecha_comprobacion, fecha_creacion'
+          'codigo, tema_id, tema_titulo, campamento_nombre, items_json, ultima_nota_pct, ultimos_aciertos, respuestas_json, fecha_comprobacion, fecha_creacion'
         )
         .eq('usuario_id', cloudUserId)
         .order('fecha_creacion', { ascending: false })
         .limit(MAX_SAVED_WORKSHEETS);
 
+      let data: ReadonlyArray<Record<string, unknown>> | null =
+        primaryRes.data as ReadonlyArray<Record<string, unknown>> | null;
+      let error = primaryRes.error;
+
+      if (error && String(error.message || '').includes('respuestas_json')) {
+        const fallbackRes = await client
+          .from('campamentos_hojas_pdf')
+          .select(
+            'codigo, tema_id, tema_titulo, campamento_nombre, items_json, ultima_nota_pct, ultimos_aciertos, fecha_comprobacion, fecha_creacion'
+          )
+          .eq('usuario_id', cloudUserId)
+          .order('fecha_creacion', { ascending: false })
+          .limit(MAX_SAVED_WORKSHEETS);
+        data = fallbackRes.data as ReadonlyArray<Record<string, unknown>> | null;
+        error = fallbackRes.error;
+      }
+
       if (error || !Array.isArray(data)) return false;
 
+      const localRecords = this.readAllSaved();
+      const cloudCodes = new Set<string>();
       const byCode = new Map<string, SavedWorksheetRecord>();
-      this.readAllSaved().forEach(r => byCode.set(r.code.toUpperCase(), r));
+      localRecords.forEach(r => byCode.set(r.code.toUpperCase(), r));
 
       for (const row of data) {
         const code = String(row.codigo || '').toUpperCase();
         if (!code) continue;
+        cloudCodes.add(code);
+        const rawAnswers = (row as Record<string, unknown>).respuestas_json;
+        const parsedAnswers: Record<number, string> | undefined =
+          rawAnswers && typeof rawAnswers === 'object' && !Array.isArray(rawAnswers)
+            ? Object.entries(rawAnswers as Record<string, unknown>).reduce<Record<number, string>>(
+                (acc, [k, v]) => {
+                  const numKey = Number(k);
+                  if (!Number.isNaN(numKey) && typeof v === 'string') {
+                    acc[numKey] = v;
+                  }
+                  return acc;
+                },
+                {}
+              )
+            : undefined;
         const cloudRec: SavedWorksheetRecord = {
           code,
           topicId: String(row.tema_id || ''),
@@ -264,13 +411,26 @@ export class CampWorksheetPdfService {
           lastScorePct: typeof row.ultima_nota_pct === 'number' ? row.ultima_nota_pct : undefined,
           lastCorrectCount:
             typeof row.ultimos_aciertos === 'number' ? row.ultimos_aciertos : undefined,
-          lastCheckedAtIso: row.fecha_comprobacion ? String(row.fecha_comprobacion) : undefined
+          lastCheckedAtIso: row.fecha_comprobacion ? String(row.fecha_comprobacion) : undefined,
+          userAnswers:
+            parsedAnswers && Object.keys(parsedAnswers).length > 0 ? parsedAnswers : undefined
         };
         const existing = byCode.get(code);
-        if (!existing || (cloudRec.lastScorePct !== undefined && existing.lastScorePct === undefined)) {
-          byCode.set(code, cloudRec);
+        if (
+          !existing ||
+          (cloudRec.lastScorePct !== undefined && existing.lastScorePct === undefined)
+        ) {
+          byCode.set(code, {
+            ...cloudRec,
+            userAnswers: cloudRec.userAnswers ?? existing?.userAnswers
+          });
         }
       }
+
+      // Resubir a Supabase cualquier hoja creada localmente que todavía no esté en la nube
+      localRecords
+        .filter(r => !cloudCodes.has(r.code.toUpperCase()))
+        .forEach(r => this.syncWorksheetToCloud(r));
 
       const merged = Array.from(byCode.values()).sort(
         (a, b) => new Date(b.createdAtIso).getTime() - new Date(a.createdAtIso).getTime()
@@ -303,7 +463,35 @@ export class CampWorksheetPdfService {
     return this.readAllSaved();
   }
 
-  public static recordCheckResult(code: string, correct: number, total: number): void {
+  public static getPendingCount(): number {
+    return this.readAllSaved().filter(r => r.lastScorePct === undefined).length;
+  }
+
+  public static deleteWorksheet(code: string): void {
+    const clean = (code || '').trim().toUpperCase();
+    if (!clean) return;
+    const remaining = this.readAllSaved().filter(r => r.code.toUpperCase() !== clean);
+    this.writeAllSaved(remaining);
+
+    const cloudUserId = getActiveCloudUserId();
+    if (!cloudUserId || !supabaseWrapper.hasActiveConnection()) return;
+    const client = supabaseWrapper.getClient();
+    if (!client) return;
+
+    void client
+      .from('campamentos_hojas_pdf')
+      .delete()
+      .eq('usuario_id', cloudUserId)
+      .eq('codigo', clean)
+      .then(() => undefined, () => undefined);
+  }
+
+  public static recordCheckResult(
+    code: string,
+    correct: number,
+    total: number,
+    userAnswers?: Record<number, string>
+  ): void {
     const clean = (code || '').trim().toUpperCase();
     const pct = Math.round((correct / Math.max(1, total)) * 100);
     const checkedAt = new Date().toISOString();
@@ -314,7 +502,8 @@ export class CampWorksheetPdfService {
           ...r,
           lastScorePct: pct,
           lastCorrectCount: correct,
-          lastCheckedAtIso: checkedAt
+          lastCheckedAtIso: checkedAt,
+          userAnswers: userAnswers ? { ...userAnswers } : r.userAnswers
         };
         return updatedTarget;
       }
@@ -339,12 +528,18 @@ export class CampWorksheetPdfService {
 
     if (topic.id === 'tema-mat-bas-suma') {
       items = generateVerticalArithmeticItems('+', count, seedNum);
-    } else if (topic.id === 'tema-mat-bas-resta' || topic.id === 'tema-mat-bas-resta-prestamo') {
+    } else if (topic.id === 'tema-mat-bas-resta') {
+      items = generateVerticalArithmeticItems('-', count, seedNum, 'ZEROS');
+    } else if (topic.id === 'tema-mat-bas-resta-prestamo') {
       items = generateVerticalArithmeticItems('-', count, seedNum);
     } else if (topic.id === 'tema-mat-bas-mult') {
       items = generateVerticalArithmeticItems('×', count, seedNum);
+    } else if (topic.id === 'tema-mat-bas-mult-2c') {
+      items = generateVerticalArithmeticItems('×', count, seedNum, 'TWO_DIGITS');
     } else if (topic.id === 'tema-mat-bas-div') {
       items = generateVerticalArithmeticItems('÷', count, seedNum);
+    } else if (topic.id === 'tema-mat-bas-div-2c') {
+      items = generateVerticalArithmeticItems('÷', count, seedNum, 'TWO_DIGITS');
     } else {
       const generated = CampsCurriculumService.generatePracticeQuestions(topic, count);
       items = generated.map((q, idx) => {
@@ -357,6 +552,8 @@ export class CampWorksheetPdfService {
           number: idx + 1,
           kind: 'MULTIPLE_CHOICE' as const,
           promptPlain: latexToPlainPdfText(q.questionLatex),
+          audioTextEn: q.audioTextEn,
+          audioTextHe: q.audioTextHe,
           options: plainOpts,
           correctAnswer: (correctOpt?.label || 'A').toUpperCase(),
           correctDisplay: `${correctOpt?.label || 'A'}) ${latexToPlainPdfText(correctOpt?.textLatex || '')}`
@@ -413,7 +610,7 @@ export class CampWorksheetPdfService {
       doc.setTextColor(15, 23, 42);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13);
-      const safeTitle = latexToPlainPdfText(`${record.campName} — ${record.topicTitle}`);
+      const safeTitle = sanitizeForJsPdfHelvetica(`${record.campName} — ${record.topicTitle}`);
       doc.text(safeTitle.slice(0, 62), marginX, 17.5);
 
       // Caja limpia con borde fino (sin fondo negro/pesado) para el código HOJA-XXXX
@@ -491,12 +688,18 @@ export class CampWorksheetPdfService {
         doc.text(`${item.number})`, x + 6, cursorY + 7);
 
         if (item.verticalOp === '÷') {
+          // Formato cuaderno escolar con galera: dividendo | divisor
+          const midX = x + colW * 0.56;
           doc.setTextColor(15, 23, 42);
           doc.setFont('courier', 'bold');
           doc.setFontSize(14);
-          doc.text(`${item.verticalTop}  /  ${item.verticalBottom} =`, x + 12, cursorY + 20);
-          doc.setDrawColor(100, 116, 139);
-          doc.line(x + 12, cursorY + 34, x + colW - 10, cursorY + 34);
+          doc.text(String(item.verticalTop ?? ''), midX - 4, cursorY + 18, { align: 'right' });
+          doc.text(String(item.verticalBottom ?? ''), midX + 4, cursorY + 18);
+          doc.setDrawColor(15, 23, 42);
+          doc.setLineWidth(0.6);
+          doc.line(midX, cursorY + 11, midX, cursorY + 23);
+          doc.line(midX, cursorY + 22, x + colW - 8, cursorY + 22);
+          doc.setLineWidth(0.4);
         } else {
           const rightX = x + colW - 14;
           const opSymbol = item.verticalOp === '×' ? 'x' : item.verticalOp || '+';
@@ -525,10 +728,21 @@ export class CampWorksheetPdfService {
         const x = marginX + col * (colW + gapX);
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9.5);
-        const promptLines = doc.splitTextToSize(`${item.number}. ${item.promptPlain}`, colW - 8);
-        const optLinesCount = (item.options || []).length;
-        const neededH = 10 + promptLines.length * 4.5 + optLinesCount * 5 + 6;
+        doc.setFontSize(9.2);
+        const promptLines = doc.splitTextToSize(
+          `${item.number}. ${sanitizeForJsPdfHelvetica(item.promptPlain)}`,
+          colW - 8
+        );
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.6);
+        const wrappedOptions = (item.options || []).map(opt =>
+          doc.splitTextToSize(
+            `[ ] ${opt.label}) ${sanitizeForJsPdfHelvetica(opt.textPlain)}`,
+            colW - 10
+          ) as string[]
+        );
+        const totalOptionLines = wrappedOptions.reduce((sum, lines) => sum + Math.max(1, lines.length), 0);
+        const neededH = 10 + promptLines.length * 4.5 + totalOptionLines * 4.4 + 5;
 
         if (colY[col] + neededH > pageH - 16) {
           if (col === 0 || colY[0] + neededH > pageH - 16) {
@@ -551,13 +765,12 @@ export class CampWorksheetPdfService {
 
         let optY = y + 7 + promptLines.length * 4.5;
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.8);
+        doc.setFontSize(8.6);
         doc.setTextColor(51, 65, 85);
 
-        (item.options || []).forEach(opt => {
-          const optText = doc.splitTextToSize(`[ ] ${opt.label}) ${opt.textPlain}`, colW - 10);
-          doc.text(optText[0] || '', x + 5, optY);
-          optY += 5;
+        wrappedOptions.forEach(lines => {
+          doc.text(lines, x + 5, optY);
+          optY += Math.max(1, lines.length) * 4.4;
         });
 
         colY[col] = y + neededH + 4;
@@ -599,7 +812,7 @@ export class CampWorksheetPdfService {
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9);
         doc.text(
-          `${item.number}. ${latexToPlainPdfText(item.correctDisplay).slice(0, 42)}`,
+          `${item.number}. ${sanitizeForJsPdfHelvetica(item.correctDisplay).slice(0, 42)}`,
           x + 4,
           ansY - 0.5
         );

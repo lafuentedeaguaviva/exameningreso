@@ -1,0 +1,13 @@
+PAQUETE SQL DIVIDIDO EN PARTES SEGURAS (100% COMPLETO)
+Lote: 2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie
+Total preguntas: 107 (428 opciones) · Retos: 107 · FAQs: 30
+
+EJECUTAR EN ORDEN EN SUPABASE SQL EDITOR:
+1. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie_PARTE_01_de_05.sql
+2. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie_PARTE_02_de_05.sql
+3. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie_PARTE_03_de_05.sql
+4. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie_PARTE_04_de_05.sql
+5. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie_PARTE_05_de_05.sql
+
+BORRADO TOTAL DEL LOTE (OPCIONAL):
+- ROLLBACK_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie.sql

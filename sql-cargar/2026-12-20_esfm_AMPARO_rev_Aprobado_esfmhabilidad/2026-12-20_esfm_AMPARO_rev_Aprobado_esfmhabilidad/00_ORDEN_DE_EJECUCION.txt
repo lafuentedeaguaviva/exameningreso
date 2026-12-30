@@ -1,0 +1,11 @@
+PAQUETE SQL DIVIDIDO EN PARTES SEGURAS (100% COMPLETO)
+Lote: 2026-12-20_esfm_AMPARO_rev_Aprobado_esfmhabilidad
+Total preguntas: 60 (40 EXAMEN_OFICIAL niveles 3-5 + 20 NIVELACION niveles 1-2 · 240 opciones) · Lecturas: 0 · Retos: 60 · FAQs Isa: 18
+
+EJECUTAR EN ORDEN EN SUPABASE SQL EDITOR:
+1. INGESTA_2026-12-20_esfm_AMPARO_rev_Aprobado_esfmhabilidad_PARTE_01_de_03.sql
+2. INGESTA_2026-12-20_esfm_AMPARO_rev_Aprobado_esfmhabilidad_PARTE_02_de_03.sql
+3. INGESTA_2026-12-20_esfm_AMPARO_rev_Aprobado_esfmhabilidad_PARTE_03_de_03.sql
+
+BORRADO TOTAL DEL LOTE (OPCIONAL):
+- ROLLBACK_2026-12-20_esfm_AMPARO_rev_Aprobado_esfmhabilidad.sql

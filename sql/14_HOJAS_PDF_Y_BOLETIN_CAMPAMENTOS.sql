@@ -13,10 +13,15 @@ CREATE TABLE IF NOT EXISTS public.campamentos_hojas_pdf (
   items_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   ultima_nota_pct INTEGER,
   ultimos_aciertos INTEGER,
+  respuestas_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   fecha_comprobacion TIMESTAMPTZ,
   fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT uq_campamentos_hojas_usuario_codigo UNIQUE (usuario_id, codigo)
 );
+
+-- Migración incremental idempotente para bases ya creadas
+ALTER TABLE public.campamentos_hojas_pdf
+  ADD COLUMN IF NOT EXISTS respuestas_json JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE INDEX IF NOT EXISTS idx_camp_hojas_usuario_tema
   ON public.campamentos_hojas_pdf (usuario_id, tema_id, fecha_creacion DESC);
@@ -47,6 +52,14 @@ BEGIN
   ) THEN
     CREATE POLICY camp_hojas_update_own ON public.campamentos_hojas_pdf
       FOR UPDATE USING (auth.uid() = usuario_id) WITH CHECK (auth.uid() = usuario_id);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'campamentos_hojas_pdf' AND policyname = 'camp_hojas_delete_own'
+  ) THEN
+    CREATE POLICY camp_hojas_delete_own ON public.campamentos_hojas_pdf
+      FOR DELETE USING (auth.uid() = usuario_id);
   END IF;
 END $$;
 

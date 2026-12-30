@@ -11,6 +11,11 @@ import { DesignTokens } from '../../styles/designTokens';
 interface StudyToolkitHubModalProps {
   readonly isOpen: boolean;
   readonly activeCareer: CareerAdmissionTarget | null;
+  readonly activeCampContext?: {
+    readonly name: string;
+    readonly subjectId: string;
+    readonly schoolId: string;
+  } | null;
   readonly onClose: () => void;
   readonly onSelectTool: (toolId: StudyToolId) => void;
 }
@@ -18,14 +23,18 @@ interface StudyToolkitHubModalProps {
 export const StudyToolkitHubModal: React.FC<StudyToolkitHubModalProps> = ({
   isOpen,
   activeCareer,
+  activeCampContext = null,
   onClose,
   onSelectTool
 }) => {
   const [showAllTools, setShowAllTools] = useState<boolean>(false);
 
   const { recommended, other } = useMemo(
-    () => StudyToolsRegistryService.resolveToolsForCareer(activeCareer),
-    [activeCareer]
+    () =>
+      activeCampContext
+        ? StudyToolsRegistryService.resolveToolsForCamp(activeCampContext)
+        : StudyToolsRegistryService.resolveToolsForCareer(activeCareer),
+    [activeCareer, activeCampContext]
   );
 
   if (!isOpen) return null;
@@ -79,9 +88,11 @@ export const StudyToolkitHubModal: React.FC<StudyToolkitHubModalProps> = ({
                 Herramientas de Bolsillo por Materia
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {activeCareer
-                  ? `Adaptadas a ${activeCareer.careerName} · Ocultas en Simulador Oficial`
-                  : 'Ayudas visuales + Entrenador 5s · Ocultas en Simulador Oficial'}
+                {activeCampContext
+                  ? `Adaptadas a ${activeCampContext.name}`
+                  : activeCareer
+                    ? `Adaptadas a ${activeCareer.careerName} · Ocultas en Simulador Oficial`
+                    : 'Ayudas visuales + Entrenador 5s · Ocultas en Simulador Oficial'}
               </p>
             </div>
           </div>
@@ -101,7 +112,9 @@ export const StudyToolkitHubModal: React.FC<StudyToolkitHubModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
                 <Sparkles className="w-3.5 h-3.5" />
-                {activeCareer ? `Para tus materias (${recommended.length})` : `Todas las herramientas (${recommended.length})`}
+                {activeCampContext || activeCareer
+                  ? `Para tus materias (${recommended.length})`
+                  : `Todas las herramientas (${recommended.length})`}
               </span>
               {other.length > 0 && (
                 <button

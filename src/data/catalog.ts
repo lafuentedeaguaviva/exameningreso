@@ -1084,10 +1084,10 @@ export const BOLIVIAN_INSTITUTIONS_CATALOG: ReadonlyArray<BolivianInstitution> =
         estimatedApplicantsPerSeat: 9.0,
         typicalExamDurationMinutes: 120,
         subjectWeights: [
-          { subjectId: 'comp_lec', name: 'Comprensión Lectora y Expresión Escrita', weightPercentage: 30, defaultQuestionCount: 30 },
-          { subjectId: 'raz_log', name: 'Razonamiento Lógico-Matemático', weightPercentage: 25, defaultQuestionCount: 25 },
-          { subjectId: 'coyuntura', name: 'Conocimiento de la Realidad y Ley 070', weightPercentage: 25, defaultQuestionCount: 25 },
-          { subjectId: 'especialidad', name: 'Conocimientos de la Especialidad', weightPercentage: 20, defaultQuestionCount: 20 }
+          { subjectId: 'esfm_comprension_lectora', name: 'Comprensión Lectora', weightPercentage: 30, defaultQuestionCount: 30 },
+          { subjectId: 'esfm_razonamiento_logico', name: 'Razonamiento Lógico', weightPercentage: 30, defaultQuestionCount: 30 },
+          { subjectId: 'esfm_conocimientos_generales', name: 'Conocimientos Generales', weightPercentage: 20, defaultQuestionCount: 20 },
+          { subjectId: 'esfm_habilidades_socioemocionales', name: 'Habilidades Socioemocionales', weightPercentage: 20, defaultQuestionCount: 20 }
         ]
       }
     ]

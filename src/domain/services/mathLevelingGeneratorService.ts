@@ -423,6 +423,7 @@ function generateQuestionForTemplate(
           difficultyLevel: 1,
           estimatedSeconds: 50,
           questionLatex: `Resuelve la siguiente ecuación de primer grado y halla el valor de $x$:\n\n$$${a}x + ${b} = ${c}$$`,
+          diagramImageUrl: `svg://equation-balance?left=${encodeURIComponent(`${a}x+${b}`)}&right=${encodeURIComponent(String(c))}`,
           options: buildShuffledOptions(
             qId,
             {
@@ -1051,6 +1052,7 @@ function generateQuestionForTemplate(
         difficultyLevel: difficulty,
         estimatedSeconds: 50,
         questionLatex: `Resuelve la siguiente inecuación lineal: $$-${a}x + ${b} ${ineqSign} ${c}$$`,
+        diagramImageUrl: `svg://number-line?min=${sol - 4}&max=${sol + 4}&step=1`,
         options: buildShuffledOptions(
           qId,
           {
@@ -1347,6 +1349,7 @@ function generateQuestionForTemplate(
         difficultyLevel: difficulty,
         estimatedSeconds: 50,
         questionLatex: `Calcula y simplifica la suma de fracciones: $$\\frac{${num1}}{${den1}} + \\frac{${num2}}{${den2}}$$`,
+        diagramImageUrl: `svg://fraction-bar?num=${num1}&den=${den1}`,
         options: buildShuffledOptions(
           qId,
           {
@@ -1372,7 +1375,7 @@ function generateQuestionForTemplate(
           ]
         ),
         trapAnalysis: 'Más del 40% de estudiantes en nivelación suman numerador con numerador y denominador con denominador.',
-        stepByStepSolution: `1. Aplicamos productos cruzados: $\\frac{${num1}(${den2}) + ${num2}(${den1})}{${den1}(${den2})} = \\frac{${num1 * den2} + ${num2 * den1}}{${rawDen}} = \\frac{${rawNum}}{${rawDen}}$.\n2. Simplificamos dividiendo por $\\text{MCD}=${g}$: ${correctStr}.`,
+        stepByStepSolution: `1. Como los denominadores ($${den1}$ y $${den2}$) son distintos, aplicamos productos cruzados (método mariposa).\n2. Numerador: $(${num1} \\times ${den2}) + (${num2} \\times ${den1}) = ${num1 * den2} + ${num2 * den1} = ${rawNum}$.\n3. Denominador común: $${den1} \\times ${den2} = ${rawDen}$, quedando $\\frac{${rawNum}}{${rawDen}}$.\n4. Simplificamos dividiendo arriba y abajo entre su $\\text{MCD} = ${g}$: $\\frac{${rawNum} \\div ${g}}{${rawDen} \\div ${g}} = ${correctStr.replace(/\$/g, '')}$.`,
         examTip: 'Método mariposa rápido: multiplica en cruz para el numerador y multiplica los de abajo para el denominador; luego simplifica.',
         mashalAnalogy: 'No puedes sumar tercios y cuartos directo como si fueran del mismo tamaño: primero corta ambas pizzas en porciones iguales.',
         goldenRule: '$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$ (y siempre simplifica al final).',
@@ -1592,7 +1595,7 @@ function generateQuestionForTemplate(
           ]
         ),
         trapAnalysis: 'Invertir cateto opuesto y adyacente, o escribir una fracción mayor que 1 para seno/coseno.',
-        stepByStepSolution: `1. Recordamos SOH-CAH-TOA.\n2. $${fnName} = \\frac{${num}}{${t.c}}$.`,
+        stepByStepSolution: `1. Identificamos los lados respecto al ángulo $\\theta$: Cateto Opuesto $= ${t.a}$, Cateto Adyacente $= ${t.b}$ e Hipotenusa $= ${t.c}$.\n2. Recordamos SOH-CAH-TOA: ${askSin ? '**SOH** → $\\sin(\\theta) = \\frac{\\text{Opuesto}}{\\text{Hipotenusa}}$' : '**CAH** → $\\cos(\\theta) = \\frac{\\text{Adyacente}}{\\text{Hipotenusa}}$'}.\n3. Sustituimos los valores: $${fnName} = \\frac{${num}}{${t.c}}$.`,
         examTip: 'SOH-CAH-TOA: Seno = Opuesto/Hipotenusa, Coseno = Adyacente/Hipotenusa, Tangente = Opuesto/Adyacente.',
         mashalAnalogy: 'El seno siempre mira al frente (opuesto); el coseno se apoya al costado (adyacente).',
         goldenRule: '$\\sin\\theta = \\frac{CO}{H},\\; \\cos\\theta = \\frac{CA}{H},\\; \\tan\\theta = \\frac{CO}{CA}$.',
@@ -1638,7 +1641,7 @@ function generateQuestionForTemplate(
           }))
         ),
         trapAnalysis: 'Simplificar mal la fracción $\\frac{\\text{grados}}{180}$ o usar $360^\\circ$ en vez de $180^\\circ$ con $\\pi$.',
-        stepByStepSolution: `1. Multiplicamos por el factor $\\frac{\\pi}{180^\\circ}$.\n2. Simplificamos $\\frac{${item.deg}\\pi}{180} = ${item.rad}\\text{ rad}$.`,
+        stepByStepSolution: `1. Multiplicamos los grados por el factor de conversión $\\frac{\\pi}{180^\\circ}$: $${item.deg}^\\circ \\times \\frac{\\pi}{180^\\circ} = \\frac{${item.deg}\\pi}{180}$.\n2. Simplificamos la fracción $\\frac{${item.deg}}{180}$ dividiendo numerador y denominador entre su divisor común para dejarla irreducible.\n3. Resultado final: $${item.rad}\\text{ rad}$ (puedes comprobar: $180^\\circ$ dividido según la fracción vuelve a dar $${item.deg}^\\circ$).`,
         examTip: 'Ancla mental: $\\pi = 180^\\circ$. Divide $180$ entre el denominador para verificar al instante.',
         mashalAnalogy: 'Media vuelta son $180^\\circ$ en grados y exactamente $1\\,\\pi$ en radianes.',
         goldenRule: '$\\text{rad} = \\text{grados} \\cdot \\frac{\\pi}{180^\\circ}$.',
@@ -1689,7 +1692,7 @@ function generateQuestionForTemplate(
           ]
         ),
         trapAnalysis: 'La trampa #1 en exámenes es dar el diámetro en el enunciado para que el estudiante olvide dividirlo entre 2.',
-        stepByStepSolution: `1. Hallamos el radio: $r = \\frac{D}{2} = \\frac{${2 * r}}{2} = ${r}\\text{ cm}$.\n2. Aplicamos $A = \\pi r^2 = \\pi(${r})^2 = ${areaCoeff}\\pi\\text{ cm}^2$.`,
+        stepByStepSolution: `1. El enunciado da el diámetro ($D = ${2 * r}\\text{ cm}$), pero la fórmula usa el radio ($r$), que es la mitad: $r = \\frac{${2 * r}}{2} = ${r}\\text{ cm}$.\n2. Escribimos la fórmula del área: $A = \\pi \\cdot r^2$.\n3. Sustituimos $r = ${r}$ y elevamos primero al cuadrado: $r^2 = ${r}^2 = ${r} \\times ${r} = ${areaCoeff}$.\n4. Resultado exacto: $A = ${areaCoeff}\\pi\\text{ cm}^2$.`,
         examTip: 'Si el enunciado dice DIÁMETRO, subráyalo y divídelo entre 2 antes de tocar cualquier fórmula.',
         mashalAnalogy: 'El diámetro cruza toda la pizza; el radio es solo el largo de una porción desde el centro.',
         goldenRule: '$r = D/2$, Área $= \\pi r^2$, Perímetro $= 2\\pi r$.',
@@ -1740,7 +1743,7 @@ function generateQuestionForTemplate(
           ]
         ),
         trapAnalysis: 'Confundir el área lateral ($2\\pi r h$) con el volumen ($\\pi r^2 h$) o no elevar el radio al cuadrado.',
-        stepByStepSolution: `1. Área de la base circular: $A_b = \\pi r^2 = ${r * r}\\pi$.\n2. Multiplicamos por la altura: $V = A_b \\cdot h = ${r * r}\\pi \\cdot ${h} = ${volCoeff}\\pi\\text{ cm}^3$.`,
+        stepByStepSolution: `1. Calculamos primero el área de la base circular ($A_b = \\pi r^2$) con $r = ${r}$: $A_b = \\pi(${r}^2) = ${r * r}\\pi\\text{ cm}^2$.\n2. Multiplicamos el área de la base por la altura ($h = ${h}\\text{ cm}$): $V = A_b \\cdot h = ${r * r}\\pi \\times ${h}$.\n3. Realizamos la multiplicación: $${r * r} \\times ${h} = ${volCoeff}$, así que $V = ${volCoeff}\\pi\\text{ cm}^3$.`,
         examTip: 'El volumen de cualquier prisma o cilindro siempre es: Área de la base × Altura.',
         mashalAnalogy: 'Imagina apilar monedas iguales: el área de una moneda ($\\pi r^2$) multiplicada por la altura ($h$) te da el volumen total.',
         goldenRule: '$V_{\\text{cilindro}} = \\pi r^2 h$.',

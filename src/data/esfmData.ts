@@ -13,6 +13,17 @@ export interface ESFMSpecialty {
   }>;
 }
 
+/**
+ * Ponderación oficial del Examen Único Nacional ESFM/UA (Convocatoria Pública N° 001/2025 — Gestión 2026):
+ * 100 preguntas = 100 puntos (120 minutos): 30% + 30% + 20% + 20%.
+ */
+export const ESFM_OFFICIAL_SUBJECT_WEIGHTS: ESFMSpecialty['subjectWeights'] = [
+  { id: 'verbal', name: 'Comprensión Lectora', weightPercentage: 30 },
+  { id: 'logico', name: 'Razonamiento Lógico', weightPercentage: 30 },
+  { id: 'ley070', name: 'Conocimientos Generales (Realidad Nacional y Ciencias)', weightPercentage: 20 },
+  { id: 'especialidad', name: 'Habilidades Socioemocionales y Juicio Situacional', weightPercentage: 20 }
+];
+
 export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
   {
     id: 'esfm-primaria',
@@ -22,12 +33,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 14.2,
     difficulty: 'ALTA',
     description: 'La especialidad más demandada de Bolivia. Forma maestros integrales para 1ro a 6to de primaria bajo el modelo sociocomunitario productivo.',
-    subjectWeights: [
-      { id: 'verbal', name: 'Comprensión Lectora y Expresión Escrita', weightPercentage: 30 },
-      { id: 'ley070', name: 'Ley 070 Avelino Siñani y Realidad del País', weightPercentage: 25 },
-      { id: 'logico', name: 'Razonamiento Lógico Matemático', weightPercentage: 20 },
-      { id: 'especialidad', name: 'Didáctica y Desarrollo Infantil en Primaria', weightPercentage: 25 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-inicial',
@@ -37,12 +43,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 16.0,
     difficulty: 'EXTREMA',
     description: 'Especialidad de altísima exigencia orientada a la estimulación temprana, psicomotricidad y desarrollo afectivo-comunitario en niños de 4 y 5 años.',
-    subjectWeights: [
-      { id: 'verbal', name: 'Comprensión Lectora y Lenguaje Infantil', weightPercentage: 30 },
-      { id: 'ley070', name: 'Ley 070 y Derechos de la Niñez (Código Niña/Niño)', weightPercentage: 25 },
-      { id: 'logico', name: 'Nociones Lógicas y Espaciales', weightPercentage: 20 },
-      { id: 'especialidad', name: 'Pedagogía y Psicología de la Primera Infancia', weightPercentage: 25 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-sec-matematica',
@@ -52,12 +53,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 8.5,
     difficulty: 'ALTA',
     description: 'Formación docente en álgebra, geometría euclidiana y analítica, trigonometría y cálculo diferencial para educación secundaria.',
-    subjectWeights: [
-      { id: 'logico', name: 'Matemática Pura y Razonamiento Lógico', weightPercentage: 40 },
-      { id: 'ley070', name: 'Ley 070 y Realidad Nacional', weightPercentage: 25 },
-      { id: 'verbal', name: 'Comprensión de Textos Científicos', weightPercentage: 20 },
-      { id: 'especialidad', name: 'Didáctica de la Matemática Secundaria', weightPercentage: 15 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-sec-lenguaje',
@@ -67,12 +63,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 11.0,
     difficulty: 'ALTA',
     description: 'Enfoque comunicativo, dialógico y crítico. Lingüística aplicada, literatura boliviana y universal, y producción de textos.',
-    subjectWeights: [
-      { id: 'verbal', name: 'Comprensión Lectora Crítica y Gramática', weightPercentage: 40 },
-      { id: 'ley070', name: 'Ley 070 y Políticas Lingüísticas del Estado', weightPercentage: 25 },
-      { id: 'logico', name: 'Razonamiento Lógico y Semántico', weightPercentage: 15 },
-      { id: 'especialidad', name: 'Literatura Boliviana y Análisis del Discurso', weightPercentage: 20 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-sec-fisica-quimica',
@@ -82,12 +73,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 7.8,
     difficulty: 'MEDIA',
     description: 'Ciencias experimentales, laboratorio escolar, cinemática, dinámica, estequiometría y química inorgánica/orgánica.',
-    subjectWeights: [
-      { id: 'especialidad', name: 'Física y Química Experimental', weightPercentage: 35 },
-      { id: 'logico', name: 'Cálculo Matemático y Conversiones', weightPercentage: 25 },
-      { id: 'ley070', name: 'Ley 070 y Educación Científica y Técnica', weightPercentage: 20 },
-      { id: 'verbal', name: 'Comprensión Lectora', weightPercentage: 20 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-sec-sociales',
@@ -97,12 +83,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 10.5,
     difficulty: 'ALTA',
     description: 'Historia crítica de los pueblos originarios, república de Bolivia, luchas sociales, geografía política y educación cívica.',
-    subjectWeights: [
-      { id: 'ley070', name: 'Historia Crítica de Bolivia y Ley 070', weightPercentage: 35 },
-      { id: 'verbal', name: 'Comprensión Lectora y Ensayo Crítico', weightPercentage: 30 },
-      { id: 'especialidad', name: 'Geopolítica y Realidad Plurinacional', weightPercentage: 20 },
-      { id: 'logico', name: 'Lógica Social e Interpretación de Datos', weightPercentage: 15 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-musical',
@@ -112,12 +93,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 6.5,
     difficulty: 'MEDIA',
     description: 'Teoría musical, solfeo, instrumentos autóctonos (zampoña, quena, charango) y dirección coral escolar comunitaria.',
-    subjectWeights: [
-      { id: 'especialidad', name: 'Teoría Musical, Solfeo e Instrumentos', weightPercentage: 35 },
-      { id: 'verbal', name: 'Comprensión Lectora', weightPercentage: 25 },
-      { id: 'ley070', name: 'Ley 070 y Culturas Originarias', weightPercentage: 25 },
-      { id: 'logico', name: 'Aritmética del Compás y Acústica', weightPercentage: 15 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   },
   {
     id: 'esfm-deportes',
@@ -127,12 +103,7 @@ export const ESFM_SPECIALTIES: ReadonlyArray<ESFMSpecialty> = [
     applicantsPerSeat: 12.0,
     difficulty: 'ALTA',
     description: 'Anatomía funcional, psicomotricidad, reglamento de disciplinas deportivas olímpicas y comunitarias, y primeros auxilios.',
-    subjectWeights: [
-      { id: 'especialidad', name: 'Anatomía del Deporte y Reglamento', weightPercentage: 35 },
-      { id: 'ley070', name: 'Ley 070 y Salud Comunitaria', weightPercentage: 25 },
-      { id: 'verbal', name: 'Comprensión Lectora', weightPercentage: 20 },
-      { id: 'logico', name: 'Biometría y Tiempos de Rendimiento', weightPercentage: 20 }
-    ]
+    subjectWeights: ESFM_OFFICIAL_SUBJECT_WEIGHTS
   }
 ];
 

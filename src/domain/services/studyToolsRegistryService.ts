@@ -214,5 +214,40 @@ export const StudyToolsRegistryService = {
     }
 
     return { recommended, other };
+  },
+
+  resolveToolsForCamp(camp?: {
+    readonly name: string;
+    readonly subjectId: string;
+    readonly schoolId: string;
+  } | null): {
+    readonly recommended: ReadonlyArray<StudyToolDefinition>;
+    readonly other: ReadonlyArray<StudyToolDefinition>;
+  } {
+    if (!camp) {
+      return {
+        recommended: STUDY_TOOLS_CATALOG,
+        other: []
+      };
+    }
+
+    const haystack = normalize(`${camp.name} ${camp.subjectId} ${camp.schoolId}`);
+    const recommended: StudyToolDefinition[] = [];
+    const other: StudyToolDefinition[] = [];
+
+    STUDY_TOOLS_CATALOG.forEach(tool => {
+      const matches = tool.matchKeywords.some(kw => haystack.includes(kw));
+      if (matches) {
+        recommended.push(tool);
+      } else {
+        other.push(tool);
+      }
+    });
+
+    if (recommended.length === 0) {
+      return { recommended: STUDY_TOOLS_CATALOG.slice(0, 4), other: STUDY_TOOLS_CATALOG.slice(4) };
+    }
+
+    return { recommended, other };
   }
 };

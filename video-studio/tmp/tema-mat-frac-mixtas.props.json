@@ -1,0 +1,93 @@
+{
+  "topicId": "tema-mat-frac-mixtas",
+  "campName": "3. Fracciones desde Cero",
+  "title": "Fracciones Propias, Impropias y Números Mixtos",
+  "subtitle": "Convertir entre fracción impropia (7/4) y mixto (1 3/4)",
+  "format": "16x9",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "01_intro",
+      "kind": "INTRO",
+      "badge": "Introducción",
+      "heading": "Fracciones Propias, Impropias y Números Mixtos",
+      "bodyLatex": "Cuando compras salteñas en una feria o repartes una pizza con tus amigos, es común hablar de fracciones mixtas: 'comí 1 y 3/4 salteñas' o 'me tocó 2 y 1/2 porciones'. También al medir ingredientes en una receta o al calcular cuántas botellas de 1/2 litro necesitas para llenar una jarra de 3 litros, aparecen estas conversiones.",
+      "durationInFrames": 924,
+      "audioFile": "audio/tema-mat-frac-mixtas/01_intro.mp3"
+    },
+    {
+      "id": "02_comic",
+      "kind": "COMIC",
+      "badge": "Duda Clave",
+      "heading": "¿Por qué funciona así?",
+      "mateoAsk": "Profe, ¿por qué a veces escribimos 7/4 y otras veces 1 3/4? ¿No son lo mismo? ¿Y por qué al convertir un mixto a fracción el denominador no cambia?",
+      "profeExplain": "Imagina que tienes 7 cuartos de pizza: cada pizza entera tiene 4 cuartos. Si agrupas 4 cuartos formas 1 pizza entera y te sobran 3 cuartos, o sea 1 y 3/4. El denominador (el 'tamaño' de las porciones) nunca cambia porque siempre hablamos de cuartos.",
+      "mateoAha": "¡Ah! Entonces 7/4 y 1 3/4 son la misma cantidad, solo que una está 'desarmada' y la otra 'agrupada'.",
+      "durationInFrames": 1021,
+      "audioFile": "audio/tema-mat-frac-mixtas/02_comic.mp3"
+    },
+    {
+      "id": "03_step_1",
+      "kind": "STEP",
+      "badge": "1️⃣ Fracción propia vs. impropia",
+      "heading": "¿Qué significa que una fracción sea propia o impropia?",
+      "bodyLatex": "Una fracción es **propia** si el numerador (arriba) es menor que el denominador (abajo), por ejemplo $\\frac{3}{4}$. Su valor es menor que 1. Es **impropia** si el numerador es mayor o igual que el denominador, por ejemplo $\\frac{7}{4}$ o $\\frac{4}{4}$. Su valor es mayor o igual a 1.",
+      "durationInFrames": 733,
+      "audioFile": "audio/tema-mat-frac-mixtas/03_step_1.mp3"
+    },
+    {
+      "id": "03_step_2",
+      "kind": "STEP",
+      "badge": "2️⃣ De impropia a mixto: división",
+      "heading": "Convertir fracción impropia a número mixto",
+      "bodyLatex": "Para convertir $\\frac{7}{4}$ a mixto, **divide el numerador entre el denominador**: $7 \\div 4$. El cociente ($1$) es el entero, el residuo ($3$) es el nuevo numerador, y el denominador ($4$) se mantiene. Así: $\\frac{7}{4} = 1\\frac{3}{4}$. **El denominador nunca cambia** porque las porciones siguen siendo cuartos.",
+      "durationInFrames": 861,
+      "audioFile": "audio/tema-mat-frac-mixtas/03_step_2.mp3"
+    },
+    {
+      "id": "03_step_3",
+      "kind": "STEP",
+      "badge": "3️⃣ De mixto a impropia: multiplicar y sumar",
+      "heading": "Convertir número mixto a fracción impropia",
+      "bodyLatex": "Para convertir $2\\frac{3}{4}$ a impropia, **multiplica el entero por el denominador y suma el numerador**: $(2 \\times 4) + 3 = 8 + 3 = 11$. El resultado (11) es el nuevo numerador, y el denominador (4) se mantiene. Así: $2\\frac{3}{4} = \\frac{11}{4}$.",
+      "durationInFrames": 750,
+      "audioFile": "audio/tema-mat-frac-mixtas/03_step_3.mp3"
+    },
+    {
+      "id": "04_example",
+      "kind": "EXAMPLE",
+      "badge": "Ejemplo Resuelto",
+      "heading": "Convertir $\\frac{9}{4}$ a número mixto",
+      "bodyLatex": "Convierte la fracción impropia $\\frac{9}{4}$ a número mixto.",
+      "subItemsLatex": [
+        "Dividimos el numerador entre el denominador: $9 \\div 4 = 2$ con residuo $1$.",
+        "El cociente $2$ es el entero; el residuo $1$ es el nuevo numerador; el denominador $4$ se mantiene.",
+        "Entonces: $\\frac{9}{4} = 2\\frac{1}{4}$."
+      ],
+      "finalAnswerLatex": "$2\\frac{1}{4}$",
+      "durationInFrames": 867,
+      "audioFile": "audio/tema-mat-frac-mixtas/04_example.mp3"
+    },
+    {
+      "id": "05_trap",
+      "kind": "TRAP",
+      "badge": "¡Cuidado con la Trampa!",
+      "heading": "Qué NO hacer vs. Qué SÍ hacer",
+      "wrongTitle": "Error típico: cambiar el denominador al convertir mixto a impropia",
+      "wrongLatex": "$2\\frac{3}{4} \\rightarrow \\frac{11}{8}$ (incorrecto: se cambió el denominador)",
+      "rightTitle": "Forma correcta: mantener el denominador",
+      "rightLatex": "$2\\frac{3}{4} = \\frac{(2 \\times 4) + 3}{4} = \\frac{11}{4}$",
+      "durationInFrames": 777,
+      "audioFile": "audio/tema-mat-frac-mixtas/05_trap.mp3"
+    },
+    {
+      "id": "06_outro",
+      "kind": "OUTRO",
+      "badge": "Regla de Oro",
+      "heading": "⭐ Recuerda siempre esto",
+      "bodyLatex": "Impropia → Mixto: divide arriba ÷ abajo. Mixto → Impropia: $(\\text{Entero} \\times \\text{Abajo}) + \\text{Arriba}$.",
+      "durationInFrames": 688,
+      "audioFile": "audio/tema-mat-frac-mixtas/06_outro.mp3"
+    }
+  ]
+}

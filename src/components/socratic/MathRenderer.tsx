@@ -20,11 +20,36 @@ function formatInlineMarkdown(safeText: string): string {
     .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
 }
 
+function formatBlockArrows(text: string): string {
+  return text
+    .split('\n')
+    .map(line => {
+      const arrowMatches = line.match(/\s*(?:→|⇒)\s*/g);
+      if (!arrowMatches) return line;
+      // Mantener pares cortos en una sola línea (ej. "I → am"), pero dividir cadenas o explicaciones largas
+      if (arrowMatches.length === 1 && line.trim().length <= 75) {
+        return line.replace(/\s*(→|⇒)\s*/g, ' $1 ');
+      }
+      return line.replace(/\s*(?:→|⇒)\s*/g, '\n↳ ');
+    })
+    .join('\n');
+}
+
 function renderRichMathHtml(rawText: string, isInlineMode: boolean): string {
   if (!rawText) return '';
 
-  // Normalizar saltos de línea literales ("\n" escapados desde BD/JSON)
-  let working = rawText.replace(/\\n/g, '\n');
+  // Normalizar saltos de línea literales ("\n" escapados desde BD/JSON) sin romper comandos como \neq o \nu
+  let working = rawText.replace(/\\n(?![a-zA-Z])/g, '\n');
+
+  // Si todo el texto es una expresión LaTeX sin delimitadores $...$, envolverla para KaTeX
+  if (
+    !working.includes('$') &&
+    /\\(?:rightarrow|Rightarrow|leftarrow|to|text|texttt|frac|sqrt|cdot|times|div|pm|approx|neq|leq|geq|pi|theta|alpha|beta|Delta|sum|infty|perp|parallel|log|sin|cos|tan|rho)\b/.test(
+      working
+    )
+  ) {
+    working = `$${working.trim()}$`;
+  }
 
   const blockTokens: string[] = [];
   const inlineTokens: string[] = [];
@@ -46,11 +71,15 @@ function renderRichMathHtml(rawText: string, isInlineMode: boolean): string {
   // 3. Escapar HTML y aplicar markdown ligero al texto fuera de fórmulas
   let prose = formatInlineMarkdown(escapeHtmlBasic(working));
 
-  // 4. Si es modo bloque, asegurar saltos limpios entre pasos numerados (ej. "1) ... 2) ..." o "Paso 2:")
+  // 4. Si es modo bloque, asegurar saltos limpios entre pasos numerados (ej. "1) ... 2) ...", "1. ... 2. ..." o "Paso 2:")
+  //    y bajar de línea en cadenas con flechas (→ / ⇒) o viñetas (· / •) para evitar explicaciones horizontales amontonadas
   if (!isInlineMode) {
     prose = prose
       .replace(/([^\n])\s+((?:[2-9]|10)\)\s+)/g, '$1\n$2')
-      .replace(/([^\n])\s+(Paso\s+[2-9]\s*:)/gi, '$1\n$2');
+      .replace(/([^\n])\s+((?:[2-9]|10)\.\s+(?=[A-ZÁÉÍÓÚÑ¡¿__]))/g, '$1\n$2')
+      .replace(/([^\n])\s+(Paso\s+[2-9]\s*[:—-])/gi, '$1\n$2')
+      .replace(/\s+[·•]\s+/g, '\n');
+    prose = formatBlockArrows(prose);
   }
 
   let outputHtml: string;

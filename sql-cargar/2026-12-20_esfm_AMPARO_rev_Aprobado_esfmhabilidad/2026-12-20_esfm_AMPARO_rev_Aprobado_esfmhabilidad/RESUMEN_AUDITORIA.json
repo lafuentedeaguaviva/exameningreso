@@ -1,0 +1,24 @@
+{
+  "folderName": "2026-12-20_esfm_AMPARO_rev_Aprobado_esfmhabilidad",
+  "createdAt": "2026-12-20T22:42:00.000Z",
+  "institutionId": "esfm",
+  "examId": "exam-esfm-unico",
+  "pedagogicalUse": "EXAMEN_OFICIAL (40) + NIVELACION (20)",
+  "institutionName": "Dirección General de Formación de Maestros (27 ESFM + UA)",
+  "counts": {
+    "materias": 1,
+    "temas": 6,
+    "subtemas": 6,
+    "preguntas": 60,
+    "preguntasExamenOficial": 40,
+    "preguntasNivelacion": 20,
+    "opciones": 240,
+    "socraticasIA": 60,
+    "retosMashal": 60,
+    "dudasIsa": 18,
+    "lecturasBase": 0
+  },
+  "creatorUser": "AMPARO",
+  "reviewerUser": "Aprobado",
+  "reviewStatus": "APROBADA"
+}

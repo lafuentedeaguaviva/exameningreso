@@ -130,10 +130,13 @@ export const FreemiumPaywallModal: React.FC<FreemiumPaywallModalProps> = ({
   if (!isOpen) return null;
 
   const copy = FreemiumAccessService.getPaywallCopy(reason);
-  const paidPlans = PlanCatalogService.getAllPlans().filter(p => p.code !== 'GRATIS');
+  const isCampsReason = reason === 'CAMPAMENTO_LIMITE_2_LECCIONES';
+  const paidPlans = PlanCatalogService.getAllPlans().filter(p =>
+    p.code !== 'GRATIS' && (isCampsReason ? p.category === 'CAMPAMENTOS' : p.category !== 'CAMPAMENTOS')
+  );
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn overflow-y-auto">
+    <div className="fixed inset-0 z-[130] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn overflow-y-auto">
       <div className={`${DesignTokens.surface.card} w-full max-w-2xl rounded-3xl p-5 sm:p-7 space-y-5 relative my-auto`}>
         <button
           type="button"

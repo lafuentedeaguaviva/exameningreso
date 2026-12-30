@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, Target, X, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Target, X, XCircle } from 'lucide-react';
 
 interface TrigUnitCircleModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onBackToHub?: () => void;
 }
 
 interface NotableAngleMeta {
@@ -40,7 +41,8 @@ const QUIZ_POOL = [
 
 export const TrigUnitCircleModal: React.FC<TrigUnitCircleModalProps> = ({
   isOpen,
-  onClose
+  onClose,
+  onBackToHub
 }) => {
   const [angleDeg, setAngleDeg] = useState<number>(30);
   const [mode, setMode] = useState<'CIRCLE' | 'QUIZ'>('CIRCLE');
@@ -87,6 +89,16 @@ export const TrigUnitCircleModal: React.FC<TrigUnitCircleModalProps> = ({
       >
         <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
+            {onBackToHub && (
+              <button
+                type="button"
+                onClick={onBackToHub}
+                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shrink-0"
+                title="Volver al menú de Herramientas"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
             <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
               <Target className="w-5 h-5" />
             </div>

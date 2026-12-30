@@ -189,5 +189,156 @@ export const ParashaLevelingGeneratorService = {
     };
 
     return [q1, q2, q3, q4, q5].slice(0, Math.max(1, count));
+  },
+
+  generateQuestionsForAliya(
+    parashaId: string,
+    aliyaNumber: number,
+    count: number = 5
+  ): ReadonlyArray<GeneratedParashaQuestion> {
+    const target = getParashaById(parashaId);
+    if (!target || target.aliyot.length === 0) return [];
+
+    const clampedNum = Math.max(1, Math.min(target.aliyot.length, Math.floor(aliyaNumber)));
+    const idx = clampedNum - 1;
+    const aliyaRef = target.aliyot[idx];
+    const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Shabat'];
+    const dayName = dayNames[idx] ?? `Día ${clampedNum}`;
+    const others = pickDistractorParashot(target, 3);
+
+    const aliyaRefsPool = target.aliyot
+      .map((ref, i) => ({ ref, num: i + 1, day: dayNames[i] ?? `Día ${i + 1}` }))
+      .filter((_, i) => i !== idx);
+
+    const q1Id = makeUid(`parasha-aliya-${target.id}-${clampedNum}-ref`);
+    const q1: GeneratedParashaQuestion = {
+      id: q1Id,
+      questionLatex: `En Parashá #${target.number} **${target.nameEs}** (${target.nameHe}), ¿qué porción bíblica corresponde a la **${clampedNum}ª Aliyá (${dayName})**?`,
+      audioTextHe: target.nameHe,
+      options: buildOptions(
+        q1Id,
+        {
+          text: aliyaRef,
+          why: `Correcto: la ${clampedNum}ª Aliyá (${dayName}) de ${target.nameEs} abarca ${aliyaRef}.`
+        },
+        aliyaRefsPool.slice(0, 3).map((item) => ({
+          text: item.ref,
+          why: `Ese rango pertenece a la ${item.num}ª Aliyá (${item.day}) de ${target.nameEs}.`
+        }))
+      ),
+      stepByStepSolution: `La ${clampedNum}ª Aliyá de ${target.nameEs}, leída el ${dayName}, abarca exactamente ${aliyaRef}.`,
+      goldenRule: `Parashá ${target.nameEs}: ${clampedNum}ª Aliyá (${dayName}) = ${aliyaRef}.`,
+      lifelineHint: idx === 0
+        ? `Es la apertura de la Parashá (${target.torahRef.split('–')[0]}).`
+        : idx === target.aliyot.length - 1
+          ? `Es el cierre de la Parashá en Shabat (7ª Aliyá / Maftir).`
+          : `Sigue inmediatamente después de la ${clampedNum - 1}ª Aliyá (${target.aliyot[idx - 1]}).`
+    };
+
+    const otherDays = dayNames
+      .map((d, i) => ({ day: d, num: i + 1 }))
+      .filter((_, i) => i !== idx);
+    const q2Id = makeUid(`parasha-aliya-${target.id}-${clampedNum}-day`);
+    const q2: GeneratedParashaQuestion = {
+      id: q2Id,
+      questionLatex: `Según el ciclo semanal de lectura (Domingo a Shabat), ¿en qué día se estudia la **${clampedNum}ª Aliyá (${aliyaRef})** de ${target.nameEs}?`,
+      audioTextHe: target.nameHe,
+      options: buildOptions(
+        q2Id,
+        {
+          text: dayName,
+          why: `Correcto: la ${clampedNum}ª Aliyá siempre corresponde al día ${dayName}.`
+        },
+        [otherDays[0], otherDays[2] ?? otherDays[1], otherDays[4] ?? otherDays[2]].map((item) => ({
+          text: item.day,
+          why: `${item.day} corresponde a la ${item.num}ª Aliyá, no a la ${clampedNum}ª.`
+        }))
+      ),
+      stepByStepSolution: `En la lectura diaria de la Parashá, 1ª=Domingo hasta 7ª=Shabat; por lo tanto, la ${clampedNum}ª Aliyá (${aliyaRef}) se lee el ${dayName}.`,
+      goldenRule: '1ª=Domingo, 2ª=Lunes, 3ª=Martes, 4ª=Miércoles, 5ª=Jueves, 6ª=Viernes, 7ª=Shabat.',
+      lifelineHint: `Cuenta desde el 1.er día (Domingo = 1ª Aliyá) hasta el ${clampedNum}º día.`
+    };
+
+    const seqQuestionText = idx === 0
+      ? `La 1ª Aliyá (${aliyaRef}) abre Parashá ${target.nameEs}. ¿Qué Aliyá continúa inmediatamente después el Lunes?`
+      : `En Parashá ${target.nameEs}, ¿qué Aliyá precede inmediatamente a la **${clampedNum}ª Aliyá (${aliyaRef})**?`;
+    const seqCorrect = idx === 0
+      ? `2ª Aliyá: ${target.aliyot[1]}`
+      : `${clampedNum - 1}ª Aliyá: ${target.aliyot[idx - 1]}`;
+    const seqDistractors = target.aliyot
+      .map((ref, i) => ({
+        text: `${i + 1}ª Aliyá: ${ref}`,
+        why: `No es la Aliyá inmediatamente ${idx === 0 ? 'posterior' : 'anterior'} a la ${clampedNum}ª Aliyá.`
+      }))
+      .filter((item) => item.text !== seqCorrect && !item.text.startsWith(`${clampedNum}ª Aliyá:`))
+      .slice(0, 3);
+
+    const q3Id = makeUid(`parasha-aliya-${target.id}-${clampedNum}-seq`);
+    const q3: GeneratedParashaQuestion = {
+      id: q3Id,
+      questionLatex: seqQuestionText,
+      audioTextHe: target.nameHe,
+      options: buildOptions(
+        q3Id,
+        {
+          text: seqCorrect,
+          why: idx === 0
+            ? `Correcto: tras la 1ª Aliyá (${aliyaRef}) continúa la 2ª Aliyá (${target.aliyot[1]}).`
+            : `Correcto: antes de la ${clampedNum}ª Aliyá (${aliyaRef}) se lee la ${clampedNum - 1}ª Aliyá (${target.aliyot[idx - 1]}).`
+        },
+        seqDistractors
+      ),
+      stepByStepSolution: idx === 0
+        ? `Después de abrir con la 1ª Aliyá (${aliyaRef}), el Lunes continúa con la 2ª Aliyá (${target.aliyot[1]}).`
+        : `Justo antes de la ${clampedNum}ª Aliyá (${aliyaRef}) se lee la ${clampedNum - 1}ª Aliyá (${target.aliyot[idx - 1]}).`,
+      goldenRule: `Secuencia continua de ${target.nameEs}: cada Aliyá retoma exactamente donde terminó la anterior.`,
+      lifelineHint: idx === 0
+        ? 'Busca la 2ª Aliyá (Lunes).'
+        : `Busca la ${clampedNum - 1}ª Aliyá.`
+    };
+
+    const q4Id = makeUid(`parasha-aliya-${target.id}-${clampedNum}-mean`);
+    const q4: GeneratedParashaQuestion = {
+      id: q4Id,
+      questionLatex: `Escucha/lee el nombre hebreo de la Parashá de esta ${clampedNum}ª Aliyá (${aliyaRef}): "${target.nameHe}". ¿Cuál es su significado y libro de la Torá?`,
+      audioTextHe: target.nameHe,
+      options: buildOptions(
+        q4Id,
+        {
+          text: `${target.meaningEs} (${target.bookName})`,
+          why: `Correcto: ${target.nameEs} (${target.nameHe}) significa "${target.meaningEs}" y está en ${target.bookName}.`
+        },
+        others.map((o) => ({
+          text: `${o.meaningEs} (${o.bookName})`,
+          why: `Eso corresponde a Parashá ${o.nameEs} (${o.nameHe}), no a ${target.nameEs}.`
+        }))
+      ),
+      stepByStepSolution: `${target.nameEs} (${target.nameHe}) significa "${target.meaningEs}" y pertenece al libro de ${target.bookName}.`,
+      goldenRule: `${target.nameEs} = "${target.meaningEs}" · Libro: ${target.bookName} · Rango total: ${target.torahRef}.`,
+      lifelineHint: target.centralTheme
+    };
+
+    const q5Id = makeUid(`parasha-aliya-${target.id}-${clampedNum}-haftara`);
+    const q5: GeneratedParashaQuestion = {
+      id: q5Id,
+      questionLatex: `Al completar la ${clampedNum}ª Aliyá (${aliyaRef}) de Parashá ${target.nameEs}, ¿qué lectura de Haftará y Brit Hadashá acompaña a esta Parashá?`,
+      audioTextHe: target.nameHe,
+      options: buildOptions(
+        q5Id,
+        {
+          text: `Haftará: ${target.haftaraRef} · Brit Hadashá: ${target.britHadashaRef}`,
+          why: `Correcto: ${target.messianicConnection}`
+        },
+        others.map((o) => ({
+          text: `Haftará: ${o.haftaraRef} · Brit Hadashá: ${o.britHadashaRef}`,
+          why: `Esa combinación corresponde a Parashá ${o.nameEs}, no a ${target.nameEs}.`
+        }))
+      ),
+      stepByStepSolution: `${target.messianicConnection} (Haftará: ${target.haftaraRef}; Brit Hadashá: ${target.britHadashaRef}).`,
+      goldenRule: `Toda Parashá conecta Torá (${target.torahRef}), Profetas (${target.haftaraRef}) y Brit Hadashá (${target.britHadashaRef}).`,
+      lifelineHint: target.messianicConnection
+    };
+
+    return [q1, q2, q3, q4, q5].slice(0, Math.max(1, count));
   }
 };

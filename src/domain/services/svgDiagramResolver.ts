@@ -14,6 +14,8 @@
  * Retrocompatible: si recibe `https://...`, `/...` o `data:image/...`, lo devuelve sin cambios.
  */
 
+import { getParashaById } from '../../data/parashaCycleData';
+
 const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'trig-circle',
   'pitagoras',
@@ -46,7 +48,21 @@ const SUPPORTED_SVG_RECIPE_TYPES = new Set([
   'decimal-grid',
   'metric-stairs',
   'rule-of-three',
-  'column-math'
+  'column-math',
+  'number-line',
+  'equation-balance',
+  'fraction-bar',
+  'solid-3d',
+  'bar-chart',
+  'physics-forces-1d',
+  'physics-motion',
+  'physics-free-body',
+  'physics-energy',
+  'physics-fluid',
+  'physics-thermal',
+  'physics-circuits',
+  'physics-optic-wave',
+  'visual-card'
 ]);
 
 /**
@@ -573,11 +589,10 @@ function renderElementCardSvg(
     <text x="200" y="44" text-anchor="end" font-family="sans-serif" font-size="13" font-weight="700" fill="#475569">${safeMass}</text>
     <text x="140" y="108" text-anchor="middle" font-family="sans-serif" font-size="52" font-weight="900" fill="#0f172a">${safeSym}</text>
     <text x="140" y="138" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#334155">${safeName}</text>
-    ${
-      safeVal
-        ? `<rect x="85" y="148" width="110" height="22" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+    ${safeVal
+      ? `<rect x="85" y="148" width="110" height="22" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
            <text x="140" y="163" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#047857">Val: ${safeVal}</text>`
-        : ''
+      : ''
     }
   </svg>`;
 
@@ -1170,10 +1185,10 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /mitocondria/i.test(combined)
       ? 'mitocondria'
       : /lisosoma/i.test(combined)
-      ? 'lisosoma'
-      : /ribosoma/i.test(combined)
-      ? 'ribosoma'
-      : 'general';
+        ? 'lisosoma'
+        : /ribosoma/i.test(combined)
+          ? 'ribosoma'
+          : 'general';
     return buildBioCellRecipe(hl, 'Célula Eucariota');
   }
 
@@ -1192,14 +1207,14 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /esfenoides/i.test(combined)
       ? 'esfenoides'
       : /occipital/i.test(combined)
-      ? 'occipital'
-      : /temporal/i.test(combined)
-      ? 'temporal'
-      : /parietal/i.test(combined)
-      ? 'parietal'
-      : /mand[ií]bula/i.test(combined)
-      ? 'mandibula'
-      : 'frontal';
+        ? 'occipital'
+        : /temporal/i.test(combined)
+          ? 'temporal'
+          : /parietal/i.test(combined)
+            ? 'parietal'
+            : /mand[ií]bula/i.test(combined)
+              ? 'mandibula'
+              : 'frontal';
     return buildBioSkullRecipe(hl);
   }
 
@@ -1208,12 +1223,12 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /tor[aá]cic|dorsal/i.test(combined)
       ? 'toracicas'
       : /lumbar/i.test(combined)
-      ? 'lumbares'
-      : /sacro/i.test(combined)
-      ? 'sacro'
-      : /coxis/i.test(combined)
-      ? 'coxis'
-      : 'cervicales';
+        ? 'lumbares'
+        : /sacro/i.test(combined)
+          ? 'sacro'
+          : /coxis/i.test(combined)
+            ? 'coxis'
+            : 'cervicales';
     return buildBioSpineRecipe(hl);
   }
 
@@ -1222,12 +1237,12 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /di[aá]fisis/i.test(combined)
       ? 'diafisis'
       : /met[aá]fisis/i.test(combined)
-      ? 'metafisis'
-      : /m[eé]dula/i.test(combined)
-      ? 'medula'
-      : /periostio/i.test(combined)
-      ? 'periostio'
-      : 'epifisis';
+        ? 'metafisis'
+        : /m[eé]dula/i.test(combined)
+          ? 'medula'
+          : /periostio/i.test(combined)
+            ? 'periostio'
+            : 'epifisis';
     return buildBioLongBoneRecipe(hl);
   }
 
@@ -1236,10 +1251,10 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /dendrita/i.test(combined)
       ? 'dendritas'
       : /ax[oó]n/i.test(combined)
-      ? 'axon'
-      : /sinapsis/i.test(combined)
-      ? 'sinapsis'
-      : 'mielina';
+        ? 'axon'
+        : /sinapsis/i.test(combined)
+          ? 'sinapsis'
+          : 'mielina';
     return buildBioNeuronRecipe(hl);
   }
 
@@ -1248,10 +1263,10 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /henle/i.test(combined)
       ? 'henle'
       : /colector/i.test(combined)
-      ? 'colector'
-      : /t[uú]bulo/i.test(combined)
-      ? 'tubulo'
-      : 'glomerulo';
+        ? 'colector'
+        : /t[uú]bulo/i.test(combined)
+          ? 'tubulo'
+          : 'glomerulo';
     return buildBioNephronRecipe(hl);
   }
 
@@ -1260,10 +1275,10 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /tr[aá]quea/i.test(combined)
       ? 'traquea'
       : /bronquio/i.test(combined)
-      ? 'bronquios'
-      : /diafragma/i.test(combined)
-      ? 'diafragma'
-      : 'alveolo';
+        ? 'bronquios'
+        : /diafragma/i.test(combined)
+          ? 'diafragma'
+          : 'alveolo';
     return buildBioRespiratoryRecipe(hl);
   }
 
@@ -1272,10 +1287,10 @@ export function inferDiagramRecipeFromQuestionText(
     const hl = /h[ií]gado|bilis/i.test(combined)
       ? 'higado'
       : /p[aá]ncreas/i.test(combined)
-      ? 'pancreas'
-      : /duodeno|intestino/i.test(combined)
-      ? 'intestino'
-      : 'estomago';
+        ? 'pancreas'
+        : /duodeno|intestino/i.test(combined)
+          ? 'intestino'
+          : 'estomago';
     return buildBioDigestiveRecipe(hl);
   }
 
@@ -1675,27 +1690,238 @@ export function resolveDiagramImageSrc(rawUrlOrRecipe?: string | null): string |
     );
   }
   if (type === 'column-math') {
+    const rawOp = params.get('op') || '+';
+    const normalizedOp: '+' | '-' | '×' | '÷' =
+      rawOp === '-' ? '-' : rawOp === '×' || rawOp === '*' || rawOp === 'x' ? '×' : rawOp === '÷' || rawOp === '/' ? '÷' : '+';
     return renderColumnMathSvg(
       Number(params.get('a') || '268'),
       Number(params.get('b') || '157'),
-      params.get('op') === '-' ? '-' : '+',
-      params.get('ans') === '1',
+      normalizedOp,
+      params.get('ans') === '1' || params.get('showAnswer') === '1',
       params.get('trick') === '1'
     );
+  }
+  if (type === 'number-line') {
+    return renderNumberLineSvg(
+      Number(params.get('start') || '-3'),
+      Number(params.get('jump') || '5'),
+      params.get('label') || ''
+    );
+  }
+  if (type === 'equation-balance') {
+    return renderEquationBalanceSvg(
+      params.get('left') || '2x + 3',
+      params.get('right') || '11',
+      params.get('hint') || 'Lo que haces a la izquierda, hazlo a la derecha'
+    );
+  }
+  if (type === 'fraction-bar') {
+    return renderFractionBarSvg(
+      Number(params.get('num') || '3'),
+      Number(params.get('den') || '4'),
+      params.get('label') || ''
+    );
+  }
+  if (type === 'solid-3d') {
+    return renderSolid3dSvg(
+      params.get('shape') || 'cylinder',
+      params.get('dim1') || 'r = 4 cm',
+      params.get('dim2') || 'h = 10 cm'
+    );
+  }
+  if (type === 'bar-chart') {
+    return renderBarChartSvg(
+      params.get('bars') || 'A:4,B:7,C:5,D:9',
+      params.get('title') || 'FRECUENCIAS'
+    );
+  }
+  if (type === 'physics-forces-1d') {
+    return renderPhysicsForces1DSvg(
+      params.get('f1') || '18 N',
+      params.get('f2') || '7 N',
+      params.get('res') || '11 N der'
+    );
+  }
+  if (type === 'physics-motion') {
+    return renderPhysicsMotionSvg(
+      params.get('mode') || 'mru',
+      params.get('v') || params.get('v0') || params.get('g') || '20 m/s',
+      params.get('t') || '5 s',
+      params.get('d') || params.get('h') || params.get('a') || '100 m'
+    );
+  }
+  if (type === 'physics-free-body') {
+    return renderPhysicsFreeBodySvg(
+      params.get('m') || '5 kg',
+      params.get('w') || params.get('n') || params.get('f') || '50 N',
+      params.get('up') || params.get('fr') || params.get('a') || params.get('d') || '15 N',
+      params.get('mu') || params.get('p') || ''
+    );
+  }
+  if (type === 'physics-energy') {
+    return renderPhysicsEnergySvg(
+      params.get('mode') || 'ec-ep',
+      params.get('m') || params.get('h') || '20 m',
+      params.get('v') || '20 m/s',
+      params.get('ec') || '36 J'
+    );
+  }
+  if (type === 'physics-fluid') {
+    return renderPhysicsFluidSvg(
+      params.get('mode') || 'hydro',
+      params.get('a') || params.get('h') || params.get('f1') || params.get('p1') || params.get('m') || '4 m',
+      params.get('b') || params.get('p') || params.get('a1') || params.get('v1') || params.get('v') || '40 kPa',
+      params.get('c') || params.get('f2') || params.get('p2') || params.get('rho') || '',
+      params.get('d') || params.get('a2') || params.get('v2') || ''
+    );
+  }
+  if (type === 'physics-thermal') {
+    return renderPhysicsThermalSvg(
+      params.get('mode') || 'scales',
+      params.get('c') || params.get('m') || '27 °C',
+      params.get('k') || params.get('dt') || '300 K',
+      params.get('q') || ''
+    );
+  }
+  if (type === 'physics-circuits') {
+    return renderPhysicsCircuitsSvg(
+      params.get('mode') || 'parallel',
+      params.get('r1') || params.get('f') || '6 Ω',
+      params.get('r2') || params.get('r') || '3 Ω',
+      params.get('req') || params.get('fnew') || '2 Ω'
+    );
+  }
+  if (type === 'physics-optic-wave') {
+    return renderPhysicsOpticWaveSvg(
+      params.get('mode') || 'mirror',
+      params.get('angle') || '35',
+      params.get('lambda') || '2 m',
+      params.get('freq') || '5 Hz'
+    );
+  }
+  if (type === 'visual-card') {
+    return renderVisualCardSvg(params);
   }
 
   return null;
 }
 
+export type VisualCardTheme = 'bio' | 'leng' | 'eng' | 'heb' | 'parasha' | 'math' | 'qui';
+
+const VISUAL_CARD_PALETTES: Record<
+  VisualCardTheme,
+  { readonly bg: string; readonly accent: string; readonly chip: string; readonly chipText: string; readonly box: string }
+> = {
+  bio: { bg: '#0b1920', accent: '#10b981', chip: '#064e3b', chipText: '#6ee7b7', box: '#112a33' },
+  leng: { bg: '#181427', accent: '#f59e0b', chip: '#78350f', chipText: '#fde68a', box: '#241e38' },
+  eng: { bg: '#0f172a', accent: '#38bdf8', chip: '#0c4a6e', chipText: '#bae6fd', box: '#172540' },
+  heb: { bg: '#14172b', accent: '#a78bfa', chip: '#4c1d95', chipText: '#ddd6fe', box: '#1f2340' },
+  parasha: { bg: '#1c1610', accent: '#eab308', chip: '#713f12', chipText: '#fef08a', box: '#2b2217' },
+  math: { bg: '#0f172a', accent: '#6366f1', chip: '#312e81', chipText: '#c7d2fe', box: '#1a2442' },
+  qui: { bg: '#0a1924', accent: '#06b6d4', chip: '#155e75', chipText: '#a5f3fc', box: '#112938' }
+};
+
+function renderVisualCardSvg(params: URLSearchParams): string {
+  const themeRaw = (params.get('theme') || 'math') as VisualCardTheme;
+  const palette = VISUAL_CARD_PALETTES[themeRaw] || VISUAL_CARD_PALETTES.math;
+  const badge = (params.get('badge') || 'ESQUEMA VISUAL').slice(0, 40);
+  const title = (params.get('title') || '').slice(0, 46);
+  const left = (params.get('left') || '').slice(0, 34);
+  const arrow = (params.get('arrow') || '→').slice(0, 6);
+  const right = (params.get('right') || '').slice(0, 34);
+  const footer = (params.get('footer') || '').slice(0, 74);
+  const isRtl = params.get('rtl') === '1';
+  const titleDir = isRtl ? 'direction="rtl" unicode-bidi="embed"' : '';
+  const hasComparison = Boolean(left || right);
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" width="560" height="220">
+  <rect width="560" height="220" rx="18" fill="${palette.bg}" stroke="${palette.accent}" stroke-width="2.2"/>
+  <rect x="18" y="16" width="524" height="188" rx="12" fill="none" stroke="${palette.accent}" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="160" y="22" width="240" height="24" rx="12" fill="${palette.chip}"/>
+  <text x="280" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" fill="${palette.chipText}">${escapeXml(badge)}</text>
+  <text x="280" y="${hasComparison ? 80 : 112}" text-anchor="middle" ${titleDir} font-family="system-ui, -apple-system, sans-serif" font-size="${isRtl ? 26 : 19}" font-weight="900" fill="#f8fafc">${escapeXml(title)}</text>
+  ${hasComparison
+      ? `
+  <rect x="34" y="102" width="212" height="58" rx="12" fill="${palette.box}" stroke="${palette.accent}" stroke-opacity="0.45" stroke-width="1.4"/>
+  <text x="140" y="136" text-anchor="middle" ${titleDir} font-family="system-ui, -apple-system, sans-serif" font-size="${left.length > 20 ? 12.5 : 15}" font-weight="800" fill="#f1f5f9">${escapeXml(left)}</text>
+  <text x="280" y="137" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" fill="${palette.accent}">${escapeXml(arrow)}</text>
+  <rect x="314" y="102" width="212" height="58" rx="12" fill="${palette.box}" stroke="${palette.accent}" stroke-opacity="0.7" stroke-width="1.6"/>
+  <text x="420" y="136" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="${right.length > 20 ? 12.5 : 15}" font-weight="800" fill="${palette.chipText}">${escapeXml(right)}</text>
+  `
+      : ''
+    }
+  ${footer
+      ? `<text x="280" y="188" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#cbd5e1">${escapeXml(footer)}</text>`
+      : ''
+    }
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+export function buildVisualCardRecipe(options: {
+  readonly theme: VisualCardTheme;
+  readonly badge: string;
+  readonly title: string;
+  readonly left?: string;
+  readonly arrow?: string;
+  readonly right?: string;
+  readonly footer?: string;
+  readonly rtl?: boolean;
+}): string {
+  const sp = new URLSearchParams();
+  sp.set('theme', options.theme);
+  sp.set('badge', options.badge);
+  sp.set('title', options.title);
+  if (options.left) sp.set('left', options.left);
+  if (options.arrow) sp.set('arrow', options.arrow);
+  if (options.right) sp.set('right', options.right);
+  if (options.footer) sp.set('footer', options.footer);
+  if (options.rtl) sp.set('rtl', '1');
+  return `svg://visual-card?${sp.toString()}`;
+}
+
 function renderColumnMathSvg(
   aRaw: number,
   bRaw: number,
-  op: '+' | '-',
+  op: '+' | '-' | '×' | '÷',
   showAnswer: boolean,
   trick: boolean
 ): string {
   const a = Math.max(0, Math.round(Number.isFinite(aRaw) ? aRaw : 268));
   const b = Math.max(0, Math.round(Number.isFinite(bRaw) ? bRaw : 157));
+  if (op === '×') {
+    const prod = a * b;
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 192" width="360" height="192">
+  <rect width="360" height="192" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#475569">MULTIPLICACIÓN VERTICAL PASO A PASO</text>
+  <rect x="64" y="34" width="232" height="140" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="248" y="76" text-anchor="end" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">${a}</text>
+  <text x="112" y="112" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#6366f1">×</text>
+  <text x="248" y="112" text-anchor="end" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">${b}</text>
+  <line x1="94" y1="124" x2="264" y2="124" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="248" y="158" text-anchor="end" font-family="monospace" font-size="28" font-weight="900" fill="${showAnswer ? '#059669' : '#94a3b8'}">${showAnswer ? prod : '???'}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
+  if (op === '÷') {
+    const safeB = Math.max(1, b);
+    const quotient = Math.floor(a / safeB);
+    const remainder = a % safeB;
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 192" width="360" height="192">
+  <rect width="360" height="192" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#475569">DIVISIÓN Y PRUEBA (D = d · c + r)</text>
+  <rect x="44" y="36" width="272" height="136" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="150" y="84" text-anchor="end" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">${a}</text>
+  <path d="M 168 54 L 168 96 L 266 96" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="216" y="84" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#6366f1">${safeB}</text>
+  <text x="216" y="128" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="${showAnswer ? '#059669' : '#94a3b8'}">${showAnswer ? quotient : '???'}</text>
+  <text x="180" y="158" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${showAnswer ? `Residuo: ${remainder} · Prueba: ${safeB}×${quotient}+${remainder} = ${a}` : 'Reparte cifra por cifra'}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
   const result = op === '+' ? a + b : Math.max(0, a - b);
 
   // Modo Truco Ninja para restas con ceros (ej. 500 - 168 -> 499 - 167)
@@ -1797,8 +2023,7 @@ function renderDecimalGridSvg(filledRaw: number, labelRaw: string): string {
     const y = startY + row * cellSize;
     const isFilled = i < filled;
     cells.push(
-      `<rect x="${x}" y="${y}" width="${cellSize - 2}" height="${cellSize - 2}" rx="3" fill="${
-        isFilled ? '#10b981' : '#f1f5f9'
+      `<rect x="${x}" y="${y}" width="${cellSize - 2}" height="${cellSize - 2}" rx="3" fill="${isFilled ? '#10b981' : '#f1f5f9'
       }" stroke="${isFilled ? '#047857' : '#cbd5e1'}" stroke-width="1"/>`
     );
   }
@@ -1895,4 +2120,844 @@ function renderRuleOfThreeSvg(
   ${arrows}
 </svg>`;
   return encodeSvgDataUri(svg);
+}
+
+function renderNumberLineSvg(startRaw: number, jumpRaw: number, labelRaw: string): string {
+  const start = Math.max(-5, Math.min(5, Math.round(Number.isFinite(startRaw) ? startRaw : -3)));
+  const jump = Math.max(-8, Math.min(8, Math.round(Number.isFinite(jumpRaw) ? jumpRaw : 5)));
+  const end = Math.max(-6, Math.min(6, start + jump));
+  const minVal = -6;
+  const maxVal = 6;
+  const toX = (n: number) => 30 + ((n - minVal) / (maxVal - minVal)) * 300;
+  const ticks = Array.from({ length: maxVal - minVal + 1 }, (_, i) => minVal + i)
+    .map(n => {
+      const x = toX(n);
+      const isZero = n === 0;
+      return `
+        <line x1="${x}" y1="${isZero ? 96 : 102}" x2="${x}" y2="${isZero ? 124 : 118}" stroke="${isZero ? '#0f172a' : '#64748b'}" stroke-width="${isZero ? 2.5 : 1.5}"/>
+        <text x="${x}" y="138" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="${isZero || n === start || n === end ? '900' : '600'}" fill="${n === end ? '#059669' : n === start ? '#d97706' : '#334155'}">${n}</text>`;
+    })
+    .join('');
+
+  const x1 = toX(start);
+  const x2 = toX(end);
+  const midX = (x1 + x2) / 2;
+  const label = escapeXml(labelRaw || `${start} ${jump >= 0 ? '+' : '−'} ${Math.abs(jump)} = ${end}`);
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170" width="360" height="170">
+  <rect width="360" height="170" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">RECTA NUMÉRICA: ${label}</text>
+  <line x1="20" y1="110" x2="340" y2="110" stroke="#0f172a" stroke-width="2.5"/>
+  ${ticks}
+  <path d="M ${x1} 104 Q ${midX} 44 ${x2} 104" fill="none" stroke="${jump >= 0 ? '#10b981' : '#ef4444'}" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <circle cx="${x1}" cy="110" r="5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="${x2}" cy="110" r="6" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="${midX}" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="${jump >= 0 ? '#047857' : '#dc2626'}">${jump >= 0 ? `+${jump}` : `${jump}`}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderEquationBalanceSvg(leftRaw: string, rightRaw: string, hintRaw: string): string {
+  const left = escapeXml(leftRaw);
+  const right = escapeXml(rightRaw);
+  const hint = escapeXml(hintRaw);
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <rect width="360" height="190" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">BALANZA DE ECUACIONES (EQUILIBRIO)</text>
+  <polygon points="164,154 196,154 180,118" fill="#64748b"/>
+  <rect x="134" y="154" width="92" height="10" rx="5" fill="#334155"/>
+  <line x1="70" y1="112" x2="290" y2="112" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="180" cy="112" r="14" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+  <text x="180" y="117" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="900" fill="#ffffff">=</text>
+  <rect x="30" y="54" width="116" height="48" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="88" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d4ed8">${left}</text>
+  <rect x="214" y="54" width="116" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="272" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="900" fill="#047857">${right}</text>
+  <text x="180" y="179" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#64748b">${hint}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderFractionBarSvg(numRaw: number, denRaw: number, labelRaw: string): string {
+  const den = Math.max(2, Math.min(12, Math.round(Number.isFinite(denRaw) ? denRaw : 4)));
+  const num = Math.max(0, Math.min(den, Math.round(Number.isFinite(numRaw) ? numRaw : 3)));
+  const barW = 300;
+  const segW = barW / den;
+  const cells = Array.from({ length: den }, (_, i) => {
+    const x = 30 + i * segW;
+    const filled = i < num;
+    return `<rect x="${x}" y="58" width="${segW - 2}" height="52" rx="6" fill="${filled ? '#14b8a6' : '#f1f5f9'}" stroke="${filled ? '#0f766e' : '#cbd5e1'}" stroke-width="1.5"/>`;
+  }).join('');
+  const label = escapeXml(labelRaw || `${num}/${den} (${Math.round((num / den) * 100)}%)`);
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 156" width="360" height="156">
+  <rect width="360" height="156" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">BARRA VISUAL DE FRACCIÓN: ${label}</text>
+  ${cells}
+  <text x="180" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#0f766e">${num} partes pintadas de ${den} iguales</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderSolid3dSvg(shapeRaw: string, dim1Raw: string, dim2Raw: string): string {
+  const shape = shapeRaw.toLowerCase();
+  const d1 = escapeXml(dim1Raw);
+  const d2 = escapeXml(dim2Raw);
+  let body = '';
+  let title = 'CILINDRO 3D (V = π·r²·h)';
+
+  if (shape === 'cube') {
+    title = 'CUBO / PRISMA 3D (V = a³)';
+    body = `
+      <polygon points="120,66 196,66 226,44 150,44" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <rect x="120" y="66" width="76" height="76" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+      <polygon points="196,66 226,44 226,120 196,142" fill="#fcd34d" stroke="#d97706" stroke-width="2"/>
+      <text x="158" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#92400e">${d1}</text>`;
+  } else if (shape === 'cone') {
+    title = 'CONO 3D (V = 1/3 · π·r²·h)';
+    body = `
+      <polygon points="180,38 124,132 236,132" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+      <ellipse cx="180" cy="132" rx="56" ry="14" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+      <line x1="180" y1="38" x2="180" y2="132" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="180" y1="132" x2="236" y2="132" stroke="#059669" stroke-width="2"/>
+      <text x="208" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#047857">${d1}</text>
+      <text x="168" y="92" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#dc2626">${d2}</text>`;
+  } else if (shape === 'sphere') {
+    title = 'ESFERA 3D (V = 4/3 · π·r³)';
+    body = `
+      <circle cx="180" cy="96" r="52" fill="#fce7f3" stroke="#db2777" stroke-width="2.2"/>
+      <ellipse cx="180" cy="96" rx="52" ry="16" fill="none" stroke="#db2777" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="180" y1="96" x2="232" y2="96" stroke="#0f172a" stroke-width="2.2"/>
+      <circle cx="180" cy="96" r="3.5" fill="#0f172a"/>
+      <text x="206" y="88" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#9d174d">${d1}</text>`;
+  } else {
+    body = `
+      <rect x="130" y="54" width="100" height="84" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <ellipse cx="180" cy="54" rx="50" ry="13" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+      <ellipse cx="180" cy="138" rx="50" ry="13" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+      <line x1="180" y1="54" x2="230" y2="54" stroke="#059669" stroke-width="2"/>
+      <text x="205" y="48" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#047857">${d1}</text>
+      <text x="242" y="100" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#1d4ed8">${d2}</text>`;
+  }
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" width="360" height="176">
+  <rect width="360" height="176" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${title}</text>
+  ${body}
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderBarChartSvg(barsRaw: string, titleRaw: string): string {
+  const items = barsRaw
+    .split(',')
+    .map(p => {
+      const [k, v] = p.split(':');
+      return { label: (k || '').trim().slice(0, 8), value: Math.max(0, Number(v) || 0) };
+    })
+    .filter(x => x.label)
+    .slice(0, 6);
+  const safeItems = items.length > 0 ? items : [{ label: 'A', value: 4 }, { label: 'B', value: 7 }, { label: 'C', value: 5 }];
+  const maxVal = Math.max(1, ...safeItems.map(x => x.value));
+  const chartW = 280;
+  const slotW = chartW / safeItems.length;
+  const barsSvg = safeItems
+    .map((item, idx) => {
+      const barH = Math.round((item.value / maxVal) * 86);
+      const x = 44 + idx * slotW + 6;
+      const y = 136 - barH;
+      const w = Math.max(18, slotW - 14);
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${barH}" rx="6" fill="#0ea5e9"/>
+        <text x="${x + w / 2}" y="${y - 5}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#0369a1">${item.value}</text>
+        <text x="${x + w / 2}" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#334155">${escapeXml(item.label)}</text>`;
+    })
+    .join('');
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${escapeXml(titleRaw)}</text>
+  <line x1="36" y1="136" x2="332" y2="136" stroke="#334155" stroke-width="2"/>
+  ${barsSvg}
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsForces1DSvg(f1: string, f2: string, res: string): string {
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">FUERZAS EN 1D (Misma línea)</text>
+  <line x1="28" y1="112" x2="332" y2="112" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="148" y="64" width="64" height="48" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="180" y="93" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#5b21b6">CAJA</text>
+  <line x1="214" y1="88" x2="312" y2="88" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="322,88 308,80 308,96" fill="#16a34a"/>
+  <text x="266" y="76" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#15803d">+${escapeXml(f1)}</text>
+  <line x1="146" y1="88" x2="62" y2="88" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="52,88 66,80 66,96" fill="#dc2626"/>
+  <text x="100" y="76" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#b91c1c">−${escapeXml(f2)}</text>
+  <rect x="80" y="128" width="200" height="28" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="180" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#166534">Resultante: ${escapeXml(res)}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsMotionSvg(mode: string, v: string, t: string, dOrH: string): string {
+  const isVertical = mode === 'fall' || mode === 'up';
+  if (isVertical) {
+    const isUp = mode === 'up';
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${isUp ? 'TIRO VERTICAL (v = 0 en la cima)' : 'CAÍDA LIBRE (g = 10 m/s²)'}</text>
+  <line x1="70" y1="146" x2="290" y2="146" stroke="#64748b" stroke-width="2.5"/>
+  <circle cx="130" cy="${isUp ? '48' : '44'}" r="12" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+  <line x1="130" y1="${isUp ? '132' : '62'}" x2="130" y2="${isUp ? '66' : '128'}" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="5,4"/>
+  <polygon points="${isUp ? '130,58 123,70 137,70' : '130,136 123,124 137,124'}" fill="#0284c7"/>
+  <text x="195" y="64" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#0369a1">${isUp ? 'v₀ = ' + escapeXml(v) : 'g = ' + escapeXml(v)}</text>
+  <text x="195" y="90" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#7c3aed">t = ${escapeXml(t)}</text>
+  <text x="195" y="116" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#15803d">h = ${escapeXml(dOrH)}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${mode === 'mruv' ? 'MRUV (VELOCIDAD CAMBIA)' : 'MRU (VELOCIDAD CONSTANTE)'}</text>
+  <line x1="36" y1="114" x2="324" y2="114" stroke="#94a3b8" stroke-width="2.5"/>
+  <rect x="52" y="76" width="52" height="32" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+  <circle cx="64" cy="112" r="6" fill="#1e293b"/><circle cx="92" cy="112" r="6" fill="#1e293b"/>
+  <line x1="114" y1="92" x2="292" y2="92" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="6,4"/>
+  <polygon points="304,92 290,84 290,100" fill="#7c3aed"/>
+  <text x="200" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#0369a1">v = ${escapeXml(v)}</text>
+  <text x="120" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#475569">t = ${escapeXml(t)}</text>
+  <text x="245" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#15803d">${mode === 'mruv' ? 'a = ' : 'd = '}${escapeXml(dOrH)}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsFreeBodySvg(m: string, mainForce: string, secForce: string, extra: string): string {
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">DIAGRAMA DE FUERZAS</text>
+  <line x1="40" y1="118" x2="320" y2="118" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="144" y="66" width="72" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text x="180" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#92400e">${escapeXml(m)}</text>
+  <line x1="180" y1="116" x2="180" y2="152" stroke="#dc2626" stroke-width="3.5"/>
+  <polygon points="180,160 174,148 186,148" fill="#dc2626"/>
+  <text x="228" y="148" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#b91c1c">${escapeXml(mainForce)}</text>
+  <line x1="218" y1="91" x2="292" y2="91" stroke="#16a34a" stroke-width="3.5"/>
+  <polygon points="302,91 290,85 290,97" fill="#16a34a"/>
+  <text x="260" y="79" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#15803d">${escapeXml(secForce)}</text>
+  ${extra ? `<text x="78" y="95" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#0369a1">${escapeXml(extra)}</text>` : ''}
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsEnergySvg(mode: string, dim1: string, v: string, energy: string): string {
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${mode === 'cons' ? 'CONSERVACIÓN DE ENERGÍA (Ep → Ec)' : 'ENERGÍA CINÉTICA Y POTENCIAL'}</text>
+  <path d="M 48 48 Q 130 138 312 136" fill="none" stroke="#64748b" stroke-width="3"/>
+  <circle cx="56" cy="48" r="10" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2"/>
+  <text x="96" y="54" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#6d28d9">Arriba: ${escapeXml(dim1)}</text>
+  <circle cx="282" cy="134" r="10" fill="#10b981" stroke="#047857" stroke-width="2"/>
+  <text x="230" y="114" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#047857">v = ${escapeXml(v)}</text>
+  <rect x="186" y="42" width="144" height="32" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="258" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#065f46">${mode === 'cons' ? 'Ep = Ec (sin roce)' : 'E = ' + escapeXml(energy)}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsFluidSvg(mode: string, a: string, b: string, c: string, d: string): string {
+  if (mode === 'pascal') {
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">PRENSA HIDRÁULICA (PASCAL)</text>
+  <path d="M 60 66 L 60 144 L 300 144 L 300 66 L 220 66 L 220 116 L 106 116 L 106 66 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+  <rect x="62" y="54" width="42" height="14" rx="3" fill="#475569"/>
+  <rect x="222" y="54" width="76" height="14" rx="3" fill="#475569"/>
+  <text x="83" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#0369a1">F₁ = ${escapeXml(a)}</text>
+  <text x="83" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0c4a6e">A₁ = ${escapeXml(b)}</text>
+  <text x="260" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#15803d">F₂ = ${escapeXml(c || '100 N')}</text>
+  <text x="260" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0c4a6e">A₂ = ${escapeXml(d || '10 cm²')}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${mode === 'boyle' ? 'GASES IDEALES (P₁V₁ = P₂V₂)' : mode === 'density' ? 'DENSIDAD (ρ = m / V)' : 'PRESIÓN HIDROSTÁTICA (P = ρgh)'}</text>
+  <rect x="64" y="46" width="108" height="102" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="64" y1="68" x2="172" y2="68" stroke="#0369a1" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="118" y="108" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#0c4a6e">${escapeXml(a)}</text>
+  <text x="262" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#0369a1">${escapeXml(b)}</text>
+  ${c ? `<text x="262" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#15803d">${escapeXml(c)}</text>` : ''}
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsThermalSvg(mode: string, cOrM: string, kOrDt: string, q: string): string {
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">${mode === 'heat' ? 'CALOR SENSIBLE (Q = m·c·ΔT)' : 'ESCALAS TÉRMICAS (K = °C + 273)'}</text>
+  <rect x="44" y="48" width="124" height="92" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
+  <text x="106" y="88" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#c2410c">${escapeXml(cOrM)}</text>
+  <text x="106" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#9a3412">${mode === 'heat' ? 'Masa' : 'Celsius'}</text>
+  <text x="180" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="900" fill="#475569">→</text>
+  <rect x="192" y="48" width="124" height="92" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+  <text x="254" y="88" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#b91c1c">${escapeXml(q || kOrDt)}</text>
+  <text x="254" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#991b1b">${mode === 'heat' ? 'ΔT = ' + escapeXml(kOrDt) : 'Kelvin (+273)'}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsCircuitsSvg(mode: string, r1: string, r2: string, req: string): string {
+  if (mode === 'coulomb') {
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">LEY DE COULOMB (F ∝ 1 / r²)</text>
+  <circle cx="88" cy="84" r="22" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="88" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#b91c1c">+q₁</text>
+  <circle cx="272" cy="84" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="272" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#1d4ed8">−q₂</text>
+  <line x1="116" y1="84" x2="244" y2="84" stroke="#64748b" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <text x="180" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#334155">r → ${escapeXml(r2)}</text>
+  <rect x="70" y="124" width="220" height="30" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="180" y="143" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#166534">${escapeXml(r1)} → ${escapeXml(req)}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">RESISTENCIAS EN PARALELO</text>
+  <line x1="48" y1="84" x2="108" y2="84" stroke="#334155" stroke-width="2.5"/>
+  <line x1="108" y1="54" x2="108" y2="114" stroke="#334155" stroke-width="2.5"/>
+  <line x1="108" y1="54" x2="252" y2="54" stroke="#334155" stroke-width="2.5"/>
+  <line x1="108" y1="114" x2="252" y2="114" stroke="#334155" stroke-width="2.5"/>
+  <line x1="252" y1="54" x2="252" y2="114" stroke="#334155" stroke-width="2.5"/>
+  <line x1="252" y1="84" x2="312" y2="84" stroke="#334155" stroke-width="2.5"/>
+  <rect x="144" y="40" width="72" height="28" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="180" y="59" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#92400e">R₁ = ${escapeXml(r1)}</text>
+  <rect x="144" y="100" width="72" height="28" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="180" y="119" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#0369a1">R₂ = ${escapeXml(r2)}</text>
+  <text x="180" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="900" fill="#15803d">R eq = ${escapeXml(req)}</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+function renderPhysicsOpticWaveSvg(mode: string, angle: string, lambda: string, freq: string): string {
+  if (mode === 'wave') {
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">ONDAS: v = λ · f</text>
+  <line x1="36" y1="88" x2="324" y2="88" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M 40 88 Q 75 34 110 88 T 180 88 T 250 88 T 320 88" fill="none" stroke="#7c3aed" stroke-width="3.5"/>
+  <line x1="75" y1="42" x2="215" y2="42" stroke="#0284c7" stroke-width="2"/>
+  <text x="145" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#0369a1">λ = ${escapeXml(lambda)}</text>
+  <text x="180" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#15803d">f = ${escapeXml(freq)}</text>
+</svg>`;
+    return encodeSvgDataUri(svg);
+  }
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 172" width="360" height="172">
+  <rect width="360" height="172" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="180" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#475569">ÓPTICA: LEY DE REFLEXIÓN (θᵢ = θᵣ)</text>
+  <line x1="50" y1="134" x2="310" y2="134" stroke="#334155" stroke-width="4"/>
+  <line x1="180" y1="42" x2="180" y2="134" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+  <line x1="92" y1="54" x2="180" y2="134" stroke="#f59e0b" stroke-width="3"/>
+  <line x1="180" y1="134" x2="268" y2="54" stroke="#16a34a" stroke-width="3"/>
+  <text x="132" y="76" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#b45309">θᵢ = ${escapeXml(angle)}°</text>
+  <text x="204" y="76" font-family="system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#15803d">θᵣ = ${escapeXml(angle)}°</text>
+  <text x="180" y="154" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#475569">Espejo plano (ángulos medidos desde la Normal)</text>
+</svg>`;
+  return encodeSvgDataUri(svg);
+}
+
+/**
+ * Asigna automáticamente una receta SVG exacta a cada tema de Matemáticas y Física
+ * cuando la lección no define un diagrama personalizado.
+ */
+export function resolveDefaultMathTopicDiagram(topicId: string): string | undefined {
+  const id = (topicId || '').toLowerCase();
+  if (id.includes('frac')) return 'svg://fraction-bar?num=3&den=4&label=3%2F4+(75%25)';
+  if (id.includes('dec-') || id.includes('pct-') || id.includes('porc-')) {
+    return 'svg://decimal-grid?filled=35&label=0.35+%3D+35%25';
+  }
+  if (id.includes('bas-valor-posicional') || id.includes('bas-suma') || id.includes('bas-problemas')) {
+    return 'svg://column-math?a=268&b=157&op=%2B&ans=1';
+  }
+  if (id.includes('bas-resta')) return 'svg://column-math?a=432&b=158&op=-&ans=1';
+  if (id.includes('bas-mult') || id.includes('mult-')) return 'svg://column-math?a=24&b=6&op=%C3%97&ans=1';
+  if (id.includes('bas-div') || id.includes('div-')) return 'svg://column-math?a=612&b=6&op=%C3%B7&ans=1';
+  if (id.includes('bas-')) return 'svg://column-math?a=268&b=157&op=%2B&ans=1';
+  if (id.includes('uni-')) return 'svg://metric-stairs?from=km&to=m&family=length';
+  if (id.includes('r3-inversa')) return 'svg://rule-of-three?a=4+obr.&b=6+d%C3%ADas&c=8+obr.&d=x+%3D+3&mode=inversa';
+  if (id.includes('r3-')) return 'svg://rule-of-three?a=2+cuad.&b=Bs.+14&c=5+cuad.&d=x+%3D+35&mode=directa';
+  if (id.includes('ari-enteros') || id.includes('ec-planteo') || id.includes('ari-')) {
+    return 'svg://number-line?start=-3&jump=5&label=-3+%2B+5+%3D+2';
+  }
+  if (
+    id.includes('ecuaciones') ||
+    id.includes('ec-') ||
+    id.includes('sistemas') ||
+    id.includes('sis-') ||
+    id.includes('alg-') ||
+    id.includes('fac-') ||
+    id.includes('factorizacion') ||
+    id.includes('prod-notables') ||
+    id.includes('dif-cuadrados') ||
+    id.includes('exponentes')
+  ) {
+    return 'svg://equation-balance?left=2x+%2B+3&right=11&hint=Resta+3+a+ambos+lados+%E2%86%92+2x+%3D+8+%E2%86%92+x+%3D+4';
+  }
+  if (id.includes('pitagoras')) return 'svg://pitagoras?a=3+cm&b=4+cm&c=5+cm';
+  if (id.includes('circunferencia')) return 'svg://circle-geometry?r=6+cm&angle=60';
+  if (id.includes('geometria-plana') || id.includes('geo-angulos') || id.includes('geo-')) {
+    return 'svg://triangle-area?b=10+cm&h=6+cm';
+  }
+  if (id.includes('geo3d-cubos')) return 'svg://solid-3d?shape=cube&dim1=a+%3D+4+cm';
+  if (id.includes('geometria-espacio')) return 'svg://solid-3d?shape=cylinder&dim1=r+%3D+4+cm&dim2=h+%3D+10+cm';
+  if (id.includes('geo3d-cono')) return 'svg://solid-3d?shape=cone&dim1=r+%3D+3+cm&dim2=h+%3D+9+cm';
+  if (id.includes('geo3d-esfera') || id.includes('geo3d-')) return 'svg://solid-3d?shape=sphere&dim1=r+%3D+5+cm';
+  if (id.includes('trig')) return 'svg://trig-circle?deg=60';
+  if (id.includes('fun-parabola')) return 'svg://cartesian-parabola?a=1&h=1&k=-2&label=V(1,-2)';
+  if (id.includes('fun-recta') || id.includes('fun-') || id.includes('logaritmos') || id.includes('log-')) {
+    return 'svg://cartesian-line?m=2&b=-2&label=y%3D2x-2';
+  }
+  if (id.includes('est-')) return 'svg://bar-chart?bars=10pts:3,20pts:7,30pts:5,40pts:9&title=FRECUENCIA+DE+NOTAS';
+  if (id.includes('fin-')) return 'svg://bar-chart?bars=Ahorro:20,Necesidad:50,Deseo:30&title=PRESUPUESTO+EN+BS';
+
+  // ---- Fallback SVG para los 50 temas de Física ----
+  if (id === 'tema-niv-fis-magnitudes') return 'svg://metric-stairs?from=km&to=m&family=length';
+  if (id === 'tema-niv-fis-longitud-cm') return 'svg://metric-stairs?from=m&to=cm&family=length';
+  if (id === 'tema-niv-fis-tiempo') return 'svg://number-line?start=0&jump=180&label=3+min+%C3%97+60+%3D+180+s';
+  if (id === 'tema-niv-fis-tiempo-horas') return 'svg://number-line?start=0&jump=7200&label=2+h+%C3%97+3600+%3D+7200+s';
+  if (id === 'tema-niv-fis-masa') return 'svg://metric-stairs?from=kg&to=g&family=mass';
+  if (id === 'tema-niv-fis-masa-tonelada') return 'svg://metric-stairs?from=t&to=kg&family=mass';
+  if (id === 'tema-niv-fis-masa-volumen') return 'svg://physics-fluid?mode=density&a=2+L&b=2000+mL&c=1+L+%3D+1000+mL';
+  if (id === 'tema-niv-fis-volumen-m3') return 'svg://physics-fluid?mode=density&a=3+m%C2%B3&b=3000+L&c=1+m%C2%B3+%3D+1000+L';
+  if (id === 'tema-niv-fis-masa-vs-peso') return 'svg://physics-free-body?m=40+kg&w=W+%3D+400+N&up=Tierra+g%3D10&mu=Luna%3A+m%3D40kg';
+  if (id === 'tema-niv-fis-notacion-cientifica') return 'svg://number-line?start=0&jump=3&label=3+%C3%97+10%E2%81%B5+%3D+300+000';
+  if (id === 'tema-niv-fis-notacion-negativa') return 'svg://number-line?start=0&jump=4&label=4+%C3%97+10%E2%81%BB%C2%B3+%3D+0.004';
+  if (id === 'tema-niv-fis-notacion-despeje') return 'svg://equation-balance?left=v+%C2%B7+t&right=d&hint=Despeja+t+%3D+d+%2F+v';
+  if (id === 'tema-niv-fis-vec-1d') return 'svg://physics-forces-1d?f1=18+N&f2=7+N&res=11+N+der';
+  if (id === 'tema-niv-fis-vectores') return 'svg://vector-2d?fx=3&fy=4&label=R%3D5+N';
+  if (id === 'tema-niv-fis-vec-comp') return 'svg://vector-2d?fx=10&fy=17.3&label=F%3D20+N+(60%C2%B0)';
+  if (id === 'tema-niv-fis-vec-suma-analitica') return 'svg://vector-2d?fx=6&fy=8&label=R%3D10+N';
+  if (id === 'tema-niv-fis-dist-desp') return 'svg://number-line?start=0&jump=50&label=50m+ida+-+20m+vuelta+%3D+30m';
+  if (id === 'tema-niv-fis-mru-basico') return 'svg://physics-motion?mode=mru&v=15+m%2Fs&t=4+s&d=60+m';
+  if (id === 'tema-niv-fis-mru-velocidad-tiempo') return 'svg://physics-motion?mode=mru&v=20+m%2Fs&t=6+s&d=120+m';
+  if (id === 'tema-niv-fis-cinematica') return 'svg://physics-motion?mode=mru&v=20+m%2Fs&t=5+s&d=100+m';
+  if (id === 'tema-niv-fis-acel-concepto') return 'svg://physics-motion?mode=mruv&v=0+%E2%86%92+12+m%2Fs&t=3+s&d=4+m%2Fs%C2%B2';
+  if (id === 'tema-niv-fis-mruv') return 'svg://physics-motion?mode=mruv&v=0+%E2%86%92+12+m%2Fs&t=3+s&d=4+m%2Fs%C2%B2';
+  if (id === 'tema-niv-fis-mruv-distancia') return 'svg://physics-motion?mode=mruv&v=a+%3D+4+m%2Fs%C2%B2&t=3+s&d=18+m';
+  if (id === 'tema-niv-fis-mruv-frenado') return 'svg://physics-motion?mode=mruv&v=20+%E2%86%92+0+m%2Fs&t=4+s&d=-5+m%2Fs%C2%B2';
+  if (id === 'tema-niv-fis-caida-libre') return 'svg://physics-motion?mode=fall&v=10+m%2Fs%C2%B2&t=3+s&d=45+m';
+  if (id === 'tema-niv-fis-tiro-vert') return 'svg://physics-motion?mode=up&v=30+m%2Fs&t=3+s&d=6+s+vuelo';
+  if (id === 'tema-niv-fis-tiro-altura') return 'svg://physics-motion?mode=up&v=30+m%2Fs&t=3+s&d=45+m';
+  if (id === 'tema-niv-fis-parabolico') return 'svg://projectile-motion?v0=15+m%2Fs&angle=0&h=30+m';
+  if (id === 'tema-niv-fis-parabolico-oblicuo') return 'svg://projectile-motion?v0=20+m%2Fs&angle=30&h=h_max';
+  if (id === 'tema-niv-fis-estatica') return 'svg://physics-free-body?m=6+kg&w=W+%3D+60+N&up=T+%3D+60+N';
+  if (id === 'tema-niv-fis-dinamica') return 'svg://physics-free-body?m=4+kg&w=40+N&up=F+%3D+24+N&mu=a+%3D+6+m%2Fs%C2%B2';
+  if (id === 'tema-niv-fis-rozamiento') return 'svg://physics-free-body?m=5+kg&w=N+%3D+50+N&up=fr+%3D+15+N&mu=%CE%BC+%3D+0.3';
+  if (id === 'tema-niv-fis-plano-inclinado') return 'svg://inclined-plane?angle=30&mass=4+kg&f=Wx+%3D+20+N';
+  if (id === 'tema-niv-fis-trabajo-pot') return 'svg://physics-free-body?m=F+%3D+30+N&w=W+%3D+120+J&up=d+%3D+4+m';
+  if (id === 'tema-niv-fis-potencia-mec') return 'svg://physics-free-body?m=W+%3D+120+J&w=t+%3D+4+s&up=P+%3D+30+W';
+  if (id === 'tema-niv-fis-energia') return 'svg://physics-energy?mode=ec-ep&m=2+kg&v=6+m%2Fs&ec=36+J';
+  if (id === 'tema-niv-fis-conservacion') return 'svg://physics-energy?mode=cons&m=20+m&v=20+m%2Fs&ec=Ep+%3D+Ec';
+  if (id === 'tema-niv-fis-dens-pres') return 'svg://physics-fluid?mode=density&a=m+%3D+20+g&b=V+%3D+4+cm%C2%B3&c=%CF%81+%3D+5+g%2Fcm%C2%B3';
+  if (id === 'tema-niv-fis-presion-solida') return 'svg://physics-free-body?m=A+%3D+2+m%C2%B2&w=F+%3D+100+N&up=P+%3D+50+Pa';
+  if (id === 'tema-niv-fis-fluidos') return 'svg://physics-fluid?mode=hydro&a=h+%3D+4+m&b=P+%3D+40+kPa&c=Agua+1000';
+  if (id === 'tema-niv-fis-pascal') return 'svg://physics-fluid?mode=pascal&a=20+N&b=2+cm%C2%B2&c=100+N&d=10+cm%C2%B2';
+  if (id === 'tema-niv-fis-termodinamica') return 'svg://physics-thermal?mode=scales&c=27+%C2%B0C&k=300+K';
+  if (id === 'tema-niv-fis-calor-sens') return 'svg://physics-thermal?mode=heat&c=100+g&k=30+%C2%B0C&q=3000+cal';
+  if (id === 'tema-niv-fis-gases-ideales') return 'svg://physics-fluid?mode=boyle&a=2+atm+%C2%B7+6+L&b=V%E2%82%82+%3D+3+L&c=P%E2%82%82+%3D+4+atm';
+  if (id === 'tema-niv-fis-coulomb') return 'svg://physics-circuits?mode=coulomb&r1=F+%3D+20+N&r2=2r&req=5+N';
+  if (id === 'tema-niv-fis-electricidad') return 'svg://ohm-circuit?v=12+V&r=4+%CE%A9&i=3+A';
+  if (id === 'tema-niv-fis-circuitos') return 'svg://physics-circuits?mode=parallel&r1=6+%CE%A9&r2=3+%CE%A9&req=2+%CE%A9';
+  if (id === 'tema-niv-fis-pot-opt') return 'svg://ohm-circuit?v=220+V&r=I+%3D+2+A&i=P+%3D+440+W';
+  if (id === 'tema-niv-fis-ondas') return 'svg://physics-optic-wave?mode=wave&lambda=2+m&freq=5+Hz';
+  if (id === 'tema-niv-fis-ondas-optica') return 'svg://physics-optic-wave?mode=mirror&angle=35&lambda=2+m&freq=5+Hz';
+
+  // ---- Fallback SVG para los 34 temas de Química ----
+  if (id === 'tema-niv-qui-materia') return 'svg://bar-chart?bars=Homog%C3%A9nea:1,Heterog%C3%A9nea:2&title=FASES+VISIBLES+EN+MEZCLAS';
+  if (id === 'tema-niv-qui-estados') return 'svg://chem-reaction?reactants=S%C3%B3lido+(Hielo)&products=Gas+(Vapor)&label=Sublimaci%C3%B3n';
+  if (id === 'tema-niv-qui-cambios') return 'svg://chem-reaction?reactants=Papel&products=Ceniza+%2B+Humo&label=Cambio+Qu%C3%ADmico';
+  if (id === 'tema-niv-quim-atomo') return 'svg://bohr-atom?sym=C&z=6&shells=2,4';
+  if (id === 'tema-niv-qui-tabla') return 'svg://element-card?sym=Na&z=11&mass=23&name=Sodio&val=%2B1';
+  if (id === 'tema-niv-qui-octeto') return 'svg://bohr-atom?sym=Cl&z=17&shells=2,8,7';
+  if (id === 'tema-niv-qui-enlaces') return 'svg://chem-reaction?reactants=Na%E2%81%BA+%2B+Cl%E2%81%BB&products=NaCl&label=Enlace+I%C3%B3nico';
+  if (id === 'tema-niv-qui-oxidacion') return 'svg://equation-balance?left=2(%2B1)+%2B+x+%2B+4(-2)&right=0&hint=S+%3D+%2B6+en+H2SO4';
+  if (id === 'tema-niv-quim-nomenclatura') return 'svg://chem-reaction?reactants=Fe+%2B+O%E2%82%82&products=Fe%E2%82%82O%E2%82%83&label=%C3%93xido+B%C3%A1sico';
+  if (id === 'tema-niv-qui-anhidridos') return 'svg://chem-reaction?reactants=C%E2%81%B4%E2%81%BA+%2B+2O%C2%B2%E2%81%BB&products=CO%E2%82%82&label=Anh%C3%ADdrido';
+  if (id === 'tema-niv-qui-hidroxidos') return 'svg://chem-reaction?reactants=Ca%C2%B2%E2%81%BA+%2B+2OH%E2%81%BB&products=Ca(OH)%E2%82%82&label=Hidr%C3%B3xido';
+  if (id === 'tema-niv-qui-hidracidos') return 'svg://chem-reaction?reactants=H%E2%81%BA+%2B+Cl%E2%81%BB&products=HCl&label=%C3%81cido+Hidr%C3%A1cido';
+  if (id === 'tema-niv-qui-acidos-sales') return 'svg://element-card?sym=H2SO4&z=98&mass=98&name=Ox%C3%A1cido&val=H%2BNM%2BO';
+  if (id === 'tema-niv-qui-sales') return 'svg://chem-reaction?reactants=Na%E2%81%BA+%2B+Cl%E2%81%BB&products=NaCl&label=Sal+Binaria';
+  if (id === 'tema-niv-qui-reacciones') return 'svg://chem-reaction?reactants=2H%E2%82%82+%2B+O%E2%82%82&products=2H%E2%82%82O&label=S%C3%ADntesis';
+  if (id === 'tema-niv-quim-balanceo') return 'svg://equation-balance?left=2H2+%2B+O2&right=2H2O&hint=4+H+y+2+O+en+ambos+lados';
+  if (id === 'tema-niv-qui-conservacion-masa') return 'svg://equation-balance?left=4g+%2B+32g&right=36g&hint=Ley+de+Lavoisier';
+  if (id === 'tema-niv-quim-estequiometria') return 'svg://element-card?sym=H2O&z=18&mass=18&name=Agua&val=2(1)%2B16';
+  if (id === 'tema-niv-quim-moles') return 'svg://equation-balance?left=36+g+%C3%B7+18+g%2Fmol&right=2+mol&hint=n+%3D+m+%2F+M';
+  if (id === 'tema-niv-qui-moles-a-gramos') return 'svg://equation-balance?left=3+mol+%C3%97+18+g%2Fmol&right=54+g&hint=m+%3D+n+%C2%B7+M';
+  if (id === 'tema-niv-qui-avogadro') return 'svg://number-line?start=0&jump=2&label=1+mol+%3D+6.02%C3%9710%C2%B2%C2%B3';
+  if (id === 'tema-niv-qui-mol-mol') return 'svg://chem-reaction?reactants=2H%E2%82%82+%2B+O%E2%82%82&products=2H%E2%82%82O&label=Proporci%C3%B3n+2%3A1%3A2';
+  if (id === 'tema-niv-qui-masa-masa') return 'svg://chem-reaction?reactants=4g+H%E2%82%82+(2mol)&products=36g+H%E2%82%82O&label=Masa-Masa';
+  if (id === 'tema-niv-qui-reactivo-limitante') return 'svg://bar-chart?bars=H2(2/2):1,O2(5/1):5&title=RECETAS+POSIBLES';
+  if (id === 'tema-niv-qui-soluto-solvente') return 'svg://bar-chart?bars=Sal:20,Agua:80&title=SOLUCION+TOTAL+100g';
+  if (id === 'tema-niv-quim-soluciones') return 'svg://physics-fluid?mode=density&a=2+mol&b=0.5+L&c=M+%3D+4+M';
+  if (id === 'tema-niv-qui-diluciones') return 'svg://equation-balance?left=6M+%C2%B7+2L&right=C2+%C2%B7+4L&hint=C2+%3D+3+M';
+  if (id === 'tema-niv-qui-boyle') return 'svg://physics-fluid?mode=boyle&a=2+atm+%C2%B7+6+L&b=V%E2%82%82+%3D+3+L&c=P%E2%82%82+%3D+4+atm';
+  if (id === 'tema-niv-qui-charles') return 'svg://physics-thermal?mode=scales&c=4+L+(300K)&k=8+L+(600K)';
+  if (id === 'tema-niv-quim-gases') return 'svg://equation-balance?left=P+%C2%B7+V&right=n+%C2%B7+R+%C2%B7+T&hint=T+en+Kelvin';
+  if (id === 'tema-niv-quim-acidos-bases') return 'svg://number-line?start=0&jump=7&label=0-6+%C3%81cido+%7C+7+Neutro+%7C+8-14+Base';
+  if (id === 'tema-niv-qui-poh') return 'svg://number-line?start=0&jump=3&label=pH(3)+%2B+pOH(11)+%3D+14';
+  if (id === 'tema-niv-qui-neutralizacion') return 'svg://chem-reaction?reactants=HCl+%2B+NaOH&products=NaCl+%2B+H%E2%82%82O&label=Neutralizaci%C3%B3n';
+  if (id === 'tema-niv-qui-carbono') return 'svg://element-card?sym=C&z=6&mass=12&name=Carbono&val=4+enlaces';
+  if (id === 'tema-niv-quim-organica') return 'svg://chem-reaction?reactants=C%E2%82%83&products=C%E2%82%83H%E2%82%88&label=Alcano+(2n%2B2)';
+  if (id === 'tema-niv-qui-alquenos-alquinos') return 'svg://chem-reaction?reactants=C%E2%82%83&products=C%E2%82%83H%E2%82%86+%2F+C%E2%82%83H%E2%82%84&label=Alqueno+%2F+Alquino';
+  if (id === 'tema-niv-qui-isomeria') return 'svg://chem-reaction?reactants=CH%E2%82%83-CH%E2%82%83&products=C%E2%82%82H%E2%82%86&label=4+enlaces+por+C';
+  if (id === 'tema-niv-qui-grupos') return 'svg://chem-reaction?reactants=CH%E2%82%83-CH%E2%82%82-OH&products=Etanol&label=Alcohol+(-OH)';
+  if (id === 'tema-niv-qui-carbonilo') return 'svg://chem-reaction?reactants=CH%E2%82%83-CO-CH%E2%82%83&products=Acetona&label=Cetona+(-CO-)';
+  if (id === 'tema-niv-qui-acidos-carboxilicos') return 'svg://chem-reaction?reactants=CH%E2%82%83-COOH&products=%C3%81cido+Ac%C3%A9tico&label=%C3%81cido+(-COOH)';
+  if (id === 'tema-niv-qui-biomoleculas') return 'svg://bar-chart?bars=Gl%C3%BAcidos:1,L%C3%ADpidos:2,Prote%C3%ADnas:3&title=BIOMOLECULAS';
+  if (id === 'tema-niv-qui-volumen-molar') return 'svg://equation-balance?left=2+mol+%C3%97+22.4+L%2Fmol&right=44.8+L&hint=Gases+en+CNPT';
+  if (id === 'tema-niv-qui-rendimiento-pureza') return 'svg://equation-balance?left=(16+g+%C3%B7+20+g)+%C3%97+100&right=80%25&hint=Rendimiento+porcentual';
+
+  // ---- Matemáticas (nuevos temas Factorización, Trigonometría, Funciones y Logaritmos) ----
+  if (id === 'tema-mat-fac-agrupacion') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'FACTORIZACIÓN · CASO II',
+      title: 'ax + ay + bx + by',
+      left: 'a(x+y) + b(x+y)',
+      right: '(x + y)(a + b)',
+      footer: 'Agrupa en parejas y saca el paréntesis repetido'
+    });
+  }
+  if (id === 'tema-mat-fac-tcp') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'TRINOMIO CUADRADO PERFECTO',
+      title: 'x² + 6x + 9',
+      left: '2 · x · 3 = 6x',
+      right: '(x + 3)²',
+      footer: 'Verifica que el medio sea el doble producto de las raíces'
+    });
+  }
+  if (id === 'tema-mat-fac-cubos') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'SUMA Y DIFERENCIA DE CUBOS',
+      title: 'x³ + 8 = x³ + 2³',
+      left: 'Raíces: x y 2',
+      right: '(x + 2)(x² − 2x + 4)',
+      footer: 'Regla de signos: Mismo · Opuesto · Siempre positivo'
+    });
+  }
+  if (id === 'tema-mat-fac-ruffini') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'REGLA DE RUFFINI (GRADO 3)',
+      title: 'P(x) = x³ − 6x² + 11x − 6',
+      left: 'Raíz x = 1 → resto 0',
+      right: '(x − 1)(x − 2)(x − 3)',
+      footer: 'Prueba divisores del término independiente hasta obtener resto 0'
+    });
+  }
+  if (id === 'tema-mat-trig-lados') return 'svg://pitagoras?a=CO+%3D+3&b=CA+%3D+4&c=H+%3D+5';
+  if (id === 'tema-mat-trig2-reciprocas') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'RAZONES RECÍPROCAS',
+      title: 'csc · sec · cot',
+      left: 'sen θ = 3/5',
+      right: 'csc θ = 5/3',
+      footer: 'csc = 1/sen · sec = 1/cos · cot = 1/tan'
+    });
+  }
+  if (id === 'tema-mat-fun-exponencial') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'FUNCIÓN EXPONENCIAL',
+      title: 'f(x) = 2ˣ',
+      left: 'x = 0 → 2⁰ = 1',
+      right: 'x = 3 → 2³ = 8',
+      footer: 'Crecimiento rápido: la variable x está en el exponente'
+    });
+  }
+  if (id === 'tema-mat-log-cambio-base') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'CAMBIO DE BASE',
+      title: 'log₂(8) = log(8) / log(2)',
+      left: '2³ = 8',
+      right: 'log₂(8) = 3',
+      footer: 'log = base 10 · ln = base e ≈ 2.718'
+    });
+  }
+  if (id === 'tema-mat-log-ecuaciones') {
+    return buildVisualCardRecipe({
+      theme: 'math',
+      badge: 'ECUACIÓN LOGARÍTMICA',
+      title: 'log₃(x) = 2',
+      left: 'Forma exponencial',
+      right: 'x = 3² = 9',
+      footer: 'Verifica siempre que el argumento sea mayor que 0'
+    });
+  }
+
+  // ---- Biología (21 temas) ----
+  if (id === 'tema-niv-bio-niveles') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'NIVELES DE ORGANIZACIÓN', title: 'Célula → Ecosistema', left: 'Población (1 especie)', right: 'Comunidad (varias)', footer: 'Ecosistema = Comunidad + factores abióticos' });
+  }
+  if (id === 'tema-niv-bio-ecologia') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'CADENA TRÓFICA', title: 'Flujo de Energía Solar', left: 'Productores (Plantas)', right: 'Consumidores → Hongos', footer: 'Solo ~10% de la energía pasa al siguiente eslabón' });
+  }
+  if (id === 'tema-niv-bio-taxonomia') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'TAXONOMÍA · 5 REINOS', title: 'Dominio → Especie', left: 'Monera · Protista', right: 'Fungi · Plantae · Animalia', footer: 'Nombre científico: Género + especie' });
+  }
+  if (id === 'tema-niv-bio-evolucion') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'SELECCIÓN NATURAL', title: 'Variación y Adaptación', left: 'Mejor adaptado', right: 'Más descendencia', footer: 'No sobrevive el más fuerte, sino el mejor adaptado' });
+  }
+  if (id === 'tema-niv-bio-proeu') return 'svg://bio-cell?highlight=nucleo&label=Procariota+vs+Eucariota';
+  if (id === 'tema-niv-bio-celula') return 'svg://bio-cell?highlight=mitocondria&label=C%C3%A9lula+Eucariota';
+  if (id === 'tema-niv-bio-membrana') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'MEMBRANA CELULAR', title: 'Transporte Pasivo vs. Activo', left: 'Ósmosis (sin ATP)', right: 'Bomba (usa ATP)', footer: 'Bicapa fosfolipídica semipermeable' });
+  }
+  if (id === 'tema-niv-bio-energia') return 'svg://bio-energy?mode=photosynthesis';
+  if (id === 'tema-niv-bio-mitosis') return 'svg://bio-division?mode=mitosis&n2=46';
+  if (id === 'tema-niv-bio-meiosis') return 'svg://bio-division?mode=meiosis&n2=46';
+  if (id === 'tema-niv-bio-reproduccion') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'REPRODUCCIÓN', title: 'Asexual vs. Sexual', left: '1 padre = clones', right: '2 padres = variabilidad', footer: 'La reproducción sexual mezcla gametos (n + n = 2n)' });
+  }
+  if (id === 'tema-niv-bio-adn-base') return 'svg://dna-transcription?dna=ATCGTA&rna=TAGCAT';
+  if (id === 'tema-niv-bio-adn') return 'svg://dna-transcription?dna=TACGGA&rna=AUGCCU';
+  if (id === 'tema-niv-bio-genetica') return 'svg://punnett-square?p1=A,a&p2=A,a';
+  if (id === 'tema-niv-bio-herencia') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'HERENCIA HUMANA', title: 'Grupos ABO y Sexo (XX / XY)', left: 'O = Donante universal', right: 'AB = Receptor universal', footer: 'El espermatozoide (X o Y) determina el sexo biológico' });
+  }
+  if (id === 'tema-niv-bio-huesos') return 'svg://bio-long-bone?highlight=diafisis';
+  if (id === 'tema-niv-bio-anatomia') return 'svg://bio-heart?highlight=aorta';
+  if (id === 'tema-niv-bio-dig-exc') return 'svg://bio-digestive?highlight=estomago';
+  if (id === 'tema-niv-bio-nerv-end') return 'svg://bio-neuron?highlight=axon';
+  if (id === 'tema-niv-bio-endocrino') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'SISTEMA ENDOCRINO', title: 'Glándulas y Hormonas', left: 'Páncreas → Insulina', right: 'Tiroides → Tiroxina', footer: 'Mensajeros químicos que viajan por la sangre' });
+  }
+  if (id === 'tema-niv-bio-inmune') {
+    return buildVisualCardRecipe({ theme: 'bio', badge: 'SISTEMA INMUNOLÓGICO', title: 'Defensa del Cuerpo', left: 'Antígenos (invasores)', right: 'Anticuerpos + Vacunas', footer: 'Los glóbulos blancos crean memoria inmunitaria' });
+  }
+
+  // ---- Lenguaje (26 temas) ----
+  if (id === 'tema-leng-silabas-diptongo') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SÍLABAS · DIPTONGO E HIATO', title: 'Unión vs. Separación', left: 'cie-lo (diptongo)', right: 'Ma-rí-a (hiato)', footer: 'Abiertas: a, e, o · Cerradas: i, u' });
+  }
+  if (id === 'tema-leng-acentuacion') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'REGLAS DE TILDACIÓN', title: 'Agudas · Graves · Esdrújulas', left: 'camión (aguda en n)', right: 'examen (grave en n)', footer: 'Esdrújulas y sobresdrújulas: SIEMPRE llevan tilde' });
+  }
+  if (id === 'tema-leng-hiato-diptongo-tilde') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'TILDACIÓN ESPECIAL', title: 'Hiato · Monosílabos · -mente', left: 'pa-ís (hiato) · fácilmente', right: 'fue / vio / dio / ti (SIN tilde)', footer: 'Los adverbios en -mente conservan la tilde del adjetivo' });
+  }
+  if (id === 'tema-leng-diacritica') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'TILDE DIACRÍTICA', title: 'Distingue Funciones', left: 'tú / él / sí / aún (todavía)', right: 'tu / el / si / aun (incluso)', footer: 'té (bebida) vs. te (pronombre) · qué/quién (pregunta)' });
+  }
+  if (id === 'tema-leng-grafemas-bv') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'ORTOGRAFÍA: B Y V', title: 'Reglas Seguras B / V', left: 'mb / bl / -aba → cambio, cantaba', right: 'nv / estuve / tuve → invierno', footer: 'Después de M va B · Después de N va V' });
+  }
+  if (id === 'tema-leng-grafemas') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'ORTOGRAFÍA: C / S / Z / X', title: 'Familias Léxicas', left: 'cantor → canción (-ción)', right: 'decisivo → decisión (-sión)', footer: 'Plural de palabras en Z cambia a C: lápiz → lápices' });
+  }
+  if (id === 'tema-leng-grafemas-gjh') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'ORTOGRAFÍA: G/J · H · R/RR', title: 'Sonidos Parecidos y Mudos', left: 'proteger (-ger) · garaje (-aje)', right: 'huevo (hue-) · carro vs. alrededor', footer: 'RR solo entre vocales · H en inicios hie-, hue-, hum-' });
+  }
+  if (id === 'tema-leng-homofonos') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'HOMÓFONOS TRAMPA', title: 'Suenan Igual, Significan Distinto', left: 'hay (haber) · ahí (lugar)', right: '¡ay! (dolor) · a ver (mirar)', footer: 'halla (encuentra) vs. haya (haber) · has (tener) vs. haz' });
+  }
+  if (id === 'tema-leng-porque-sino') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'JUNTAS O SEPARADAS', title: 'Porque · Por qué · Sino · Si no', left: '¿Por qué? (pregunta) · porque (causa)', right: 'sino (contraste) · si no (condición)', footer: 'el porqué = el motivo · Si cabe "acaso" en medio → si no' });
+  }
+  if (id === 'tema-leng-puntuacion') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SIGNOS DE PUNTUACIÓN', title: 'Coma · Punto · Punto y Coma', left: 'Mateo, ven (vocativo)', right: 'Punto (.) = cierre de idea', footer: 'PROHIBIDO poner coma entre el Sujeto y el Verbo' });
+  }
+  if (id === 'tema-leng-dos-puntos-comillas') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'DOS PUNTOS · COMILLAS · RAYA', title: 'Citas, Listas y Diálogos', left: 'Dijo: "Cuesta 2 Bs".', right: 'Frutas: manzana, uva y pera', footer: 'Dos puntos anuncian lista o cita · Raya (—) abre diálogo' });
+  }
+  if (id === 'tema-leng-mayusculas') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'MAYÚSCULAS Y SIGNOS ¿? ¡!', title: 'Presentación Correcta', left: 'Nombres propios: Bolivia, Mateo', right: 'Días y meses: lunes, mayo', footer: 'En español abrimos SIEMPRE con ¿ y ¡' });
+  }
+  if (id === 'tema-leng-siglas-numeros') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'ABREVIATURAS · SIGLAS · SÍMBOLOS', title: 'Escritura Formal', left: 'Dr. / pág. (llevan punto)', right: '50 Bs / 10 km / las ONG (sin punto)', footer: 'Los símbolos (Bs, km, kg) NO llevan punto ni plural -s' });
+  }
+  if (id === 'tema-leng-categorias') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SUSTANTIVO Y ARTÍCULO', title: 'Nombra y Presenta', left: 'Colectivo: bandada (singular)', right: 'el águila blanca (femenino)', footer: 'Sustantivos en a- tónica usan "el" pero siguen siendo femeninos' });
+  }
+  if (id === 'tema-leng-adjetivo-pronombre') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'ADJETIVO · GRADOS Y APÓCOPE', title: 'Describe y Compara', left: 'Positivo: alto · Superlativo: altísimo', right: 'Apócope: buen día · gran libro', footer: 'No digas "más mejor" ni "la primer vez" (la primera vez)' });
+  }
+  if (id === 'tema-leng-determinantes') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'DETERMINANTES', title: 'Acompañan al Sustantivo', left: 'Este libro · mi mochila (80 Bs)', right: 'Ordinal: 11.° undécimo lugar', footer: 'Ordinal = orden (undécimo) · Partitivo = fracción (onceavo)' });
+  }
+  if (id === 'tema-leng-pronombres') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'PRONOMBRES', title: 'Reemplazan al Sustantivo', left: 'conmigo · contigo · el mío', right: 'Detrás de mí (NO "detrás mío")', footer: '"mí" y "tú" pronombre llevan tilde; "ti" NUNCA lleva tilde' });
+  }
+  if (id === 'tema-leng-verbo-tiempos') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'EL VERBO: TIEMPOS', title: 'Simple vs. Compuesto', left: 'Simple: Ayer compré (foto)', right: 'Imperfecto: Caminaba (video)', footer: 'Nunca añadas -s al pasado: "viniste", "comiste" (no -stes)' });
+  }
+  if (id === 'tema-leng-modos-verbales') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'MODOS E IRREGULARES', title: 'Realidad · Deseo · Orden', left: 'Indicativo / Subjuntivo / Imperativo', right: 'hacer → hizo · satisfacer → satisfizo', footer: 'caber → quepo · andar → anduve · prever → previó' });
+  }
+  if (id === 'tema-leng-verboides-adverbio') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'VERBOIDES NO CONJUGADOS', title: 'Infinitivo · Gerundio · Participio', left: 'Infinitivo: -ar/-er/-ir · Participio: -ado', right: 'Gerundio (-ando): acción simultánea', footer: 'Los verboides no tienen persona · Evita el gerundio posterior' });
+  }
+  if (id === 'tema-leng-adverbios') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'EL ADVERBIO INVARIABLE', title: 'Lugar · Tiempo · Modo · Cantidad', left: '✅ medio cansadas · corren rápido', right: '❌ medios cansadas · corren rápidos', footer: 'El adverbio NUNCA cambia de género ni número' });
+  }
+  if (id === 'tema-leng-preposiciones-conjunciones') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'PREPOSICIONES Y CONJUNCIONES', title: 'Enlaces Exactos', left: 'Sofía e Inés · siete u ocho Bs', right: '✅ con base en · de acuerdo con', footer: 'y → e ante i/hi · o → u ante o/ho · Evita "en base a"' });
+  }
+  if (id === 'tema-leng-concordancia-gramatical') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'CONCORDANCIA GRAMATICAL', title: 'Casos Trampa de Examen', left: 'Hubo 50 ofertas · Hace 2 años', right: 'La gente aplaudió (colectivo)', footer: '"Haber" impersonal SIEMPRE va en singular (hubo, habrá)' });
+  }
+  if (id === 'tema-leng-sujeto-predicado') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SUJETO Y PREDICADO', title: 'Expreso · Tácito · Compuesto', left: 'Llegaron los alumnos (Sujeto)', right: 'Comimos salteñas (Tácito: Nosotros)', footer: 'Pregunta al verbo conjugado: ¿Quién(es) realizan la acción?' });
+  }
+  if (id === 'tema-leng-predicado-nominal-verbal') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'PREDICADO NOMINAL Y VOZ PASIVA', title: 'Atributo vs. Acción', left: 'Nominal: La entrada es barata', right: 'Pasiva: Fue leída por Mateo', footer: 'Verbos copulativos: ser, estar, parecer → llevan Atributo' });
+  }
+  if (id === 'tema-leng-complementos-verbo') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'COMPLEMENTOS DEL VERBO', title: 'OD · OI · Circunstancial', left: 'OD: un libro (lo regaló)', right: 'OI: a Sofía (le regaló)', footer: 'CC responde: ¿Dónde?, ¿Cuándo?, ¿Cómo?, ¿Cuánto?' });
+  }
+  if (id === 'tema-leng-oracion-compuesta') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SIMPLE VS. COORDINADA', title: 'Cuenta los Verbos Conjugados', left: '1 verbo = Simple (Quiero ir)', right: '2+ verbos = Coordinada (y/pero/o)', footer: 'Los infinitivos (-ar/-er/-ir) NO cuentan como verbo conjugado' });
+  }
+  if (id === 'tema-leng-yuxtapuestas') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'ORACIONES YUXTAPUESTAS', title: 'Sin Nexo, con Puntuación', left: 'Llegué, pagué 5 Bs, salí.', right: '2+ verbos unidos por , / ; / :', footer: 'No uses palabras enlace (y, pero, porque); solo puntuación' });
+  }
+  if (id === 'tema-leng-subordinacion') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SUBORDINADA SUSTANTIVA Y ADJETIVA', title: 'Proposición Dependiente', left: 'El libro [que compré] es útil', right: 'El autor cuyo libro leí', footer: '"Cuyo" indica posesión y reemplaza al incorrecto "que su"' });
+  }
+  if (id === 'tema-leng-subordinadas-adverbiales') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SUBORDINADA ADVERBIAL', title: 'Causa · Condición · Concesión', left: 'Si ahorras 10 Bs (condicional)', right: 'Aunque llueva, vamos (concesiva)', footer: 'Causal (porque) · Final (para que) · Concesiva (aunque)' });
+  }
+  if (id === 'tema-leng-conectores') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'CONECTORES LÓGICOS', title: 'Puentes entre Ideas', left: 'Contraste: sin embargo', right: 'Causa: porque / Efecto: así que', footer: 'Elige el conector según la relación real de las frases' });
+  }
+  if (id === 'tema-leng-vicios-redaccion') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'VICIOS DE REDACCIÓN', title: 'Redundancia · Dequeísmo', left: '❌ Pienso de que / subir arriba', right: '✅ Pienso que / subir', footer: 'Prueba de "ESO": Pienso ESO → Pienso QUE (sin "de")' });
+  }
+  if (id === 'tema-leng-analogias') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'SINÓNIMOS Y ANALOGÍAS', title: 'Relación A : B :: C : D', left: 'Médico : Hospital', right: 'Docente : Colegio', footer: 'Identifica primero el tipo de relación y mantén el mismo orden' });
+  }
+  if (id === 'tema-leng-comprension-lectora') {
+    return buildVisualCardRecipe({ theme: 'leng', badge: 'COMPRENSIÓN LECTORA', title: 'Idea Principal e Inferencia', left: 'Literal = está escrito', right: 'Inferencia = pista + lógica', footer: 'Narrativo (cuenta) · Expositivo (informa) · Argumentativo (defiende)' });
+  }
+
+  // ---- Inglés (13 temas) ----
+  if (id === 'tema-eng-a1-tobe') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1 · VERB TO BE', title: 'am · is · are', left: 'I am 15 years old', right: 'She is / They are', footer: 'Age in English uses To Be (never "have")' });
+  }
+  if (id === 'tema-eng-a1-articles') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1 · ARTICLES', title: 'A · An · The & Plurals', left: 'a book (consonant sound)', right: 'an apple (vowel sound)', footer: 'Use "an" before vowel sounds: an hour, an umbrella' });
+  }
+  if (id === 'tema-eng-a1-present') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1 · PRESENT SIMPLE', title: 'Do / Does & Third Person -s', left: 'She plays / Does she play?', right: 'They play / Do they play?', footer: 'With "does", the main verb returns to base form' });
+  }
+  if (id === 'tema-eng-a1-vocab') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1 · ESSENTIALS', title: 'Daily Greetings & Vocab', left: 'Good morning / Thank you', right: 'Where is the school?', footer: 'Listen and repeat aloud to train your ear' });
+  }
+  if (id === 'tema-eng-a1-continuous') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1+ · CONTINUOUS', title: 'am/is/are + verb-ING', left: 'I study (routine)', right: 'I am studying (right now)', footer: 'Signals: now, right now, at the moment' });
+  }
+  if (id === 'tema-eng-a1-there-is') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1+ · EXISTENCE', title: 'There is vs. There are', left: 'There is a book (singular)', right: 'There are 3 books (plural)', footer: 'Use "much" for uncountables and "many" for countables' });
+  }
+  if (id === 'tema-eng-a1-wh') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A1+ · WH-QUESTIONS', title: 'Who · What · Where · When', left: 'Where = lugar · When = tiempo', right: 'my · your · his · her', footer: 'Order: Wh-word + auxiliary + subject + verb' });
+  }
+  if (id === 'tema-eng-a2-past') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A2 · PAST SIMPLE', title: 'Regular -ed & Irregulars', left: 'go → went · eat → ate', right: 'Did you go? (base verb)', footer: 'With "did/didn’t", keep the verb in base form' });
+  }
+  if (id === 'tema-eng-a2-prep') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A2 · PREPOSITIONS', title: 'IN · ON · AT Pyramid', left: 'IN months/years · ON days', right: 'AT exact hour (at 7:00)', footer: 'Big (IN) → Medium (ON) → Exact (AT)' });
+  }
+  if (id === 'tema-eng-a2-future') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH A2 · FUTURE', title: 'Going to vs. Will', left: 'Plan → I am going to study', right: 'Promise → I will help you', footer: 'Both are followed by the base form of the verb' });
+  }
+  if (id === 'tema-eng-b1-modals') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH B1 · MODAL VERBS', title: 'Can · Should · Must', left: 'should (advice)', right: 'must (strong rule)', footer: 'Never add "to" or "-s" after a modal verb' });
+  }
+  if (id === 'tema-eng-b1-comparatives') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH B1 · COMPARATIVES', title: '-er / more vs. -est / most', left: 'taller than (short adj.)', right: 'more interesting than', footer: 'Irregulars: good → better → best' });
+  }
+  if (id === 'tema-eng-b1-false-friends') {
+    return buildVisualCardRecipe({ theme: 'eng', badge: 'ENGLISH B1 · FALSE FRIENDS', title: 'Don’t Translate Literally!', left: 'actually = en realidad', right: 'library = biblioteca', footer: 'bookstore = librería · currently = actualmente' });
+  }
+
+  // ---- Hebreo (12 temas) ----
+  if (id === 'tema-heb-alefbet') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'ALEF-BET · DERECHA ← IZQUIERDA', title: 'שָׁלוֹם ←', left: 'שׁ (derecha = SH)', right: 'שׂ (izquierda = S)', footer: 'Alef (א) y Ayin (ע) son silenciosas y llevan vocal', rtl: true });
+  }
+  if (id === 'tema-heb-sofit') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: '5 LETRAS SOFIT (FINALES)', title: 'ך ם ן ף ץ', left: 'מ (media) → ם (final)', right: 'ם cuadrada vs. ס redonda', footer: 'Solo cambian de forma al final; su sonido es el mismo', rtl: true });
+  }
+  if (id === 'tema-heb-begadkefat') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'BEGADKEFAT Y DAGESH', title: 'בּ / ב · כּ / כ · פּ / פ', left: 'בּ = B · כּ = K · פּ = P', right: 'ב = V · כ = J · פ = F', footer: 'El punto Dagesh adentro endurece el sonido', rtl: true });
+  }
+  if (id === 'tema-heb-niqqud') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'VOCALES NIQQUD', title: 'אָ אַ · אֶ אֵ · אִ · אֹ · אֻ', left: 'A (T) · E (..)', right: 'I (.) · O (punto arriba)', footer: 'Primero lee la consonante y luego su vocal', rtl: true });
+  }
+  if (id === 'tema-heb-sheva') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'SÍLABAS Y EL SHEVÁ (אְ)', title: 'שְׁמַע · בְּרֵאשִׁית', left: 'Shevá vocal al inicio = e', right: 'Shevá mudo cierra sílaba', footer: 'Dos puntos verticales debajo de la letra', rtl: true });
+  }
+  if (id === 'tema-heb-lectura') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'LECTURA REAL', title: 'שָׁלוֹם · סֶלָה · אֱמֶת', left: 'Shalom = Paz', right: 'Emet = Verdad', footer: 'Selah = Pausa y medita con gozo', rtl: true });
+  }
+  if (id === 'tema-heb-vocab') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'VOCABULARIO BÍBLICO Y MODERNO', title: 'בֹּקֶר טוֹב · תּוֹדָה', left: 'Boker Tov = Buenos días', right: 'Todá Rabá = Muchas gracias', footer: 'Or (אוֹר) = Luz · Mayim (מַיִם) = Agua', rtl: true });
+  }
+  if (id === 'tema-heb-prefijos') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: '4 PREFIJOS INSEPARABLES', title: 'הַ · וְ · בְּ · לְ', left: 'הַ־ (el/la) · וְ־ (y)', right: 'בְּ־ (en) · לְ־ (a/para)', footer: 'Se pegan directo al inicio derecho de la palabra', rtl: true });
+  }
+  if (id === 'tema-heb-plurales') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'GÉNERO Y PLURALES', title: '־ִים (-im) / ־וֹת (-ot)', left: 'Masculino: -im (סְפָרִים)', right: 'Femenino: -ot (תּוֹרוֹת)', footer: 'Muchos femeninos terminan en -ah (־ָה) en singular', rtl: true });
+  }
+  if (id === 'tema-heb-shoresh') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'RAÍZ DE 3 LETRAS (SHORESH)', title: 'ש-ל-ם · כ-ת-ב', left: 'שָׁלוֹם (paz) · שָׁלֵם (entero)', right: 'כָּתַב (escribió) · מִכְתָּב', footer: 'Reconoce 3 consonantes y entiendes toda la familia', rtl: true });
+  }
+  if (id === 'tema-heb-numeros') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'NÚMEROS Y SALUDOS', title: 'אֶחָד · שְׁנַיִם · שָׁלוֹשׁ', left: '1 Ejad · 2 Shnayim', right: '3 Shalosh · 4 Arba · 5 Jamesh', footer: 'Shemá Yisrael: Adonai Ejad (Uno)', rtl: true });
+  }
+  if (id === 'tema-heb-bendiciones') {
+    return buildVisualCardRecipe({ theme: 'heb', badge: 'BERAJOT Y FRASES DE TORÁ', title: 'בָּרוּךְ אַתָּה ה׳', left: 'Shabat Shalom!', right: 'Jazak Ve’ematz!', footer: 'Esfuérzate y sé valiente — Josué 1:9', rtl: true });
+  }
+
+  // ---- Parashá Semanal (54 porciones automáticas desde parashaCycleData) ----
+  if (id.startsWith('parasha-')) {
+    const p = getParashaById(id);
+    if (p) {
+      return buildVisualCardRecipe({
+        theme: 'parasha',
+        badge: `PARASHÁ #${p.number} · ${p.bookName.toUpperCase()}`,
+        title: `${p.nameEs} · ${p.nameHe}`,
+        left: `"${p.meaningEs}"`,
+        arrow: '📜',
+        right: p.torahRef,
+        footer: `Haftará: ${p.haftaraRef} · Brit Hadashá: ${p.britHadashaRef}`
+      });
+    }
+  }
+
+  return undefined;
 }

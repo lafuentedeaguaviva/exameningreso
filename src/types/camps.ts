@@ -1,5 +1,7 @@
 export type SchoolLevel = 'SECUNDARIA_BASICA' | 'SECUNDARIA_MEDIA' | 'PREUNIVERSITARIO';
 
+export type CampsSubView = 'CAMINO' | 'CUADERNO' | 'HISTORIAL' | 'HORARIO' | 'ESCUELAS';
+
 export type CampSchoolId =
   | 'ESC_MATEMATICAS'
   | 'ESC_FISICA'

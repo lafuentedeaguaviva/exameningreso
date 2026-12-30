@@ -153,31 +153,48 @@ export class CampProgressHistoryService {
 
       if (error || !Array.isArray(data) || data.length === 0) return false;
 
-      const topicAttempts: Record<string, TopicAttemptHistoryEntry[]> = {};
-      const examAttempts: Record<string, FinalExamAttemptEntry[]> = {};
+      const localStore = readStore();
+      const topicAttempts: Record<string, TopicAttemptHistoryEntry[]> = {
+        ...localStore.topicAttempts
+      };
+      const examAttempts: Record<string, FinalExamAttemptEntry[]> = {
+        ...localStore.examAttempts
+      };
 
       for (const row of data) {
         const ts = String(row.fecha_creacion || new Date().toISOString());
         if (row.tipo === 'TEMA' && row.tema_id) {
           const tid = String(row.tema_id);
-          if (!topicAttempts[tid]) topicAttempts[tid] = [];
-          topicAttempts[tid].push({
-            topicId: tid,
-            scorePct: Number(row.nota_pct || 0),
-            exerciseCount: Number(row.total_ejercicios || 5),
-            timestampIso: ts
-          });
+          const list = topicAttempts[tid] ? [...topicAttempts[tid]] : [];
+          if (!list.some(item => item.timestampIso === ts)) {
+            list.push({
+              topicId: tid,
+              scorePct: Number(row.nota_pct || 0),
+              exerciseCount: Number(row.total_ejercicios || 5),
+              timestampIso: ts
+            });
+            list.sort(
+              (a, b) => new Date(a.timestampIso).getTime() - new Date(b.timestampIso).getTime()
+            );
+            topicAttempts[tid] = list.slice(-20);
+          }
         } else if (row.tipo === 'EXAMEN_FINAL' && row.campamento_id) {
           const cid = String(row.campamento_id);
-          if (!examAttempts[cid]) examAttempts[cid] = [];
-          examAttempts[cid].push({
-            campId: cid,
-            scorePct: Number(row.nota_pct || 0),
-            correctCount: Number(row.aciertos || 0),
-            totalCount: Number(row.total_ejercicios || 10),
-            passed: Boolean(row.aprobado),
-            timestampIso: ts
-          });
+          const list = examAttempts[cid] ? [...examAttempts[cid]] : [];
+          if (!list.some(item => item.timestampIso === ts)) {
+            list.push({
+              campId: cid,
+              scorePct: Number(row.nota_pct || 0),
+              correctCount: Number(row.aciertos || 0),
+              totalCount: Number(row.total_ejercicios || 10),
+              passed: Boolean(row.aprobado),
+              timestampIso: ts
+            });
+            list.sort(
+              (a, b) => new Date(a.timestampIso).getTime() - new Date(b.timestampIso).getTime()
+            );
+            examAttempts[cid] = list.slice(-15);
+          }
         }
       }
 

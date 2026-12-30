@@ -7,8 +7,10 @@ import {
 
 export type MathAppliedTemplateId =
   // Campamento 1: Operaciones Básicas (Suma, Resta, Multiplicación y División)
+  | 'BAS_VALOR_POSICIONAL'
   | 'BAS_SUMA_LLEVADAS'
   | 'BAS_RESTA_PRESTAMO'
+  | 'BAS_RESTA_CEROS'
   | 'BAS_PROBLEMAS_SUMA_RESTA'
   | 'BAS_MULTIPLICACION'
   | 'BAS_DIVISION_RESIDUO'
@@ -87,7 +89,16 @@ export type MathAppliedTemplateId =
   | 'ALG_MULT_DIV_MONOMIOS'
   | 'EST_FRECUENCIAS_RANGO'
   | 'FUN_DOMINIO_EVALUACION'
-  | 'FUN_PROPIEDADES_LOGARITMOS';
+  | 'FUN_PROPIEDADES_LOGARITMOS'
+  | 'FAC_AGRUPACION'
+  | 'FAC_TCP'
+  | 'FAC_SUMA_DIF_CUBOS'
+  | 'FAC_RUFFINI'
+  | 'TRIG1_CATETOS_HIPOTENUSA'
+  | 'TRIG2_RECIPROCAS_REDUCCION'
+  | 'FUN_EXPONENCIAL'
+  | 'LOG_CAMBIO_BASE'
+  | 'LOG_ECUACIONES';
 
 export interface GeneratedMathAppliedOption {
   readonly id: string;
@@ -186,10 +197,14 @@ export class MathAppliedCampGeneratorService {
     const uid = `mat-app-${templateId.toLowerCase()}-${Date.now()}-${index}-${randInt(100, 999)}`;
 
     switch (templateId) {
+      case 'BAS_VALOR_POSICIONAL':
+        return this.buildBasValorPosicional(uid);
       case 'BAS_SUMA_LLEVADAS':
         return this.buildBasSumaLlevadas(uid);
       case 'BAS_RESTA_PRESTAMO':
         return this.buildBasRestaPrestamo(uid);
+      case 'BAS_RESTA_CEROS':
+        return this.buildBasRestaCeros(uid);
       case 'BAS_PROBLEMAS_SUMA_RESTA':
         return this.buildBasProblemasSumaResta(uid);
       case 'BAS_MULTIPLICACION':
@@ -330,10 +345,140 @@ export class MathAppliedCampGeneratorService {
         return this.buildFunDominioEvaluacion(uid);
       case 'FUN_PROPIEDADES_LOGARITMOS':
         return this.buildFunPropiedadesLogaritmos(uid);
+      case 'FAC_AGRUPACION':
+        return this.buildFacAgrupacion(uid);
+      case 'FAC_TCP':
+        return this.buildFacTcp(uid);
+      case 'FAC_SUMA_DIF_CUBOS':
+        return this.buildFacSumaDifCubos(uid);
+      case 'FAC_RUFFINI':
+        return this.buildFacRuffini(uid);
+      case 'TRIG1_CATETOS_HIPOTENUSA':
+        return this.buildTrig1CatetosHipotenusa(uid);
+      case 'TRIG2_RECIPROCAS_REDUCCION':
+        return this.buildTrig2ReciprocasReduccion(uid);
+      case 'FUN_EXPONENCIAL':
+        return this.buildFunExponencial(uid);
+      case 'LOG_CAMBIO_BASE':
+        return this.buildLogCambioBase(uid);
+      case 'LOG_ECUACIONES':
+        return this.buildLogEcuaciones(uid);
     }
   }
 
   // ==================== CAMPAMENTO 1: OPERACIONES BÁSICAS (+, −, ×, ÷) ====================
+
+  private static buildBasValorPosicional(uid: string): GeneratedMathAppliedQuestion {
+    const mode = pickOne(['VALOR_RELATIVO', 'DESCOMPOSICION', 'COMPOSICION_CEROS', 'COMPARAR'] as const);
+
+    if (mode === 'VALOR_RELATIVO') {
+      const c = randInt(2, 9);
+      const d = randInt(1, 8);
+      const u = randInt(1, 9);
+      const num = c * 100 + d * 10 + u;
+      const askHundreds = randInt(0, 1) === 0;
+      const digit = askHundreds ? c : d;
+      const posName = askHundreds ? 'centenas (C)' : 'decenas (D)';
+      const relVal = askHundreds ? c * 100 : d * 10;
+      const wrong1 = digit;
+      const wrong2 = askHundreds ? c * 10 : d * 100;
+      const wrong3 = relVal + u;
+
+      return {
+        id: uid,
+        templateId: 'BAS_VALOR_POSICIONAL',
+        questionLatex: `En el número **$${num}$**, ¿cuál es el **valor relativo** (cuánto vale por su posición) del dígito **$${digit}$**?`,
+        options: shuffleChoices(
+          [
+            { text: `$${relVal}$`, isCorrect: true, explanation: `Correcto: el dígito $${digit}$ está en la columna de las ${posName}, por eso vale $${relVal}$.` },
+            { text: `$${wrong1}$`, isCorrect: false, explanation: `$${wrong1}$ es su valor absoluto (el dígito solo), no su valor según la columna que ocupa.` },
+            { text: `$${wrong2}$`, isCorrect: false, explanation: `Confundiste la columna: $${digit}$ está en ${posName}.` },
+            { text: `$${wrong3}$`, isCorrect: false, explanation: `Solo preguntamos por el dígito $${digit}$, sin sumarle las unidades ($${u}$).` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Ubicamos el número $${num}$ en la tabla de valor posicional de derecha a izquierda: **U = $${u}$**, **D = $${d}$**, **C = $${c}$**.\n2. Buscamos la columna del dígito **$${digit}$**: está en las **${posName}**.\n3. Como cada ${askHundreds ? 'centena vale $100$' : 'decena vale $10$'}, multiplicamos: $${digit} \\times ${askHundreds ? 100 : 10} = ${relVal}$.`,
+        goldenRule: 'Valor absoluto = el dígito solo · Valor relativo = el dígito multiplicado por el valor de su columna (1, 10, 100, 1000).',
+        lifelineHint: `Cuenta las columnas desde la derecha (U, D, C) hasta llegar al dígito ${digit}.`
+      };
+    }
+
+    if (mode === 'DESCOMPOSICION') {
+      const c = randInt(2, 9);
+      const d = randInt(1, 9);
+      const u = randInt(1, 9);
+      const num = c * 100 + d * 10 + u;
+      return {
+        id: uid,
+        templateId: 'BAS_VALOR_POSICIONAL',
+        questionLatex: `¿Cuál es la **descomposición aditiva** correcta del número **$${num}$**?`,
+        options: shuffleChoices(
+          [
+            { text: `$${c * 100} + ${d * 10} + ${u}$`, isCorrect: true, explanation: `Correcto: $${c}$ C ($${c * 100}$) + $${d}$ D ($${d * 10}$) + $${u}$ U ($${u}$) = $${num}$.` },
+            { text: `$${c} + ${d} + ${u}$`, isCorrect: false, explanation: `Sumaste los dígitos sueltos ($${c + d + u}$) sin respetar su posición.` },
+            { text: `$${c * 100} + ${d} + ${u * 10}$`, isCorrect: false, explanation: `Intercambiaste las decenas ($${d * 10}$) con las unidades ($${u}$).` },
+            { text: `$${c * 10} + ${d * 10} + ${u}$`, isCorrect: false, explanation: `La primera cifra ($${c}$) está en centenas ($\\times 100$), no en decenas ($\\times 10$).` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Separamos $${num}$ por columnas de izquierda a derecha:\n2. **$${c}$ Centenas** $= ${c} \\times 100 = ${c * 100}$.\n3. **$${d}$ Decenas** $= ${d} \\times 10 = ${d * 10}$.\n4. **$${u}$ Unidades** $= ${u}$.\n5. Sumamos: $${c * 100} + ${d * 10} + ${u} = ${num}$.`,
+        goldenRule: 'Para descomponer un número, convierte cada dígito a su valor en unidades según su columna (C×100, D×10, U×1).',
+        lifelineHint: `Empieza por el ${c} (centenas = ${c * 100}) y sigue con decenas y unidades.`
+      };
+    }
+
+    if (mode === 'COMPOSICION_CEROS') {
+      const dm = randInt(1, 6);
+      const um = randInt(2, 9);
+      const d = randInt(1, 9);
+      const u = randInt(1, 9);
+      const ans = dm * 10000 + um * 1000 + d * 10 + u;
+      const trapNoZero = Number(`${dm}${um}${d}${u}`);
+      const trapEndZero = dm * 10000 + um * 1000 + d * 100 + u;
+      const trapSwap = dm * 10000 + um * 1000 + u * 10 + d;
+
+      return {
+        id: uid,
+        templateId: 'BAS_VALOR_POSICIONAL',
+        questionLatex: `Escribe el número que corresponde a: **$${dm}\\text{ DM} + ${um}\\text{ UM} + 0\\text{ C} + ${d}\\text{ D} + ${u}\\text{ U}$**`,
+        options: shuffleChoices(
+          [
+            { text: `$${ans}$`, isCorrect: true, explanation: `Correcto: manteniendo el $0$ en las centenas (C) se forma $${ans}$.` },
+            { text: `$${trapNoZero}$`, isCorrect: false, explanation: `Borraste el $0$ de las centenas y el número bajó a 4 cifras ($${trapNoZero}$). ¡El cero guarda el lugar!` },
+            { text: `$${trapEndZero}$`, isCorrect: false, explanation: `Pusiste el $${d}$ en las centenas en lugar de las decenas.` },
+            { text: `$${trapSwap}$`, isCorrect: false, explanation: `Invertiste las decenas ($${d}$) y las unidades ($${u}$).` }
+          ],
+          uid
+        ),
+        stepByStepSolution: `1. Dibujamos las 5 casillas de la tabla de valor posicional: **DM | UM | C | D | U**.\n2. Colocamos cada dígito en su casilla: **${dm} | ${um} | 0 | ${d} | ${u}**.\n3. El **$0$** en las centenas es obligatorio para guardar la posición vacía.\n4. Al unir las 5 cifras leemos: **$${ans}$**.`,
+        goldenRule: 'Nunca borres un 0 intermedio: cada columna vacía lleva 0 para que las cifras mayores no pierdan su valor.',
+        lifelineHint: 'Dibuja 5 casillas (DM, UM, C, D, U) y pon un 0 en la casilla de las centenas (C).'
+      };
+    }
+
+    // COMPARAR
+    const a = 3005;
+    const b = 3050;
+    const c = 3500;
+    const d = 305;
+    return {
+      id: uid,
+      templateId: 'BAS_VALOR_POSICIONAL',
+      questionLatex: `¿Cuál de estos números con ceros es **el MAYOR**?`,
+      options: shuffleChoices(
+        [
+          { text: `$${c}$`, isCorrect: true, explanation: `Correcto: ambos tienen $3$ UM, pero $${c}$ tiene $5$ centenas ($500$), mientras que $${b}$ y $${a}$ tienen $0$ centenas.` },
+          { text: `$${b}$`, isCorrect: false, explanation: `$${b}$ tiene $0$ centenas y $5$ decenas ($50$), que es menor que $5$ centenas ($500$).` },
+          { text: `$${a}$`, isCorrect: false, explanation: `$${a}$ tiene $0$ centenas y $0$ decenas; solo tiene $5$ unidades.` },
+          { text: `$${d}$`, isCorrect: false, explanation: `$${d}$ solo tiene $3$ cifras (no llega a unidades de mil).` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Primero contamos cuántas cifras tiene cada número: $${d}$ tiene solo 3 cifras, así que es el menor.\n2. Comparamos los de 4 cifras empezando por la columna más alta (**UM**): todos empiezan con $3$ ($3000$).\n3. Pasamos a las **Centenas (C)**: $${c}$ tiene **$5$ centenas ($500$)**, mientras que $${b}$ y $${a}$ tienen $0$ centenas.\n4. Por lo tanto, el mayor es **$${c}$**.`,
+      goldenRule: 'Para comparar números, primero gana el que tenga más cifras; si empatan, compara de izquierda a derecha columna por columna.',
+      lifelineHint: 'Compara primero la columna de la izquierda (UM) y luego las centenas (C).'
+    };
+  }
 
   private static buildBasSumaLlevadas(uid: string): GeneratedMathAppliedQuestion {
     const a = randInt(148, 489);
@@ -342,6 +487,18 @@ export class MathAppliedCampGeneratorService {
     const trapNoCarry = ans - 10;
     const trapExtraCarry = ans + 10;
     const trapMinus = Math.abs(a - b);
+
+    const uA = a % 10;
+    const uB = b % 10;
+    const sumU = uA + uB;
+    const carry1 = Math.floor(sumU / 10);
+    const dA = Math.floor(a / 10) % 10;
+    const dB = Math.floor(b / 10) % 10;
+    const sumD = dA + dB + carry1;
+    const carry2 = Math.floor(sumD / 10);
+    const cA = Math.floor(a / 100);
+    const cB = Math.floor(b / 100);
+    const sumC = cA + cB + carry2;
 
     return {
       id: uid,
@@ -353,12 +510,12 @@ export class MathAppliedCampGeneratorService {
           {
             text: `$${ans}$`,
             isCorrect: true,
-            explanation: `Correcto: sumando unidades, decenas y centenas con sus llevadas obtenemos $${ans}$.`
+            explanation: `Correcto: unidades $${uA}+${uB}=${sumU}$ (llevas $${carry1}$), decenas $${dA}+${dB}+${carry1}=${sumD}$ (llevas $${carry2}$) y centenas $${cA}+${cB}+${carry2}=${sumC}$ → $${ans}$.`
           },
           {
             text: `$${trapNoCarry}$`,
             isCorrect: false,
-            explanation: `Olvidaste sumar 1 decena que llevabas de las unidades.`
+            explanation: `Olvidaste sumar el $+1$ que llevabas de la columna de las unidades.`
           },
           {
             text: `$${trapExtraCarry}$`,
@@ -373,13 +530,68 @@ export class MathAppliedCampGeneratorService {
         ],
         uid
       ),
-      stepByStepSolution: `1. Suma unidades con unidades (si pasa de 9, anota la unidad y lleva 1 a las decenas).\n2. Suma decenas + lo que llevabas.\n3. Suma centenas + lo que llevabas → $${a} + ${b} = ${ans}$.`,
-      goldenRule: 'Siempre empieza sumando por la derecha (unidades) y nunca olvides anotar el 1 que llevas arriba.',
-      lifelineHint: 'Abre el ✏️ Borrador y coloca los números uno debajo del otro alineados a la derecha.'
+      stepByStepSolution: `1. **Unidades (derecha):** $${uA} + ${uB} = ${sumU}$. Dejamos el **$${sumU % 10}$** abajo y subimos **$+${carry1}$** a las decenas.\n2. **Decenas (centro):** $${dA} + ${dB} + ${carry1}\\text{ (que llevamos)} = ${sumD}$. Dejamos el **$${sumD % 10}$** abajo y subimos **$+${carry2}$** a las centenas.\n3. **Centenas (izquierda):** $${cA} + ${cB} + ${carry2}\\text{ (que llevamos)} = ${sumC}$.\n4. **Resultado final:** $${a} + ${b} = ${ans}$.`,
+      goldenRule: 'Siempre empieza sumando por la derecha (unidades) y nunca olvides anotar el +1 que llevas arriba.',
+      lifelineHint: `Empieza por la derecha sumando $${uA} + ${uB} = ${sumU}$. ¿Qué dígito queda abajo y qué número sube?`
     };
   }
 
   private static buildBasRestaPrestamo(uid: string): GeneratedMathAppliedQuestion {
+    const pairs: ReadonlyArray<readonly [number, number]> = [
+      [432, 158],
+      [524, 167],
+      [641, 275],
+      [713, 248],
+      [825, 369],
+      [912, 456],
+      [543, 187],
+      [634, 259],
+      [721, 346],
+      [842, 478]
+    ];
+    const [minuend, subtrahend] = pickOne(pairs);
+    const ans = minuend - subtrahend;
+    const trapNoBorrowDec = ans + 10;
+    const trapNoBorrowCent = ans + 100;
+    const trapAdd = minuend + subtrahend;
+
+    return {
+      id: uid,
+      templateId: 'BAS_RESTA_PRESTAMO',
+      questionLatex: `Resuelve esta **resta vertical** pidiendo prestado 1 al vecino cuando el de arriba es menor:`,
+      diagramImageUrl: buildColumnMathRecipe(minuend, subtrahend, '-', { showAnswer: false }),
+      options: shuffleChoices(
+        [
+          {
+            text: `$${ans}$`,
+            isCorrect: true,
+            explanation: `Correcto: $${minuend} - ${subtrahend} = ${ans}$ (comprobación: $${ans} + ${subtrahend} = ${minuend}$).`
+          },
+          {
+            text: `$${trapNoBorrowDec}$`,
+            isCorrect: false,
+            explanation: `Olvidaste restarle 1 a las decenas después de prestar a las unidades.`
+          },
+          {
+            text: `$${trapNoBorrowCent}$`,
+            isCorrect: false,
+            explanation: `Olvidaste descontar el 1 que prestó la centena.`
+          },
+          {
+            text: `$${trapAdd}$`,
+            isCorrect: false,
+            explanation: `Sumaste ambos números en lugar de restarlos.`
+          }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Empieza por las unidades: como el dígito de arriba es menor, pide 1 prestado a las decenas (+10).\n2. Recuerda bajar en 1 al vecino que prestó antes de restar la siguiente columna.\n3. Resultado: $${ans}$ (verifica: $${ans} + ${subtrahend} = ${minuend}$).`,
+      goldenRule: 'El vecino de la izquierda presta 1 (baja −1) y tu columna recibe +10.',
+      lifelineHint: `Resta columna por columna de derecha a izquierda y comprueba sumando tu respuesta + ${subtrahend}.`
+    };
+  }
+
+  private static buildBasRestaCeros(uid: string): GeneratedMathAppliedQuestion {
     const minuend = pickOne([400, 500, 600, 700, 800, 1000]);
     const subtrahend = randInt(124, minuend - 115);
     const ans = minuend - subtrahend;
@@ -389,8 +601,8 @@ export class MathAppliedCampGeneratorService {
 
     return {
       id: uid,
-      templateId: 'BAS_RESTA_PRESTAMO',
-      questionLatex: `Resuelve esta **resta vertical** (usa el Truco Ninja: resta 1 a ambos números):`,
+      templateId: 'BAS_RESTA_CEROS',
+      questionLatex: `Resuelve esta **resta vertical con ceros** (usa el Truco Ninja: resta 1 a ambos números):`,
       diagramImageUrl: buildColumnMathRecipe(minuend, subtrahend, '-', { showAnswer: false }),
       options: shuffleChoices(
         [
@@ -729,87 +941,45 @@ export class MathAppliedCampGeneratorService {
   }
 
   private static buildDecMultDiv(uid: string): GeneratedMathAppliedQuestion {
-    const isMult = randInt(0, 1) === 1;
-    if (isMult) {
-      const a = pickOne([0.4, 0.6, 0.8, 1.2, 1.5, 2.5]);
-      const b = pickOne([0.2, 0.3, 0.5, 0.4]);
-      const ans = Number((a * b).toFixed(2));
-      const trapCommaRight = Number((ans * 10).toFixed(2));
-      const trapCommaLeft = Number((ans / 10).toFixed(3));
-      const trapSum = Number((a + b).toFixed(2));
-
-      return {
-        id: uid,
-        templateId: 'DEC_MULT_DIV',
-        questionLatex: `Resuelve la multiplicación de decimales:\n$$${a} \\times ${b}$$`,
-        options: shuffleChoices(
-          [
-            {
-              text: `$${formatNum(ans, 2)}$`,
-              isCorrect: true,
-              explanation: `Correcto: multiplicamos como enteros y contamos 2 lugares decimales en total → $${formatNum(ans, 2)}$.`
-            },
-            {
-              text: `$${formatNum(trapCommaRight, 2)}$`,
-              isCorrect: false,
-              explanation: `Olvidaste contar una cifra decimal: ambos factores tienen 1 decimal ($1 + 1 = 2$ decimales).`
-            },
-            {
-              text: `$${formatNum(trapCommaLeft, 3)}$`,
-              isCorrect: false,
-              explanation: `Corriste la coma un lugar de más hacia la izquierda.`
-            },
-            {
-              text: `$${formatNum(trapSum, 2)}$`,
-              isCorrect: false,
-              explanation: `Sumaste los números en lugar de multiplicarlos.`
-            }
-          ],
-          uid
-        ),
-        stepByStepSolution: `1. Multiplicamos ignorando la coma: $${Math.round(a * 10)} \\times ${Math.round(b * 10)} = ${Math.round(a * 10) * Math.round(b * 10)}$.\n2. Contamos decimales: $1 + 1 = 2$ lugares.\n3. Colocamos la coma: $${formatNum(ans, 2)}$.`,
-        goldenRule: 'Multiplica como enteros y al final suma la cantidad de cifras decimales de ambos factores.',
-        lifelineHint: `Multiplica ${Math.round(a * 10)} × ${Math.round(b * 10)} y luego corre la coma 2 lugares a la izquierda.`
-      };
-    }
-
-    // División con divisor decimal exacto
-    const divisor = pickOne([0.2, 0.4, 0.5, 0.25]);
-    const quotient = pickOne([6, 8, 12, 15, 20]);
-    const dividend = Number((divisor * quotient).toFixed(2));
+    const a = pickOne([0.4, 0.6, 0.7, 0.8, 1.2, 1.4, 1.5, 2.3, 2.5, 3.2]);
+    const b = pickOne([0.2, 0.3, 0.4, 0.5, 0.6]);
+    const ans = Number((a * b).toFixed(2));
+    const trapCommaRight = Number((ans * 10).toFixed(2));
+    const trapCommaLeft = Number((ans / 10).toFixed(3));
+    const trapSum = Number((a + b).toFixed(2));
 
     return {
       id: uid,
       templateId: 'DEC_MULT_DIV',
-      questionLatex: `Resuelve la división con divisor decimal:\n$$${formatNum(dividend, 2)} \\div ${divisor}$$`,
+      questionLatex: `Resuelve la multiplicación de decimales (cuenta las cifras decimales al final):\n$$${a} \\times ${b}$$`,
       options: shuffleChoices(
         [
           {
-            text: `$${quotient}$`,
+            text: `$${formatNum(ans, 2)}$`,
             isCorrect: true,
-            explanation: `Correcto: multiplicando ambos por 100 (o 10), eliminamos la coma del divisor y obtenemos $${quotient}$.`
+            explanation: `Correcto: multiplicamos como enteros ($${Math.round(a * 10)} \\times ${Math.round(b * 10)} = ${Math.round(a * 10) * Math.round(b * 10)}$) y contamos 2 lugares decimales → $${formatNum(ans, 2)}$.`
           },
           {
-            text: `$${formatNum(quotient / 10, 2)}$`,
+            text: `$${formatNum(trapCommaRight, 2)}$`,
             isCorrect: false,
-            explanation: `Al dividir entre un número menor que 1 (como $${divisor}$), el resultado se hace MÁS GRANDE, no más pequeño.`
+            explanation: `Olvidaste contar una cifra decimal: ambos factores tienen 1 decimal ($1 + 1 = 2$ decimales).`
           },
           {
-            text: `$${quotient * 10}$`,
+            text: `$${formatNum(trapCommaLeft, 3)}$`,
             isCorrect: false,
-            explanation: `Multiplicaste el dividendo por 10 una vez de más.`
+            explanation: `Corriste la coma un lugar de más hacia la izquierda.`
           },
           {
-            text: `$${formatNum(dividend * divisor, 2)}$`,
+            text: `$${formatNum(trapSum, 2)}$`,
             isCorrect: false,
-            explanation: `Multiplicaste en lugar de dividir.`
+            explanation: `Sumaste los números en lugar de multiplicarlos.`
           }
         ],
         uid
       ),
-      stepByStepSolution: `1. Eliminamos la coma del divisor corriendo ambos números los mismos lugares a la derecha.\n2. Verificamos: $${quotient} \\times ${divisor} = ${formatNum(dividend, 2)}$.\n3. Resultado: $${quotient}$.`,
-      goldenRule: 'Para dividir entre un decimal, corre la coma a la derecha en AMBOS números la misma cantidad de lugares.',
-      lifelineHint: `Piensa: ¿qué número multiplicado por ${divisor} te da ${formatNum(dividend, 2)}?`
+      stepByStepSolution: `1. Multiplicamos ignorando la coma: $${Math.round(a * 10)} \\times ${Math.round(b * 10)} = ${Math.round(a * 10) * Math.round(b * 10)}$.\n2. Contamos decimales: $1 + 1 = 2$ lugares.\n3. Colocamos la coma: $${formatNum(ans, 2)}$.`,
+      goldenRule: 'Multiplica como enteros y al final suma la cantidad de cifras decimales de ambos factores.',
+      lifelineHint: `Multiplica ${Math.round(a * 10)} × ${Math.round(b * 10)} y luego corre la coma 2 lugares a la izquierda.`
     };
   }
 
@@ -825,9 +995,10 @@ export class MathAppliedCampGeneratorService {
       { frac: '3/10', dec: '0.30', pct: 30 }
     ];
     const item = pickOne(bank);
-    const wrongPct1 = Math.max(5, 100 - item.pct);
+    const wrongPct1 = item.pct === 50 ? 20 : Math.max(5, 100 - item.pct);
     const wrongPct2 = Math.min(95, item.pct + 10);
-    const wrongPct3 = Math.max(5, Math.round(item.pct / 2));
+    const rawWrong3 = Math.max(5, Math.round(item.pct / 2));
+    const wrongPct3 = rawWrong3 === wrongPct1 || rawWrong3 === wrongPct2 ? item.pct - 5 : rawWrong3;
 
     return {
       id: uid,
@@ -1102,11 +1273,23 @@ export class MathAppliedCampGeneratorService {
   // ==================== CAMPAMENTO 7: REGLA DE TRES Y PROPORCIONALIDAD ====================
 
   private static buildR3RazonesProporciones(uid: string): GeneratedMathAppliedQuestion {
-    const a = pickOne([2, 3, 4, 5]);
-    const b = pickOne([3, 5, 7, 8]);
-    const k = pickOne([2, 3, 4, 5]);
+    const ratioPairs: ReadonlyArray<readonly [number, number]> = [
+      [2, 3],
+      [2, 5],
+      [3, 4],
+      [3, 5],
+      [3, 7],
+      [4, 5],
+      [4, 7],
+      [5, 8]
+    ];
+    const [a, b] = pickOne(ratioPairs);
+    const k = pickOne([2, 3, 4, 5].filter(v => v !== a));
     const c = a * k;
     const x = b * k;
+    const trapAdd = b + (c - a);
+    const trapProd = a * b !== x && a * b !== trapAdd ? a * b : x + b;
+    const trapOff = x - b !== trapAdd && x - b !== trapProd && x - b > 0 ? x - b : x + a;
 
     return {
       id: uid,
@@ -1120,17 +1303,17 @@ export class MathAppliedCampGeneratorService {
             explanation: `Correcto: multiplicando en cruz, $${a}x = ${b} \\times ${c} \\Rightarrow x = \\frac{${b * c}}{${a}} = ${x}$.`
           },
           {
-            text: `$x = ${b + (c - a)}$`,
+            text: `$x = ${trapAdd}$`,
             isCorrect: false,
             explanation: `Trampa clásica: en proporciones se MULTIPLICA por el mismo factor ($\\times ${k}$), NO se suma la diferencia.`
           },
           {
-            text: `$x = ${a * b}$`,
+            text: `$x = ${trapProd}$`,
             isCorrect: false,
-            explanation: `Multiplicaste numerador y denominador de la misma fracción.`
+            explanation: `Revisa el producto cruzado: $${a} \\cdot x = ${b} \\cdot ${c}$.`
           },
           {
-            text: `$x = ${Math.max(1, x - b)}$`,
+            text: `$x = ${trapOff}$`,
             isCorrect: false,
             explanation: `Revisa el factor de amplificación: $${c} \\div ${a} = ${k}$.`
           }
@@ -1453,33 +1636,40 @@ export class MathAppliedCampGeneratorService {
 
   private static buildAlgTerminosSemejantes(uid: string): GeneratedMathAppliedQuestion {
     const a = randInt(3, 8);
-    const b = randInt(2, 6);
+    const b = randInt(3, 7);
     const c = randInt(2, 7);
-    const d = randInt(1, 5);
+    const d = pickOne([1, 2, 3, 4, 5].filter(v => v !== b));
     const xRes = a + c;
     const yRes = b - d;
-    const ySign = yRes >= 0 ? `+ ${yRes}y` : `- ${Math.abs(yRes)}y`;
+    const fmtY = (val: number): string => {
+      if (val === 1) return '+ y';
+      if (val === -1) return '- y';
+      return val > 0 ? `+ ${val}y` : `- ${Math.abs(val)}y`;
+    };
+    const dTerm = d === 1 ? 'y' : `${d}y`;
+    const ySign = fmtY(yRes);
+    const xDiff = a - c === 0 ? a + 1 : a - c;
     return {
       id: uid,
       templateId: 'ALG_TERMINOS_SEMEJANTES',
-      questionLatex: `Reduce términos semejantes:\n$$(${a}x + ${b}y) + (${c}x - ${d}y)$$`,
+      questionLatex: `Reduce términos semejantes:\n$$(${a}x + ${b}y) + (${c}x - ${dTerm})$$`,
       options: shuffleChoices(
         [
           { text: `$${xRes}x ${ySign}$`, isCorrect: true, explanation: `Correcto: sumamos $x$ con $x$ ($${a}+${c}=${xRes}$) y $y$ con $y$ ($${b}-${d}=${yRes}$).` },
           { text: `$${xRes + yRes}xy$`, isCorrect: false, explanation: `Nunca puedes mezclar $x$ con $y$ en una suma algebraica.` },
           { text: `$${xRes}x + ${b + d}y$`, isCorrect: false, explanation: `Sumaste los coeficientes de $y$ en vez de restar $${b} - ${d}$.` },
-          { text: `$${a - c}x ${ySign}$`, isCorrect: false, explanation: `Restaste las $x$ en vez de sumar $${a} + ${c}$.` }
+          { text: `$${xDiff}x ${ySign}$`, isCorrect: false, explanation: `Restaste las $x$ en vez de sumar $${a} + ${c}$.` }
         ],
         uid
       ),
-      stepByStepSolution: `1. Agrupamos las $x$: $${a}x + ${c}x = ${xRes}x$.\n2. Agrupamos las $y$: $${b}y - ${d}y = ${yRes}y$.\n3. Resultado: $${xRes}x ${ySign}$.`,
+      stepByStepSolution: `1. Agrupamos las $x$: $${a}x + ${c}x = ${xRes}x$.\n2. Agrupamos las $y$: $${b}y - ${dTerm} = ${yRes === 1 ? 'y' : yRes === -1 ? '-y' : `${yRes}y`}$.\n3. Resultado: $${xRes}x ${ySign}$.`,
       goldenRule: 'Solo puedes sumar o restar términos con la MISMA letra y el MISMO exponente (manzanas con manzanas).',
       lifelineHint: 'Suma por separado los números que acompañan a x y los que acompañan a y.'
     };
   }
 
   private static buildAlgProductosNotables(uid: string): GeneratedMathAppliedQuestion {
-    const k = pickOne([2, 3, 4, 5, 6]);
+    const k = pickOne([3, 4, 5, 6, 7]);
     return {
       id: uid,
       templateId: 'ALG_PRODUCTOS_NOTABLES',
@@ -1595,8 +1785,11 @@ export class MathAppliedCampGeneratorService {
   }
 
   private static buildGeo3dPrismasCubos(uid: string): GeneratedMathAppliedQuestion {
-    const a = pickOne([3, 4, 5, 6]);
+    const a = pickOne([2, 3, 4, 5, 7]);
     const vol = a * a * a;
+    const trapFace = a * a;
+    const trapSurf = 6 * a * a;
+    const trapLin = 3 * a !== trapFace ? 3 * a : 4 * a;
     return {
       id: uid,
       templateId: 'GEO3D_PRISMAS_CUBOS',
@@ -1604,9 +1797,9 @@ export class MathAppliedCampGeneratorService {
       options: shuffleChoices(
         [
           { text: `$${vol}\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3$.` },
-          { text: `$${a * a}\\text{ cm}^3$`, isCorrect: false, explanation: `$${a}^2 = ${a * a}$ es el área de UNA cara, no el volumen 3D.` },
-          { text: `$${6 * a * a}\\text{ cm}^3$`, isCorrect: false, explanation: `$6a^2$ es el área superficial total, no el volumen.` },
-          { text: `$${3 * a}\\text{ cm}^3$`, isCorrect: false, explanation: `Multiplicaste por 3 en vez de elevar al cubo ($${a}\\times ${a}\\times ${a}$).` }
+          { text: `$${trapFace}\\text{ cm}^3$`, isCorrect: false, explanation: `$${a}^2 = ${trapFace}$ es el área de UNA cara, no el volumen 3D.` },
+          { text: `$${trapSurf}\\text{ cm}^3$`, isCorrect: false, explanation: `$6a^2$ es el área superficial total, no el volumen.` },
+          { text: `$${trapLin}\\text{ cm}^3$`, isCorrect: false, explanation: `Multiplicaste linealmente en vez de elevar al cubo ($${a}\\times ${a}\\times ${a}$).` }
         ],
         uid
       ),
@@ -1617,9 +1810,12 @@ export class MathAppliedCampGeneratorService {
   }
 
   private static buildGeo3dConoEsfera(uid: string): GeneratedMathAppliedQuestion {
-    const r = pickOne([3, 6]);
-    const h = pickOne([4, 5, 7]);
+    const r = pickOne([3, 6, 9]);
+    const h = pickOne([4, 5, 7, 8]);
     const volCoef = (r * r * h) / 3;
+    const cylCoef = r * r * h;
+    const trap1 = r * h !== volCoef ? r * h : 2 * volCoef;
+    const trap2 = 2 * volCoef !== trap1 ? 2 * volCoef : volCoef + h;
     return {
       id: uid,
       templateId: 'GEO3D_CONO_ESFERA',
@@ -1627,9 +1823,9 @@ export class MathAppliedCampGeneratorService {
       options: shuffleChoices(
         [
           { text: `$${volCoef}\\pi\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V_{\\text{cono}} = \\frac{1}{3}\\pi r^2 h = \\frac{1}{3}\\pi(${r}^2)(${h}) = ${volCoef}\\pi$.` },
-          { text: `$${r * r * h}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste dividir entre 3 (ese es el volumen del cilindro).` },
-          { text: `$${r * h}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Olvidaste elevar el radio al cuadrado ($r^2$).` },
-          { text: `$${volCoef * 2}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa la fórmula del cono: lleva factor $\\frac{1}{3}$.` }
+          { text: `$${cylCoef}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste dividir entre 3 (ese es el volumen del cilindro).` },
+          { text: `$${trap1}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Olvidaste elevar el radio al cuadrado ($r^2$) o aplicar el factor $\\frac{1}{3}$.` },
+          { text: `$${trap2}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa la fórmula del cono: lleva factor $\\frac{1}{3}$.` }
         ],
         uid
       ),
@@ -1642,7 +1838,11 @@ export class MathAppliedCampGeneratorService {
   private static buildTrig2IdentidadPitagorica(uid: string): GeneratedMathAppliedQuestion {
     const bank = [
       { given: '\\sin\\theta = \\frac{3}{5}', ask: '\\cos\\theta', ans: '\\frac{4}{5}', t1: '\\frac{2}{5}', t2: '\\frac{3}{4}', t3: '\\frac{5}{4}', step: '\\cos\\theta = \\sqrt{1 - (3/5)^2} = \\sqrt{16/25} = 4/5.' },
-      { given: '\\cos\\theta = \\frac{5}{13}', ask: '\\sin\\theta', ans: '\\frac{12}{13}', t1: '\\frac{8}{13}', t2: '\\frac{5}{12}', t3: '\\frac{13}{12}', step: '\\sin\\theta = \\sqrt{1 - (5/13)^2} = \\sqrt{144/169} = 12/13.' }
+      { given: '\\cos\\theta = \\frac{4}{5}', ask: '\\sin\\theta', ans: '\\frac{3}{5}', t1: '\\frac{1}{5}', t2: '\\frac{4}{3}', t3: '\\frac{5}{3}', step: '\\sin\\theta = \\sqrt{1 - (4/5)^2} = \\sqrt{9/25} = 3/5.' },
+      { given: '\\cos\\theta = \\frac{5}{13}', ask: '\\sin\\theta', ans: '\\frac{12}{13}', t1: '\\frac{8}{13}', t2: '\\frac{5}{12}', t3: '\\frac{13}{12}', step: '\\sin\\theta = \\sqrt{1 - (5/13)^2} = \\sqrt{144/169} = 12/13.' },
+      { given: '\\sin\\theta = \\frac{12}{13}', ask: '\\cos\\theta', ans: '\\frac{5}{13}', t1: '\\frac{1}{13}', t2: '\\frac{12}{5}', t3: '\\frac{13}{5}', step: '\\cos\\theta = \\sqrt{1 - (12/13)^2} = \\sqrt{25/169} = 5/13.' },
+      { given: '\\sin\\theta = \\frac{8}{17}', ask: '\\cos\\theta', ans: '\\frac{15}{17}', t1: '\\frac{9}{17}', t2: '\\frac{8}{15}', t3: '\\frac{17}{15}', step: '\\cos\\theta = \\sqrt{1 - (8/17)^2} = \\sqrt{225/289} = 15/17.' },
+      { given: '\\cos\\theta = \\frac{7}{25}', ask: '\\sin\\theta', ans: '\\frac{24}{25}', t1: '\\frac{18}{25}', t2: '\\frac{7}{24}', t3: '\\frac{25}{24}', step: '\\sin\\theta = \\sqrt{1 - (7/25)^2} = \\sqrt{576/625} = 24/25.' }
     ];
     const s = pickOne(bank);
     return {
@@ -1653,14 +1853,14 @@ export class MathAppliedCampGeneratorService {
         [
           { text: `$${s.ans}$`, isCorrect: true, explanation: `Correcto: ${s.step}` },
           { text: `$${s.t1}$`, isCorrect: false, explanation: `Restaste directo $1 - \\text{fracción}$ sin elevar al cuadrado ni sacar raíz.` },
-          { text: `$${s.t2}$`, isCorrect: false, explanation: `Ese valor corresponde a la tangente.` },
+          { text: `$${s.t2}$`, isCorrect: false, explanation: `Ese valor corresponde a una razón entre catetos (tangente/cotangente).` },
           { text: `$${s.t3}$`, isCorrect: false, explanation: `El seno y el coseno nunca pueden ser mayores que 1.` }
         ],
         uid
       ),
       stepByStepSolution: s.step,
       goldenRule: 'Identidad fundamental: $\\sin^2\\theta + \\cos^2\\theta = 1$ (Pitágoras en el círculo unitario).',
-      lifelineHint: 'Recuerda las ternas pitagóricas 3-4-5 y 5-12-13.'
+      lifelineHint: 'Recuerda las ternas pitagóricas 3-4-5, 5-12-13, 8-15-17 y 7-24-25.'
     };
   }
 
@@ -1813,39 +2013,53 @@ export class MathAppliedCampGeneratorService {
   private static buildEstMedianaModa(uid: string): GeneratedMathAppliedQuestion {
     const isModa = randInt(0, 1) === 1;
     if (isModa) {
+      const modaCases = [
+        { list: '12, 14, 13, 14, 15, 14, 12', ans: 14, d1: 12, d2: 13, d3: 15, count: 3 },
+        { list: '7, 9, 8, 7, 10, 7, 9', ans: 7, d1: 9, d2: 8, d3: 10, count: 3 },
+        { list: '20, 18, 22, 18, 19, 18, 20', ans: 18, d1: 20, d2: 19, d3: 22, count: 3 },
+        { list: '5, 6, 4, 6, 8, 6, 5', ans: 6, d1: 5, d2: 4, d3: 8, count: 3 }
+      ];
+      const c = pickOne(modaCases);
       return {
         id: uid,
         templateId: 'EST_MEDIANA_MODA',
-        questionLatex: `En las edades de un grupo de amigos: **12, 14, 13, 14, 15, 14, 12**, ¿cuál es la **Moda**?`,
+        questionLatex: `En el siguiente conjunto de datos: **${c.list}**, ¿cuál es la **Moda**?`,
         options: shuffleChoices(
           [
-            { text: `$14$`, isCorrect: true, explanation: `Correcto: el número 14 es el que MÁS veces se repite (3 veces).` },
-            { text: `$12$`, isCorrect: false, explanation: `El 12 se repite 2 veces, pero hay otro valor que se repite 3 veces.` },
-            { text: `$13$`, isCorrect: false, explanation: `El 13 solo aparece una vez.` },
-            { text: `$15$`, isCorrect: false, explanation: `15 es el valor máximo, no el más repetido.` }
+            { text: `$${c.ans}$`, isCorrect: true, explanation: `Correcto: el número ${c.ans} es el que MÁS veces se repite (${c.count} veces).` },
+            { text: `$${c.d1}$`, isCorrect: false, explanation: `El ${c.d1} se repite 2 veces, pero ${c.ans} se repite ${c.count} veces.` },
+            { text: `$${c.d2}$`, isCorrect: false, explanation: `El ${c.d2} solo aparece una vez.` },
+            { text: `$${c.d3}$`, isCorrect: false, explanation: `${c.d3} es el valor máximo, no el más repetido.` }
           ],
           uid
         ),
-        stepByStepSolution: `1. Contamos repeticiones: 14 aparece 3 veces (ganador).\n2. Moda = $14$.`,
+        stepByStepSolution: `1. Contamos repeticiones: ${c.ans} aparece ${c.count} veces (ganador).\n2. Moda = $${c.ans}$.`,
         goldenRule: 'Moda = el dato que está "de moda" (el que MÁS se repite).',
         lifelineHint: 'Cuenta cuál número aparece más veces en la lista.'
       };
     }
 
+    const medianaCases = [
+      { raw: '18, 12, 25, 14, 20', sorted: '12, 14, 18, 20, 25', ans: 18, midRaw: 25, d2: 14, d3: 20 },
+      { raw: '9, 4, 15, 7, 11', sorted: '4, 7, 9, 11, 15', ans: 9, midRaw: 15, d2: 7, d3: 11 },
+      { raw: '30, 10, 50, 20, 40', sorted: '10, 20, 30, 40, 50', ans: 30, midRaw: 50, d2: 20, d3: 40 },
+      { raw: '16, 8, 24, 12, 19', sorted: '8, 12, 16, 19, 24', ans: 16, midRaw: 24, d2: 12, d3: 19 }
+    ];
+    const m = pickOne(medianaCases);
     return {
       id: uid,
       templateId: 'EST_MEDIANA_MODA',
-      questionLatex: `Halla la **Mediana** de los datos: **18, 12, 25, 14, 20** (¡recuerda ordenarlos primero!):`,
+      questionLatex: `Halla la **Mediana** de los datos: **${m.raw}** (¡recuerda ordenarlos primero!):`,
       options: shuffleChoices(
         [
-          { text: `$18$`, isCorrect: true, explanation: `Correcto: ordenados son 12, 14, **18**, 20, 25 → el valor justo al medio es 18.` },
-          { text: `$25$`, isCorrect: false, explanation: `¡Trampa clásica! Elegiste el que estaba al medio SIN ordenar la lista primero.` },
-          { text: `$14$`, isCorrect: false, explanation: `14 queda en segundo lugar al ordenar de menor a mayor.` },
-          { text: `$20$`, isCorrect: false, explanation: `20 queda en cuarto lugar al ordenar de menor a mayor.` }
+          { text: `$${m.ans}$`, isCorrect: true, explanation: `Correcto: ordenados son ${m.sorted} → el valor justo al medio es ${m.ans}.` },
+          { text: `$${m.midRaw}$`, isCorrect: false, explanation: `¡Trampa clásica! Elegiste el que estaba al medio SIN ordenar la lista primero.` },
+          { text: `$${m.d2}$`, isCorrect: false, explanation: `${m.d2} queda en segundo lugar al ordenar de menor a mayor.` },
+          { text: `$${m.d3}$`, isCorrect: false, explanation: `${m.d3} queda en cuarto lugar al ordenar de menor a mayor.` }
         ],
         uid
       ),
-      stepByStepSolution: `1. Ordenamos de menor a mayor: $12, 14, 18, 20, 25$.\n2. El dato central (posición 3 de 5) es $18$.`,
+      stepByStepSolution: `1. Ordenamos de menor a mayor: $${m.sorted}$.\n2. El dato central (posición 3 de 5) es $${m.ans}$.`,
       goldenRule: 'Mediana = el dato del MEDIO después de ordenar de menor a mayor.',
       lifelineHint: 'Ordena los 5 números de menor a mayor y toma el tercero.'
     };
@@ -1854,7 +2068,11 @@ export class MathAppliedCampGeneratorService {
   private static buildEstProbabilidadBasica(uid: string): GeneratedMathAppliedQuestion {
     const scenarios = [
       { q: 'Lanzas un dado normal (caras 1 al 6). ¿Cuál es la probabilidad de sacar un número **par** (2, 4 o 6)?', ans: '1/2 (50%)', t1: '1/6', t2: '1/3', t3: '2/3', step: 'Hay 3 casos favorables (2, 4, 6) de 6 totales: 3/6 = 1/2 = 50%.' },
-      { q: 'En una bolsa hay **3 pelotas rojas** y **5 azules**. Si sacas 1 sin mirar, ¿cuál es la probabilidad de que sea **roja**?', ans: '3/8', t1: '3/5', t2: '5/8', t3: '1/3', step: 'Total de pelotas = 3 + 5 = 8. Probabilidad de roja = 3/8.' }
+      { q: 'En una bolsa hay **3 pelotas rojas** y **5 azules**. Si sacas 1 sin mirar, ¿cuál es la probabilidad de que sea **roja**?', ans: '3/8', t1: '3/5', t2: '5/8', t3: '1/3', step: 'Total de pelotas = 3 + 5 = 8. Probabilidad de roja = 3/8.' },
+      { q: 'En una caja hay **4 fichas verdes** y **6 amarillas**. Si sacas 1 al azar, ¿cuál es la probabilidad de sacar una **verde**?', ans: '4/10 (40%)', t1: '4/6', t2: '6/10', t3: '1/4', step: 'Total = 4 + 6 = 10 fichas. Probabilidad = 4/10 = 40%.' },
+      { q: 'Lanzas un dado normal (1 al 6). ¿Cuál es la probabilidad de sacar un número **mayor que 4** (5 o 6)?', ans: '2/6 (1/3)', t1: '4/6', t2: '1/6', t3: '3/6', step: 'Solo 5 y 6 son mayores que 4 (2 casos favorables de 6): 2/6 = 1/3.' },
+      { q: 'Una ruleta tiene **8 sectores iguales**: 2 rojos, 3 azules y 3 amarillos. ¿Cuál es la probabilidad de caer en **rojo**?', ans: '2/8 (25%)', t1: '2/6', t2: '3/8', t3: '1/2', step: 'Hay 2 sectores rojos de 8 totales: 2/8 = 1/4 = 25%.' },
+      { q: 'En un curso hay **5 niños** y **7 niñas**. Si eligen 1 representante al azar, ¿cuál es la probabilidad de que sea **niño**?', ans: '5/12', t1: '5/7', t2: '7/12', t3: '1/5', step: 'Total de estudiantes = 5 + 7 = 12. Probabilidad = 5/12.' }
     ];
     const s = pickOne(scenarios);
     return {
@@ -1949,22 +2167,46 @@ export class MathAppliedCampGeneratorService {
   }
 
   private static buildFinCompararOfertas(uid: string): GeneratedMathAppliedQuestion {
+    const offers = [
+      { item: 'jugos', qtyA: 3, unitA: 8, qtyB: 5, unitB: 7, winner: 'B' as const },
+      { item: 'cuadernos', qtyA: 4, unitA: 9, qtyB: 6, unitB: 8, winner: 'B' as const },
+      { item: 'yogures', qtyA: 2, unitA: 6, qtyB: 5, unitB: 7, winner: 'A' as const },
+      { item: 'lápices', qtyA: 6, unitA: 3, qtyB: 4, unitB: 4, winner: 'A' as const },
+      { item: 'empanadas', qtyA: 3, unitA: 7, qtyB: 6, unitB: 6, winner: 'B' as const },
+      { item: 'barras de cereal', qtyA: 4, unitA: 5, qtyB: 3, unitB: 6, winner: 'A' as const }
+    ];
+    const o = pickOne(offers);
+    const totalA = o.qtyA * o.unitA;
+    const totalB = o.qtyB * o.unitB;
+    const isB = o.winner === 'B';
     return {
       id: uid,
       templateId: 'FIN_COMPARAR_OFERTAS',
-      questionLatex: `En el mercado hay 2 ofertas del mismo jugo:\n- **Oferta A:** 3 jugos por **Bs. 24**\n- **Oferta B:** 5 jugos por **Bs. 35**\n¿Cuál oferta conviene más (es más barata por cada jugo)?`,
+      questionLatex: `En el mercado hay 2 ofertas de **${o.item}**:\n- **Oferta A:** ${o.qtyA} ${o.item} por **Bs. ${totalA}**\n- **Oferta B:** ${o.qtyB} ${o.item} por **Bs. ${totalB}**\n¿Cuál oferta conviene más (es más barata por unidad)?`,
       options: shuffleChoices(
         [
-          { text: 'Oferta B (Bs. 7 c/u)', isCorrect: true, explanation: `Correcto: Oferta A cuesta $24 \\div 3 = \\text{Bs. } 8$ c/u; Oferta B cuesta $35 \\div 5 = \\text{Bs. } 7$ c/u. ¡Conviene la B!` },
-          { text: 'Oferta A (Bs. 8 c/u)', isCorrect: false, explanation: `Aunque pagas menos en total (Bs. 24), cada jugo sale a Bs. 8 (más caro que los Bs. 7 de la B).` },
-          { text: 'Cuestan exactamente igual', isCorrect: false, explanation: `Divide el precio entre la cantidad de jugos en cada oferta: 8 Bs vs. 7 Bs.` },
+          {
+            text: `Oferta B (Bs. ${o.unitB} c/u)`,
+            isCorrect: isB,
+            explanation: isB
+              ? `Correcto: Oferta A cuesta $${totalA} \\div ${o.qtyA} = \\text{Bs. } ${o.unitA}$ c/u; Oferta B cuesta $${totalB} \\div ${o.qtyB} = \\text{Bs. } ${o.unitB}$ c/u. ¡Conviene la B!`
+              : `Cada unidad en B sale a Bs. ${o.unitB}, más caro que en A (Bs. ${o.unitA} c/u).`
+          },
+          {
+            text: `Oferta A (Bs. ${o.unitA} c/u)`,
+            isCorrect: !isB,
+            explanation: !isB
+              ? `Correcto: Oferta A cuesta $${totalA} \\div ${o.qtyA} = \\text{Bs. } ${o.unitA}$ c/u; Oferta B cuesta $${totalB} \\div ${o.qtyB} = \\text{Bs. } ${o.unitB}$ c/u. ¡Conviene la A!`
+              : `Cada unidad en A sale a Bs. ${o.unitA}, más caro que en B (Bs. ${o.unitB} c/u).`
+          },
+          { text: 'Cuestan exactamente igual', isCorrect: false, explanation: `Divide el precio entre la cantidad en cada oferta: Bs. ${o.unitA} vs. Bs. ${o.unitB}.` },
           { text: 'No se puede saber', isCorrect: false, explanation: `Sí se puede: calcula el precio unitario dividiendo precio ÷ cantidad.` }
         ],
         uid
       ),
-      stepByStepSolution: `1. Precio unitario A = $24 \\div 3 = 8$ Bs/jugo.\n2. Precio unitario B = $35 \\div 5 = 7$ Bs/jugo.\n3. Conviene la **Oferta B** porque ahorras Bs. 1 en cada jugo.`,
+      stepByStepSolution: `1. Precio unitario A = $${totalA} \\div ${o.qtyA} = ${o.unitA}$ Bs/u.\n2. Precio unitario B = $${totalB} \\div ${o.qtyB} = ${o.unitB}$ Bs/u.\n3. Conviene la **Oferta ${o.winner}** porque cuesta menos por unidad.`,
       goldenRule: 'Para saber qué oferta conviene más, calcula siempre el PRECIO UNITARIO = Precio Total ÷ Cantidad.',
-      lifelineHint: 'Divide 24 ÷ 3 y compáralo con 35 ÷ 5.'
+      lifelineHint: `Divide ${totalA} ÷ ${o.qtyA} y compáralo con ${totalB} ÷ ${o.qtyB}.`
     };
   }
 
@@ -2048,11 +2290,16 @@ export class MathAppliedCampGeneratorService {
   private static buildFracPropiaImpropiaMixta(uid: string): GeneratedMathAppliedQuestion {
     const den = pickOne([3, 4, 5, 6, 7]);
     const whole = randInt(1, 4);
-    const rem = randInt(1, den - 1);
+    const validRems = Array.from({ length: den - 1 }, (_, i) => i + 1).filter(
+      r => r !== whole && r !== den - r
+    );
+    const rem = validRems.length > 0 ? pickOne(validRems) : randInt(1, den - 1);
     const num = whole * den + rem;
     const toMixed = randInt(0, 1) === 0;
 
     if (toMixed) {
+      const altRem = den - rem !== rem ? den - rem : (rem % (den - 1)) + 1;
+      const altWhole = rem !== whole ? rem : whole + 2;
       return {
         id: uid,
         templateId: 'FRAC_PROPIA_IMPROPIA_MIXTA',
@@ -2060,9 +2307,9 @@ export class MathAppliedCampGeneratorService {
         options: shuffleChoices(
           [
             { text: `$${whole}\\frac{${rem}}{${den}}$`, isCorrect: true, explanation: `Correcto: $${num} \\div ${den} = ${whole}$ enteros y sobran $${rem}$ → $${whole}\\frac{${rem}}{${den}}$.` },
-            { text: `$${rem}\\frac{${whole}}{${den}}$`, isCorrect: false, explanation: `Invertiste el entero ($${whole}$) con el residuo ($${rem}$).` },
+            { text: `$${altWhole}\\frac{${whole}}{${den}}$`, isCorrect: false, explanation: `Invertiste o cambiaste el entero ($${whole}$) con el numerador ($${rem}$).` },
             { text: `$${whole + 1}\\frac{${rem}}{${den}}$`, isCorrect: false, explanation: `Con ${whole + 1} enteros ya tendrías ${(whole + 1) * den} partes, que se pasa de ${num}.` },
-            { text: `$${whole}\\frac{${den - rem}}{${den}}$`, isCorrect: false, explanation: `El residuo es $${num} - ${whole * den} = ${rem}$, no $${den - rem}$.` }
+            { text: `$${whole}\\frac{${altRem}}{${den}}$`, isCorrect: false, explanation: `El residuo es $${num} - ${whole * den} = ${rem}$, no $${altRem}$.` }
           ],
           uid
         ),
@@ -2072,6 +2319,7 @@ export class MathAppliedCampGeneratorService {
       };
     }
 
+    const trapMulWrong = whole * rem + den !== num && whole * rem + den !== whole + rem ? whole * rem + den : num + den;
     return {
       id: uid,
       templateId: 'FRAC_PROPIA_IMPROPIA_MIXTA',
@@ -2080,8 +2328,8 @@ export class MathAppliedCampGeneratorService {
         [
           { text: `$\\frac{${num}}{${den}}$`, isCorrect: true, explanation: `Correcto: $(${whole} \\times ${den}) + ${rem} = ${num}$ → $\\frac{${num}}{${den}}$.` },
           { text: `$\\frac{${whole + rem}}{${den}}$`, isCorrect: false, explanation: `Sumaste el entero con el numerador sin multiplicar por el denominador $${den}$.` },
-          { text: `$\\frac{${whole * rem + den}}{${den}}$`, isCorrect: false, explanation: `Se multiplica entero × denominador (no entero × numerador).` },
-          { text: `$\\frac{${num}}{${whole}}$`, isCorrect: false, explanation: `El denominador SIEMPRE se mantiene igual ($${den}$).` }
+          { text: `$\\frac{${trapMulWrong}}{${den}}$`, isCorrect: false, explanation: `Se multiplica entero × denominador y luego se suma el numerador.` },
+          { text: `$\\frac{${num}}{${whole === den ? den + 1 : whole}}$`, isCorrect: false, explanation: `El denominador SIEMPRE se mantiene igual ($${den}$).` }
         ],
         uid
       ),
@@ -2135,15 +2383,18 @@ export class MathAppliedCampGeneratorService {
     const s = pickOne(scenarios);
     const wrongDirect = `$\\frac{${s.op === '+' ? s.a + s.c : Math.abs(s.a - s.c)}}{${s.op === '+' ? s.b + s.d : Math.abs(s.b - s.d)}}$`;
 
+    const rawResN = s.op === '+' ? s.num1 + s.num2 : s.num1 - s.num2;
+    const trapOffN = rawResN + 1 !== s.a + s.c ? rawResN + 1 : rawResN + 2;
+
     return {
       id: uid,
       templateId: 'FRAC_MCM_HETEROGENEAS',
       questionLatex: `Resuelve usando el **Mínimo Común Múltiplo (MCM)** de los denominadores y simplifica: $$\\frac{${s.a}}{${s.b}} ${s.op} \\frac{${s.c}}{${s.d}}$$`,
       options: shuffleChoices(
         [
-          { text: `$\\frac{${s.resN}}{${s.resD}}$`, isCorrect: true, explanation: `Correcto: $\\text{MCM}(${s.b}, ${s.d}) = ${s.mcm}$. Convertimos a $\\frac{${s.num1}}{${s.mcm}} ${s.op} \\frac{${s.num2}}{${s.mcm}} = \\frac{${s.op === '+' ? s.num1 + s.num2 : s.num1 - s.num2}}{${s.mcm}}$ = $\\frac{${s.resN}}{${s.resD}}$.` },
+          { text: `$\\frac{${s.resN}}{${s.resD}}$`, isCorrect: true, explanation: `Correcto: $\\text{MCM}(${s.b}, ${s.d}) = ${s.mcm}$. Convertimos a $\\frac{${s.num1}}{${s.mcm}} ${s.op} \\frac{${s.num2}}{${s.mcm}} = \\frac{${rawResN}}{${s.mcm}}$ = $\\frac{${s.resN}}{${s.resD}}$.` },
           { text: wrongDirect, isCorrect: false, explanation: `¡Error clásico! No puedes sumar/restar denominadores directo sin hallar primero el MCM.` },
-          { text: `$\\frac{${s.resN + 1}}{${s.mcm}}$`, isCorrect: false, explanation: `Revisa el paso de dividir el MCM ($${s.mcm}$) entre cada denominador y multiplicar por su numerador.` },
+          { text: `$\\frac{${trapOffN}}{${s.mcm}}$`, isCorrect: false, explanation: `Revisa el paso de dividir el MCM ($${s.mcm}$) entre cada denominador y multiplicar por su numerador.` },
           { text: `$\\frac{${s.a + s.c}}{${s.mcm}}$`, isCorrect: false, explanation: `Hallaste bien el MCM ($${s.mcm}$), pero olvidaste multiplicar cada numerador por su factor.` }
         ],
         uid
@@ -2202,7 +2453,7 @@ export class MathAppliedCampGeneratorService {
         ],
         uid
       ),
-      stepByStepSolution: `1. Multiplicamos recto: arriba $${a} \\times ${c} = ${rawN}$, abajo $${b} \\times ${d} = ${rawD}$.\n2. Simplificamos: $\\frac{${rawN / g}}{${rawD / g}}$.`,
+      stepByStepSolution: `1. En multiplicación de fracciones se multiplica **en línea recta** (arriba con arriba, abajo con abajo).\n2. Numerador: $${a} \\times ${c} = ${rawN}$. Denominador: $${b} \\times ${d} = ${rawD}$, quedando $\\frac{${rawN}}{${rawD}}$.\n3. ${g > 1 ? `Simplificamos dividiendo arriba y abajo entre ${g}: $\\frac{${rawN} \\div ${g}}{${rawD} \\div ${g}} = \\frac{${rawN / g}}{${rawD / g}}$.` : `La fracción $\\frac{${rawN}}{${rawD}}$ ya es irreducible.`}`,
       goldenRule: 'Multiplicación de fracciones = RECTO (arriba × arriba y abajo × abajo).',
       lifelineHint: `Multiplica ${a}×${c} arriba y ${b}×${d} abajo.`
     };
@@ -2230,7 +2481,7 @@ export class MathAppliedCampGeneratorService {
         ],
         uid
       ),
-      stepByStepSolution: `1. Conservamos la primera fracción ($\\frac{${a}}{${b}}$), cambiamos $\\div$ por $\\times$ e invertimos la segunda ($\\frac{${d}}{${c}}$).\n2. Multiplicamos recto: $\\frac{${rawN}}{${rawD}}$ = $\\frac{${rawN / g}}{${rawD / g}}$.`,
+      stepByStepSolution: `1. Conservamos la primera fracción ($\\frac{${a}}{${b}}$), cambiamos $\\div$ por $\\times$ e invertimos la segunda ($\\frac{${d}}{${c}}$): $\\frac{${a}}{${b}} \\times \\frac{${d}}{${c}}$.\n2. Multiplicamos en línea recta: arriba $${a} \\times ${d} = ${rawN}$, abajo $${b} \\times ${c} = ${rawD}$, obteniendo $\\frac{${rawN}}{${rawD}}$.\n3. ${g > 1 ? `Simplificamos dividiendo ambos entre ${g}: $\\frac{${rawN / g}}{${rawD / g}}$.` : `La fracción $\\frac{${rawN}}{${rawD}}$ ya es irreducible.`}`,
       goldenRule: 'División de fracciones: "Conserva, Cambia a ×, Voltea la segunda" (o multiplica en cruz).',
       lifelineHint: `Voltea la segunda fracción a ${d}/${c} y multiplica recto.`
     };
@@ -2462,6 +2713,7 @@ export class MathAppliedCampGeneratorService {
     const rhs = isPlus ? k * (xVal + inner) : k * (xVal - inner);
     const expr = `${k}(x ${isPlus ? '+' : '-'} ${inner}) = ${rhs}`;
     const forgotDist = isPlus ? Math.round((rhs - inner) / k) : Math.round((rhs + inner) / k);
+    const trap1 = forgotDist === xVal || forgotDist === xVal + 1 || forgotDist === Math.max(1, xVal - 1) ? xVal + 2 : forgotDist;
 
     return {
       id: uid,
@@ -2470,7 +2722,7 @@ export class MathAppliedCampGeneratorService {
       options: shuffleChoices(
         [
           { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: $${k}x ${isPlus ? '+' : '-'} ${k * inner} = ${rhs} \\Rightarrow ${k}x = ${k * xVal} \\Rightarrow x = ${xVal}$.` },
-          { text: `$x = ${forgotDist === xVal ? xVal + 2 : forgotDist}$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste multiplicar el $${k}$ también por el $${inner}$ dentro del paréntesis.` },
+          { text: `$x = ${trap1}$`, isCorrect: false, explanation: `¡Trampa clásica! Olvidaste multiplicar el $${k}$ también por el $${inner}$ dentro del paréntesis.` },
           { text: `$x = ${xVal + 1}$`, isCorrect: false, explanation: `Reemplaza $x=${xVal + 1}$ en la ecuación y verás que no da ${rhs}.` },
           { text: `$x = ${Math.max(1, xVal - 1)}$`, isCorrect: false, explanation: `Revisa el despeje final dividiendo entre $${k}$.` }
         ],
@@ -2542,6 +2794,9 @@ export class MathAppliedCampGeneratorService {
     const xVal = randInt(2, 7);
     const yVal = k * xVal;
     const sum = xVal + yVal;
+    const trapDiv = Math.round(sum / k);
+    const trapOff = trapDiv === xVal + 1 ? xVal + 2 : xVal + 1;
+    const trapDivSafe = trapDiv === xVal || trapDiv === yVal ? sum : trapDiv;
     return {
       id: uid,
       templateId: 'SIS_SUSTITUCION',
@@ -2550,8 +2805,8 @@ export class MathAppliedCampGeneratorService {
         [
           { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: sustituimos $y = ${k}x$ → $x + ${k}x = ${sum} \\Rightarrow ${k + 1}x = ${sum} \\Rightarrow x = ${xVal}$.` },
           { text: `$x = ${yVal}$`, isCorrect: false, explanation: `${yVal} es el valor de $y$, no de $x$.` },
-          { text: `$x = ${Math.round(sum / k)}$`, isCorrect: false, explanation: `Al sumar $x + ${k}x$ obtienes $${k + 1}x$ (no $${k}x$).` },
-          { text: `$x = ${xVal + 1}$`, isCorrect: false, explanation: `Comprueba: si $x=${xVal + 1}$, $y=${k * (xVal + 1)}$ y sumarían ${(k + 1) * (xVal + 1)}$.` }
+          { text: `$x = ${trapDivSafe}$`, isCorrect: false, explanation: `Al sumar $x + ${k}x$ obtienes $${k + 1}x$ (no $${k}x$).` },
+          { text: `$x = ${trapOff}$`, isCorrect: false, explanation: `Comprueba: si $x=${trapOff}$, $y=${k * trapOff}$ y sumarían ${(k + 1) * trapOff}.` }
         ],
         uid
       ),
@@ -2567,6 +2822,7 @@ export class MathAppliedCampGeneratorService {
     const yVal = xVal + b1;
     const b2 = 2 * xVal - yVal; // so y = 2x - b2
     const eq2 = b2 >= 0 ? `y = 2x - ${b2}` : `y = 2x + ${Math.abs(b2)}`;
+    const trapPlus = yVal === xVal + 2 ? xVal + 3 : xVal + 2;
     return {
       id: uid,
       templateId: 'SIS_IGUALACION',
@@ -2575,7 +2831,7 @@ export class MathAppliedCampGeneratorService {
         [
           { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: igualamos $x + ${b1} = ${eq2.replace('y = ', '')} \\Rightarrow x = ${xVal}$ (y $y = ${yVal}$).` },
           { text: `$x = ${yVal}$`, isCorrect: false, explanation: `${yVal} es el valor de $y$; la pregunta pide $x$.` },
-          { text: `$x = ${xVal + 2}$`, isCorrect: false, explanation: `Reemplaza en ambas ecuaciones para comprobar que den el mismo $y$.` },
+          { text: `$x = ${trapPlus}$`, isCorrect: false, explanation: `Reemplaza en ambas ecuaciones para comprobar que den el mismo $y$.` },
           { text: `$x = ${Math.max(1, xVal - 1)}$`, isCorrect: false, explanation: `Revisa los signos al juntar las $x$ en un lado y los números en el otro.` }
         ],
         uid
@@ -2613,8 +2869,9 @@ export class MathAppliedCampGeneratorService {
     }
 
     if (mode === 'SUP') {
-      const a = pickOne([40, 55, 70, 110, 125, 135]);
+      const a = pickOne([40, 55, 70, 110, 125, 140]);
       const ans = 180 - a;
+      const trapComp = Math.abs(90 - a) !== ans ? Math.abs(90 - a) : 90;
       return {
         id: uid,
         templateId: 'GEO_ANGULOS_PARALELAS',
@@ -2622,7 +2879,7 @@ export class MathAppliedCampGeneratorService {
         options: shuffleChoices(
           [
             { text: `$${ans}^\\circ$`, isCorrect: true, explanation: `Correcto: $180^\\circ - ${a}^\\circ = ${ans}^\\circ$.` },
-            { text: `$${Math.abs(90 - a)}^\\circ$`, isCorrect: false, explanation: `Usaste $90^\\circ$ (complemento) en lugar de $180^\\circ$ (suplemento).` },
+            { text: `$${trapComp}^\\circ$`, isCorrect: false, explanation: `Usaste $90^\\circ$ (complemento) en lugar de $180^\\circ$ (suplemento).` },
             { text: `$${ans + 10}^\\circ$`, isCorrect: false, explanation: `Revisa la resta $180 - ${a}$.` },
             { text: `$${360 - a}^\\circ$`, isCorrect: false, explanation: `Una línea recta mide media vuelta ($180^\\circ$), no una vuelta completa ($360^\\circ$).` }
           ],
@@ -2674,7 +2931,7 @@ export class MathAppliedCampGeneratorService {
           ],
           uid
         ),
-        stepByStepSolution: `1. Fórmula del trapecio: $A = \\frac{(B + b) \\cdot h}{2}$.\n2. $A = \\frac{(${B} + ${b}) \\times ${h}}{2} = ${area}\\text{ cm}^2$.`,
+        stepByStepSolution: `1. Escribimos la fórmula del área del trapecio: $A = \\frac{(B + b) \\cdot h}{2}$.\n2. Sumamos las dos bases: $B + b = ${B} + ${b} = ${B + b}$.\n3. Multiplicamos por la altura ($${h}$) y dividimos entre $2$: $A = \\frac{${B + b} \\times ${h}}{2} = \\frac{${(B + b) * h}}{2} = ${area}\\text{ cm}^2$.`,
         goldenRule: 'Área del trapecio = promedio de sus bases por la altura: $A = \\frac{(B+b)\\cdot h}{2}$.',
         lifelineHint: `Suma ${B} + ${b}, divide entre 2 y multiplica por ${h}.`
       };
@@ -2697,7 +2954,7 @@ export class MathAppliedCampGeneratorService {
           ],
           uid
         ),
-        stepByStepSolution: `1. Fórmula del rombo: $A = \\frac{D \\cdot d}{2}$.\n2. $A = \\frac{${D} \\times ${d}}{2} = ${area}\\text{ cm}^2$.`,
+        stepByStepSolution: `1. Fórmula del área del rombo: $A = \\frac{D \\cdot d}{2}$.\n2. Multiplicamos las diagonales: $${D} \\times ${d} = ${D * d}$.\n3. Dividimos entre $2$: $A = \\frac{${D * d}}{2} = ${area}\\text{ cm}^2$.`,
         goldenRule: 'Área del rombo = producto de diagonales dividido entre 2: $A = \\frac{D \\cdot d}{2}$.',
         lifelineHint: `Multiplica ${D} × ${d} y divide entre 2.`
       };
@@ -2721,7 +2978,7 @@ export class MathAppliedCampGeneratorService {
         ],
         uid
       ),
-      stepByStepSolution: `1. Fórmula de polígonos: $S = (n - 2) \\times 180^\\circ$.\n2. $S = (${poly.n} - 2) \\times 180^\\circ = ${poly.ans}^\\circ$.`,
+      stepByStepSolution: `1. Fórmula de suma de ángulos internos: $S = (n - 2) \\times 180^\\circ$.\n2. Restamos $2$ al número de lados ($n = ${poly.n}$): $${poly.n} - 2 = ${poly.n - 2}$ triángulos internos.\n3. Multiplicamos por $180^\\circ$: $${poly.n - 2} \\times 180^\\circ = ${poly.ans}^\\circ$.`,
       goldenRule: 'Suma de ángulos internos de un polígono de $n$ lados: $(n - 2) \\times 180^\\circ$.',
       lifelineHint: `Resta 2 a ${poly.n} y multiplica por 180°.`
     };
@@ -2730,28 +2987,34 @@ export class MathAppliedCampGeneratorService {
   private static buildGeo3dEsferaAreaTotal(uid: string): GeneratedMathAppliedQuestion {
     const isSphere = randInt(0, 1) === 0;
     if (isSphere) {
-      const r = pickOne([3, 6]);
+      const r = pickOne([3, 6, 9]);
       const volCoeff = (4 * r * r * r) / 3;
+      const halfVol = volCoeff / 2;
+      const cubeCoeff = r * r * r;
+      const areaCoeff =
+        4 * r * r !== volCoeff && 4 * r * r !== halfVol && 4 * r * r !== cubeCoeff
+          ? 4 * r * r
+          : 4 * r * r * r;
       return {
         id: uid,
         templateId: 'GEO3D_ESFERA_AREA_TOTAL',
         questionLatex: `Calcula el **volumen de una esfera** de radio $r = ${r}\\text{ cm}$ (en términos de $\\pi$):`,
         options: shuffleChoices(
           [
-            { text: `$${volCoeff}\\pi\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V = \\frac{4}{3}\\pi (${r}^3) = \\frac{4}{3}\\pi (${r * r * r}) = ${volCoeff}\\pi\\text{ cm}^3$.` },
-            { text: `$${4 * r * r}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `$4\\pi r^2$ es el ÁREA superficial de la esfera, no su volumen.` },
-            { text: `$${r * r * r}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Olvidaste multiplicar por el factor $\\frac{4}{3}$.` },
-            { text: `$${volCoeff / 2}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa la fórmula: es $\\frac{4}{3}\\pi r^3$, no $\\frac{2}{3}\\pi r^3$.` }
+            { text: `$${volCoeff}\\pi\\text{ cm}^3$`, isCorrect: true, explanation: `Correcto: $V = \\frac{4}{3}\\pi (${r}^3) = \\frac{4}{3}\\pi (${cubeCoeff}) = ${volCoeff}\\pi\\text{ cm}^3$.` },
+            { text: `$${areaCoeff}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa los factores de la fórmula del volumen de la esfera ($\\frac{4}{3}\\pi r^3$).` },
+            { text: `$${cubeCoeff}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Olvidaste multiplicar por el factor $\\frac{4}{3}$.` },
+            { text: `$${halfVol}\\pi\\text{ cm}^3$`, isCorrect: false, explanation: `Revisa la fórmula: es $\\frac{4}{3}\\pi r^3$, no $\\frac{2}{3}\\pi r^3$.` }
           ],
           uid
         ),
-        stepByStepSolution: `1. Fórmula de la esfera: $V = \\frac{4}{3}\\pi r^3$.\n2. $V = \\frac{4}{3}\\pi(${r}^3) = ${volCoeff}\\pi\\text{ cm}^3$.`,
+        stepByStepSolution: `1. Fórmula del volumen de la esfera: $V = \\frac{4}{3}\\pi r^3$.\n2. Elevamos el radio ($r = ${r}$) al cubo: $${r}^3 = ${r} \\times ${r} \\times ${r} = ${cubeCoeff}$.\n3. Multiplicamos por $4$ y dividimos entre $3$: $\\frac{4 \\times ${cubeCoeff}}{3} = \\frac{${4 * cubeCoeff}}{3} = ${volCoeff}$.\n4. Resultado exacto: $V = ${volCoeff}\\pi\\text{ cm}^3$.`,
         goldenRule: 'Esfera: Volumen = $\\frac{4}{3}\\pi r^3$ · Área Superficial = $4\\pi r^2$.',
-        lifelineHint: `Eleva ${r} al cubo (${r*r*r}), multiplica por 4 y divide entre 3.`
+        lifelineHint: `Eleva ${r} al cubo (${r * r * r}), multiplica por 4 y divide entre 3.`
       };
     }
 
-    const a = pickOne([3, 4, 5, 6]);
+    const a = pickOne([2, 3, 4, 5, 7]);
     const surf = 6 * a * a;
     return {
       id: uid,
@@ -3060,6 +3323,341 @@ export class MathAppliedCampGeneratorService {
       stepByStepSolution: `1. Suma de logs → multiplica argumentos; resta → divide argumentos; potencia → baja multiplicando.\n2. ${item.exp}`,
       goldenRule: '$\\log(A\\cdot B) = \\log A + \\log B$ · $\\log(A/B) = \\log A - \\log B$ · $\\log(A^n) = n\\log A$.',
       lifelineHint: 'Junta los argumentos primero y luego pregunta: ¿a qué exponente elevo la base?'
+    };
+  }
+
+  private static buildFacAgrupacion(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Factoriza por **agrupación de términos** (Caso II): $$ax + ay + bx + by$$',
+        ans: '$(x + y)(a + b)$',
+        w1: '$(a + x)(b + y)$',
+        w2: '$(x - y)(a + b)$',
+        w3: '$(x + y)(a - b)$',
+        exp: 'Agrupamos: $a(x + y) + b(x + y)$.\nLuego sacamos el paréntesis repetido: $(x + y)(a + b)$.'
+      },
+      {
+        q: 'Factoriza por **agrupación de términos**: $$2x^2 + 6x + xy + 3y$$',
+        ans: '$(x + 3)(2x + y)$',
+        w1: '$(x + 2)(3x + y)$',
+        w2: '$(2x + 3)(x + y)$',
+        w3: '$(x - 3)(2x + y)$',
+        exp: 'Agrupamos: $2x(x + 3) + y(x + 3)$.\nSacamos el factor común $(x + 3)$: $(x + 3)(2x + y)$.'
+      },
+      {
+        q: 'Factoriza agrupando: $$3m + 3n + pm + pn$$',
+        ans: '$(m + n)(3 + p)$',
+        w1: '$(m - n)(3 + p)$',
+        w2: '$(3m + p)(n + 3)$',
+        w3: '$(m + p)(n + 3)$',
+        exp: 'Agrupamos: $3(m + n) + p(m + n) = (m + n)(3 + p)$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'FAC_AGRUPACION',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto:\n${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Verifica multiplicando los paréntesis; no coincide con el polinomio inicial.\n${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Revisa los signos y coeficientes al agrupar en parejas.\n${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Todos los signos originales son positivos en este grupo.\n${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Forma 2 parejas con algo en común.\n2. Saca el factor común de cada pareja.\n3. ${item.exp}`,
+      goldenRule: 'En agrupación, los dos paréntesis que quedan adentro deben ser IDÉNTICOS.',
+      lifelineHint: 'Agrupa los 2 primeros términos y los 2 últimos, y saca factor común en cada pareja.'
+    };
+  }
+
+  private static buildFacTcp(uid: string): GeneratedMathAppliedQuestion {
+    const k = pickOne([2, 3, 4, 5, 6]);
+    const sign = pickOne(['+', '-'] as const);
+    const b = 2 * k;
+    const c = k * k;
+    const ans = `$(x ${sign} ${k})^2$`;
+    const otherSign = sign === '+' ? '-' : '+';
+    return {
+      id: uid,
+      templateId: 'FAC_TCP',
+      questionLatex: `Factoriza este **Trinomio Cuadrado Perfecto** (Caso III): $$x^2 ${sign} ${b}x + ${c}$$`,
+      options: shuffleChoices(
+        [
+          { text: ans, isCorrect: true, explanation: `Correcto: $\\sqrt{x^2}=x$, $\\sqrt{${c}}=${k}$ y $2\\cdot x\\cdot ${k}=${b}x$.` },
+          { text: `$(x ${otherSign} ${k})^2$`, isCorrect: false, explanation: `El signo del medio lo manda el término central (${sign}${b}x).` },
+          { text: `$(x + ${k})(x - ${k})$`, isCorrect: false, explanation: 'Eso sería una diferencia de cuadrados ($x^2 - ' + c + '$), no un trinomio.' },
+          { text: `$(x ${sign} ${c})^2$`, isCorrect: false, explanation: `Olvidaste sacar la raíz cuadrada de ${c}, que es ${k}.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Sacamos raíz del primero: $\\sqrt{x^2} = x$.\n2. Sacamos raíz del último: $\\sqrt{${c}} = ${k}$.\n3. Verificamos el medio: $2 \\cdot x \\cdot ${k} = ${b}x$.\n4. Copiamos el signo del medio: $${ans.replace(/\$/g, '')}$.`,
+      goldenRule: '$a^2 \\pm 2ab + b^2 = (a \\pm b)^2$.',
+      lifelineHint: `Calcula la raíz cuadrada de ${c} y verifica si su doble es ${b}.`
+    };
+  }
+
+  private static buildFacSumaDifCubos(uid: string): GeneratedMathAppliedQuestion {
+    const k = pickOne([2, 3, 4]);
+    const k3 = k * k * k;
+    const k2 = k * k;
+    const isSum = pickOne([true, false]);
+    const op = isSum ? '+' : '-';
+    const midSign = isSum ? '-' : '+';
+    const ans = `$(x ${op} ${k})(x^2 ${midSign} ${k}x + ${k2})$`;
+    return {
+      id: uid,
+      templateId: 'FAC_SUMA_DIF_CUBOS',
+      questionLatex: `Factoriza esta **${isSum ? 'suma' : 'diferencia'} de cubos** (Caso IX): $$x^3 ${op} ${k3}$$`,
+      options: shuffleChoices(
+        [
+          { text: ans, isCorrect: true, explanation: `Correcto: raíces cúbicas son $x$ y $${k}$. Regla de signos: mismo (${op}), opuesto (${midSign}), siempre $+$.` },
+          { text: `$(x ${op} ${k})(x^2 ${op} ${k}x + ${k2})$`, isCorrect: false, explanation: `El signo del término central del segundo paréntesis siempre es el OPUESTO al primero (${midSign}).` },
+          { text: `$(x ${op} ${k})(x^2 ${midSign} ${2 * k}x + ${k2})$`, isCorrect: false, explanation: 'En cubos el término central es $ab$ (sin el 2), no $2ab$.' },
+          { text: `$(x ${op} ${k})^3$`, isCorrect: false, explanation: `$(x ${op} ${k})^3$ tiene 4 términos al desarrollarse, no 2.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Raíz cúbica de $x^3$ es $x$; raíz cúbica de ${k3} es ${k}.\n2. Primer paréntesis (mismo signo): $(x ${op} ${k})$.\n3. Segundo paréntesis (opuesto, siempre $+$): $(x^2 ${midSign} ${k}x + ${k2})$.`,
+      goldenRule: '$a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)$ (Mismo · Opuesto · Positivo).',
+      lifelineHint: `Primero halla la raíz cúbica de ${k3} (¿qué número multiplicado 3 veces da ${k3}?).`
+    };
+  }
+
+  private static buildFacRuffini(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Usa la **Regla de Ruffini** para hallar una raíz (donde el resto da $0$) de: $$P(x) = x^3 - 6x^2 + 11x - 6$$',
+        ans: '$x = 1$ (factor $x - 1$)',
+        w1: '$x = -1$ (factor $x + 1$)',
+        w2: '$x = 4$ (factor $x - 4$)',
+        w3: '$x = 5$ (factor $x - 5$)',
+        exp: 'Al probar $x = 1$: $1 - 6 + 11 - 6 = 0$. El factor es $(x - 1)$.'
+      },
+      {
+        q: 'Si al dividir $P(x) = x^3 - 2x^2 - x + 2$ entre $(x - 1)$ por Ruffini el resto es $0$, ¿cómo queda factorizado?',
+        ans: '$(x - 1)(x - 2)(x + 1)$',
+        w1: '$(x + 1)(x + 2)(x + 1)$',
+        w2: '$(x - 1)(x^2 + 2)$',
+        w3: '$(x - 1)(x - 3)(x + 1)$',
+        exp: 'El cociente de Ruffini es $x^2 - x - 2 = (x - 2)(x + 1)$.\nResultado: $(x - 1)(x - 2)(x + 1)$.'
+      },
+      {
+        q: '¿Qué valor NO puede ser una raíz entera de $P(x) = x^3 + 2x^2 - 5x - 6$ según el criterio de divisores?',
+        ans: '$x = 4$ (no divide a $-6$)',
+        w1: '$x = 2$',
+        w2: '$x = -1$',
+        w3: '$x = 3$',
+        exp: 'Solo probamos divisores del término independiente ($-6$): $\\pm 1, \\pm 2, \\pm 3, \\pm 6$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'FAC_RUFFINI',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto:\n${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Si evalúas ese número no da resto 0.\n${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `Revisa los divisores del término independiente.\n${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Vuelve a sumar y multiplicar paso a paso en la tabla de Ruffini.\n${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Lista los divisores del término independiente.\n2. Evalúa o aplica Ruffini hasta que el resto sea $0$.\n3. ${item.exp}`,
+      goldenRule: 'Si $x = r$ da resto $0$ en Ruffini, entonces $(x - r)$ es factor exacto.',
+      lifelineHint: 'Recuerda que si pruebas $x = 1$, el resto es igual a la suma de los coeficientes.'
+    };
+  }
+
+  private static buildTrig1CatetosHipotenusa(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'En un triángulo rectángulo, el lado que está siempre **al frente del ángulo recto ($90^\\circ$)** y es el más largo se llama:',
+        ans: 'Hipotenusa ($H$)',
+        w1: 'Cateto Opuesto ($CO$)',
+        w2: 'Cateto Adyacente ($CA$)',
+        w3: 'Altura exterior',
+        exp: 'La hipotenusa siempre mira al ángulo de $90^\\circ$ y es el lado más largo.'
+      },
+      {
+        q: 'Si te paras en el ángulo $\\theta$, ¿cómo se llama el cateto que **está al frente** (sin tocar $\\theta$)?',
+        ans: 'Cateto Opuesto ($CO$)',
+        w1: 'Cateto Adyacente ($CA$)',
+        w2: 'Hipotenusa ($H$)',
+        w3: 'Diagonal mayor',
+        exp: 'Opuesto significa "en frente": no toca el vértice del ángulo $\\theta$.'
+      },
+      {
+        q: 'En un triángulo rectángulo $3$–$4$–$5$, si el ángulo $\\theta$ está pegado al cateto $4$ y frente al cateto $3$, ¿cuánto valen $CO$, $CA$ y $H$?',
+        ans: '$CO = 3$, $CA = 4$, $H = 5$',
+        w1: '$CO = 4$, $CA = 3$, $H = 5$',
+        w2: '$CO = 5$, $CA = 4$, $H = 3$',
+        w3: '$CO = 3$, $CA = 5$, $H = 4$',
+        exp: 'El lado más largo ($5$) es $H$. El de en frente ($3$) es $CO$. El vecino ($4$) es $CA$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'TRIG1_CATETOS_HIPOTENUSA',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Ubícate en el ángulo primero. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `La hipotenusa siempre es el lado más largo frente a $90^\\circ$. ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Revisa qué lado toca a $\\theta$ y cuál está al frente. ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Busca el ángulo de $90^\\circ$: el lado de enfrente es $H$.\n2. Párate en $\\theta$: el lado de enfrente es $CO$, y el que queda a tu lado es $CA$.\n3. ${item.exp}`,
+      goldenRule: '$H$ = frente a $90^\\circ$ · $CO$ = frente a $\\theta$ · $CA$ = vecino de $\\theta$.',
+      lifelineHint: 'Primero señala el cuadradito de $90^\\circ$ para ubicar la hipotenusa.'
+    };
+  }
+
+  private static buildTrig2ReciprocasReduccion(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: 'Si $\\sin(\\theta) = \\frac{3}{5}$, ¿cuánto vale la **cosecante** $\\csc(\\theta)$?',
+        ans: '$\\frac{5}{3}$',
+        w1: '$\\frac{3}{5}$',
+        w2: '$\\frac{4}{5}$',
+        w3: '$\\frac{5}{4}$',
+        exp: 'La cosecante es la recíproca (dada vuelta) del seno: $\\csc(\\theta) = \\frac{1}{\\sin(\\theta)} = \\frac{5}{3}$.'
+      },
+      {
+        q: 'Si $\\cos(\\theta) = \\frac{1}{2}$, ¿cuánto vale la **secante** $\\sec(\\theta)$?',
+        ans: '$2$',
+        w1: '$\\frac{1}{2}$',
+        w2: '$-2$',
+        w3: '$\\frac{\\sqrt{3}}{2}$',
+        exp: 'La secante es la recíproca del coseno: $\\sec(\\theta) = \\frac{1}{1/2} = 2$.'
+      },
+      {
+        q: 'Reduce al primer cuadrante: ¿a cuánto equivale $\\sin(150^\\circ)$?',
+        ans: '$\\sin(30^\\circ) = \\frac{1}{2}$',
+        w1: '$-\\sin(30^\\circ) = -\\frac{1}{2}$',
+        w2: '$\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$',
+        w3: '$1$',
+        exp: '$150^\\circ$ está en el II cuadrante (donde seno es $+$) y su ángulo de referencia es $180^\\circ - 150^\\circ = 30^\\circ$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'TRIG2_RECIPROCAS_REDUCCION',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Recuerda voltear la fracción o revisar el signo del cuadrante. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `No confundas seno con coseno. ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `Verifica usando $\\csc = 1/\\sin$, $\\sec = 1/\\cos$, $\\cot = 1/\\tan$. ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Recíprocas: $\\csc = \\frac{1}{\\sin}$, $\\sec = \\frac{1}{\\cos}$, $\\cot = \\frac{1}{\\tan}$.\n2. ${item.exp}`,
+      goldenRule: 'Solo da vuelta la fracción (numerador ↔ denominador) manteniendo el signo.',
+      lifelineHint: 'Recuerda: Seno va con Cosecante, Coseno va con Secante, Tangente va con Cotangente.'
+    };
+  }
+
+  private static buildFunExponencial(uid: string): GeneratedMathAppliedQuestion {
+    const base = pickOne([2, 3]);
+    const exp = pickOne([2, 3, 4]);
+    const realExp = base === 3 && exp === 4 ? 3 : exp;
+    const val = Math.pow(base, realExp);
+    return {
+      id: uid,
+      templateId: 'FUN_EXPONENCIAL',
+      questionLatex: `Dada la función exponencial $$f(x) = ${base}^x$$ calcula **$f(${realExp})$**:`,
+      options: shuffleChoices(
+        [
+          { text: `$${val}$`, isCorrect: true, explanation: `Correcto: $${base}^{${realExp}} = ${Array(realExp).fill(base).join(' \\times ')} = ${val}$.` },
+          { text: `$${base * realExp}$`, isCorrect: false, explanation: `Trampa clásica: no es multiplicar $${base} \\times ${realExp}$, es elevar $${base}$ a la ${realExp}.` },
+          { text: `$${Math.pow(realExp, base)}$`, isCorrect: false, explanation: `Invertiste la base y el exponente.` },
+          { text: `$${val + base}$`, isCorrect: false, explanation: `Revisa la multiplicación repetida de la base $${base}$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Reemplazamos $x = ${realExp}$ en el exponente.\n2. $f(${realExp}) = ${base}^{${realExp}} = ${val}$.`,
+      goldenRule: 'En $f(x) = b^x$, la $x$ es el EXPONENTE (multiplicas la base $x$ veces).',
+      lifelineHint: `Multiplica el número ${base} por sí mismo ${realExp} veces.`
+    };
+  }
+
+  private static buildLogCambioBase(uid: string): GeneratedMathAppliedQuestion {
+    const items = [
+      {
+        q: '¿Cuál es el valor del logaritmo decimal **$\\log(1000)$** (base $10$ oculta)?',
+        ans: '$3$',
+        w1: '$10$',
+        w2: '$100$',
+        w3: '$4$',
+        exp: 'Cuando no se escribe base, es base $10$: $10^3 = 1000 \\Rightarrow \\log(1000) = 3$.'
+      },
+      {
+        q: '¿Cuál es la fórmula correcta de **cambio de base** para calcular $\\log_2(8)$ usando $\\log$?',
+        ans: '$\\frac{\\log(8)}{\\log(2)} = 3$',
+        w1: '$\\frac{\\log(2)}{\\log(8)}$',
+        w2: '$\\log(8) - \\log(2)$',
+        w3: '$\\log(8 \\div 2)$',
+        exp: 'El argumento ($8$) siempre va ARRIBA y la base ($2$) siempre va ABAJO: $\\log_b(N) = \\frac{\\log(N)}{\\log(b)}$.'
+      },
+      {
+        q: '¿Cuánto vale el logaritmo natural **$\\ln(e^4)$**?',
+        ans: '$4$',
+        w1: '$e$',
+        w2: '$1$',
+        w3: '$4e$',
+        exp: 'El logaritmo natural $\\ln$ tiene base $e$, así que $\\ln(e^4) = 4$.'
+      }
+    ];
+    const item = pickOne(items);
+    return {
+      id: uid,
+      templateId: 'LOG_CAMBIO_BASE',
+      questionLatex: item.q,
+      options: shuffleChoices(
+        [
+          { text: item.ans, isCorrect: true, explanation: `Correcto: ${item.exp}` },
+          { text: item.w1, isCorrect: false, explanation: `Recuerda qué va arriba y qué va abajo en el cambio de base. ${item.exp}` },
+          { text: item.w2, isCorrect: false, explanation: `No confundas cambio de base con resta de logaritmos. ${item.exp}` },
+          { text: item.w3, isCorrect: false, explanation: `La base oculta de $\\log$ es $10$ y la de $\\ln$ es $e$. ${item.exp}` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Recuerda: $\\log_b(N) = \\frac{\\log N}{\\log b}$.\n2. ${item.exp}`,
+      goldenRule: 'El de ARRIBA es el argumento; la BASE se queda ABAJO.',
+      lifelineHint: 'Si no ves base en $\\log$, la base es $10$. En $\\ln$, la base es $e$.'
+    };
+  }
+
+  private static buildLogEcuaciones(uid: string): GeneratedMathAppliedQuestion {
+    const base = pickOne([2, 3, 5]);
+    const y = pickOne([2, 3]);
+    const xVal = Math.pow(base, y);
+    return {
+      id: uid,
+      templateId: 'LOG_ECUACIONES',
+      questionLatex: `Resuelve la ecuación logarítmica para encontrar $x$: $$\\log_${base}(x) = ${y}$$`,
+      options: shuffleChoices(
+        [
+          { text: `$x = ${xVal}$`, isCorrect: true, explanation: `Correcto: pasamos a forma exponencial $x = ${base}^{${y}} = ${xVal}$.` },
+          { text: `$x = ${base * y}$`, isCorrect: false, explanation: `No multipliques base por resultado; el resultado es el EXPONENTE.` },
+          { text: `$x = ${Math.pow(y, base)}$`, isCorrect: false, explanation: `La base de la potencia debe ser $${base}$, no $${y}$.` },
+          { text: `$x = ${base + y}$`, isCorrect: false, explanation: `Recuerda convertir a potencia: $x = b^y$.` }
+        ],
+        uid
+      ),
+      stepByStepSolution: `1. Convertimos a forma exponencial: $\\log_b(x) = y \\iff x = b^y$.\n2. $x = ${base}^{${y}} = ${xVal}$.\n3. Verificamos que $x > 0$: $${xVal} > 0$ ✓.`,
+      goldenRule: '$\\log_b(x) = y \\iff x = b^y$ (y siempre verifica $x > 0$).',
+      lifelineHint: `La base ${base} empuja al ${y} como su exponente: $x = ${base}^{${y}}$.`
     };
   }
 }

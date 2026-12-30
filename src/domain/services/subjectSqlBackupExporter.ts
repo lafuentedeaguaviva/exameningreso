@@ -1,6 +1,7 @@
 import { SubjectRecord, SubtopicRecord, TopicRecord } from '../../types/adminSchema';
 import { QuestionCanonical } from '../../types/questions';
 import { ReadingBaseRecord } from './questionReviewService';
+import { ReadingComprehensionHelperService } from './readingComprehensionHelperService';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
 import { fetchAllSupabaseRows } from '../../infrastructure/supabase/supabasePagination';
 
@@ -293,7 +294,12 @@ export const SubjectSqlBackupExporter = {
       lines.push('');
     }
 
-    if (subjectReadings.length > 0) {
+    const subjectSupportsReadings = ReadingComprehensionHelperService.supportsReadingPassages({
+      subjectId: subject.id,
+      subjectName: subject.nombre
+    });
+
+    if (subjectSupportsReadings && subjectReadings.length > 0) {
       lines.push('-- 4. LECTURAS BASE CORREGIDAS (public.lecturas_base)');
       subjectReadings.forEach(r => {
         lines.push(
@@ -327,7 +333,7 @@ export const SubjectSqlBackupExporter = {
             `tip_examen, analogia_mashal, regla_de_oro, pista_salvavidas, estado, uso_pedagogico, examen_admision_id, nombre_revisor, notas_auditoria` +
             `) VALUES (` +
             `'${escapeSql(q.id)}', '${escapeSql(subject.id)}', ${sqlNullableText(q.topicId)}, ${sqlNullableText(q.subtopicId)}, ` +
-            `${sqlNullableText(q.readingId)}, ${sqlNullableText(q.conceptFamilyId)}, ${isPrimary}, ${varNum}, ` +
+            `${subjectSupportsReadings ? sqlNullableText(q.readingId) : 'NULL'}, ${sqlNullableText(q.conceptFamilyId)}, ${isPrimary}, ${varNum}, ` +
             `${instVal}, ${sqlNullableText(q.examSessionOrigin)}, ${sqlNullableText(q.bibliographicSource)}, ${sqlNullableText(q.pageReference)}, ${sqlNullableText(q.legalCitation)}, ` +
             `${q.difficultyLevel || 3}, ${q.estimatedSeconds || 90}, '${escapeSql(q.questionLatex)}', ${sqlNullableText(q.diagramImageUrl)}, ` +
             `${sqlNullableText(q.trapAnalysis)}, ${sqlNullableText(q.stepByStepSolution)}, ${sqlNullableText(q.examTip)}, ` +
@@ -363,6 +369,8 @@ export const SubjectSqlBackupExporter = {
 
     if (socraticChallenges.length > 0) {
       lines.push('-- 7. RETOS SOCRÁTICOS MASHAL Y GEMELOS (public.catalogo_retos_socraticos)');
+      lines.push('ALTER TABLE public.catalogo_retos_socraticos DROP CONSTRAINT IF EXISTS catalogo_retos_socraticos_orden_en_familia_check;');
+      lines.push('ALTER TABLE public.catalogo_retos_socraticos ADD CONSTRAINT catalogo_retos_socraticos_orden_en_familia_check CHECK (orden_en_familia >= 1);');
       // Ordenar principales primero para respetar la FK autoreferencial reto_padre_id
       const orderedChallenges = [...socraticChallenges].sort((a: any, b: any) => {
         const aPrim = a.es_reto_principal ? 0 : 1;

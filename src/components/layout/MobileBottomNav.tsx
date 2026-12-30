@@ -1,15 +1,27 @@
 import React from 'react';
 import { ActiveNavView } from './Sidebar';
 import { AppModuleId } from '../../types/auth';
-import { Zap, LineChart, Building2, Trophy, Calendar, Compass, Layers, Wrench, QrCode } from 'lucide-react';
+import { CampsSubView } from '../../types/camps';
+import {
+  Zap,
+  LineChart,
+  Building2,
+  Trophy,
+  Calendar,
+  Compass,
+  Layers,
+  BookOpen,
+  BarChart3
+} from 'lucide-react';
 
 interface MobileBottomNavProps {
   readonly activeView: ActiveNavView;
   readonly onSelectView: (view: ActiveNavView) => void;
   readonly activeModule?: AppModuleId;
-  readonly campsSubView?: 'CAMINO' | 'HORARIO' | 'ESCUELAS';
-  readonly onSelectCampsSubView?: (sub: 'CAMINO' | 'HORARIO' | 'ESCUELAS') => void;
+  readonly campsSubView?: CampsSubView;
+  readonly onSelectCampsSubView?: (sub: CampsSubView) => void;
   readonly onOpenStudyTools?: () => void;
+  readonly pendingWorksheetsCount?: number;
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
@@ -18,7 +30,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   activeModule = 'INGRESO_UNIVERSITARIO',
   campsSubView = 'CAMINO',
   onSelectCampsSubView,
-  onOpenStudyTools
+  pendingWorksheetsCount = 0
 }) => {
   if (activeModule === 'CAMPAMENTOS') {
     const campItems = [
@@ -26,6 +38,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         id: 'camino',
         label: 'Hoy',
         isActive: activeView === 'campamentos' && campsSubView === 'CAMINO',
+        badge: 0,
         icon: <Compass className="w-4 h-4" />,
         onClick: () => {
           onSelectCampsSubView?.('CAMINO');
@@ -33,9 +46,32 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         }
       },
       {
+        id: 'cuaderno',
+        label: 'Cuaderno',
+        isActive: activeView === 'campamentos' && campsSubView === 'CUADERNO',
+        badge: pendingWorksheetsCount,
+        icon: <BookOpen className="w-4 h-4" />,
+        onClick: () => {
+          onSelectCampsSubView?.('CUADERNO');
+          onSelectView('campamentos');
+        }
+      },
+      {
+        id: 'historial',
+        label: 'Historial',
+        isActive: activeView === 'campamentos' && campsSubView === 'HISTORIAL',
+        badge: 0,
+        icon: <BarChart3 className="w-4 h-4" />,
+        onClick: () => {
+          onSelectCampsSubView?.('HISTORIAL');
+          onSelectView('campamentos');
+        }
+      },
+      {
         id: 'horario',
         label: 'Horario',
         isActive: activeView === 'campamentos' && campsSubView === 'HORARIO',
+        badge: 0,
         icon: <Calendar className="w-4 h-4" />,
         onClick: () => {
           onSelectCampsSubView?.('HORARIO');
@@ -46,38 +82,25 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         id: 'escuelas',
         label: 'Escuelas',
         isActive: activeView === 'campamentos' && campsSubView === 'ESCUELAS',
+        badge: 0,
         icon: <Layers className="w-4 h-4" />,
         onClick: () => {
           onSelectCampsSubView?.('ESCUELAS');
           onSelectView('campamentos');
         }
-      },
-      {
-        id: 'tools',
-        label: 'Herramientas',
-        isActive: false,
-        icon: <Wrench className="w-4 h-4" />,
-        onClick: () => onOpenStudyTools?.()
-      },
-      {
-        id: 'plans',
-        label: 'Planes',
-        isActive: activeView === 'plans',
-        icon: <QrCode className="w-4 h-4" />,
-        onClick: () => onSelectView('plans')
       }
     ];
 
     return (
       <div className="lg:hidden fixed bottom-2.5 inset-x-3 z-40 pb-safe pointer-events-none">
         <nav className="pointer-events-auto max-w-md mx-auto p-1.5 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-[0_12px_34px_-6px_rgba(15,23,42,0.22)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65)]">
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-5 gap-1">
             {campItems.map(item => (
               <button
                 key={item.id}
                 type="button"
                 onClick={item.onClick}
-                className={`py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200 active:scale-95 ${
+                className={`relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200 active:scale-95 ${
                   item.isActive
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md shadow-emerald-500/25 font-extrabold'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold'
@@ -85,6 +108,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               >
                 {item.icon}
                 <span className="text-[10px] leading-tight tracking-tight">{item.label}</span>
+                {item.badge > 0 && (
+                  <span className="absolute top-1 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black flex items-center justify-center">
+                    {item.badge}
+                  </span>
+                )}
               </button>
             ))}
           </div>

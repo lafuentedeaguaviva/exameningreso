@@ -1,0 +1,33 @@
+{
+  "folderName": "2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie",
+  "createdAt": "2026-12-20T22:26:11.886Z",
+  "institutionId": "esfm",
+  "examId": "exam-esfm-unico",
+  "pedagogicalUse": "EXAMEN_OFICIAL",
+  "institutionName": "Dirección General de Formación de Maestros (27 ESFM + UA)",
+  "officialBook": {
+    "isOfficial": true,
+    "bookId": "libro-esfm-repositorio-oficial-normales-esf-2024",
+    "title": "Repositorio Oficial Normales ESFM 2024",
+    "authorOrEditorial": "Ministerio de Educación — DGFM Bolivia",
+    "editionYear": "2024",
+    "documentType": "TEXTO_GUIA_OFICIAL",
+    "showAsOfficialMaterialButton": true,
+    "pdfUrl": "",
+    "backupFolderPath": "sql_ingestas/2026-12-20_esfm_AMPARO_rev_Pendiente_esfmconocimie/"
+  },
+  "counts": {
+    "materias": 1,
+    "temas": 10,
+    "subtemas": 10,
+    "preguntas": 107,
+    "opciones": 428,
+    "socraticasIA": 107,
+    "retosMashal": 107,
+    "dudasIsa": 30,
+    "lecturasBase": 0
+  },
+  "creatorUser": "AMPARO LAFUENTE AYALA (amparo.lafuente.ayala@gmail.com)",
+  "reviewerUser": "Pendiente de revisión",
+  "reviewStatus": "BORRADOR"
+}

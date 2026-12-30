@@ -1,0 +1,63 @@
+PAQUETE SQL DIVIDIDO EN PARTES SEGURAS (100% COMPLETO)
+Lote: 2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie
+Total preguntas: 300 (1200 opciones) · Lecturas: 116 · Retos: 300 · FAQs: 9
+
+EJECUTAR EN ORDEN EN SUPABASE SQL EDITOR:
+1. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_01_de_13.sql
+2. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_02_de_13.sql
+3. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_03_de_13.sql
+4. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_04_de_13.sql
+5. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_05_de_13.sql
+6. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_06_de_13.sql
+7. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_07_de_13.sql
+8. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_08_de_13.sql
+9. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_09_de_13.sql
+10. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_10_de_13.sql
+11. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_11_de_13.sql
+12. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_12_de_13.sql
+13. INGESTA_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_13_de_13.sql
+14. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_01_de_42.sql (textos completos de lectura)
+15. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_02_de_42.sql (textos completos de lectura)
+16. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_03_de_42.sql (textos completos de lectura)
+17. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_04_de_42.sql (textos completos de lectura)
+18. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_05_de_42.sql (textos completos de lectura)
+19. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_06_de_42.sql (textos completos de lectura)
+20. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_07_de_42.sql (textos completos de lectura)
+21. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_08_de_42.sql (textos completos de lectura)
+22. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_09_de_42.sql (textos completos de lectura)
+23. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_10_de_42.sql (textos completos de lectura)
+24. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_11_de_42.sql (textos completos de lectura)
+25. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_12_de_42.sql (textos completos de lectura)
+26. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_13_de_42.sql (textos completos de lectura)
+27. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_14_de_42.sql (textos completos de lectura)
+28. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_15_de_42.sql (textos completos de lectura)
+29. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_16_de_42.sql (textos completos de lectura)
+30. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_17_de_42.sql (textos completos de lectura)
+31. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_18_de_42.sql (textos completos de lectura)
+32. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_19_de_42.sql (textos completos de lectura)
+33. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_20_de_42.sql (textos completos de lectura)
+34. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_21_de_42.sql (textos completos de lectura)
+35. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_22_de_42.sql (textos completos de lectura)
+36. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_23_de_42.sql (textos completos de lectura)
+37. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_24_de_42.sql (textos completos de lectura)
+38. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_25_de_42.sql (textos completos de lectura)
+39. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_26_de_42.sql (textos completos de lectura)
+40. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_27_de_42.sql (textos completos de lectura)
+41. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_28_de_42.sql (textos completos de lectura)
+42. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_29_de_42.sql (textos completos de lectura)
+43. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_30_de_42.sql (textos completos de lectura)
+44. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_31_de_42.sql (textos completos de lectura)
+45. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_32_de_42.sql (textos completos de lectura)
+46. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_33_de_42.sql (textos completos de lectura)
+47. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_34_de_42.sql (textos completos de lectura)
+48. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_35_de_42.sql (textos completos de lectura)
+49. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_36_de_42.sql (textos completos de lectura)
+50. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_37_de_42.sql (textos completos de lectura)
+51. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_38_de_42.sql (textos completos de lectura)
+52. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_39_de_42.sql (textos completos de lectura)
+53. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_40_de_42.sql (textos completos de lectura)
+54. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_41_de_42.sql (textos completos de lectura)
+55. LECTURAS_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie_PARTE_42_de_42.sql (textos completos de lectura)
+
+BORRADO TOTAL DEL LOTE (OPCIONAL):
+- ROLLBACK_2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie.sql

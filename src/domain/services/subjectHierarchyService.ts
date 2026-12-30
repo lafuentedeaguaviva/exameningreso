@@ -44,7 +44,25 @@ export const DEFAULT_SUBJECT_BRANCHES: ReadonlyArray<SubjectHierarchyNode> = [
   // Lenguaje ('leng')
   { id: 'leng_ortografia', name: 'Ortografía, Tildación y Gramática', code: 'LEN-ORT', parentSubjectId: 'leng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#3B82F6', icon: 'PenTool', visualOrder: 10 },
   { id: 'leng_comprension', name: 'Comprensión Lectora Escolar', code: 'LEN-COM', parentSubjectId: 'leng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#2563EB', icon: 'BookOpen', visualOrder: 20 },
-  { id: 'leng_razonamiento_verbal', name: 'Razonamiento Verbal y Conectores', code: 'LEN-RAZ', parentSubjectId: 'leng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#1D4ED8', icon: 'MessageSquare', visualOrder: 30 }
+  { id: 'leng_razonamiento_verbal', name: 'Razonamiento Verbal y Conectores', code: 'LEN-RAZ', parentSubjectId: 'leng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#1D4ED8', icon: 'MessageSquare', visualOrder: 30 },
+
+  // Idiomas: Inglés ('eng')
+  { id: 'eng_a1', name: 'Inglés A1 — Desde Cero', code: 'ENG-A1', parentSubjectId: 'eng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#0284C7', icon: 'Volume2', visualOrder: 10 },
+  { id: 'eng_a2', name: 'Inglés A2 — Conversación y Tiempos', code: 'ENG-A2', parentSubjectId: 'eng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#0369A1', icon: 'MessageCircle', visualOrder: 20 },
+  { id: 'eng_b1', name: 'Inglés B1 — Modales y Lectura', code: 'ENG-B1', parentSubjectId: 'eng', hierarchyLevel: 2, availableInCamps: true, colorHex: '#075985', icon: 'BookOpen', visualOrder: 30 },
+
+  // Idiomas: Hebreo ('heb')
+  { id: 'heb_alefbet', name: 'Hebreo: Alef-Bet y Letras Sofit', code: 'HEB-ALF', parentSubjectId: 'heb', hierarchyLevel: 2, availableInCamps: true, colorHex: '#4F46E5', icon: 'Sparkles', visualOrder: 10 },
+  { id: 'heb_niqqud', name: 'Hebreo: Niqqud y Lectura', code: 'HEB-NIQ', parentSubjectId: 'heb', hierarchyLevel: 2, availableInCamps: true, colorHex: '#4338CA', icon: 'BookOpen', visualOrder: 20 },
+  { id: 'heb_vocab', name: 'Hebreo: Vocabulario Bíblico y Moderno', code: 'HEB-VOC', parentSubjectId: 'heb', hierarchyLevel: 2, availableInCamps: true, colorHex: '#3730A3', icon: 'Volume2', visualOrder: 30 },
+  { id: 'heb_parasha', name: 'Hebreo Bíblico y Daat Mikrá', code: 'HEB-PAR', parentSubjectId: 'heb', hierarchyLevel: 2, availableInCamps: true, colorHex: '#312E81', icon: 'BookOpen', visualOrder: 40 },
+
+  // Parashá ('parasha')
+  { id: 'parasha_bereshit', name: 'Parashá: Bereshit (Génesis)', code: 'PAR-BER', parentSubjectId: 'parasha', hierarchyLevel: 2, availableInCamps: true, colorHex: '#D97706', icon: 'BookOpen', visualOrder: 10 },
+  { id: 'parasha_shemot', name: 'Parashá: Shemot (Éxodo)', code: 'PAR-SHE', parentSubjectId: 'parasha', hierarchyLevel: 2, availableInCamps: true, colorHex: '#B45309', icon: 'BookOpen', visualOrder: 20 },
+  { id: 'parasha_vayikra', name: 'Parashá: Vayikrá (Levítico)', code: 'PAR-VAY', parentSubjectId: 'parasha', hierarchyLevel: 2, availableInCamps: true, colorHex: '#92400E', icon: 'BookOpen', visualOrder: 30 },
+  { id: 'parasha_bamidbar', name: 'Parashá: Bamidbar (Números)', code: 'PAR-BAM', parentSubjectId: 'parasha', hierarchyLevel: 2, availableInCamps: true, colorHex: '#78350F', icon: 'BookOpen', visualOrder: 40 },
+  { id: 'parasha_devarim', name: 'Parashá: Devarim (Deuteronomio)', code: 'PAR-DEV', parentSubjectId: 'parasha', hierarchyLevel: 2, availableInCamps: true, colorHex: '#A16207', icon: 'BookOpen', visualOrder: 50 }
 ];
 
 let cachedHierarchyNodes: ReadonlyArray<SubjectHierarchyNode> = [...DEFAULT_SUBJECT_BRANCHES];

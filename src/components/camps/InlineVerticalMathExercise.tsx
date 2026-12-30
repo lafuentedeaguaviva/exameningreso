@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Delete, Sparkles } from 'lucide-react';
 
 export type InlineVerticalOp = 'SUM' | 'SUB' | 'MUL' | 'DIV';
@@ -193,14 +193,34 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
           : ['UM', 'C', 'D', 'U'];
 
   const carryForCol = (colFromRight: number): number => {
-    if (op !== 'SUM' || colFromRight === 0) return 0;
-    let carry = 0;
-    for (let c = 0; c < colFromRight; c++) {
-      const da = Math.floor(displayA / Math.pow(10, c)) % 10;
-      const db = Math.floor(displayB / Math.pow(10, c)) % 10;
-      carry = Math.floor((da + db + carry) / 10);
+    if (colFromRight === 0) return 0;
+    if (op === 'SUM') {
+      let carry = 0;
+      for (let c = 0; c < colFromRight; c++) {
+        const da = Math.floor(displayA / Math.pow(10, c)) % 10;
+        const db = Math.floor(displayB / Math.pow(10, c)) % 10;
+        carry = Math.floor((da + db + carry) / 10);
+      }
+      return carry;
     }
-    return carry;
+    if (op === 'MUL' && displayB < 10) {
+      let carry = 0;
+      for (let c = 0; c < colFromRight; c++) {
+        const da = Math.floor(displayA / Math.pow(10, c)) % 10;
+        carry = Math.floor((da * displayB + carry) / 10);
+      }
+      return carry;
+    }
+    if (op === 'SUB') {
+      let borrow = 0;
+      for (let c = 0; c < colFromRight; c++) {
+        const da = Math.floor(displayA / Math.pow(10, c)) % 10 - borrow;
+        const db = Math.floor(displayB / Math.pow(10, c)) % 10;
+        borrow = da < db ? 1 : 0;
+      }
+      return borrow;
+    }
+    return 0;
   };
 
   const handleDigitTap = (digit: string) => {
@@ -276,6 +296,38 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
   const hasAnyInput =
     op === 'DIV' ? quotientInput.length > 0 : Object.keys(enteredDigits).length > 0;
 
+  // Soporte de teclado físico (0-9, Backspace, Enter, Tab en división)
+  useEffect(() => {
+    if (resolvedState !== 'IDLE') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        handleDigitTap(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Enter' && hasAnyInput) {
+        e.preventDefault();
+        handleVerify();
+      } else if (e.key === 'Tab' && op === 'DIV') {
+        e.preventDefault();
+        setDivFocus(prev => (prev === 'QUOTIENT' ? 'REMAINDER' : 'QUOTIENT'));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   return (
     <div className="space-y-2">
       {/* Nivel progresivo */}
@@ -334,8 +386,8 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
             })}
           </div>
 
-          {/* Llevadas +1 en Suma */}
-          {op === 'SUM' && totalCols > 1 && (
+          {/* Llevadas (+N) en Suma/Multiplicación o Préstamos (−1) en Resta */}
+          {totalCols > 1 && (
             <div className="flex items-center justify-center gap-2 h-4">
               <div className="w-6" />
               {Array.from({ length: totalCols }).map((_, i) => {
@@ -345,8 +397,12 @@ export const InlineVerticalMathExercise: React.FC<InlineVerticalMathExerciseProp
                 return (
                   <div key={i} className="w-11 flex justify-center">
                     {carry > 0 && prevFilled && (
-                      <span className="px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-black leading-4">
-                        +{carry}
+                      <span
+                        className={`px-1.5 rounded-full text-white text-[9px] font-black leading-4 ${
+                          op === 'SUB' ? 'bg-amber-500' : 'bg-rose-500'
+                        }`}
+                      >
+                        {op === 'SUB' ? '−1' : `+${carry}`}
                       </span>
                     )}
                   </div>

@@ -1116,6 +1116,8 @@ export class PedagogicalBatchGeneratorService {
 
     if (params.socraticChallenges && params.socraticChallenges.length > 0) {
       lines.push('-- 8. CATÁLOGO DE RETOS SOCRÁTICOS MASHAL + EJERCICIOS GEMELOS (catalogo_retos_socraticos)');
+      lines.push('ALTER TABLE public.catalogo_retos_socraticos DROP CONSTRAINT IF EXISTS catalogo_retos_socraticos_orden_en_familia_check;');
+      lines.push('ALTER TABLE public.catalogo_retos_socraticos ADD CONSTRAINT catalogo_retos_socraticos_orden_en_familia_check CHECK (orden_en_familia >= 1);');
       const ordered = this.sortChallengesForFk(params.socraticChallenges);
 
       ordered.forEach(ch => {

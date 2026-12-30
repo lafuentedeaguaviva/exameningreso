@@ -1,0 +1,74 @@
+{
+  "campaignId": "mate",
+  "brandName": "proyectoedu.cloud",
+  "format": "9x16",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "01_hook",
+      "kind": "HOOK",
+      "badge": "Atención Papás",
+      "headline": "¿Tu hijo sufre con Fracciones, Regla de Tres o Álgebra?",
+      "subtext": "Deja de gastar 400 bolivianos al mes en clases particulares.",
+      "imageFile": "promo-assets/mateo-oops.jpg",
+      "imageCaption": "Historietas \"Cero Saltos\" dentro de la plataforma",
+      "durationInFrames": 344,
+      "audioFile": "audio/promo_mate/01_hook.mp3"
+    },
+    {
+      "id": "02_solution",
+      "kind": "SOLUTION",
+      "badge": "Campamento Mate",
+      "headline": "15 minutos al día desde el celular, sin peleas",
+      "subtext": "Radiografía de 2 minutos, pizarra táctil y Diploma PDF.",
+      "imageFile": "promo-assets/screen-hero.png",
+      "imageCaption": "Vista real desde celular · proyectoedu.cloud",
+      "isPhoneMockup": true,
+      "bullets": [
+        "✅ Pizarra táctil + Juegos visuales",
+        "✅ Diploma PDF verificable al completar"
+      ],
+      "durationInFrames": 391,
+      "audioFile": "audio/promo_mate/02_solution.mp3"
+    },
+    {
+      "id": "03_bonuses",
+      "kind": "BONUSES",
+      "badge": "🎁 6 Bonos Gratis",
+      "headline": "¡Inscríbelo a Mate y llévate 6 Escuelas GRATIS!",
+      "subtext": "Todo incluido sin pagar ni un peso extra:",
+      "imageFile": "promo-assets/profe-explain.jpg",
+      "imageCaption": "Explicaciones paso a paso con método socrático",
+      "bullets": [
+        "⚡ Física y Química paso a paso",
+        "🧬 Biología, Lenguaje y Ortografía",
+        "🌎 Inglés A1–B1 y Hebreo con audio nativo"
+      ],
+      "durationInFrames": 355,
+      "audioFile": "audio/promo_mate/03_bonuses.mp3"
+    },
+    {
+      "id": "04_offer",
+      "kind": "OFFER",
+      "badge": "Oferta Bolivia QR",
+      "headline": "Plan Hermanos: 2 cuentas por 90 días",
+      "subtext": "Cada hermano con su propio horario y progreso separado.",
+      "imageFile": "promo-assets/exam-success-celebration.jpg",
+      "priceMain": "Bs. 89 (o Bs. 49 / mes)",
+      "priceSub": "Pago único por QR · Sin tarjeta de crédito",
+      "durationInFrames": 325,
+      "audioFile": "audio/promo_mate/04_offer.mp3"
+    },
+    {
+      "id": "05_cta",
+      "kind": "CTA",
+      "badge": "Empieza Hoy",
+      "headline": "Haz la Radiografía gratis de 2 minutos",
+      "subtext": "Entra ahora a proyectoedu.cloud o escríbenos directo por WhatsApp.",
+      "imageFile": "promo-assets/mobile-study-session.jpg",
+      "ctaKeyword": "📲 Escribe \"MATE\" al WhatsApp",
+      "durationInFrames": 270,
+      "audioFile": "audio/promo_mate/05_cta.mp3"
+    }
+  ]
+}

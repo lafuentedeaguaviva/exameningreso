@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
+  ArrowLeft,
   X,
   Search,
   FlaskConical,
@@ -22,6 +24,7 @@ import { DesignTokens } from '../../styles/designTokens';
 interface PeriodicTableModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onBackToHub?: () => void;
 }
 
 type ModalTab = 'TABLA' | 'FLASHCARD_5S';
@@ -106,7 +109,7 @@ function buildRandomChemFlashcard(): QuickFlashcardQuestion {
   return { prompt, correctAnswer, options, element: target };
 }
 
-export const PeriodicTableModal: React.FC<PeriodicTableModalProps> = ({ isOpen, onClose }) => {
+export const PeriodicTableModal: React.FC<PeriodicTableModalProps> = ({ isOpen, onClose, onBackToHub }) => {
   const [activeTab, setActiveTab] = useState<ModalTab>('TABLA');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ElementCategory | 'ALL'>('ALL');
@@ -168,14 +171,24 @@ export const PeriodicTableModal: React.FC<PeriodicTableModalProps> = ({ isOpen, 
     setPickedOption(null);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-fadeIn">
+  const content = (
+    <div className="fixed inset-0 z-[125] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-fadeIn">
       <div
         className={`${DesignTokens.surface.card} w-full max-w-4xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col shadow-2xl`}
       >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
+            {onBackToHub && (
+              <button
+                type="button"
+                onClick={onBackToHub}
+                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors shrink-0"
+                title="Volver al menú de Herramientas"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
             <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <FlaskConical className="w-5 h-5" />
             </div>
@@ -442,4 +455,6 @@ export const PeriodicTableModal: React.FC<PeriodicTableModalProps> = ({ isOpen, 
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

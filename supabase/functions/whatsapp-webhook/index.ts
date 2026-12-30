@@ -406,7 +406,8 @@ Deno.serve(async (req: Request) => {
   const supabase = getAdminSupabase();
 
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    const body = JSON.parse(rawBody);
 
     // 2A. Acción desde el CRM Admin (Envío manual o simulación de prueba DeepSeek)
     if (body?.action === 'send_manual' || body?.action === 'simulate_incoming') {
@@ -492,6 +493,30 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2B. Webhook entrante estándar de WhatsApp Cloud API (Meta)
+    const appSecret = Deno.env.get('WHATSAPP_APP_SECRET') || '';
+    if (appSecret) {
+      const signature = req.headers.get('x-hub-signature-256') || '';
+      const key = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(appSecret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+      const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(rawBody));
+      const expectedSig =
+        'sha256=' +
+        Array.from(new Uint8Array(mac))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      if (signature !== expectedSig) {
+        return new Response(JSON.stringify({ error: 'Firma Meta inválida' }), {
+          status: 401,
+          headers: CORS_HEADERS
+        });
+      }
+    }
+
     const entry = body?.entry?.[0];
     const change = entry?.changes?.[0]?.value;
     const message = change?.messages?.[0];

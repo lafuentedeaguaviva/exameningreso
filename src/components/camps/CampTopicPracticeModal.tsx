@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   CampPracticeQuestion,
@@ -14,17 +14,20 @@ import {
   InlineVerticalMathExercise,
   InlineVerticalOp
 } from './InlineVerticalMathExercise';
-import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
+import { loadRichCampLesson, type RichCampLessonContent } from '../../data/richCampLessonLoader';
 import { speechSynthesisWrapper } from '../../infrastructure/speech/speechSynthesisWrapper';
 import { StudyToolId } from '../../domain/services/studyToolsRegistryService';
+import { resolveInteractiveToolForCampTopic } from '../../domain/services/campTopicToolMapper';
 import { CampProgressHistoryService } from '../../domain/services/campProgressHistoryService';
 import { CampWorksheetModal } from './CampWorksheetModal';
+import { SpeakTextButton } from '../common/SpeakTextButton';
+import { InteractiveBorrowSubtractionBoard } from './InteractiveBorrowSubtractionBoard';
+import { InteractiveTopicStepBoard } from './InteractiveTopicStepBoard';
 import {
   X,
   CheckCircle2,
   XCircle,
   Lightbulb,
-  ArrowLeft,
   ArrowRight,
   RotateCcw,
   Award,
@@ -52,14 +55,13 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   campName = 'Campamento SELAH',
   studentName,
   isSufficiencyBypass,
-  onOpenStudyTool: _onOpenStudyTool,
+  onOpenStudyTool,
   onClose,
   onFinished
 }) => {
   const [phase, setPhase] = useState<'MICRO_LESSON' | 'PRACTICE' | 'SUMMARY'>(() =>
     isSufficiencyBypass ? 'PRACTICE' : 'MICRO_LESSON'
   );
-  const [lessonCardIdx, setLessonCardIdx] = useState<0 | 1 | 2>(0);
   const [seedNonce, setSeedNonce] = useState<number>(0);
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
@@ -77,16 +79,42 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
   }>({ open: false, tab: 'PRINT', count: 10 });
   const [finalScorePct, setFinalScorePct] = useState<number>(0);
   const [didMaster, setDidMaster] = useState<boolean>(false);
+  const [selectedAliyaNumber, setSelectedAliyaNumber] = useState<number | null>(null);
+  const [richLesson, setRichLesson] = useState<RichCampLessonContent | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!topic?.id) {
+      setRichLesson(undefined);
+      return;
+    }
+    loadRichCampLesson(topic.id)
+      .then(loaded => {
+        if (!cancelled) setRichLesson(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) setRichLesson(undefined);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [topic?.id]);
 
   const questions: ReadonlyArray<CampPracticeQuestion> = useMemo(() => {
     if (!topic) return [];
+    if (topic.parashaMeta && selectedAliyaNumber !== null) {
+      return CampsCurriculumService.generateAliyaPracticeQuestions(
+        topic.parashaMeta.id,
+        selectedAliyaNumber,
+        5
+      );
+    }
     return CampsCurriculumService.generatePracticeQuestions(topic, 5);
-  }, [topic, seedNonce]);
+  }, [topic, seedNonce, selectedAliyaNumber]);
 
   if (!topic) return null;
 
   const currentQ = questions[currentIdx];
-  const richLesson = RICH_CAMP_LESSONS[topic.id];
   const inlineVerticalOp: InlineVerticalOp | null =
     topic.id === 'tema-mat-bas-suma'
       ? 'SUM'
@@ -149,7 +177,11 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
 
   const modalContent = (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full sm:max-w-xl max-h-[96vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div
+        className={`w-full ${
+          phase === 'MICRO_LESSON' ? 'sm:max-w-3xl' : 'sm:max-w-xl'
+        } max-h-[96vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden transition-all`}
+      >
         {/* Header táctil compacto */}
         <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
@@ -227,35 +259,28 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         >
           {phase === 'MICRO_LESSON' && (
             <div className="space-y-4">
-              {/* Indicador de Tarjeta 1/3, 2/3, 3/3 */}
-              <div className="flex items-center justify-between gap-2">
+              {/* Cabecera de Explicación Completa + Audio */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
                 <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                  {lessonCardIdx === 0
-                    ? 'Tarjeta 1 de 3 • ¿Qué es y cómo imaginarlo?'
-                    : lessonCardIdx === 1
-                      ? 'Tarjeta 2 de 3 • La Receta (Regla de Oro)'
-                      : 'Tarjeta 3 de 3 • Ejemplo Resuelto y Trampa #1'}
+                  📖 Explicación Completa del Tema (Paso a paso, cero saltos)
                 </span>
-                <div className="flex items-center gap-1.5">
-                  {([0, 1, 2] as const).map(idx => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setLessonCardIdx(idx)}
-                      aria-label={`Ir a tarjeta ${idx + 1}`}
-                      className={`h-2 rounded-full transition-all ${
-                        lessonCardIdx === idx
-                          ? 'w-6 bg-emerald-500'
-                          : 'w-2 bg-slate-300 dark:bg-slate-700'
-                      }`}
-                    />
-                  ))}
-                </div>
+                <SpeakTextButton
+                  speechKey={`lesson-full-${topic.id}`}
+                  text={[
+                    topic.title,
+                    richLesson?.realWorldHook || '',
+                    ...(richLesson?.deepExplanation?.paragraphs || []),
+                    topic.microLessonSummary,
+                    `Regla de oro: ${topic.goldenRule}`,
+                    ...(richLesson?.detailedSteps.map(s => `${s.title}. ${s.detail}`) || [])
+                  ].join('. ')}
+                  labelIdle="Escuchar explicación"
+                  labelActive="Pausar audio"
+                />
               </div>
 
-              {/* TARJETA 1: ¿QUÉ ES? + ANALOGÍA + DIBUJO SVG (o GUÍA PARASHÁ) */}
-              {lessonCardIdx === 0 && (
-                <div className="space-y-3.5 animate-fadeIn">
+              {/* 1. ¿QUÉ ES? + EXPLICACIÓN PROFUNDA + PIZARRA INTERACTIVA + DIBUJO */}
+              <div className="space-y-3.5 animate-fadeIn">
                   {topic.parashaMeta && (
                     <div className="space-y-3">
                       <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50/70 dark:from-amber-950/40 dark:to-slate-900 border border-amber-300/80 dark:border-amber-700/60 space-y-2.5">
@@ -283,9 +308,9 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                                   topic.parashaMeta!.nameHe
                                 )
                               }
-                              className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-black inline-flex items-center gap-1.5"
+                              className="w-full sm:w-auto min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-black inline-flex items-center justify-center gap-1.5"
                             >
-                              <Volume2 className="w-4 h-4" />
+                              <Volume2 className="w-4 h-4 shrink-0" />
                               <span>🔊 Escuchar</span>
                             </button>
                           )}
@@ -306,25 +331,83 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                          🗓️ Las 7 Aliyot (Domingo a Shabat)
-                        </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                            🗓️ Las 7 Aliyot (Domingo a Shabat) — Toca una Aliyá para practicarla
+                          </span>
+                          {selectedAliyaNumber !== null && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedAliyaNumber(null)}
+                              className="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
+                            >
+                              Ver Parashá completa
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                           {topic.parashaMeta.aliyot.map((aliyaRef, aIdx) => {
                             const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Shabat'];
+                            const aliyaNum = aIdx + 1;
+                            const isSelected = selectedAliyaNumber === aliyaNum;
                             return (
-                              <div
+                              <button
                                 key={aIdx}
-                                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+                                type="button"
+                                onClick={() => setSelectedAliyaNumber(aliyaNum)}
+                                className={`min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-left transition-all ${
+                                  isSelected
+                                    ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 ring-2 ring-amber-400/40'
+                                    : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-amber-400'
+                                }`}
                               >
                                 <span className="font-black text-amber-700 dark:text-amber-400">
-                                  {aIdx + 1}ª Aliyá ({dayNames[aIdx]})
+                                  {aliyaNum}ª Aliyá ({dayNames[aIdx]})
                                 </span>
                                 <span className="font-semibold text-slate-800 dark:text-slate-200">{aliyaRef}</span>
-                              </div>
+                              </button>
                             );
                           })}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const targetAliya = selectedAliyaNumber ?? 1;
+                              setSelectedAliyaNumber(targetAliya);
+                              setCurrentIdx(0);
+                              setSelectedOptionId(null);
+                              setShowHint(false);
+                              setCorrectCount(0);
+                              setComboStreak(0);
+                              setEarnedXp(0);
+                              setSeedNonce((prev) => prev + 1);
+                              setPhase('PRACTICE');
+                            }}
+                            className="min-h-[44px] w-full px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs shadow-sm transition-colors"
+                          >
+                            {selectedAliyaNumber !== null
+                              ? `Practicar ${selectedAliyaNumber}ª Aliyá (5 preguntas)`
+                              : 'Practicar 1ª Aliyá (5 preguntas)'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedAliyaNumber(null);
+                              setCurrentIdx(0);
+                              setSelectedOptionId(null);
+                              setShowHint(false);
+                              setCorrectCount(0);
+                              setComboStreak(0);
+                              setEarnedXp(0);
+                              setSeedNonce((prev) => prev + 1);
+                              setPhase('PRACTICE');
+                            }}
+                            className="min-h-[44px] w-full px-3 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold text-xs shadow-sm transition-colors"
+                          >
+                            Practicar Parashá Completa
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -337,7 +420,65 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     goldenRule={topic.goldenRule}
                     mashalAnalogy={topic.mashalAnalogy}
                     topTrapWarning={topic.topTrapWarning}
+                    customComic={richLesson?.comic}
                   />
+
+                  {richLesson?.realWorldHook && (
+                    <div className="p-3.5 rounded-2xl bg-sky-50/90 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/70 space-y-1">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 block">
+                        🌎 ¿Para qué te sirve esto en la vida real?
+                      </span>
+                      <div className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
+                        <MathRenderer text={richLesson.realWorldHook} />
+                      </div>
+                    </div>
+                  )}
+
+                  {richLesson?.deepExplanation ? (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">
+                        🧠 {richLesson.deepExplanation.title}
+                      </span>
+                      <div className="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
+                        {richLesson.deepExplanation.paragraphs.map((paragraph, pIdx) => (
+                          <p key={pIdx}>
+                            <MathRenderer text={paragraph} />
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">
+                        🧠 ¿Por qué funciona esto y cómo pensarlo desde cero?
+                      </span>
+                      <div className="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
+                        <p>
+                          <MathRenderer text={topic.microLessonSummary} />
+                        </p>
+                        {topic.mashalAnalogy && (
+                          <p>
+                            <MathRenderer text={`**Imagínalo así:** ${topic.mashalAnalogy}`} />
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {richLesson?.interactiveVisualKey === 'BORROW_SUBTRACTION' ? (
+                    <InteractiveBorrowSubtractionBoard />
+                  ) : (
+                    richLesson?.detailedSteps &&
+                    richLesson.detailedSteps.length > 0 && (
+                      <InteractiveTopicStepBoard
+                        key={`board-${topic.id}`}
+                        topicTitle={topic.title}
+                        goldenRule={topic.goldenRule}
+                        steps={richLesson.detailedSteps}
+                        workedExample={richLesson.progressiveExamples?.[0]}
+                      />
+                    )
+                  )}
 
                   {(richLesson?.visualDiagramUrl || questions[0]?.diagramImageUrl) && (
                     <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
@@ -357,12 +498,10 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                       )}
                     </div>
                   )}
-                </div>
-              )}
+              </div>
 
-              {/* TARJETA 2: LA RECETA Y REGLA DE ORO */}
-              {lessonCardIdx === 1 && (
-                <div className="space-y-3.5 animate-fadeIn">
+              {/* 2. LA RECETA Y REGLA DE ORO */}
+              <div className="space-y-3.5">
                   <div className="p-5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border-2 border-amber-300 dark:border-amber-700 space-y-2">
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
                       ⭐ Regla de Oro (Memoriza solo esto)
@@ -475,11 +614,9 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     </div>
                   )}
                 </div>
-              )}
 
-              {/* TARJETA 3: EJEMPLO DESTAPABLE PASO A PASO + LA TRAMPA #1 */}
-              {lessonCardIdx === 2 && (
-                <div className="space-y-3.5 animate-fadeIn">
+              {/* 3. EJEMPLO DESTAPABLE PASO A PASO + LA TRAMPA #1 + MINI-CHECK */}
+              <div className="space-y-3.5">
                   {inlineVerticalOp && richLesson?.visualDiagramUrl && (
                     <div className="p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
                       <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block text-center">
@@ -520,7 +657,6 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                     </div>
                   )}
                 </div>
-              )}
             </div>
           )}
 
@@ -580,9 +716,9 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
                         onClick={() =>
                           speechSynthesisWrapper.toggleSpeakEnglish(`camp-en-${currentQ.id}`, currentQ.audioTextEn!)
                         }
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-800 dark:text-sky-300 text-xs font-black transition-all active:scale-95"
+                        className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-800 dark:text-sky-300 text-xs font-black transition-all active:scale-95"
                       >
-                        <Volume2 className="w-4 h-4" />
+                        <Volume2 className="w-4 h-4 shrink-0" />
                         <span>🔊 Escuchar pronunciación en Inglés</span>
                       </button>
                     )}
@@ -851,38 +987,29 @@ export const CampTopicPracticeModal: React.FC<CampTopicPracticeModalProps> = ({
         {/* Footer compacto fijo para el pulgar */}
         <div className="p-2.5 sm:p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 shrink-0">
           {phase === 'MICRO_LESSON' && (
-            <div className="flex items-center gap-2">
-              {lessonCardIdx > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setLessonCardIdx(prev => (prev === 2 ? 1 : 0))}
-                  className="px-4 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-black text-sm inline-flex items-center gap-1.5 shrink-0"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Atrás</span>
-                </button>
-              )}
-              {lessonCardIdx < 2 ? (
-                <button
-                  type="button"
-                  onClick={() => setLessonCardIdx(prev => (prev === 0 ? 1 : 2))}
-                  className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
-                >
-                  <span>
-                    {lessonCardIdx === 0 ? 'Siguiente: Ver la Receta (2/3)' : 'Siguiente: Ver Ejemplo Resuelto (3/3)'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setPhase('PRACTICE')}
-                  className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
-                >
-                  <span>¡Entendido! Empezar Práctica (5 ejercicios)</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
+            <div className="space-y-2">
+              {onOpenStudyTool && (() => {
+                const campSubjectId = CampsCurriculumService.getCampById(topic.campId).subjectId;
+                const rec = resolveInteractiveToolForCampTopic(topic.id, campSubjectId);
+                return (
+                  <button
+                    type="button"
+                    onClick={() => onOpenStudyTool(rec.toolId)}
+                    className="w-full py-2 px-4 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-black flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <span>{rec.emoji}</span>
+                    <span>{rec.buttonLabel}</span>
+                  </button>
+                );
+              })()}
+              <button
+                type="button"
+                onClick={() => setPhase('PRACTICE')}
+                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 transition-all"
+              >
+                <span>✅ ¡Ya lo entendí! Empezar Práctica (5 ejercicios)</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
           )}
           {phase === 'PRACTICE' && (

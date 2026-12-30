@@ -1,0 +1,35 @@
+{
+  "folderName": "2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie",
+  "createdAt": "2026-12-20T21:43:57.149Z",
+  "institutionId": "esfm",
+  "examId": "exam-esfm-unico",
+  "pedagogicalUse": "EXAMEN_OFICIAL",
+  "institutionName": "Dirección General de Formación de Maestros (27 ESFM + UA)",
+  "officialBook": {
+    "isOfficial": true,
+    "bookId": "libro-esfm-esfm-2026",
+    "title": "ESFM",
+    "authorOrEditorial": "Ministerio de Educación — DGFM Bolivia",
+    "editionYear": "2026",
+    "documentType": "TEXTO_GUIA_OFICIAL",
+    "showAsOfficialMaterialButton": true,
+    "pdfUrl": "",
+    "backupFolderPath": "sql_ingestas/2026-12-20_esfm_AMPARO_rev_Pendiente_esfmrazonamie/",
+    "fileSha256Hash": "14a208e5795196822f2474c28a0a31e0e095cab045e20e07ab6959b95ee449be",
+    "originalFileName": "ESFM.pdf"
+  },
+  "counts": {
+    "materias": 1,
+    "temas": 3,
+    "subtemas": 3,
+    "preguntas": 300,
+    "opciones": 1200,
+    "socraticasIA": 300,
+    "retosMashal": 300,
+    "dudasIsa": 9,
+    "lecturasBase": 116
+  },
+  "creatorUser": "AMPARO LAFUENTE AYALA (amparo.lafuente.ayala@gmail.com)",
+  "reviewerUser": "Pendiente de revisión",
+  "reviewStatus": "BORRADOR"
+}

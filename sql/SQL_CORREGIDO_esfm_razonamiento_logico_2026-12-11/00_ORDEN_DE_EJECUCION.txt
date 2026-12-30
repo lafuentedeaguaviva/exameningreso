@@ -1,0 +1,30 @@
+RESPALDO SQL ACTUAL COMPLETO — Razonamiento Lógico Matemático (ESFM) (esfm_razonamiento_logico)
+Generado desde Supabase: 2026-12-11T16:23:30.960Z
+
+RESUMEN DE REGISTROS EXPORTADOS:
+- Temas: 3
+- Subtemas: 3
+- Libros oficiales referenciados: 1
+- Lecturas base: 116
+- Preguntas totales: 130 (con gráfica/imagen: 5)
+  * APROBADA: 99
+  * REVISION: 14
+  * BORRADOR: 17
+  * OBSOLETA: 0
+- Opciones de respuesta: 520
+- Retos Socráticos Mashal: 15
+- FAQs Tutor IA: 9
+
+ORDEN EXACTO DE EJECUCIÓN EN SUPABASE SQL EDITOR:
+1. 01_ESTRUCTURA_Y_LIBROS.sql (4.7 KB)
+2. 02_LECTURAS_1_a_40.sql (32.5 KB)
+3. 03_LECTURAS_41_a_80.sql (32.5 KB)
+4. 04_LECTURAS_81_a_116.sql (29.2 KB)
+5. 05_PREGUNTAS_1_a_35.sql (180.2 KB)
+6. 06_PREGUNTAS_36_a_70.sql (185.4 KB)
+7. 07_PREGUNTAS_71_a_105.sql (180.8 KB)
+8. 08_PREGUNTAS_106_a_130.sql (130.1 KB)
+9. 09_RETOS_MASHAL_Y_FAQS_ISA.sql (47.4 KB)
+
+BORRADO TOTAL (OPCIONAL — SOLO SI QUIERES LIMPIAR LA MATERIA ANTES DE RECARGAR):
+- 99_ROLLBACK_BORRAR_TODO_esfm_razonamiento_logico.sql

@@ -9,24 +9,24 @@ interface FaqItem {
 
 const FAQ_ITEMS: ReadonlyArray<FaqItem> = [
   {
-    question: '¿Funciona bien en mi celular sin descargar una app pesada?',
+    question: '¿Funciona bien en mi celular sin gastar muchos megas ni descargar apps pesadas?',
     answer:
-      'Sí. proyectoedu.cloud está diseñada 100% mobile-first para celular Android y iPhone: navega con una sola mano, resuelve simulacros cronometrados y guarda tu progreso en la nube desde Chrome o Safari.'
+      'Sí. proyectoedu.cloud está diseñada 100% mobile-first para celular Android y iPhone: carga rápido con datos móviles (Entel, Tigo o Viva), incluye pizarra táctil para hacer cuentas con el dedo y guarda tu progreso automáticamente en la nube.'
+  },
+  {
+    question: '¿Qué incluyen los Campamentos Escolares (7 Escuelas) y el Plan Hermanos?',
+    answer:
+      'Incluyen una Radiografía inicial de 2 minutos para ubicar el nivel exacto de tu hijo (6° Primaria a 6° Secundaria), un horario liviano de 15 min al día en Matemáticas, Física, Química, Biología, Lenguaje, Inglés y Hebreo, juegos visuales y Diplomas PDF verificables. Con el Plan Hermanos (Bs. 89) pagas una vez y recibes 2 cuentas independientes para no mezclar avances.'
+  },
+  {
+    question: '¿Cómo ayuda la plataforma a los postulantes de la ESFM (Normales)?',
+    answer:
+      'Realizas un diagnóstico inicial para medir tu brecha real frente a la nota mínima de ingreso, entrenas con simulacros cronometrados, detectas las trampas cognitivas de cada pregunta con el Tutor Socrático e incluso puedes imprimir cuadernillos con Hoja Óptica OMR idéntica al examen.'
   },
   {
     question: '¿Cómo funciona el pago por QR y cuánto tarda en activarse?',
     answer:
-      'Al elegir tu plan te mostramos el QR y un monto exacto con centavos únicos (por ejemplo Bs. 79.17). Apenas realizas la transferencia desde tu banco o Yape Bolivia, nuestro sistema detecta la confirmación automáticamente en segundos. También tienes respaldo directo por WhatsApp.'
-  },
-  {
-    question: '¿El Pase hasta Febrero me cobra automáticamente después?',
-    answer:
-      'No. Es un único pago sin tarjeta y sin cobros recurrentes. Tu acceso premium queda activo hasta el 28 de febrero y luego vuelve al Plan Explorador gratuito sin cargos sorpresa.'
-  },
-  {
-    question: '¿Qué instituciones y exámenes cubre proyectoedu.cloud?',
-    answer:
-      'Cubrimos 89 carreras y programas en Universidades Públicas (UMSA, UMSS, UAGRM, USFX y más), Normales Superiores (ESFM), Institutos Militares (COLMIL, EMI) y Sistema Policial (ANAPOL, FATESCIPOL).'
+      'Al elegir tu plan te mostramos el QR y un monto exacto con centavos únicos (por ejemplo Bs. 79.17 o Bs. 89.24). Apenas realizas la transferencia desde tu banco o Yape Bolivia, el sistema la detecta automáticamente en segundos. También tienes botón directo a nuestro WhatsApp.'
   }
 ];
 

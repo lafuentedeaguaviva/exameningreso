@@ -1,0 +1,20 @@
+PAQUETE SQL REPARADO Y DIVIDIDO EN PARTES SEGURAS (100% COMPLETO, SIN CORTES DE COMILLAS)
+
+EJECUTAR EN ORDEN EN SUPABASE SQL EDITOR:
+1. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_01_de_13.sql
+2. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_02_de_13.sql
+3. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_03_de_13.sql
+4. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_04_de_13.sql
+5. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_05_de_13.sql
+6. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_06_de_13.sql
+7. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_07_de_13.sql
+8. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_08_de_13.sql
+9. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_09_de_13.sql
+10. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_10_de_13.sql
+11. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_11_de_13.sql
+12. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_12_de_13.sql
+13. INGESTA_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_13_de_13.sql
+14. LECTURAS_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_01_de_04.sql
+15. LECTURAS_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_02_de_04.sql
+16. LECTURAS_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_03_de_04.sql
+17. LECTURAS_2026-12-11_esfm_AMPARO_rev_Pendiente_esfmcomprensi_PARTE_04_de_04.sql

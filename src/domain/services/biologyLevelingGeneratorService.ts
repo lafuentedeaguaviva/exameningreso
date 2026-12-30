@@ -23,15 +23,37 @@ import {
 } from './svgDiagramResolver';
 
 export type BiologyLevelingTemplateId =
-  | 'BIOLOGIA_GENETICA_PUNNETT'
-  | 'BIOLOGIA_ADN_TRANSCRIPCION'
+  | 'BIO_NIVELES_ORGANIZACION'
+  | 'BIOLOGIA_ECOLOGIA_ECOSISTEMAS'
+  | 'BIO_TAXONOMIA_REINOS'
+  | 'BIO_EVOLUCION_DARWIN'
+  | 'BIO_PROCARIOTA_EUCARIOTA'
   | 'BIOLOGIA_CELULA_ORGANELOS'
-  | 'BIOLOGIA_MITOSIS_MEIOSIS'
-  | 'BIOLOGIA_ANATOMIA_FISIOLOGIA'
   | 'BIOLOGIA_BIOENERGETICA'
+  | 'BIOLOGIA_MITOSIS_MEIOSIS'
+  | 'BIO_ADN_CROMOSOMAS_BASE'
+  | 'BIOLOGIA_ADN_TRANSCRIPCION'
+  | 'BIOLOGIA_GENETICA_PUNNETT'
+  | 'BIO_HERENCIA_MUTACIONES'
   | 'BIOLOGIA_OSTEOLOGIA_HUESOS'
+  | 'BIOLOGIA_ANATOMIA_FISIOLOGIA'
+  | 'BIO_DIGESTIVO_EXCRETOR'
+  | 'BIO_NERVIOSO_ENDOCRINO'
+  | 'BIO_MEMBRANA_TRANSPORTE'
+  | 'BIO_MEIOSIS_GAMETOS'
+  | 'BIO_REPRODUCCION_TIPOS'
+  | 'BIO_SISTEMA_ENDOCRINO'
+  | 'BIO_SISTEMA_INMUNE'
   | 'BIOLOGIA_SISTEMAS_MEDICOS_SVG'
-  | 'BIOLOGIA_ECOLOGIA_ECOSISTEMAS';
+  | 'BIO_BOTANICA_PLANTAS'
+  | 'BIO_FLORES_POLINIZACION'
+  | 'BIO_HONGOS_PROTISTAS'
+  | 'BIO_VIRUS_VS_BACTERIAS'
+  | 'BIO_BIOMOLECULAS_VIDA'
+  | 'BIO_CICLO_CELULAR_SINTESIS'
+  | 'BIO_BIOTECNOLOGIA_CRISPR'
+  | 'BIO_SALUD_ENFERMEDADES'
+  | 'BIO_MUSCULAR_ARTICULAR';
 
 export type BiologyDifficultyLevel = 1 | 2 | 3 | 4 | 5;
 export type BiologyDifficultyMode = '1' | '2' | '3' | '4' | '5' | 'MIXTO' | 'OFICIAL_3_5' | 'ESCALERA_1_5';
@@ -1282,6 +1304,710 @@ export const BiologyLevelingGeneratorService = {
             goldenRule: 'Solo los productores fabrican su propio alimento (autótrofos); el resto son heterótrofos.',
             lifelineHint: 'Pregúntate: ¿fabrican alimento con luz solar, comen plantas o reciclan restos?',
             bibliographicSource: 'Biología — Campbell / Ecología Escolar Bolivia'
+          };
+          break;
+        }
+        case 'BIO_NIVELES_ORGANIZACION': {
+          const qId = makeUid('niv-bio-niv');
+          const bank = [
+            {
+              q: '¿Cuál es el orden **creciente correcto** de los niveles de organización biológica desde el más simple al más complejo?',
+              ans: 'Célula → Tejido → Órgano → Sistema → Organismo',
+              w: [
+                'Tejido → Célula → Órgano → Organismo → Sistema',
+                'Órgano → Tejido → Célula → Sistema → Organismo',
+                'Célula → Órgano → Tejido → Organismo → Sistema'
+              ],
+              why: 'Correcto: muchas células forman un tejido, varios tejidos forman un órgano, los órganos forman sistemas y estos al organismo.',
+              rule: 'Orden ascendente: Célula → Tejido → Órgano → Sistema → Organismo → Población → Comunidad → Ecosistema.'
+            },
+            {
+              q: 'En ecología, un conjunto de individuos de la **MISMA especie** que viven en un mismo lugar y tiempo se denomina:',
+              ans: 'Población',
+              w: ['Comunidad', 'Ecosistema', 'Biosfera'],
+              why: 'Correcto: Población = misma especie; Comunidad = varias especies juntas; Ecosistema = comunidad + ambiente abiótico.',
+              rule: 'Población (1 especie) → Comunidad (varias especies) → Ecosistema (+ agua/suelo/clima).'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'ECOLOGÍA',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-niveles',
+            topicName: 'Niveles de Organización Biológica',
+            subtopicId: 'sub-niv-bio-niveles',
+            subtopicName: 'De la Célula a la Biosfera',
+            conceptFamilyId: 'fam-niv-bio-niveles',
+            difficultyLevel: 1,
+            estimatedSeconds: 35,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Invertir tejido y órgano o confundir población con comunidad.',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'Es como zoom de cámara: ladrillo (célula) → pared (tejido) → cuarto (órgano) → casa (organismo).',
+            goldenRule: item.rule,
+            lifelineHint: 'Piensa siempre desde la unidad viva más pequeña (célula) hacia arriba.',
+            bibliographicSource: 'Biología Escolar Selah — Niveles de Organización'
+          };
+          break;
+        }
+        case 'BIO_TAXONOMIA_REINOS': {
+          const qId = makeUid('niv-bio-tax');
+          const bank = [
+            {
+              q: '¿A qué reino pertenecen los **hongos** (levaduras, mohos, champiñones), caracterizados por ser eucariotas heterótrofos con pared de quitina?',
+              ans: 'Reino Fungi',
+              w: ['Reino Plantae', 'Reino Monera', 'Reino Protista'],
+              why: 'Correcto: los hongos NO hacen fotosíntesis; forman su propio reino (Fungi).',
+              rule: '5 Reinos: Monera (bacterias) · Protista · Fungi (hongos) · Plantae · Animalia.'
+            },
+            {
+              q: 'En la nomenclatura binomial de Linneo (ej. *Homo sapiens*), la primera palabra con mayúscula indica el **_____** y la segunda la **especie**:',
+              ans: 'Género',
+              w: ['Reino', 'Familia', 'Orden'],
+              why: 'Correcto: Nombre científico = Género (mayúscula) + epíteto específico (minúscula).',
+              rule: 'Nomenclatura binomial: *Género especie* (ej. *Homo sapiens*, *Panthera onca*).'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'ECOLOGÍA',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-taxonomia',
+            topicName: 'Taxonomía y los 5 Reinos',
+            subtopicId: 'sub-niv-bio-taxonomia',
+            subtopicName: 'Reinos y Nomenclatura Binomial',
+            conceptFamilyId: 'fam-niv-bio-taxonomia',
+            difficultyLevel: 1,
+            estimatedSeconds: 35,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Clasificar hongos como plantas (los hongos no tienen clorofila ni hacen fotosíntesis).',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'El nombre científico es como tu apellido (Género) seguido de tu nombre propio (especie).',
+            goldenRule: item.rule,
+            lifelineHint: 'Recuerda los 5 reinos clásicos y que los hongos NO son plantas.',
+            bibliographicSource: 'Biología Escolar Selah — Taxonomía'
+          };
+          break;
+        }
+        case 'BIO_EVOLUCION_DARWIN': {
+          const qId = makeUid('niv-bio-evol');
+          const bank = [
+            {
+              q: 'Según la teoría de la **Selección Natural** de Charles Darwin, ¿qué individuos tienen mayor probabilidad de sobrevivir y dejar descendencia?',
+              ans: 'Los que poseen variaciones heredables mejor adaptadas a su ambiente',
+              w: [
+                'Siempre los más grandes y fuertes físicamente',
+                'Los que deciden cambiar sus genes por voluntad propia',
+                'Solo los organismos que nunca sufren mutaciones'
+              ],
+              why: 'Correcto: la selección natural favorece las características heredables que mejor se adaptan al entorno actual.',
+              rule: 'Selección Natural: variabilidad heredable + presión ambiental → supervivencia y reproducción diferencial.'
+            },
+            {
+              q: 'Las alas de un murciélago y las aletas de una ballena tienen huesos equivalentes heredados de un ancestro mamífero común. Se llaman órganos:',
+              ans: 'Homólogos',
+              w: ['Análogos', 'Vestigiales', 'Inorgánicos'],
+              why: 'Correcto: órganos homólogos tienen el MISMO origen evolutivo (ancestro común) aunque cumplan funciones distintas.',
+              rule: 'Homólogos = mismo origen ancestral · Análogos = misma función pero origen distinto (ala de ave vs. insecto).'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'ECOLOGÍA',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-evolucion',
+            topicName: 'Evolución y Selección Natural',
+            subtopicId: 'sub-niv-bio-evolucion',
+            subtopicName: 'Darwin y Evidencias Evolutivas',
+            conceptFamilyId: 'fam-niv-bio-evolucion',
+            difficultyLevel: 2,
+            estimatedSeconds: 40,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Creer que "el más apto" significa "el más fuerte" (significa el mejor adaptado al ambiente).',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'El ambiente actúa como un filtro natural: quienes tienen el rasgo adecuado pasan a la siguiente generación.',
+            goldenRule: item.rule,
+            lifelineHint: 'Piensa en adaptación al entorno, no en fuerza bruta.',
+            bibliographicSource: 'Biología Escolar Selah — Evolución'
+          };
+          break;
+        }
+        case 'BIO_PROCARIOTA_EUCARIOTA': {
+          const qId = makeUid('niv-bio-proeu');
+          const bank = [
+            {
+              q: '¿Cuál es la diferencia fundamental entre una célula **PROCARIOTA** (bacterias) y una **EUCARIOTA** (animales y plantas)?',
+              ans: 'La eucariota tiene núcleo definido por membrana; la procariota tiene su ADN libre en el citoplasma',
+              w: [
+                'La procariota no tiene ADN ni ribosomas',
+                'La eucariota solo existe en bacterias',
+                'La procariota es mucho más grande que la eucariota'
+              ],
+              why: 'Correcto: "Eu-cariota" = núcleo verdadero; "Pro-cariota" = antes del núcleo (sin membrana nuclear).',
+              rule: 'Procariota = SIN núcleo definido (bacterias). Eucariota = CON núcleo definido (animales, plantas, hongos).'
+            },
+            {
+              q: '¿Qué par de estructuras está presente en la **célula vegetal** pero AUSENTE en la célula animal?',
+              ans: 'Pared celular de celulosa y cloroplastos',
+              w: [
+                'Membrana plasmática y núcleo',
+                'Mitocondrias y ribosomas',
+                'ADN y citoplasma'
+              ],
+              why: 'Correcto: las plantas tienen pared celular rígida, cloroplastos y gran vacuola central; ambas tienen mitocondrias.',
+              rule: 'Exclusivo vegetal: Pared celular + Cloroplastos + Gran vacuola central.'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'BIOLOGÍA CELULAR',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-proeu',
+            topicName: 'Célula Procariota vs. Eucariota',
+            subtopicId: 'sub-niv-bio-proeu',
+            subtopicName: 'Tipos Celulares: Animal y Vegetal',
+            conceptFamilyId: 'fam-niv-bio-proeu',
+            difficultyLevel: 1,
+            estimatedSeconds: 35,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Creer que las células vegetales no tienen mitocondrias o que las bacterias no tienen ADN.',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'Procariota = estudio de un solo ambiente sin paredes internas; Eucariota = casa con cuartos separados (núcleo).',
+            goldenRule: item.rule,
+            lifelineHint: 'El prefijo "eu-" significa verdadero y "karyon" significa núcleo.',
+            bibliographicSource: 'Biología Escolar Selah — Tipos Celulares'
+          };
+          break;
+        }
+        case 'BIO_ADN_CROMOSOMAS_BASE': {
+          const qId = makeUid('niv-bio-adnbase');
+          const bank = [
+            {
+              q: '¿Cuántos cromosomas tiene normalmente una célula somática humana diploide (**$2n$**) y cuántos un gameto haploide (**$n$**)?',
+              ans: '46 cromosomas ($2n$) y 23 cromosomas ($n$)',
+              w: [
+                '23 cromosomas ($2n$) y 46 cromosomas ($n$)',
+                '46 cromosomas en ambas células',
+                '92 cromosomas ($2n$) y 46 cromosomas ($n$)'
+              ],
+              why: 'Correcto: las células del cuerpo humano tienen 23 pares = 46 cromosomas; óvulo y espermatozoide llevan 23 cada uno.',
+              rule: 'Humano: somática ($2n$) = 46 cromosomas · gameto ($n$) = 23 cromosomas.'
+            },
+            {
+              q: 'Un segmento específico de ADN que contiene las instrucciones para fabricar una proteína o determinar un rasgo se llama:',
+              ans: 'Gen',
+              w: ['Ribosoma', 'Enzima digestiva', 'Cloroplasto'],
+              why: 'Correcto: un gen es la unidad funcional de la herencia ubicada dentro de un cromosoma.',
+              rule: 'Nucleótido → Gen → Cromosoma → Genoma.'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'BIOLOGÍA MOLECULAR',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-adn-base',
+            topicName: 'ADN, Genes y Cromosomas',
+            subtopicId: 'sub-niv-bio-adn-base',
+            subtopicName: 'Diploidía, Haploidía y Genes',
+            conceptFamilyId: 'fam-niv-bio-adn-base',
+            difficultyLevel: 1,
+            estimatedSeconds: 35,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Invertir 2n (46) con n (23).',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'El ADN es la biblioteca, cada cromosoma es un tomo y cada gen es una receta específica dentro del libro.',
+            goldenRule: item.rule,
+            lifelineHint: 'Diploide ($2n$) es el DOBLE que haploide ($n$).',
+            bibliographicSource: 'Biología Escolar Selah — Genética Molecular'
+          };
+          break;
+        }
+        case 'BIO_HERENCIA_MUTACIONES': {
+          const qId = makeUid('niv-bio-her');
+          const bank = [
+            {
+              q: 'En el sistema sanguíneo ABO, ¿qué grupo sanguíneo es un ejemplo clásico de **codominancia** (ambos alelos se expresan por igual)?',
+              ans: 'Grupo AB ($I^A I^B$)',
+              w: ['Grupo O ($ii$)', 'Solo el factor Rh negativo', 'Ningún grupo sanguíneo'],
+              why: 'Correcto: en el grupo AB se expresan simultáneamente los antígenos A y B (codominancia). El grupo O es recesivo ($ii$).',
+              rule: 'ABO: $I^A$ y $I^B$ son codominantes entre sí y ambos dominan sobre $i$ (O).'
+            },
+            {
+              q: '¿Qué par de cromosomas sexuales determina normalmente el sexo biológico **masculino** en humanos?',
+              ans: 'XY',
+              w: ['XX', 'YY', 'XO'],
+              why: 'Correcto: XX = femenino; XY = masculino (el espermatozoide define si aporta X o Y).',
+              rule: 'Cromosomas sexuales humanos: XX (mujer) · XY (varón).'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'GENÉTICA',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-herencia',
+            topicName: 'Herencia, Grupos Sanguíneos y Sexo',
+            subtopicId: 'sub-niv-bio-herencia',
+            subtopicName: 'Codominancia ABO y Cromosomas Sexuales',
+            conceptFamilyId: 'fam-niv-bio-herencia',
+            difficultyLevel: 2,
+            estimatedSeconds: 40,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Creer que el grupo O es dominante o que el óvulo determina el cromosoma Y.',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'En codominancia ninguno cede: como una bandera con franjas rojas y blancas visibles al mismo tiempo.',
+            goldenRule: item.rule,
+            lifelineHint: 'En el grupo AB se expresan tanto A como B al mismo tiempo.',
+            bibliographicSource: 'Biología Escolar Selah — Herencia Humana'
+          };
+          break;
+        }
+        case 'BIO_DIGESTIVO_EXCRETOR': {
+          const qId = makeUid('niv-bio-dig');
+          const bank = [
+            {
+              q: '¿En qué órgano del sistema digestivo ocurre la **mayor absorción de nutrientes** hacia la sangre gracias a sus vellosidades?',
+              ans: 'Intestino delgado',
+              w: ['Esófago', 'Intestino grueso', 'Faringe'],
+              why: 'Correcto: el intestino delgado absorbe casi todos los nutrientes; el intestino grueso absorbe principalmente agua y sales.',
+              rule: 'Estómago = digestión ácida (pepsina) · Intestino delgado = absorción de nutrientes · Grueso = agua.'
+            },
+            {
+              q: '¿Cuál es la unidad funcional microscópica del **riñón** encargada de filtrar la sangre y formar la orina?',
+              ans: 'Nefrona',
+              w: ['Neurona', 'Alvéolo', 'Vellosidad intestinal'],
+              why: 'Correcto: cada riñón tiene alrededor de un millón de nefronas (no confundir con neurona del sistema nervioso).',
+              rule: 'Riñón → Nefrona (filtración) · Pulmón → Alvéolo · Cerebro → Neurona.'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'ANATOMÍA HUMANA',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-dig-exc',
+            topicName: 'Sistemas Digestivo y Excretor',
+            subtopicId: 'sub-niv-bio-dig-exc',
+            subtopicName: 'Absorción Intestinal y Nefrona',
+            conceptFamilyId: 'fam-niv-bio-dig-exc',
+            difficultyLevel: 2,
+            estimatedSeconds: 40,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Confundir nefrona (riñón) con neurona (nervio) o intestino delgado con grueso.',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'El intestino delgado es una esponja de nutrientes; la nefrona es el colador fino de la sangre.',
+            goldenRule: item.rule,
+            lifelineHint: 'Recuerda: Nefro- = riñón; Neuro- = nervio.',
+            bibliographicSource: 'Biología Escolar Selah — Digestivo y Excretor'
+          };
+          break;
+        }
+        case 'BIO_NERVIOSO_ENDOCRINO': {
+          const qId = makeUid('niv-bio-nerv');
+          const bank = [
+            {
+              q: '¿Qué hormona produce el **páncreas** para reducir el nivel de glucosa (azúcar) en la sangre después de comer?',
+              ans: 'Insulina',
+              w: ['Adrenalina', 'Hemoglobina', 'Melatonina'],
+              why: 'Correcto: la insulina permite que la glucosa entre a las células, bajando la glucemia.',
+              rule: 'Páncreas: Insulina (baja glucosa) y Glucagón (sube glucosa).'
+            },
+            {
+              q: '¿Cómo se llama el espacio microscópico donde una **neurona** transmite el impulso nervioso a otra mediante neurotransmisores?',
+              ans: 'Sinapsis',
+              w: ['Mitosis', 'Ósmosis', 'Hemólisis'],
+              why: 'Correcto: la sinapsis es la zona de comunicación química/eléctrica entre neuronas.',
+              rule: 'Neurona = unidad del sistema nervioso · Sinapsis = comunicación entre neuronas.'
+            }
+          ];
+          const item = pickRandom(bank);
+          candidate = {
+            id: qId,
+            templateId: tplId,
+            area: 'ANATOMÍA HUMANA',
+            subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-nerv-end',
+            topicName: 'Sistema Nervioso y Endocrino',
+            subtopicId: 'sub-niv-bio-nerv-end',
+            subtopicName: 'Sinapsis y Hormonas Clave',
+            conceptFamilyId: 'fam-niv-bio-nerv-end',
+            difficultyLevel: 2,
+            estimatedSeconds: 40,
+            questionLatex: item.q,
+            options: buildBalancedOptions(
+              qId,
+              { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why },
+              item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))
+            ),
+            trapAnalysis: 'Confundir hemoglobina (proteína transportadora de oxígeno) con insulina (hormona pancreática).',
+            stepByStepSolution: item.why,
+            examTip: item.rule,
+            mashalAnalogy: 'El sistema nervioso manda mensajes rápidos por cable (electricidad); el endocrino manda cartas químicas (hormonas) por la sangre.',
+            goldenRule: item.rule,
+            lifelineHint: 'Piensa en la hormona relacionada con la diabetes (páncreas) o el puente entre neuronas.',
+            bibliographicSource: 'Biología Escolar Selah — Nervioso y Endocrino'
+          };
+          break;
+        }
+        case 'BIO_MEMBRANA_TRANSPORTE': {
+          const qId = makeUid('niv-bio-memb');
+          const item = pickRandom([
+            { q: '¿Cómo se llama el paso de **agua** a través de una membrana semipermeable **sin gasto de energía ATP**?', ans: 'Ósmosis', w: ['Transporte activo', 'Endocitosis', 'Mitosis'], why: 'La ósmosis es transporte pasivo exclusivo del agua (no gasta ATP).' },
+            { q: '¿Qué diferencia principal tiene el **transporte activo** frente al transporte pasivo?', ans: 'Gasta energía (ATP) para ir contra corriente', w: ['No usa membrana celular', 'Solo mueve agua', 'Nunca usa proteínas'], why: 'El transporte activo mueve sustancias de menor a mayor concentración gastando ATP.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-membrana', topicName: 'Membrana Celular y Transporte',
+            subtopicId: 'sub-niv-bio-membrana', subtopicName: 'Pasivo vs. Activo', conceptFamilyId: 'fam-niv-bio-celula',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir ósmosis (pasivo, sin ATP) con transporte activo (con ATP).',
+            stepByStepSolution: item.why, examTip: 'Pasivo = sin ATP; Activo = con ATP.',
+            mashalAnalogy: 'Bajar en bici = pasivo; subir pedaleando = activo con ATP.',
+            goldenRule: 'Ósmosis = paso pasivo del agua sin ATP.', lifelineHint: 'Piensa si se gasta energía ATP o no.',
+            bibliographicSource: 'Biología Escolar Selah — Membrana Celular'
+          };
+          break;
+        }
+        case 'BIO_MEIOSIS_GAMETOS': {
+          const qId = makeUid('niv-bio-mei');
+          const item = pickRandom([
+            { q: 'En humanos ($2n = 46$), ¿cuántas células hijas produce la **meiosis** y cuántos cromosomas tiene cada una?', ans: '4 gametos con 23 cromosomas ($n$)', w: ['2 células con 46 cromosomas', '4 células con 46 cromosomas', '2 gametos con 23 cromosomas'], why: 'La meiosis reduce a la mitad los cromosomas para formar 4 gametos haploides ($n = 23$).' },
+            { q: '¿Por qué es vital que los gametos (óvulo y espermatozoide) sean haploides ($n = 23$)?', ans: 'Para que al unirse ($23 + 23$) sumen 46 cromosomas exactos', w: ['Para duplicarse a 92 cromosomas', 'Para hacer fotosíntesis', 'Para evitar la mitosis'], why: 'Al fecundarse dos gametos haploides ($n + n$) se restaura el número diploide ($2n = 46$).' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-meiosis', topicName: 'Meiosis y Gametos',
+            subtopicId: 'sub-niv-bio-meiosis', subtopicName: '2n → n', conceptFamilyId: 'fam-niv-bio-celula',
+            difficultyLevel: 2, estimatedSeconds: 40, questionLatex: item.q,
+            diagramImageUrl: 'svg://bio-division?mode=meiosis&n2=46',
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir el resultado de mitosis (2 × 46) con meiosis (4 × 23).',
+            stepByStepSolution: item.why, examTip: 'Meiosis = 4 gametos haploides ($n$).',
+            mashalAnalogy: 'Cada padre aporta 23 cromosomas para completar los 46 del bebé.',
+            goldenRule: 'Meiosis: $1$ célula ($2n$) $\\to 4$ gametos ($n$).', lifelineHint: 'Recuerda: $23 + 23 = 46$.',
+            bibliographicSource: 'Biología Escolar Selah — Meiosis'
+          };
+          break;
+        }
+        case 'BIO_REPRODUCCION_TIPOS': {
+          const qId = makeUid('niv-bio-repr');
+          const item = pickRandom([
+            { q: '¿Qué tipo de reproducción utiliza **1 solo progenitor** y genera descendientes genéticamente idénticos (clones)?', ans: 'Reproducción asexual', w: ['Reproducción sexual', 'Fecundación cruzada', 'Meiosis'], why: 'En la asexual no hay unión de gametos; los hijos son clones del progenitor.' },
+            { q: '¿Cuál es la mayor ventaja evolutiva de la **reproducción sexual**?', ans: 'Genera variabilidad genética', w: ['Es más rápida que la bipartición', 'No necesita gametos', 'Solo produce clones'], why: 'Al mezclar el ADN de dos progenitores, las especies se adaptan mejor a los cambios.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-reproduccion', topicName: 'Reproducción Asexual vs. Sexual',
+            subtopicId: 'sub-niv-bio-reproduccion', subtopicName: 'Clones vs. Variabilidad', conceptFamilyId: 'fam-niv-bio-celula',
+            difficultyLevel: 1, estimatedSeconds: 30, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Creer que las plantas con flor son asexuales.',
+            stepByStepSolution: item.why, examTip: 'Asexual = clones; Sexual = variabilidad.',
+            mashalAnalogy: 'Asexual = fotocopia; Sexual = combinar dos recetas.',
+            goldenRule: 'Sexual = $n + n \\to 2n$ con variabilidad genética.', lifelineHint: '¿Intervienen 1 o 2 progenitores?',
+            bibliographicSource: 'Biología Escolar Selah — Reproducción'
+          };
+          break;
+        }
+        case 'BIO_SISTEMA_ENDOCRINO': {
+          const qId = makeUid('niv-bio-endo');
+          const item = pickRandom([
+            { q: '¿Qué glándula produce la hormona **tiroxina** que regula la velocidad del metabolismo?', ans: 'Tiroides', w: ['Páncreas', 'Hígado', 'Riñón'], why: 'La glándula tiroides (en el cuello) produce tiroxina para regular el metabolismo.' },
+            { q: '¿Qué hormona libera las glándulas **suprarrenales** ante un susto o emergencia ("lucha o huida")?', ans: 'Adrenalina', w: ['Insulina', 'Glucagón', 'Melatonina'], why: 'La adrenalina acelera el corazón y prepara los músculos para reaccionar rápido.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'ANATOMÍA HUMANA', subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-endocrino', topicName: 'Sistema Endocrino',
+            subtopicId: 'sub-niv-bio-endocrino', subtopicName: 'Glándulas y Hormonas', conceptFamilyId: 'fam-niv-bio-nerv-end',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir la glándula con el órgano que almacena.',
+            stepByStepSolution: item.why, examTip: 'Páncreas → Insulina · Tiroides → Tiroxina · Suprarrenal → Adrenalina.',
+            mashalAnalogy: 'Las hormonas son cartas químicas enviadas por la sangre.',
+            goldenRule: 'Glándula endocrina → libera hormona directo a la sangre.', lifelineHint: 'Asocia cada glándula con su hormona estrella.',
+            bibliographicSource: 'Biología Escolar Selah — Sistema Endocrino'
+          };
+          break;
+        }
+        case 'BIO_SISTEMA_INMUNE': {
+          const qId = makeUid('niv-bio-inm');
+          const item = pickRandom([
+            { q: '¿Qué células sanguíneas producen **anticuerpos** para defendernos de virus y bacterias?', ans: 'Glóbulos blancos (linfocitos)', w: ['Glóbulos rojos', 'Plaquetas', 'Neuronas'], why: 'Los linfocitos (glóbulos blancos) generan anticuerpos específicos contra cada antígeno.' },
+            { q: '¿Cómo protege una **vacuna** a nuestro cuerpo antes de enfermarnos?', ans: 'Entrenando la memoria inmunitaria', w: ['Actuando como un antibiótico', 'Reemplazando la sangre', 'Destruyendo glóbulos rojos'], why: 'Las vacunas presentan antígenos inactivos para que el cuerpo aprenda a fabricar anticuerpos antes.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'ANATOMÍA HUMANA', subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-inmune', topicName: 'Sistema Inmunológico',
+            subtopicId: 'sub-niv-bio-inmune', subtopicName: 'Anticuerpos y Vacunas', conceptFamilyId: 'fam-niv-bio-nerv-end',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Creer que los antibióticos sirven contra virus.',
+            stepByStepSolution: item.why, examTip: 'Antígeno = invasor; Anticuerpo = defensa.',
+            mashalAnalogy: 'Las vacunas son un simulacro previo para que tu cuerpo esté listo.',
+            goldenRule: 'Linfocitos fabrican anticuerpos; vacunas crean memoria inmune.', lifelineHint: 'Recuerda quiénes son los "guardias" de la sangre.',
+            bibliographicSource: 'Biología Escolar Selah — Sistema Inmunológico'
+          };
+          break;
+        }
+        case 'BIO_BOTANICA_PLANTAS': {
+          const qId = makeUid('niv-bio-bot');
+          const item = pickRandom([
+            { q: '¿Qué tejido vegetal transporta **agua y sales minerales** desde la raíz hacia las hojas?', ans: 'Xilema', w: ['Floema', 'Estoma', 'Cutícula'], why: 'El xilema conduce la savia bruta (agua + minerales) desde la raíz hacia arriba.' },
+            { q: '¿Qué tejido vegetal distribuye la **glucosa (savia elaborada)** producida en las hojas al resto de la planta?', ans: 'Floema', w: ['Xilema', 'Clorofila', 'Raíz secundaria'], why: 'El floema transporta los azúcares producidos en la fotosíntesis hacia toda la planta.' },
+            { q: '¿Por qué pequeños poros en las hojas entra el $\\text{CO}_2$ y sale el $\\text{O}_2$ durante la fotosíntesis?', ans: 'Estomas', w: ['Xilema', 'Pétalos', 'Anteras'], why: 'Los estomas regulan el intercambio gaseoso y la transpiración en las hojas.' },
+            { q: '¿Qué órgano de la planta absorbe agua y minerales del suelo y fija la planta?', ans: 'La raíz', w: ['El tallo', 'La corola', 'El fruto'], why: 'La raíz absorbe agua/sales mediante los pelos absorbentes y ancla la planta.' },
+            { q: '¿Qué pigmento verde dentro de los cloroplastos capta la energía de la luz solar?', ans: 'Clorofila', w: ['Hemoglobina', 'Melanina', 'Celulosa'], why: 'La clorofila absorbe la luz solar para iniciar la fotosíntesis.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-bio-botanica-partes', topicName: 'Botánica: Tejidos y Órganos Vegetales',
+            subtopicId: 'sub-bio-botanica', subtopicName: 'Xilema, Floema y Estomas', conceptFamilyId: 'fam-bio-botanica',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Invertir Xilema (agua desde raíz) con Floema (azúcar desde hojas).',
+            stepByStepSolution: item.why, examTip: 'Xilema = sube agua; Floema = reparte alimento.',
+            mashalAnalogy: 'El xilema es la tubería de agua potable y el floema es el servicio de entrega de comida.',
+            goldenRule: 'Xilema = agua y minerales · Floema = glucosa · Estomas = gases.', lifelineHint: 'Piensa en qué sube desde el suelo vs. qué baja desde las hojas.',
+            bibliographicSource: 'Biología Escolar Selah — Botánica'
+          };
+          break;
+        }
+        case 'BIO_FLORES_POLINIZACION': {
+          const qId = makeUid('niv-bio-flor');
+          const item = pickRandom([
+            { q: '¿Qué estructura masculina de la flor produce los **granos de polen**?', ans: 'Estambre (antera)', w: ['Pistilo (ovario)', 'Sépalo', 'Raíz'], why: 'Los estambres (filamento + antera) producen el polen.' },
+            { q: '¿Qué estructura femenina de la flor recibe el polen y contiene los óvulos que formarán la semilla?', ans: 'Pistilo (carpelo)', w: ['Estambre', 'Cáliz', 'Tallo'], why: 'El pistilo tiene estigma, estilo y ovario donde ocurre la fecundación.' },
+            { q: '¿Qué parte de la flor se transforma en **fruto** después de la fecundación?', ans: 'El ovario', w: ['El pétalo', 'El estambre', 'El sépalo'], why: 'Tras la fecundación, el óvulo forma la semilla y el ovario madura en fruto.' },
+            { q: '¿Cómo se llama el traslado del polen desde la antera hasta el estigma (por viento, abejas o colibríes)?', ans: 'Polinización', w: ['Germinación', 'Transpiración', 'Mitosis'], why: 'La polinización permite que el polen llegue al órgano femenino de la flor.' },
+            { q: '¿Qué parte de la planta protege a la **semilla** y facilita su dispersión?', ans: 'El fruto', w: ['El xilema', 'El estoma', 'La raíz'], why: 'En las angiospermas, el fruto envuelve la semilla y atrae animales para dispersarla.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-bio-flores-semillas', topicName: 'Reproducción Vegetal',
+            subtopicId: 'sub-bio-flores', subtopicName: 'Flor, Polinización y Fruto', conceptFamilyId: 'fam-bio-botanica',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir estambre (masculino) con pistilo (femenino).',
+            stepByStepSolution: item.why, examTip: 'Óvulo → Semilla · Ovario → Fruto.',
+            mashalAnalogy: 'El fruto es la maleta protectora que envuelve a la semilla para que viaje lejos.',
+            goldenRule: 'Estambre = polen · Pistilo = óvulos · Ovario → fruto.', lifelineHint: 'Recuerda cuál es el órgano masculino y cuál el femenino de la flor.',
+            bibliographicSource: 'Biología Escolar Selah — Reproducción Vegetal'
+          };
+          break;
+        }
+        case 'BIO_HONGOS_PROTISTAS': {
+          const qId = makeUid('niv-bio-fung');
+          const item = pickRandom([
+            { q: '¿Cómo se llama el **tipo de nutrición** de los hongos (Reino Fungi)?', ans: 'Heterótrofos por absorción (descomponedores)', w: ['Autótrofos por fotosíntesis', 'Quimiosintéticos exclusivamente', 'Parásitos sin células'], why: 'Los hongos no tienen clorofila; secretan enzimas y absorben nutrientes de materia orgánica.' },
+            { q: '¿De qué polisacárido está hecha la **pared celular de los hongos**?', ans: 'Quitina', w: ['Celulosa', 'Peptidoglucano', 'Glucógeno'], why: 'Las plantas usan celulosa, las bacterias peptidoglucano y los hongos quitina.' },
+            { q: '¿Cómo se llaman los filamentos microscópicos que forman el cuerpo (micelio) de un hongo pluricelular?', ans: 'Hifas', w: ['Alvéolos', 'Cilios', 'Estomas'], why: 'El micelio de un hongo está tejido por filamentos llamados hifas.' },
+            { q: '¿A qué reino pertenecen las **amebas, paramecios y algas unicelulares** (eucariotas simples)?', ans: 'Reino Protista', w: ['Reino Monera', 'Reino Fungi', 'Reino Plantae'], why: 'Los protistas son eucariotas unicelulares o simples (protozoos y algas).' },
+            { q: '¿Cuál es un hongo unicelular usado en panadería y fermentación?', ans: 'Levadura', w: ['Ameba', 'Cianobacteria', 'Helecho'], why: 'Las levaduras (como Saccharomyces) son hongos unicelulares que fermentan azúcares.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-bio-hongos-protistas', topicName: 'Reino Fungi y Protistas',
+            subtopicId: 'sub-bio-fungi', subtopicName: 'Hongos, Levaduras y Protozoos', conceptFamilyId: 'fam-bio-micro',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Creer que los hongos son plantas o que su pared es de celulosa.',
+            stepByStepSolution: item.why, examTip: 'Pared celular: Planta = celulosa · Hongo = quitina.',
+            mashalAnalogy: 'Los hongos son los recicladores del bosque; aunque nacen en el suelo, no son plantas.',
+            goldenRule: 'Fungi = heterótrofos con quitina · Protistas = eucariotas simples.', lifelineHint: 'Recuerda que los hongos NO hacen fotosíntesis.',
+            bibliographicSource: 'Biología Escolar Selah — Fungi y Protistas'
+          };
+          break;
+        }
+        case 'BIO_VIRUS_VS_BACTERIAS': {
+          const qId = makeUid('niv-bio-vir');
+          const item = pickRandom([
+            { q: '¿Por qué los **antibióticos NO sirven** para curar infecciones virales como la gripe?', ans: 'Porque los virus no tienen células ni pared celular bacteriana', w: ['Porque los virus son más grandes', 'Porque los antibióticos solo dan energía', 'Porque los virus tienen núcleo'], why: 'Los antibióticos atacan estructuras bacterianas (como pared celular o ribosomas 70S) que los virus no poseen.' },
+            { q: '¿Qué estructura básica forma a un **virus**?', ans: 'Material genético (ADN o ARN) + cápside proteica', w: ['Núcleo, mitocondrias y cloroplastos', 'Pared de celulosa y ribosomas', 'Solo lípidos sin ADN ni ARN'], why: 'Los virus son partículas acelulares con ADN o ARN envuelto en una cápside de proteínas.' },
+            { q: '¿Cuál de los siguientes organismos **SÍ es una célula viva** capaz de reproducirse por sí sola por bipartición?', ans: 'Una bacteria', w: ['Un virus', 'Un prion', 'Un anticuerpo'], why: 'Las bacterias son células procariotas vivas; los virus necesitan secuestrar una célula huésped.' },
+            { q: '¿Cuál es la medida preventiva más efectiva contra enfermedades virales como el sarampión o la polio?', ans: 'Vacunación', w: ['Tomar antibióticos diarios', 'Evitar tomar agua', 'Usar antifúngicos'], why: 'Las vacunas entrenan al sistema inmune para bloquear al virus antes de que se multiplique.' },
+            { q: '¿Cómo se llama el organismo que un virus invade para poder replicarse?', ans: 'Célula huésped', w: ['Espora', 'Nefrona', 'Vacuola'], why: 'Un virus es un parásito intracelular obligado: usa la maquinaria de la célula huésped.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA CELULAR', subjectId: params.subjectId,
+            topicId: 'tema-bio-virus-bacterias', topicName: 'Virus vs. Bacterias',
+            subtopicId: 'sub-bio-micro', subtopicName: 'Microbiología y Antibióticos', conceptFamilyId: 'fam-bio-micro',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Tratar infecciones virales con antibióticos.',
+            stepByStepSolution: item.why, examTip: 'Bacteria = célula viva (antibiótico) · Virus = acelular (vacuna).',
+            mashalAnalogy: 'Un virus es como un USB con instrucciones que necesita conectarse a una computadora (célula huésped) para funcionar.',
+            goldenRule: 'Virus = acelular (ADN/ARN + cápside) · Bacteria = procariota viva.', lifelineHint: 'Recuerda si el virus tiene célula propia o no.',
+            bibliographicSource: 'Biología Escolar Selah — Microbiología'
+          };
+          break;
+        }
+        case 'BIO_BIOMOLECULAS_VIDA': {
+          const qId = makeUid('niv-bio-biom');
+          const item = pickRandom([
+            { q: '¿Cuál es la unidad básica (monómero) que forma las **proteínas**?', ans: 'Aminoácidos', w: ['Monosacáridos (glucosa)', 'Nucleótidos', 'Ácidos grasos'], why: 'Las proteínas son cadenas de aminoácidos unidos por enlaces peptídicos.' },
+            { q: '¿Qué biomolécula es la **fuente principal de energía rápida** (ej. glucosa, almidón)?', ans: 'Carbohidratos (glúcidos)', w: ['Ácidos nucleicos', 'Lípidos estructurales', 'Sales minerales'], why: 'Los carbohidratos aportan energía inmediata a las células.' },
+            { q: '¿Qué función cumplen las **enzimas** (proteínas especializadas) en el metabolismo?', ans: 'Acelerar las reacciones químicas biológicas', w: ['Almacenar ADN en el núcleo', 'Transportar oxígeno únicamente', 'Formar huesos'], why: 'Las enzimas son biocatalizadores que aceleran reacciones sin consumirse.' },
+            { q: '¿Qué biomolécula forma la **bicapa de la membrana celular** y sirve como reserva energética a largo plazo?', ans: 'Lípidos (fosfolípidos y grasas)', w: ['Carbohidratos', 'Ácidos nucleicos', 'Vitaminas hidrosolubles'], why: 'Los fosfolípidos forman la bicapa lipídica y los triglicéridos almacenan energía.' },
+            { q: '¿Cuál es el monómero de los **ácidos nucleicos (ADN y ARN)**?', ans: 'Nucleótido', w: ['Aminoácido', 'Glucosa', 'Glicerol'], why: 'Cada nucleótido tiene un azúcar, un grupo fosfato y una base nitrogenada.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA MOLECULAR', subjectId: params.subjectId,
+            topicId: 'tema-bio-biomoleculas', topicName: 'Biomoléculas y Enzimas',
+            subtopicId: 'sub-bio-biomoleculas', subtopicName: 'Carbohidratos, Lípidos, Proteínas', conceptFamilyId: 'fam-bio-bioquimica',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir aminoácidos (proteínas) con nucleótidos (ADN/ARN).',
+            stepByStepSolution: item.why, examTip: 'Glucosa → Carbohidrato · Aminoácido → Proteína · Nucleótido → ADN.',
+            mashalAnalogy: 'Cada biomolécula se arma con un tipo de ladrillo específico: aminoácidos para proteínas, nucleótidos para ADN.',
+            goldenRule: 'Carbohidratos = energía rápida · Lípidos = membrana/reserva · Enzimas = catalizadores.', lifelineHint: 'Asocia cada biomolécula con su ladrillo básico.',
+            bibliographicSource: 'Biología Escolar Selah — Bioquímica'
+          };
+          break;
+        }
+        case 'BIO_CICLO_CELULAR_SINTESIS': {
+          const qId = makeUid('niv-bio-ciclo');
+          const item = pickRandom([
+            { q: '¿En qué etapa de la **interfase** del ciclo celular se duplica (replica) el ADN antes de la mitosis?', ans: 'Fase S (Síntesis)', w: ['Fase G1', 'Citocinesis', 'Telofase'], why: 'Durante la Fase S se copia todo el ADN para que cada célula hija reciba un juego completo.' },
+            { q: '¿Cómo se llama el proceso donde el **ribosoma** lee el ARN mensajero para fabricar una proteína?', ans: 'Traducción', w: ['Transcripción', 'Replicación', 'Ósmosis'], why: 'Transcripción = ADN → ARN; Traducción = ARN → Proteína en el ribosoma.' },
+            { q: '¿Qué triplete de bases en el ARNm marca el **inicio (codón de inicio)** de la síntesis de proteínas?', ans: 'AUG', w: ['UAA', 'GGG', 'TTT'], why: 'El codón AUG codifica metionina e indica dónde empieza la traducción.' },
+            { q: '¿Cómo se llama un grupo de **3 bases nitrogenadas** en el ARNm que codifica un aminoácido?', ans: 'Codón', w: ['Genoma', 'Centrómero', 'Histona'], why: 'Cada codón (triplete de ARNm) corresponde a un aminoácido específico.' },
+            { q: '¿Qué ocurre en la **citocinesis** al final de la división celular?', ans: 'Se divide el citoplasma formando dos células hijas separadas', w: ['Se duplica el ADN', 'Se forma el núcleo por primera vez', 'Se destruyen las mitocondrias'], why: 'La mitosis reparte el núcleo y la citocinesis parte el citoplasma.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'BIOLOGÍA MOLECULAR', subjectId: params.subjectId,
+            topicId: 'tema-bio-ciclo-celular', topicName: 'Ciclo Celular y Traducción',
+            subtopicId: 'sub-bio-ciclo', subtopicName: 'Fase S, Codones y Ribosomas', conceptFamilyId: 'fam-bio-bioquimica',
+            difficultyLevel: 3, estimatedSeconds: 40, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir Transcripción (núcleo) con Traducción (ribosoma).',
+            stepByStepSolution: item.why, examTip: 'Fase S = duplica ADN · Traducción = ARNm → Proteína (ribosoma).',
+            mashalAnalogy: 'El codón es una palabra de 3 letras en el idioma del ARN que el ribosoma traduce a un aminoácido.',
+            goldenRule: 'ADN → (Transcripción) → ARNm → (Traducción) → Proteína.', lifelineHint: 'Recuerda en qué fase ocurre la "S" de Síntesis de ADN.',
+            bibliographicSource: 'Biología Escolar Selah — Ciclo Celular'
+          };
+          break;
+        }
+        case 'BIO_BIOTECNOLOGIA_CRISPR': {
+          const qId = makeUid('niv-bio-biot');
+          const item = pickRandom([
+            { q: '¿Para qué sirve la técnica de **PCR (Reacción en Cadena de la Polimerasa)** en un laboratorio?', ans: 'Amplificar (hacer millones de copias) de un fragmento de ADN', w: ['Destruir proteínas de la sangre', 'Convertir bacterias en virus', 'Medir la presión arterial'], why: 'La PCR multiplica una pequeña muestra de ADN para poder analizarla (ej. pruebas diagnósticas o forenses).' },
+            { q: '¿Qué es un **organismo transgénico**?', ans: 'Un organismo al que se le ha introducido un gen de otra especie', w: ['Un organismo sin ADN', 'Un clon idéntico sin cambios', 'Un fósil mineralizado'], why: 'Por ejemplo, bacterias modificadas con el gen humano de la insulina para producir medicina.' },
+            { q: '¿Qué permite la herramienta **CRISPR-Cas9** en biotecnología moderna?', ans: 'Editar o cortar el ADN con alta precisión en un lugar específico', w: ['Ver huesos con rayos X', 'Medir el pH del suelo', 'Acelerar la fotosíntesis sin luz'], why: 'CRISPR-Cas9 funciona como unas "tijeras moleculares" guiadas para editar genes.' },
+            { q: '¿Qué medicina humana fundamental se produce masivamente gracias a bacterias modificadas genéticamente?', ans: 'Insulina humana', w: ['Aspirina mineral', 'Clorofila sintética', 'Calcio óseo'], why: 'Se inserta el gen de la insulina en bacterias (E. coli) para producirla de forma segura.' },
+            { q: '¿Qué son las **células madre**?', ans: 'Células no especializadas capaces de originar distintos tipos de tejidos', w: ['Glóbulos rojos sin núcleo', 'Bacterias del intestino', 'Neuronas muertas'], why: 'Las células madre pueden autorrenovarse y diferenciarse en células especializadas.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'GENÉTICA', subjectId: params.subjectId,
+            topicId: 'tema-bio-biotecnologia', topicName: 'Biotecnología Moderna',
+            subtopicId: 'sub-bio-biotec', subtopicName: 'PCR, Transgénicos y CRISPR', conceptFamilyId: 'fam-bio-bioquimica',
+            difficultyLevel: 3, estimatedSeconds: 40, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir clonación (copia completa) con transgénesis (inserción de un gen).',
+            stepByStepSolution: item.why, examTip: 'PCR = fotocopiadora de ADN · CRISPR = tijera genética.',
+            mashalAnalogy: 'La PCR es la fotocopiadora de ADN y CRISPR son las tijeras de precisión del editor.',
+            goldenRule: 'PCR amplifica ADN · CRISPR edita genes · Transgénico porta gen externo.', lifelineHint: 'Piensa en la función de multiplicar ADN vs. editar ADN.',
+            bibliographicSource: 'Biología Escolar Selah — Biotecnología'
+          };
+          break;
+        }
+        case 'BIO_SALUD_ENFERMEDADES': {
+          const qId = makeUid('niv-bio-sal');
+          const item = pickRandom([
+            { q: '¿Qué mosquito es el **vector biológico** que transmite el **Dengue, Zika y Chikungunya**?', ans: 'Aedes aegypti', w: ['Vinchuca (Triatoma)', 'Anopheles', 'Mosca doméstica'], why: 'La hembra del mosquito Aedes aegypti transmite el virus del dengue; eliminar agua estancada corta su ciclo.' },
+            { q: '¿Qué insecto transmite el parásito *Trypanosoma cruzi*, causante del **Mal de Chagas**?', ans: 'La vinchuca (Triatoma infestans)', w: ['El mosquito Aedes', 'La abeja obrera', 'El piojo'], why: 'La vinchuca transmite el protozoo Trypanosoma cruzi en sus heces al picar.' },
+            { q: '¿Qué vitamina se produce en la piel gracias a la **luz solar** y ayuda a fijar el calcio en los huesos?', ans: 'Vitamina D', w: ['Vitamina C', 'Vitamina K', 'Vitamina B12'], why: 'La vitamina D es indispensable para absorber calcio y prevenir el raquitismo.' },
+            { q: '¿Qué enfermedad carencial provoca la **falta de hierro** (y baja hemoglobina en glóbulos rojos)?', ans: 'Anemia ferropénica', w: ['Escorbuto', 'Diabetes tipo 1', 'Dengue'], why: 'Sin hierro suficiente no se fabrica hemoglobina para transportar oxígeno.' },
+            { q: '¿Cuál es la diferencia clave entre una **vacuna** (inmunidad activa) y un **suero antiofídico** (inmunidad pasiva)?', ans: 'La vacuna entrena al cuerpo a crear anticuerpos; el suero entrega anticuerpos ya hechos para acción inmediata', w: ['El suero dura toda la vida y la vacuna 1 día', 'La vacuna solo sirve para bacterias', 'Son exactamente lo mismo'], why: 'En emergencias (como mordedura de serpiente) se da suero con anticuerpos listos; la vacuna previene a largo plazo.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'ANATOMÍA HUMANA', subjectId: params.subjectId,
+            topicId: 'tema-bio-salud-enfermedades', topicName: 'Salud y Enfermedades',
+            subtopicId: 'sub-bio-salud', subtopicName: 'Vectores, Nutrición e Inmunidad', conceptFamilyId: 'fam-bio-bioquimica',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir el vector del dengue (Aedes aegypti) con el del Chagas (vinchuca).',
+            stepByStepSolution: item.why, examTip: 'Dengue = Aedes aegypti · Chagas = Vinchuca · Sol = Vitamina D.',
+            mashalAnalogy: 'Un vector es el "taxi" que lleva al microbio de un huésped a otro.',
+            goldenRule: 'Prevención (vacuna) = memoria activa · Emergencia (suero) = anticuerpos listos.', lifelineHint: 'Identifica qué insecto transmite cada enfermedad.',
+            bibliographicSource: 'Biología Escolar Selah — Salud Pública'
+          };
+          break;
+        }
+        case 'BIO_MUSCULAR_ARTICULAR': {
+          const qId = makeUid('niv-bio-musc');
+          const item = pickRandom([
+            { q: '¿Qué estructura anatómica de tejido conectivo une un **músculo** con un **hueso**?', ans: 'Tendón', w: ['Ligamento', 'Cartílago elástico', 'Menisco'], why: 'Los tendones transmiten la fuerza del músculo al hueso; los ligamentos unen hueso con hueso.' },
+            { q: '¿Qué dos proteínas contráctiles se deslizan entre sí (usando ATP) para producir la **contracción muscular**?', ans: 'Actina y Miosina', w: ['Colágeno y Queratina', 'Hemoglobina e Insulina', 'Quitina y Celulosa'], why: 'Los filamentos delgados de actina y gruesos de miosina forman el sarcómero contráctil.' },
+            { q: '¿Cuál es la unidad funcional contráctil básica de la fibra muscular esquelética?', ans: 'Sarcómero', w: ['Nefrona', 'Alvéolo', 'Osteocito'], why: 'El sarcómero (entre dos líneas Z) se acorta durante la contracción muscular.' },
+            { q: '¿Qué tipo de tejido muscular es **involuntario y exclusivo del corazón**?', ans: 'Músculo cardíaco', w: ['Músculo esquelético', 'Músculo liso', 'Cartílago hialino'], why: 'El miocardio (músculo cardíaco) es estriado e involuntario.' },
+            { q: '¿Qué estructura une **hueso con hueso** para estabilizar una articulación?', ans: 'Ligamento', w: ['Tendón', 'Axón', 'Sarcómero'], why: 'Los ligamentos estabilizan las articulaciones uniendo dos huesos.' }
+          ]);
+          candidate = {
+            id: qId, templateId: tplId, area: 'ANATOMÍA HUMANA', subjectId: params.subjectId,
+            topicId: 'tema-niv-bio-musculos', topicName: 'Sistema Muscular y Articulaciones',
+            subtopicId: 'sub-bio-musculos', subtopicName: 'Actina, Miosina, Tendones y Ligamentos', conceptFamilyId: 'fam-niv-bio-anatomia',
+            difficultyLevel: 2, estimatedSeconds: 35, questionLatex: item.q,
+            options: buildBalancedOptions(qId, { textLatex: item.ans, isCorrect: true, cognitiveTrapType: 'NINGUNA', explanationLatex: item.why }, item.w.map(t => ({ textLatex: t, isCorrect: false, cognitiveTrapType: 'CONCEPTO_CRUZADO', explanationLatex: item.why }))),
+            trapAnalysis: 'Confundir tendón (músculo-hueso) con ligamento (hueso-hueso).',
+            stepByStepSolution: item.why, examTip: 'Tendón = Músculo-Hueso · Ligamento = Hueso-Hueso · Actina + Miosina = Sarcómero.',
+            mashalAnalogy: 'Los tendones son las cuerdas que jalan los huesos, y los ligamentos son las bisagras que los mantienen unidos.',
+            goldenRule: 'Tendón (músculo-hueso) · Ligamento (hueso-hueso) · Sarcómero (actina + miosina).', lifelineHint: 'Recuerda qué une músculo-hueso vs. hueso-hueso.',
+            bibliographicSource: 'Biología Escolar Selah — Miología y Artrología'
           };
           break;
         }

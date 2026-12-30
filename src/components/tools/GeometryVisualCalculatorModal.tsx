@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, Compass, RotateCcw, Sparkles, X, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Compass, RotateCcw, Sparkles, X, XCircle } from 'lucide-react';
 
 interface GeometryVisualCalculatorModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onBackToHub?: () => void;
 }
 
 type ShapeId = 'RECTANGLE' | 'TRIANGLE' | 'CIRCLE' | 'CUBE' | 'CYLINDER' | 'SPHERE';
@@ -82,7 +83,8 @@ function buildChallenge(): ShapeChallenge {
 
 export const GeometryVisualCalculatorModal: React.FC<GeometryVisualCalculatorModalProps> = ({
   isOpen,
-  onClose
+  onClose,
+  onBackToHub
 }) => {
   const [shape, setShape] = useState<ShapeId>('RECTANGLE');
   const [valA, setValA] = useState<number>(8); // base / radio / arista
@@ -361,6 +363,16 @@ export const GeometryVisualCalculatorModal: React.FC<GeometryVisualCalculatorMod
       >
         <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
+            {onBackToHub && (
+              <button
+                type="button"
+                onClick={onBackToHub}
+                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors shrink-0"
+                title="Volver al menú de Herramientas"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
             <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Compass className="w-5 h-5" />
             </div>

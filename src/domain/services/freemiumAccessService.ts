@@ -1,11 +1,16 @@
 import { AppModuleId, AuthenticatedUser, ModuleEntitlement, PlanCode, PlanStatus } from '../../types/auth';
 import { supabaseWrapper } from '../../infrastructure/supabase/supabaseClient';
+import { scopedUserKey } from './userSessionScope';
+
+export const FREE_CAMP_LESSONS_LIMIT = 2;
+const FREE_CAMP_LESSONS_KEY = 'selah_camp_free_lessons_used_v1';
 
 export type PaywallTriggerReason =
   | 'SIMULADOR_OFICIAL'
   | 'SEGUNDO_DIAGNOSTICO'
   | 'DIA_2_PLAN'
-  | 'REVANCHA';
+  | 'REVANCHA'
+  | 'CAMPAMENTO_LIMITE_2_LECCIONES';
 
 function toLocalDateKey(iso: string): string {
   const d = new Date(iso);
@@ -103,7 +108,85 @@ export const FreemiumAccessService = {
       return Array.from(moduleSet);
     }
 
-    return [user.preferredModule || 'INGRESO_UNIVERSITARIO'];
+    // Usuarios gratuitos pueden explorar ambos módulos (en Campamentos tienen 2 lecciones gratis)
+    return user.preferredModule === 'CAMPAMENTOS'
+      ? ['CAMPAMENTOS', 'INGRESO_UNIVERSITARIO']
+      : ['INGRESO_UNIVERSITARIO', 'CAMPAMENTOS'];
+  },
+
+  hasCampamentosAccess(
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): boolean {
+    if (!user) return false;
+    if (!isImpersonating && (user.role === 'ADMIN' || user.role === 'REVISOR')) {
+      return true;
+    }
+    const hasEntitlement = (user.moduleEntitlements || []).some(
+      e =>
+        e.moduleId === 'CAMPAMENTOS' &&
+        e.status === 'ACTIVA' &&
+        (!e.expiresAt || new Date(e.expiresAt).getTime() > Date.now())
+    );
+    if (hasEntitlement) return true;
+    if (!this.hasPremiumAccess(user, isImpersonating)) return false;
+    return (
+      user.planCode === 'COMBO_TOTAL_119' ||
+      user.planCode === 'CAMPAMENTO_4_SEMANAS_49' ||
+      user.planCode === 'CAMPAMENTO_VERANO_69' ||
+      user.planCode === 'CAMPAMENTO_HERMANOS_89'
+    );
+  },
+
+  getUsedFreeCampLessonIds(): ReadonlyArray<string> {
+    try {
+      const raw = localStorage.getItem(scopedUserKey(FREE_CAMP_LESSONS_KEY));
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  },
+
+  getRemainingFreeCampLessons(
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): number {
+    if (this.hasCampamentosAccess(user, isImpersonating)) {
+      return Infinity;
+    }
+    const used = this.getUsedFreeCampLessonIds().length;
+    return Math.max(0, FREE_CAMP_LESSONS_LIMIT - used);
+  },
+
+  canAccessCampLesson(
+    topicId: string,
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): boolean {
+    if (this.hasCampamentosAccess(user, isImpersonating)) return true;
+    const used = this.getUsedFreeCampLessonIds();
+    if (used.includes(topicId)) return true;
+    return used.length < FREE_CAMP_LESSONS_LIMIT;
+  },
+
+  recordFreeCampLessonUsed(
+    topicId: string,
+    user: AuthenticatedUser | null,
+    isImpersonating: boolean = false
+  ): void {
+    if (!topicId || this.hasCampamentosAccess(user, isImpersonating)) return;
+    const used = this.getUsedFreeCampLessonIds();
+    if (used.includes(topicId)) return;
+    try {
+      localStorage.setItem(
+        scopedUserKey(FREE_CAMP_LESSONS_KEY),
+        JSON.stringify([...used, topicId])
+      );
+    } catch {
+      // Ignorar errores de almacenamiento local
+    }
   },
 
   hasModuleAccess(
@@ -172,6 +255,12 @@ export const FreemiumAccessService = {
           title: 'Modo Revancha disponible con Plan Activo',
           subtitle:
             'Vuelve a entrenar todas tus preguntas falladas hasta dominarlas al 100% activando tu acceso por QR en segundos.'
+        };
+      case 'CAMPAMENTO_LIMITE_2_LECCIONES':
+        return {
+          title: 'Completaste tus 2 lecciones gratis en Escuelas y Campamentos',
+          subtitle:
+            'Ya probaste nuestras lecciones interactivas y herramientas visuales. Activa tu Pase Campamento por QR (desde Bs. 49) para desbloquear las 7 Escuelas completas, Hojas PDF y Diplomas Verificables.'
         };
       case 'DIA_2_PLAN':
       default:

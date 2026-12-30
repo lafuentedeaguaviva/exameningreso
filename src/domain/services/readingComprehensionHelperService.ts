@@ -264,6 +264,22 @@ function isExplicitlyNonReadingSubject(normalizedSubject: string): boolean {
 }
 
 export class ReadingComprehensionHelperService {
+  /**
+   * Determina estrictamente si una materia admite lecturas base (`public.lecturas_base`).
+   * Solo Comprensión Lectora utiliza lecturas base; el resto de materias debe mantener
+   * `lectura_id = NULL` y omitir generación/edición de lecturas en el administrador.
+   */
+  public static supportsReadingPassages(params: {
+    readonly subjectId?: string;
+    readonly subjectName?: string;
+  }): boolean {
+    const sub = normalizeText(`${params.subjectId || ''} ${params.subjectName || ''}`);
+    if (!sub || isExplicitlyNonReadingSubject(sub)) {
+      return false;
+    }
+    return sub.includes('comprension') || sub.includes('lect');
+  }
+
   public static isReadingSubjectOrContext(params: {
     readonly subjectId?: string;
     readonly subjectName?: string;

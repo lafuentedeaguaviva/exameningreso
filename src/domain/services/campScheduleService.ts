@@ -1,8 +1,9 @@
 import { CampSchoolId } from '../../types/camps';
+import { SHOW_PARASHA_SCHOOL } from './campsCurriculumService';
 import { StudyToolId } from './studyToolsRegistryService';
 import { scopedUserKey } from './userSessionScope';
 
-export type StudentGradeBand = '6_PRIM' | '1_2_SEC' | '3_4_SEC' | '5_6_SEC';
+export type StudentGradeBand = '4_5_PRIM' | '6_PRIM' | '1_2_SEC' | '3_4_SEC' | '5_6_SEC';
 
 export type WeeklySchedulePresetId =
   | 'COMBO_ESCOLAR'
@@ -38,6 +39,7 @@ const SCHEDULE_STORAGE_KEY = 'selah_camp_weekly_schedule_v2';
 const FINAL_CHALLENGE_STORAGE_KEY = 'selah_camp_final_challenge_v1';
 
 export const GRADE_BAND_LABELS: Record<StudentGradeBand, string> = {
+  '4_5_PRIM': '4° a 5° de Primaria (9–11 años)',
   '6_PRIM': '6° de Primaria (11–12 años)',
   '1_2_SEC': '1° a 2° Secundaria (12–14 años)',
   '3_4_SEC': '3° a 4° Secundaria (14–16 años)',
@@ -74,22 +76,52 @@ const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
     'camp-mat-aritmetica',
     'camp-mat-algebra',
     'camp-mat-factorizacion',
+    'camp-mat-factorizacion-2',
     'camp-mat-ecuaciones',
     'camp-mat-sistemas',
     'camp-mat-geometria',
-    'camp-mat-estadistica',
     'camp-mat-geo-espacio',
+    'camp-mat-estadistica',
     'camp-mat-trigonometria',
     'camp-mat-trig-2',
     'camp-mat-funciones-log',
+    'camp-mat-logaritmos',
     'camp-mat-finanzas'
   ],
-  ['camp-fis-cinematica', 'camp-fis-dinamica', 'camp-fis-fluidos-elec'],
-  ['camp-qui-inorganica', 'camp-qui-estequiometria', 'camp-qui-organica-fisico'],
-  ['camp-bio-escolar', 'camp-bio-genetica-anat'],
-  ['camp-leng-ortografia', 'camp-leng-razonamiento'],
-  ['camp-eng-a1-fundamentos', 'camp-eng-a2-comunicacion', 'camp-eng-b1-fluidez'],
-  ['camp-hebreo-alefbet', 'camp-hebreo-niqqud', 'camp-hebreo-biblico-moderno'],
+  [
+    'camp-fis-magnitudes',
+    'camp-fis-masa-volumen',
+    'camp-fis-despejes-notacion',
+    'camp-fis-vectores',
+    'camp-fis-cinematica',
+    'camp-fis-mruv',
+    'camp-fis-parabolico',
+    'camp-fis-tiro-parabolico',
+    'camp-fis-dinamica',
+    'camp-fis-energia',
+    'camp-fis-fluidos-termo',
+    'camp-fis-termodinamica',
+    'camp-fis-fluidos-elec',
+    'camp-fis-ondas-optica'
+  ],
+  [
+    'camp-qui-atomo',
+    'camp-qui-estructura-tabla',
+    'camp-qui-inorganica',
+    'camp-qui-acidos-sales',
+    'camp-qui-reacciones',
+    'camp-qui-estequiometria',
+    'camp-qui-estequiometria-reacciones',
+    'camp-qui-soluciones',
+    'camp-qui-gases-ph',
+    'camp-qui-acidos-ph',
+    'camp-qui-organica-fisico',
+    'camp-qui-grupos-bio'
+  ],
+  ['camp-bio-ecologia', 'camp-bio-escolar', 'camp-bio-reproduccion', 'camp-bio-genetica-anat', 'camp-bio-anatomia', 'camp-bio-sistemas-control'],
+  ['camp-leng-ortografia', 'camp-leng-grafemas-puntuacion', 'camp-leng-puntuacion-estilo', 'camp-leng-gramatica', 'camp-leng-verbos', 'camp-leng-sintaxis-base', 'camp-leng-sintaxis', 'camp-leng-conectores'],
+  ['camp-eng-a1', 'camp-eng-a1-plus', 'camp-eng-a2', 'camp-eng-b1'],
+  ['camp-heb-alefbet', 'camp-heb-niqqud', 'camp-heb-vocab', 'camp-heb-raices'],
   [
     'camp-parasha-bereshit',
     'camp-parasha-shemot',
@@ -100,7 +132,7 @@ const SCHOOL_PROGRESSION_CHAINS: ReadonlyArray<ReadonlyArray<string>> = [
 ];
 
 export function getDefaultSchoolsForGrade(gradeBand: StudentGradeBand): ReadonlyArray<CampSchoolId> {
-  if (gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
+  if (gradeBand === '4_5_PRIM' || gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
     return ['ESC_MATEMATICAS', 'ESC_LENGUAJE', 'ESC_IDIOMAS'];
   }
   return ['ESC_MATEMATICAS', 'ESC_FISICA', 'ESC_LENGUAJE', 'ESC_IDIOMAS'];
@@ -158,6 +190,18 @@ export function resolveSuggestedToolForCamp(campId: string | null): {
       prompt: 'Juega 1 ronda de 60s en el Reto Relámpago de Combos'
     };
   }
+  if (campId === 'camp-mat-geometria' || campId === 'camp-mat-geo-espacio') {
+    return {
+      toolId: 'GEOMETRY_VISUAL_CALCULATOR',
+      prompt: 'Practica áreas y volúmenes en el Simulador Visual de Geometría'
+    };
+  }
+  if (campId === 'camp-mat-trigonometria' || campId === 'camp-mat-trig-2') {
+    return {
+      toolId: 'TRIG_UNIT_CIRCLE',
+      prompt: 'Explora ángulos notables y cuadrantes en el Círculo Trigonométrico'
+    };
+  }
   if (campId.startsWith('camp-mat-')) {
     return {
       toolId: 'SCRATCHPAD_WHITEBOARD',
@@ -199,36 +243,44 @@ export function getRecommendedCampsForProfile(
   presetId: WeeklySchedulePresetId
 ): ReadonlyArray<string> {
   if (presetId === 'MATEMATICAS_BASE') {
-    if (gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
-      return ['camp-mat-decimales', 'camp-mat-regla-tres', 'camp-mat-unidades', 'camp-mat-aritmetica'];
+    if (gradeBand === '4_5_PRIM') {
+      return ['camp-mat-basicas', 'camp-mat-mult-div', 'camp-mat-fracciones', 'camp-mat-decimales'];
     }
-    return ['camp-mat-algebra', 'camp-mat-geometria', 'camp-mat-trigonometria', 'camp-mat-regla-tres'];
+    if (gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
+      return ['camp-mat-fracciones', 'camp-mat-decimales', 'camp-mat-unidades', 'camp-mat-regla-tres'];
+    }
+    return ['camp-mat-algebra', 'camp-mat-ecuaciones', 'camp-mat-geometria', 'camp-mat-trigonometria'];
   }
 
   if (presetId === 'CIENCIAS_EXACTAS') {
-    if (gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
+    if (gradeBand === '4_5_PRIM' || gradeBand === '6_PRIM' || gradeBand === '1_2_SEC') {
       return ['camp-mat-unidades', 'camp-mat-decimales', 'camp-bio-escolar'];
     }
     if (gradeBand === '3_4_SEC') {
       return ['camp-mat-algebra', 'camp-fis-cinematica', 'camp-qui-inorganica', 'camp-mat-unidades'];
     }
-    return ['camp-mat-trigonometria', 'camp-fis-dinamica', 'camp-qui-estequiometria', 'camp-fis-fluidos-elec'];
+    return ['camp-mat-funciones-log', 'camp-fis-dinamica', 'camp-qui-estequiometria', 'camp-fis-fluidos-elec'];
   }
 
   if (presetId === 'RAICES_IDIOMAS') {
-    return ['camp-hebreo-alefbet', 'camp-parasha-bereshit', 'camp-eng-a1-fundamentos', 'camp-leng-ortografia'];
+    return SHOW_PARASHA_SCHOOL
+      ? ['camp-heb-alefbet', 'camp-parasha-bereshit', 'camp-eng-a1', 'camp-leng-ortografia']
+      : ['camp-heb-alefbet', 'camp-eng-a1', 'camp-leng-ortografia'];
   }
 
+  if (gradeBand === '4_5_PRIM') {
+    return ['camp-mat-basicas', 'camp-mat-mult-div', 'camp-leng-ortografia', 'camp-eng-a1'];
+  }
   if (gradeBand === '6_PRIM') {
-    return ['camp-mat-decimales', 'camp-leng-ortografia', 'camp-eng-a1-fundamentos', 'camp-mat-unidades'];
+    return ['camp-mat-fracciones', 'camp-mat-decimales', 'camp-leng-ortografia', 'camp-eng-a1'];
   }
   if (gradeBand === '1_2_SEC') {
-    return ['camp-mat-decimales', 'camp-leng-ortografia', 'camp-mat-regla-tres', 'camp-eng-a1-fundamentos'];
+    return ['camp-mat-decimales', 'camp-leng-ortografia', 'camp-mat-regla-tres', 'camp-eng-a1'];
   }
   if (gradeBand === '3_4_SEC') {
-    return ['camp-mat-algebra', 'camp-fis-cinematica', 'camp-leng-razonamiento', 'camp-eng-a2-comunicacion'];
+    return ['camp-mat-algebra', 'camp-fis-cinematica', 'camp-leng-conectores', 'camp-eng-a2'];
   }
-  return ['camp-mat-trigonometria', 'camp-fis-dinamica', 'camp-qui-estequiometria', 'camp-eng-b1-fluidez'];
+  return ['camp-mat-funciones-log', 'camp-fis-dinamica', 'camp-qui-estequiometria', 'camp-eng-b1'];
 }
 
 export class CampScheduleService {

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { MathRenderer } from '../socratic/MathRenderer';
-import { RICH_CAMP_LESSONS } from '../../data/richCampLessons';
 
 interface ComicPanelDialogue {
   readonly mateoAsk: string;
@@ -15,6 +14,7 @@ interface LessonComicStripProps {
   readonly goldenRule: string;
   readonly mashalAnalogy: string;
   readonly topTrapWarning?: string;
+  readonly customComic?: ComicPanelDialogue;
 }
 
 /**
@@ -139,10 +139,10 @@ export const LessonComicStrip: React.FC<LessonComicStripProps> = ({
   microLessonSummary,
   goldenRule,
   mashalAnalogy,
-  topTrapWarning
+  topTrapWarning,
+  customComic
 }) => {
-  const richLesson = RICH_CAMP_LESSONS[topicId];
-  const custom = richLesson?.comic || CUSTOM_COMIC_SCRIPTS[topicId];
+  const custom = customComic || CUSTOM_COMIC_SCRIPTS[topicId];
 
   const script: ComicPanelDialogue = custom || {
     mateoAsk: topTrapWarning
@@ -208,9 +208,9 @@ export const LessonComicStrip: React.FC<LessonComicStripProps> = ({
           <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-300 block">
             Viñeta 3 • ¡Ajá! Truco inolvidable:
           </span>
-          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
-            "{script.mateoAha}"
-          </p>
+          <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+            <MathRenderer text={`"${script.mateoAha}"`} />
+          </div>
           {!custom && (
             <div className="px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-emerald-200 dark:border-emerald-800 text-xs font-black text-emerald-800 dark:text-emerald-300 overflow-x-auto">
               <MathRenderer text={goldenRule} />

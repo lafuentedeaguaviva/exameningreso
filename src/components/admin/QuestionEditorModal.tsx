@@ -22,7 +22,8 @@ import { MathRenderer } from '../socratic/MathRenderer';
 import { QuestionDiagramImage } from '../shared/QuestionDiagramImage';
 import { SvgDiagramPicker } from './SvgDiagramPicker';
 import { inferDiagramRecipeFromQuestionText } from '../../domain/services/svgDiagramResolver';
-import { COGNITIVE_TRAP_OPTIONS } from './DeepSeekIngestionSection';
+import { ReadingComprehensionHelperService } from '../../domain/services/readingComprehensionHelperService';
+import { COGNITIVE_TRAP_OPTIONS } from './cognitiveTrapOptions';
 
 interface QuestionEditorModalProps {
   readonly question: QuestionCanonical;
@@ -505,7 +506,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             </div>
           </div>
 
-          {/* 1.5. Texto / Lectura Base de Comprensión (100% Editable en Supabase) */}
+          {/* 1.5. Texto / Lectura Base de Comprensión (SOLO para Comprensión Lectora) */}
+          {ReadingComprehensionHelperService.supportsReadingPassages({
+            subjectId: draft.subjectCode,
+            subjectName: draft.subjectName
+          }) && (
           <div
             className={`p-3.5 rounded-2xl border space-y-2.5 ${
               isPlaceholderReadingText(draft.readingContentMarkdown)
@@ -663,6 +668,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               </p>
             )}
           </div>
+          )}
 
           {/* 2. Enunciado + Previsualización KaTeX */}
           <div className="space-y-2">
