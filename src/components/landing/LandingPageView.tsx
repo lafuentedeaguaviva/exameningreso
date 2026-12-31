@@ -34,7 +34,6 @@ import { LandingStudentStoriesSection } from './LandingStudentStoriesSection';
 import { LandingSchoolsShowcaseSection } from './LandingSchoolsShowcaseSection';
 import { AuthModalMode } from '../auth/AuthModal';
 import { APP_VERSION } from '../../config/appVersion';
-import { getCrossPortalUrl, getSitePortalConfig } from '../../config/sitePortalConfig';
 
 interface LandingPageViewProps {
   readonly onOpenAuth: (mode: AuthModalMode, intendedPlan?: PlanCode | null) => void;
@@ -248,10 +247,9 @@ const TRACK_CONTENT = {
 } as const;
 
 export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) => {
-  const portalConfig = getSitePortalConfig();
   const { isDark, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
-  const [activeTrack, setActiveTrack] = useState<PlanCategory>(portalConfig.defaultTrack);
+  const [activeTrack, setActiveTrack] = useState<PlanCategory>('CAMPAMENTOS');
   const [qrConfig, setQrConfig] = useState<QrPaymentConfig | null>(null);
 
   useEffect(() => {
@@ -268,10 +266,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
     };
   }, []);
 
-  const effectiveTrack: PlanCategory = portalConfig.isDedicatedPortal
-    ? portalConfig.defaultTrack
-    : activeTrack;
-  const currentTrack = TRACK_CONTENT[effectiveTrack];
+  const currentTrack = TRACK_CONTENT[activeTrack];
   const whatsappUrl = qrConfig
     ? QrPaymentVerificationService.buildWhatsAppSupportUrl(qrConfig, currentTrack.waMessage)
     : `https://wa.me/59170000000?text=${encodeURIComponent(currentTrack.waMessage)}`;
@@ -299,17 +294,6 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
               <span className="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
                 proyectoedu.cloud
               </span>
-              {portalConfig.portalBadge && (
-                <span
-                  className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider ${
-                    effectiveTrack === 'CAMPAMENTOS'
-                      ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
-                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                  }`}
-                >
-                  {portalConfig.portalBadge}
-                </span>
-              )}
             </div>
           </div>
 
@@ -411,46 +395,44 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
 
       {/* 2. HERO SECTION CON SELECTOR SEPARADO: CAMPAMENTOS VS INGRESO ESFM */}
       <section className="relative pt-8 pb-14 sm:pt-12 sm:pb-20 px-4 sm:px-6 overflow-hidden">
-        {/* Selector de Producto Principal (oculto en subdominios dedicados) */}
-        {!portalConfig.isDedicatedPortal && (
-          <div className="max-w-6xl mx-auto mb-8 sm:mb-10 flex flex-col items-center gap-2.5">
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-              Elige lo que estás buscando hoy
-            </span>
-            <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/70 dark:border-slate-800 w-full max-w-xl">
-              <button
-                type="button"
-                onClick={() => setActiveTrack('CAMPAMENTOS')}
-                className={`px-3 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all ${
-                  activeTrack === 'CAMPAMENTOS'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md ring-1 ring-cyan-500/40'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Compass className="w-4 h-4 text-cyan-500 shrink-0" />
-                <div className="text-left leading-tight">
-                  <span className="block">Campamentos</span>
-                  <span className="text-[10px] font-semibold opacity-75 hidden sm:block">Colegio · 6° Prim a 6° Sec</span>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTrack('INGRESO')}
-                className={`px-3 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all ${
-                  activeTrack === 'INGRESO'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md ring-1 ring-emerald-500/40'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <GraduationCap className="w-4 h-4 text-emerald-500 shrink-0" />
-                <div className="text-left leading-tight">
-                  <span className="block">Examen ESFM</span>
-                  <span className="text-[10px] font-semibold opacity-75 hidden sm:block">Normales de Bolivia</span>
-                </div>
-              </button>
-            </div>
+        {/* Selector de Producto Principal */}
+        <div className="max-w-6xl mx-auto mb-8 sm:mb-10 flex flex-col items-center gap-2.5">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            Elige lo que estás buscando hoy
+          </span>
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/70 dark:border-slate-800 w-full max-w-xl">
+            <button
+              type="button"
+              onClick={() => setActiveTrack('CAMPAMENTOS')}
+              className={`px-3 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all ${
+                activeTrack === 'CAMPAMENTOS'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md ring-1 ring-cyan-500/40'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Compass className="w-4 h-4 text-cyan-500 shrink-0" />
+              <div className="text-left leading-tight">
+                <span className="block">Campamentos</span>
+                <span className="text-[10px] font-semibold opacity-75 hidden sm:block">Colegio · 6° Prim a 6° Sec</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTrack('INGRESO')}
+              className={`px-3 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all ${
+                activeTrack === 'INGRESO'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md ring-1 ring-emerald-500/40'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4 text-emerald-500 shrink-0" />
+              <div className="text-left leading-tight">
+                <span className="block">Examen ESFM</span>
+                <span className="text-[10px] font-semibold opacity-75 hidden sm:block">Normales de Bolivia</span>
+              </div>
+            </button>
           </div>
-        )}
+        </div>
 
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
@@ -515,7 +497,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 text-[10px] font-black flex items-center gap-1 shrink-0">
-                        {effectiveTrack === 'CAMPAMENTOS' ? (
+                        {activeTrack === 'CAMPAMENTOS' ? (
                           <BookOpen className="w-3.5 h-3.5" />
                         ) : (
                           <GraduationCap className="w-3.5 h-3.5" />
@@ -576,7 +558,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
       </section>
 
       {/* 3.2 EXPLORADOR INTERACTIVO DE LAS 7 ESCUELAS (SOLO EN CAMPAMENTOS) */}
-      {effectiveTrack === 'CAMPAMENTOS' && (
+      {activeTrack === 'CAMPAMENTOS' && (
         <LandingSchoolsShowcaseSection onStartFree={() => onOpenAuth('register')} />
       )}
 
@@ -651,9 +633,8 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
 
       {/* 6. PLANES SINCRONIZADOS CON EL TRACK ACTIVO */}
       <LandingPricingSection
-        activeCategory={effectiveTrack}
+        activeCategory={activeTrack}
         onCategoryChange={setActiveTrack}
-        isDedicatedPortal={portalConfig.isDedicatedPortal}
         onSelectPlan={planCode => onOpenAuth('register', planCode)}
       />
 
@@ -699,19 +680,9 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onOpenAuth }) 
               alt="Logo proyectoedu.cloud"
               className="w-6 h-6 rounded-lg object-cover bg-white p-0.5 border border-slate-200 dark:border-slate-700 shrink-0"
             />
-            <span>{portalConfig.footerDescription}</span>
+            <span>proyectoedu.cloud · ESFM Normales y Campamentos Escolares</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            {portalConfig.isDedicatedPortal && (
-              <a
-                href={getCrossPortalUrl(effectiveTrack === 'CAMPAMENTOS' ? 'INGRESO' : 'CAMPAMENTOS')}
-                className="hover:text-cyan-600 dark:hover:text-cyan-400 underline underline-offset-2 transition-colors font-semibold"
-              >
-                {effectiveTrack === 'CAMPAMENTOS'
-                  ? '¿Postulas a la ESFM? Ir a Examen ESFM'
-                  : '¿Buscas refuerzo escolar? Ir a Campamentos'}
-              </a>
-            )}
             <a
               href="/privacidad"
               className="hover:text-emerald-600 dark:hover:text-emerald-400 underline underline-offset-2 transition-colors"

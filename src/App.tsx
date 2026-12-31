@@ -17,7 +17,6 @@ import { ExamResultsView } from './components/exam/ExamResultsView';
 import { LandingPageView } from './components/landing/LandingPageView';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
 import { PasswordRecoveryModal } from './components/auth/PasswordRecoveryModal';
-import { getSitePortalConfig } from './config/sitePortalConfig';
 import { FreemiumPaywallModal } from './components/subscription/DayOneTrialBannerAndPaywallModal';
 import { RoleViewSwitcherBar } from './components/layout/RoleViewSwitcherBar';
 
@@ -172,9 +171,8 @@ export function App() {
     cutoffScore: null
   });
 
-  const portalConfig = getSitePortalConfig();
   const [activeView, setActiveView] = useState<ActiveNavView>('journey');
-  const [activeModule, setActiveModule] = useState<AppModuleId>(portalConfig.defaultModule);
+  const [activeModule, setActiveModule] = useState<AppModuleId>('INGRESO_UNIVERSITARIO');
   const [campsSubView, setCampsSubView] = useState<CampsSubView>('CAMINO');
   const [campsDataNonce, setCampsDataNonce] = useState<number>(0);
   const [onboardingNonce, setOnboardingNonce] = useState<number>(0);
@@ -437,16 +435,11 @@ export function App() {
     setActiveRoleView(user.role);
     setImpersonatedUser(null);
     setIsAuthModalOpen(false);
-    if (portalConfig.isDedicatedPortal && user.role === 'ESTUDIANTE') {
-      setActiveModule(portalConfig.defaultModule);
-    }
     if (plan && plan !== 'GRATIS') {
       setIntendedPlan(plan);
       setActiveView('plans');
     } else if (user.role === 'REVISOR' || user.role === 'ADMIN') {
       setActiveView('admin');
-    } else if (portalConfig.isDedicatedPortal && portalConfig.defaultModule === 'CAMPAMENTOS') {
-      setActiveView('campamentos');
     } else {
       setActiveView('journey');
     }
@@ -601,20 +594,10 @@ export function App() {
       }
     : null;
 
-  const rawEnabledModules = FreemiumAccessService.getEnabledModules(
+  const enabledModules = FreemiumAccessService.getEnabledModules(
     effectiveUserWithEntitlements,
     isImpersonating
   );
-
-  const isPrivilegedPortalViewer =
-    !isImpersonating &&
-    (effectiveUserWithEntitlements?.role === 'ADMIN' ||
-      effectiveUserWithEntitlements?.role === 'REVISOR');
-
-  const enabledModules: ReadonlyArray<AppModuleId> =
-    portalConfig.isDedicatedPortal && !isPrivilegedPortalViewer
-      ? [portalConfig.defaultModule]
-      : rawEnabledModules;
 
   const effectiveActiveModule: AppModuleId = enabledModules.includes(activeModule)
     ? activeModule
@@ -705,12 +688,9 @@ export function App() {
               CampsCurriculumService.setActiveCampId(result.selectedCampId);
               setCampsDataNonce(prev => prev + 1);
             }
-            const nextModule = portalConfig.isDedicatedPortal
-              ? portalConfig.defaultModule
-              : result.initialModule;
-            setActiveModule(nextModule);
+            setActiveModule(result.initialModule);
             setCampsSubView(result.campsAction);
-            setActiveView(nextModule === 'CAMPAMENTOS' ? 'campamentos' : 'journey');
+            setActiveView(result.initialModule === 'CAMPAMENTOS' ? 'campamentos' : 'journey');
             setOnboardingNonce(prev => prev + 1);
           }}
         />
