@@ -104,6 +104,9 @@ import { AdminUsersSection } from './AdminUsersSection';
 import { AdminFinanceSection } from './AdminFinanceSection';
 import { ReadingBaseRecord } from '../../domain/services/questionReviewService';
 import { AuthenticatedUser } from '../../types/auth';
+import { getSitePortalConfig } from '../../config/sitePortalConfig';
+
+export type AdminPortalFilter = 'ALL' | 'CAMPAMENTOS' | 'INGRESO';
 
 export type AdminTab =
   | 'tipos_institucion'
@@ -155,9 +158,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   roleSwitcherSlot
 }) => {
   const isRevisor = role === 'REVISOR';
-  const [activeTab, setActiveTab] = useState<AdminTab>(
-    isRevisor ? 'curriculo_preguntas' : 'instituciones'
-  );
+  const [portalFilter, setPortalFilter] = useState<AdminPortalFilter>(() => {
+    const mode = getSitePortalConfig().mode;
+    if (mode === 'CAMPAMENTOS') return 'CAMPAMENTOS';
+    if (mode === 'INGRESO') return 'INGRESO';
+    return 'ALL';
+  });
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => {
+    if (isRevisor) return 'curriculo_preguntas';
+    return getSitePortalConfig().mode === 'CAMPAMENTOS' ? 'fabrica_mate' : 'instituciones';
+  });
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() =>
     document.documentElement.classList.contains('dark')
@@ -742,6 +752,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // Menú lateral ordenado exactamente según el modelo relacional de 01_ESTRUCTURA_SUPABASE_SELAH.sql
   const navItems: ReadonlyArray<{
     readonly id: AdminTab;
+    readonly scope: AdminPortalFilter;
     readonly step: string;
     readonly title: string;
     readonly subtitle: string;
@@ -750,6 +761,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   }> = [
       {
         id: 'tipos_institucion',
+        scope: 'INGRESO',
         step: 'Paso 1',
         title: 'Tipos de Institución',
         subtitle: 'public.tipos_institucion',
@@ -758,6 +770,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'instituciones',
+        scope: 'INGRESO',
         step: 'Paso 2',
         title: 'Instituciones & Sedes',
         subtitle: 'Padre → Facultad / Normal / UA',
@@ -766,6 +779,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'examenes_materias',
+        scope: 'INGRESO',
         step: 'Paso 3',
         title: 'Materias & Exámenes',
         subtitle: 'materias + examenes_admision',
@@ -774,6 +788,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'carreras',
+        scope: 'INGRESO',
         step: 'Paso 4',
         title: 'Carreras & Programas',
         subtitle: 'public.carreras_programas',
@@ -782,6 +797,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'curriculo_preguntas',
+        scope: 'ALL',
         step: 'Paso 5',
         title: 'Temas & Preguntas',
         subtitle: 'Temario y Banco Canónico',
@@ -790,6 +806,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'familias',
+        scope: 'CAMPAMENTOS',
         step: 'Auditoría',
         title: 'Familias Conceptuales',
         subtitle: 'Preguntas + Retos + FAQs',
@@ -798,6 +815,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'ingesta_ia',
+        scope: 'INGRESO',
         step: 'IA DeepSeek',
         title: 'Ingesta Curricular IA',
         subtitle: 'Extraer, Balancear, Editar & Aprobar',
@@ -806,6 +824,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'fabrica_mate',
+        scope: 'CAMPAMENTOS',
         step: 'Mate $0',
         title: 'Fábrica Mate + Mashal',
         subtitle: 'Nivelación Dif. 1-2 ($0 IA)',
@@ -814,6 +833,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'fabrica_quimica',
+        scope: 'CAMPAMENTOS',
         step: 'Quím $0',
         title: 'Fábrica Química + Mashal',
         subtitle: 'Nivelación Química ($0 IA)',
@@ -822,6 +842,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'fabrica_fisica',
+        scope: 'CAMPAMENTOS',
         step: 'Fís $0',
         title: 'Fábrica Física + Mashal',
         subtitle: 'Nivelación Física ($0 IA)',
@@ -830,6 +851,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'fabrica_logica',
+        scope: 'CAMPAMENTOS',
         step: 'Lóg $0',
         title: 'Fábrica Lógica + Series',
         subtitle: 'Psicotécnico & Series ($0 IA)',
@@ -838,6 +860,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'fabrica_biologia',
+        scope: 'CAMPAMENTOS',
         step: 'Bio $0',
         title: 'Fábrica Biología + ADN',
         subtitle: 'Genética & Anatomía ($0 IA)',
@@ -846,6 +869,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'buzon_dudas',
+        scope: 'ALL',
         step: 'Azriel',
         title: 'Buzón de Dudas',
         subtitle: 'Responder & Publicar FAQs',
@@ -854,6 +878,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'versos_cierre',
+        scope: 'CAMPAMENTOS',
         step: 'Versos',
         title: 'Versos Gozosos',
         subtitle: 'Frases bíblicas de cierre',
@@ -862,6 +887,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'usuarios',
+        scope: 'ALL',
         step: 'Usuarios',
         title: 'Usuarios y Soporte',
         subtitle: 'Roles, planes y ver cuenta',
@@ -870,6 +896,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'finanzas',
+        scope: 'ALL',
         step: 'Finanzas',
         title: 'Ingresos y Meses',
         subtitle: 'Recaudación QR & CSV',
@@ -878,6 +905,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'pagos_qr',
+        scope: 'ALL',
         step: 'Pagos QR',
         title: 'Pagos QR sin NIT',
         subtitle: 'Webhook Android & Aprobación',
@@ -886,6 +914,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'crm_whatsapp',
+        scope: 'ALL',
         step: 'CRM IA',
         title: 'CRM WhatsApp + DeepSeek',
         subtitle: 'Bot 24/7, PDF & Rebajas',
@@ -894,6 +923,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       },
       {
         id: 'supabase_db',
+        scope: 'ALL',
         step: 'Nube DB',
         title: 'Estado Supabase',
         subtitle: isCloudConnected ? 'Sincronizado en vivo' : 'Modo Local',
@@ -902,9 +932,25 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
     ];
 
-  const visibleNavItems = isRevisor
+  const baseVisibleNavItems = isRevisor
     ? navItems.filter(item => REVISOR_ALLOWED_TABS.includes(item.id))
     : navItems;
+
+  const visibleNavItems =
+    portalFilter === 'ALL'
+      ? baseVisibleNavItems
+      : baseVisibleNavItems.filter(item => item.scope === 'ALL' || item.scope === portalFilter);
+
+  const handlePortalFilterChange = (nextFilter: AdminPortalFilter) => {
+    setPortalFilter(nextFilter);
+    if (nextFilter === 'ALL') return;
+    const nextItems = baseVisibleNavItems.filter(
+      item => item.scope === 'ALL' || item.scope === nextFilter
+    );
+    if (!nextItems.some(item => item.id === activeTab) && nextItems.length > 0) {
+      setActiveTab(nextItems[0].id);
+    }
+  };
 
   return (
     <div className={`fixed inset-0 z-40 flex h-screen w-screen overflow-hidden ${ADMIN_TOKENS.shellBg}`}>
@@ -968,6 +1014,32 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </button>
             </div>
           </div>
+
+          {/* Selector de contexto de Portal para Admin */}
+          {!isSidebarCollapsed && !isRevisor && (
+            <div className="mb-3 p-1 rounded-xl bg-slate-950/90 border border-slate-800 grid grid-cols-3 gap-1">
+              {(
+                [
+                  { id: 'ALL', label: 'Todos' },
+                  { id: 'CAMPAMENTOS', label: '⛺ Camps' },
+                  { id: 'INGRESO', label: '🎓 ESFM' }
+                ] as const
+              ).map(opt => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handlePortalFilterChange(opt.id)}
+                  className={`py-1.5 px-1.5 rounded-lg text-[10px] font-black transition-all ${
+                    portalFilter === opt.id
+                      ? 'bg-cyan-500 text-slate-950 shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Módulos en orden exacto de llaves foráneas */}
           <nav className="space-y-1.5">
